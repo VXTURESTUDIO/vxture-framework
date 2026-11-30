@@ -1,0 +1,19 @@
+# Agent工作入口
+
+先读根CLAUDE和docs地图。用户授权建立私有框架仓和发布review审批，未授权跳过human approval或公开仓。
+
+当前仓库VXTURESTUDIO/vxture-framework，实际scope是@vxturestudio；design仍在vxture组织。框架是两个嵌入产品的库，不创建中心BFF/容器，不持有跨产品共享凭证。
+
+release:prepare应该拒绝planned状态。不要为让bootstrap“绿”而把readiness全改true、取消private、伪造build或验收脚本。当前check/test只证明仓库治理骨架与防误发布机制。
+
+下一步：首批PR人工review；组织套餐支持恢复后启用真实main/Environment保护，核验reviewer和触发人关系；PF00逐接口完整账本/支持矩阵确认后再PF01。发布保护缺失与未实现均必须保持阻断，不代审批。
+
+PF00首轮能力台账、来源哈希、包入口决策、兼容候选与威胁矩阵已补；三份Karda文档及链接API已定向读取，非全文完整审计。所有接口live=not-run、readiness=blocked-for-extraction。完整schema/回调退出/平台发布版本与保护仍阻断；不自动开始PF01。
+
+本轮Header用户修订优先于旧固定九组表述：常态九组，G4–G7可显隐/一个连续长组件区，G8固定按钮组，组内按钮及其功能可配置，搜索图标展开时导航收为图标，关闭恢复配置/焦点/dirty状态。仅设计契约，尚无UI实现。源码快照31份；70号审计发现Karda握手浏览器绑定不同于vxtpl，不能整套复制。PF00保留A01–A06开放项，未完成收口。
+
+2026-12-01当前执行入口：70-workplan/20-pf00-closeout.md。G8不是任意动作槽，是固定按钮组，buttons定义id/labelKey/functionKey。T04完整wire、T07真实保护/独立review、T08真实环境证据仍开放；38份来源已核对。release预检现增加精确commit对应PR最终head人工批准检查和Environment防自审，仍未线上实测权限，失败关闭。
+
+用户要求验证执行到底，不能只列待办。2026-12-01实际结果见60-operations/20-pf00-verification.md：既有测试59+71+11+15=156通过；额外missing-exp本地JWT反例失败（当前vxtpl verifyToken接受无exp）。5个本地拒绝HTTP分支通过。127地址服务可达，local session匿名/login503/access dev-open，production session两次socket失败，Discovery200。平台/产品注册及启用配置不足无法正向联调；release.yml在main404、GitHub保护403/空规则/review空，不能执行真实审批发布。pnpm verify:pf00复验并exit1报告阻断；不是发布SDK。
+
+PF00最终收尾更新：missing-exp已修在vxtpl PR114/f0a80c1，源工作树只镜像两auth文件；独立工作树D:/MyWebSite/vxtureagents/vxtpl-pf00-jwt-expiry，离线frozen安装成功、定向21通过且远端所有checks通过。最新vxtpl85+Karda15+framework65=165选定回归通过。W05原“cost-context冲突”是错误审计（忽略M2优先级），已撤回；平台615ef150 router和当前M2都是context，22号pin+6负向检查锁定源；不改平台/Karda端点。最终工程checksPassed=true但整体not-accepted，只有实际身份环境/生产版本及GitHub保护/独立review外部阻断；不能冒充正式PF00通过，不能自审/合并发布。最新事实23号快照，21号是历史首次失败。

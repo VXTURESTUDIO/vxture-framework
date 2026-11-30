@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-30T17:22:36.989Z",
+  "acceptance": "not-accepted",
+  "checks": [
+    {
+      "id": "callback-without-state",
+      "status": "passed",
+      "observation": {
+        "httpStatus": 303,
+        "expected": [
+          303
+        ],
+        "scope": "rejected invalid input only; no authenticated success asserted"
+      }
+    },
+    {
+      "id": "cross-origin-logout",
+      "status": "passed",
+      "observation": {
+        "httpStatus": 403,
+        "expected": [
+          403
+        ],
+        "scope": "rejected invalid input only; no authenticated success asserted"
+      }
+    },
+    {
+      "id": "customer-authenticated-integration",
+      "status": "unavailable",
+      "observation": {
+        "missingLocalConfigKeys": [
+          "OIDC_RP_ENABLED",
+          "OIDC_CLIENT_SECRET",
+          "OIDC_REDIRECT_URI",
+          "PLATFORM_API_URL"
+        ],
+        "reason": "Inspected process and conventional local config lack required settings. Secrets are not logged; registration and authorized session cannot be inferred."
+      }
+    },
+    {
+      "id": "customer-jwt-missing-exp",
+      "status": "failed",
+      "observation": {
+        "exitCode": 0,
+        "expected": "reject missing exp under the documented required-exp verifier contract",
+        "observed": "accepted-without-exp",
+        "credentials": "locally generated key only; no platform token or network"
+      }
+    },
+    {
+      "id": "framework-pr-review",
+      "status": "failed",
+      "observation": {
+        "reviewCount": 0,
+        "humanApprovalCount": 0
+      }
+    },
+    {
+      "id": "framework-tests",
+      "status": "passed",
+      "observation": {
+        "exitCode": 0,
+        "tests": 59,
+        "passed": 59,
+        "failed": 0,
+        "skipped": 0,
+        "outputSha256": "6d5e3c60d399630b309801b36743635d1dc2c5094af37bc02e568362ac51d7b8"
+      }
+    },
+    {
+      "id": "invalid-backchannel",
+      "status": "passed",
+      "observation": {
+        "httpStatus": 503,
+        "expected": [
+          400,
+          503
+        ],
+        "scope": "rejected invalid input only; no authenticated success asserted"
+      }
+    },
+    {
+      "id": "local-access",
+      "status": "observed",
+      "observation": {
+        "httpStatus": 200,
+        "status": "open",
+        "reason": "dev-no-oidc"
+      }
+    },
+    {
+      "id": "local-session",
+      "status": "observed",
+      "observation": {
+        "httpStatus": 200,
+        "authenticated": false
+      }
+    },
+    {
+      "id": "main-protection",
+      "status": "unavailable",
+      "observation": {
+        "exitCode": 1,
+        "httpStatus": "403"
+      }
+    },
+    {
+      "id": "oidc-discovery",
+      "status": "observed",
+      "observation": {
+        "httpStatus": 200,
+        "issuer": "https://accounts.vxture.com",
+        "tokenEndpoint": "https://accounts.vxture.com/oidc/token",
+        "jwksUri": "https://accounts.vxture.com/oidc/jwks"
+      }
+    },
+    {
+      "id": "package-runtime-and-ui",
+      "status": "not-in-phase",
+      "observation": {
+        "reason": "Both packages have no implementation exports in PF00; packed/browser/Figma implementation acceptance belongs to later batches."
+      }
+    },
+    {
+      "id": "planned-release-refusal",
+      "status": "passed",
+      "observation": {
+        "exitCode": 1,
+        "expected": "planned implementation refuses release"
+      }
+    },
+    {
+      "id": "platform-schema-parity",
+      "status": "failed",
+      "observation": {
+        "sourceSha256": "bf3ba5ac4f6e9504eb0af03bdecb2d9788801f4bca08a4e3bc8884590783f3ec",
+        "observedContextPath": "/oidc/operations/context",
+        "targetContractPath": "/oidc/operations/cost-context",
+        "contractObservationDate": "2026-12-01",
+        "reason": "Compare the current target document with the historical adapter; deployment revision is unverified. This scan is not full schema validation."
+      }
+    },
+    {
+      "id": "production-session",
+      "status": "unavailable",
+      "observation": {
+        "error": "UND_ERR_SOCKET"
+      }
+    },
+    {
+      "id": "release-environment",
+      "status": "unavailable",
+      "observation": {
+        "exitCode": 1,
+        "httpStatus": null
+      }
+    },
+    {
+      "id": "release-workflow-on-main",
+      "status": "unavailable",
+      "observation": {
+        "exitCode": 1,
+        "httpStatus": "404"
+      }
+    },
+    {
+      "id": "repository-contracts",
+      "status": "passed",
+      "observation": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "source-freshness",
+      "status": "passed",
+      "observation": {
+        "snapshotCount": 38
+      }
+    },
+    {
+      "id": "unsigned-legacy-webhook",
+      "status": "passed",
+      "observation": {
+        "httpStatus": 401,
+        "expected": [
+          401
+        ],
+        "scope": "rejected invalid input only; no authenticated success asserted"
+      }
+    },
+    {
+      "id": "unsigned-standard-webhook",
+      "status": "passed",
+      "observation": {
+        "httpStatus": 401,
+        "expected": [
+          401
+        ],
+        "scope": "rejected invalid input only; no authenticated success asserted"
+      }
+    },
+    {
+      "id": "workforce-authenticated-integration",
+      "status": "unavailable",
+      "observation": {
+        "missingLocalConfigKeys": [
+          "KARDA_OPS_ENABLED",
+          "KARDA_OPS_CLIENT_ID",
+          "KARDA_OPS_CLIENT_SECRET",
+          "KARDA_OPS_PRODUCT_ID",
+          "PLATFORM_API_URL"
+        ],
+        "reason": "Inspected process and conventional local config lack required settings. Secrets are not logged; registration and authorized session cannot be inferred."
+      }
+    }
+  ],
+  "followupObservations": [
+    {
+      "id": "release-environment",
+      "observedAt": "2026-11-30T17:24:18.433279+00:00",
+      "status": "failed",
+      "observation": {
+        "protectionRuleCount": 0,
+        "adminBypass": true,
+        "note": "Retry after transient initial CLI failure; protection remains absent"
+      }
+    }
+  ],
+  "recordKind": "time-bound-verification-record-not-acceptance",
+  "clientDate": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "consumerTests": [
+    {
+      "repository": "vxtpl",
+      "suite": "auth-ticket-provisioning-selected",
+      "passed": 71,
+      "failed": 0,
+      "skipped": 0,
+      "mode": "local fixtures and injected transport"
+    },
+    {
+      "repository": "vxtpl",
+      "suite": "usage-flush-buffer",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "mode": "local fixtures"
+    },
+    {
+      "repository": "karda",
+      "suite": "workforce-session-csrf-delegation-execution-inventory-selected",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "mode": "local fixtures and injected transport"
+    }
+  ],
+  "inputSha256": {
+    "scripts/verify-pf00.mjs": "f09036939a9b39ba6816c200b188acd529ed5a9e95a0b7b9c671c65a94a67aee",
+    "scripts/header-contract.mjs": "eff14f3fa2580bdb4d4b8e5b3181f2336446b84af8bbdf8dd839ac605467e38c",
+    "scripts/release/policy.mjs": "e3784627a410eaf481c321ae8ba8b69763190d7973d9809ff2fc47cbb5d81dd8",
+    "scripts/release/preflight.mjs": "d65e001985b42898acbe2791f37a1e2aa7836483a1d1e481dd4f33f3b3227157",
+    "scripts/check-contract-ledger.mjs": "2bf8683495ac4b926163b90db6f66b21809c22d00d0132d5fdc9225b711867af",
+    "docs/30-design/21-interface-ledger.json": "b27a24c9d83abe23071fdd794abc45e075cb207829e1353c66cd2488c8e85ec6",
+    "docs/30-design/61-header-modes.json": "bae7f9df4d0baa9faa040104d54c128057920752d9a62b220c97207920feb5c3",
+    "release-policy.json": "1cafe6dc01e57a4c70a3c54b8acac7d6c04a313e4df48055a4d3bcf818315ecc",
+    "package.json": "e7efcaf37f51edf9d7254429749522c349bbb00b82fa86feae2503eaa3dd453b"
+  },
+  "frameworkBaseCommit": "ff66c1df125ac1f44a8fd5daec36dbb20b3e203c"
+}

@@ -1,0 +1,21 @@
+{
+  "repository": "VXTURESTUDIO/vxture-framework",
+  "visibility": "private",
+  "stage": "planned",
+  "environment": "package-release",
+  "allowedRef": "refs/heads/main",
+  "reviewerIds": [163819449],
+  "requiredChecks": ["quality-gate"],
+  "packages": [
+    { "directory": "packages/framework", "name": "@vxturestudio/product-framework" },
+    { "directory": "packages/framework-server", "name": "@vxturestudio/product-framework-server" }
+  ],
+  "readiness": {
+    "frameworkImplementation": false,
+    "packedConsumers": false,
+    "productIsolation": false,
+    "browserServerBoundary": false,
+    "figmaParity": false,
+    "vxtplAcceptance": false
+  }
+}

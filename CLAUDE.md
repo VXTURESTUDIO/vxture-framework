@@ -1,0 +1,14 @@
+# Working agreement
+
+- This is a private library workspace, not a deployable product or central BFF.
+- Frontend and server code have distinct package boundaries. The product hosts the BFF and owns its configuration, secrets, storage and authorization.
+- Share protocol mechanisms, never product identity or permission. No secrets in source, logs, tarballs, examples or browser DTOs.
+- Names in the VXTURESTUDIO registry use `@vxturestudio/`; do not assume the separate `@vxture/` scope can be published with this repository's token.
+- Branch from current origin/main using codex/ names. PR, checks, human review, squash merge, then fast-forward local main. Never force-reset another checkout or rewrite unrelated branches.
+- Bootstrap main contained only README because no PR target existed. All substantive changes use a PR.
+- Release packages only from a reviewed main commit via the approved workflow. No automatic publish on merge or tag. Missing branch/environment protection is a hard failure.
+- Only a human may approve the release. Agent authorization to prepare/trigger a release is not authorization to approve it.
+- The current Free plan cannot enforce the desired private-repository protections. Report the blocker; do not make the repo public or substitute a text flag for review.
+- Run pnpm check and pnpm test. Package readiness intentionally fails until implementation, packed consumers, isolation checks, Figma and vxtpl evidence are complete.
+- Keep source/config/root metadata ASCII. Number docs under the platform decade taxonomy; Chinese documentation is permitted in docs/.
+- Current scope is PF00 repository/contract foundation. Do not silently implement or publish PF01-PF06.

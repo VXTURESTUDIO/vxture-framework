@@ -1,0 +1,30 @@
+# 文档地图
+
+本仓是私有产品通用框架源码仓，不是产品运行服务。当前仅仓库基础与规划，尚无可消费框架包。
+
+| 文档 | 内容 |
+| --- | --- |
+| [权威来源](../10-standards/10-authority.md) | 平台规范、文档编号与范围 |
+| [框架范围](../20-specs/10-framework-scope.md) | 前端/server/产品职责及配置模型 |
+| [架构](../30-design/10-architecture.md) | 双包、实例隔离、敏感依赖和运行边界 |
+| [接口账本](../30-design/20-interface-ledger.md) | vxtpl已有接口入口与待核对字段 |
+| [本地工作](../40-implementation/10-workspace.md) | 目录、命令、真实打包消费者和兼容矩阵 |
+| [包发布](../50-deployment/10-package-release.md) | PR review、Environment审批与阻断项 |
+| [保护状态](../60-operations/10-protection-status.md) | GitHub实际配置与套餐限制 |
+| [批次](../70-workplan/10-framework-batches.md) | PF00-PF09及验收 |
+| [Agent交接](../90-memory/10-agent.md) | 执行边界和后续工作 |
+
+- [双平面安全边界](../30-design/30-two-plane-security.md)：客户/工作人员隔离、karda参考与待核实契约。
+
+- [PF00决策与阻断](../30-design/40-pf00-decisions.md)：边界、凭证、纯契约入口、候选兼容与未验项。
+- [威胁验收矩阵](../30-design/50-pf00-threat-acceptance.md)：后续实现的正反向证据要求。
+- [机器接口台账](../30-design/21-interface-ledger.json)：来源快照与能力组核对状态。
+
+- [Header模式契约](../30-design/60-header-modes.md)：显隐、单行长组件与搜索冲突/恢复。
+- [第二轮源码审计](../30-design/70-pf00-source-review.md)：客户RP、工作人员差异与配发/计量审计待办。
+
+- [PF00执行与收口清单](../70-workplan/20-pf00-closeout.md)：逐项结果、阻断与强制点。
+
+- [PF00实际验证结论](../60-operations/20-pf00-verification.md)：156既有测试、失败反例、HTTP/GitHub结果与无法验证条件。
+
+- [平台接口来源锁定](../30-design/22-platform-contract-pin.json)：M2现行context与历史P1提案的区分，源码审阅不代表已部署。
