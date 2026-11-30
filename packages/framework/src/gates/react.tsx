@@ -86,7 +86,14 @@ export function GateRecovery(props: GateCardProps) {
     if (node && !node.open) node.showModal();
     return () => node?.close();
   }, []);
-  return <dialog ref={ref} className="vxf-gate-recovery" aria-labelledby={titleId} aria-modal="true" onCancel={event => event.preventDefault()}>
+  return <dialog ref={ref} className="vxf-gate-recovery" aria-labelledby={titleId} aria-modal="true" onCancel={event => event.preventDefault()} onKeyDown={event => {
+    if (event.key !== "Tab") return;
+    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),[tabindex="0"]'));
+    const first = controls[0], last = controls.at(-1);
+    if (!first || !last) { event.preventDefault(); return; }
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }}>
     <GateCard {...props} titleId={titleId} recovery />
   </dialog>;
 }
