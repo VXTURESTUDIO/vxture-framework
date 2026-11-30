@@ -94,7 +94,7 @@ karda: node --import tsx --test app/operations/lib/session.test.ts app/operation
 ## 可重复诊断
 
 ```powershell
-pnpm verify:pf00 D:/MyWebSite/vxtureagents/vx-agent-vxtpl D:/MyWebSite/vxturestudio/vxture-karda
+pnpm verify:pf00 D:/MyWebSite/vxtureagents/vx-agent-vxtpl D:/MyWebSite/vxturestudio/vxture-karda D:/MyWebSite/vxture/framework-pf00-authority
 ```
 
 执行框架checks/test、来源新鲜度、planned发布拒绝、缺exp本地反例、HTTP和GitHub只读探测，产物output/pf00/verification.json。有failed/unavailable时明确exit1，不能把这条命令的红色当需要放宽的测试；它不在普通CI内冒充兄弟仓/真实会话已存在。当前审阅快照另存21-pf00-verification.json；是带时间的事实记录，不是永久有效授权或通过证书。
