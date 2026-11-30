@@ -6,7 +6,8 @@
   "type": "module",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "styles"
   ],
   "repository": {
     "type": "git",
@@ -20,7 +21,7 @@
   "engines": {
     "node": ">=24 <25"
   },
-  "sideEffects": false,
+  "sideEffects": ["./styles/*.css"],
   "exports": {
     ".": {
       "types": "./dist/contracts/index.d.ts",
@@ -34,15 +35,28 @@
       "types": "./dist/client/index.d.ts",
       "import": "./dist/client/index.js"
     },
+    "./gates": {
+      "types": "./dist/gates/index.d.ts",
+      "import": "./dist/gates/index.js"
+    },
+    "./gates/react": {
+      "types": "./dist/gates/react.d.ts",
+      "import": "./dist/gates/react.js"
+    },
+    "./styles/gates.css": "./styles/gates.css",
     "./react": {
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.js"
     }
   },
   "peerDependencies": {
-    "react": "^19.0.0"
+    "react": "^19.0.0",
+    "@vxture/design-system": "17.0.0"
   },
   "peerDependenciesMeta": {
+    "@vxture/design-system": {
+      "optional": true
+    },
     "react": {
       "optional": true
     }

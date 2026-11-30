@@ -11,15 +11,16 @@ const artifacts = [];
 for (const file of await readdir(packDirectory)) {
   const path = resolve(packDirectory, file);
   const entries = run('tar', ['-tf', path]).stdout.trim().split(/\r?\n/);
-  assert.ok(entries.every(entry => /^package\/(?:dist\/|README\.md$|package\.json$)/.test(entry) && !entry.includes('..')), 'Unexpected package content');
+  assert.ok(entries.every(entry => /^package\/(?:dist\/|styles\/(?:gates\.css|entry-motif\.svg)$|README\.md$|package\.json$)/.test(entry) && !entry.includes('..')), 'Unexpected package content');
   const manifest = JSON.parse(run('tar', ['-xOf', path, 'package/package.json']).stdout);
   assert.equal(manifest.private, true, 'Local verification must not enable publishing');
   assert.ok(!JSON.stringify(manifest).includes('workspace:'), 'Packed dependencies must resolve outside workspace');
-  for (const entry of entries.filter(entry => entry.endsWith('.js') || entry.endsWith('.d.ts'))) {
-    const source = run('tar', ['-xOf', path, entry]).stdout;
-    assert.ok(!/process\.env|clientSecret|refreshToken|PF01_SECRET_CANARY/.test(source), 'Sensitive source leaked into package');
-    if (manifest.name.endsWith('/product-framework')) assert.ok(!/node:|ioredis|\.\.\/.*framework-server/.test(source));
-    if (entry.endsWith('react/index.js')) assert.match(source, /^"use client";/);
+  const sourceEntries = entries.filter(entry => /\.(?:js|ts|css|svg)$/.test(entry));
+  const source = run('tar', ['-xOf', path, ...sourceEntries]).stdout;
+  assert.ok(!/process\.env|clientSecret|refreshToken|PF01_SECRET_CANARY/.test(source), 'Sensitive source leaked into package');
+  if (manifest.name.endsWith('/product-framework')) assert.ok(!/node:|ioredis|\.\.\/.*framework-server/.test(source));
+  for (const entry of entries.filter(entry => entry.endsWith('react/index.js') || entry.endsWith('gates/react.js'))) {
+    assert.match(run('tar', ['-xOf', path, entry]).stdout, /^"use client";/);
   }
   artifacts.push({ name: manifest.name, path, sha256: digest(await readFile(path)) });
 }
@@ -41,7 +42,8 @@ const browserFailure = run(process.execPath, ['--conditions=browser', 'pure.mjs'
 assert.match(browserFailure.stderr, /ERR_PACKAGE_PATH_NOT_EXPORTED/);
 
 const deps = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8')).devDependencies;
-const consumer = await installConsumer(artifacts, Object.fromEntries(Object.entries(deps).filter(([key]) => key !== 'esbuild')));
+const fixtureDependencies = ['@types/node', '@types/react', '@types/react-dom', 'typescript', 'react', 'react-dom', 'next'];
+const consumer = await installConsumer(artifacts, Object.fromEntries(fixtureDependencies.map(key => [key, deps[key]])));
 for (const item of artifacts) assert.ok((await realpath(resolve(consumer, 'node_modules', item.name))).startsWith(consumer), 'Consumer resolved workspace sources');
 await write(consumer, 'ssr.mjs', `
 import assert from 'node:assert/strict';

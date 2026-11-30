@@ -35,6 +35,7 @@ export async function buildDigest() {
   }
   for (const name of ['framework', 'framework-server']) {
     await walk(resolve(root, 'packages', name, 'dist'));
+    if (name === 'framework') await walk(resolve(root, 'packages', name, 'styles'));
     entries.push([name, digest(await readFile(resolve(root, 'packages', name, 'package.json')))]);
     entries.push([`${name}-readme`, digest(await readFile(resolve(root, 'packages', name, 'README.md')))]);
   }
@@ -52,10 +53,12 @@ export async function inputDigest() {
   }
   await walk(resolve(root, 'packages'));
   await walk(resolve(root, 'scripts/pf01'));
+  await walk(resolve(root, 'scripts/pf02'));
   await walk(resolve(root, 'tests'));
   for (const file of ['package.json', 'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.base.json',
     'scripts/test-packed.mjs', 'scripts/test-browser-boundary.mjs', 'scripts/test-next-consumer.mjs',
-    'scripts/check-pf01-evidence.mjs', 'scripts/test-pf01-evidence-negative.mjs', '.github/workflows/ci.yml']) entries.push([file, digest(await readFile(resolve(root, file)))]);
+    'scripts/check-pf01-evidence.mjs', 'scripts/test-pf01-evidence-negative.mjs', 'scripts/test-gates.mjs',
+    'scripts/check-gate-design.mjs', 'scripts/check-gate-evidence.mjs', '.github/workflows/ci.yml']) entries.push([file, digest(await readFile(resolve(root, file)))]);
   return digest(JSON.stringify(entries));
 }
 export async function getConsumer() {

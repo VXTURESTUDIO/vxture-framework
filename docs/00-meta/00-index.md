@@ -31,3 +31,4 @@
 
 - [PF01边界实现与验收](../40-implementation/20-pf01-boundaries.md)：本地导出、私有tarball、Next与浏览器隔离证据。
 - [PF01实际验证记录](../60-operations/30-pf01-verification.md)：81回归、真实消费者、六项证据篡改反例与发布拒绝。
+- [PF02受控门禁](../40-implementation/30-pf02-gates.md)：单卡片、多状态、DS17消费、恢复层与真实打包/浏览器验收。
