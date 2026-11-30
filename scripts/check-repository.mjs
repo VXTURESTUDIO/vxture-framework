@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
+import { assertContractLedger, ledgerPath } from './check-contract-ledger.mjs';
 
 const json = async file => JSON.parse(await readFile(file, 'utf8'));
 const root = await json('package.json');
@@ -23,11 +24,12 @@ for (const item of policy.packages) {
 }
 async function docs(directory) {
   for (const item of await readdir(directory, { withFileTypes: true })) {
-    assert.match(item.name, /^\d{2}-[a-z0-9-]+(?:\.md)?$/, `Unnumbered docs: ${item.name}`);
+    assert.match(item.name, item.isDirectory() ? /^\d{2}-[a-z0-9-]+$/ : /^\d{2}-[a-z0-9-]+\.(?:md|json)$/, `Unnumbered docs: ${item.name}`);
     if (item.isDirectory()) await docs(`${directory}/${item.name}`);
   }
 }
 await docs('docs');
+assertContractLedger(await json(ledgerPath));
 const workflow = await readFile('.github/workflows/release.yml', 'utf8');
 assert.ok(workflow.includes('environment: package-release'));
 assert.equal((workflow.match(/node scripts\/release\/preflight\.mjs/g) ?? []).length, 2, 'Both sides of approval must check protections');

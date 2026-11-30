@@ -13,3 +13,15 @@
 | Atlas/Runos | chat/atlas-client、runos/client | prompt、任务编排、资源授权与输入 | 已有SDK优先、OBO、outcome、不得重复计量 |
 
 每行进入实施前必须补：权威契约位置、endpoint/method、可信身份来源、aud/scope/mode、请求和响应字段、权限与数据范围、缓存TTL/失效、错误/限流/重试、幂等、测试及真实平台验证状态。未知项标待核实，不能填假数据。
+
+## PF00 第一轮核对
+
+机器台账见 [21-interface-ledger.json](21-interface-ledger.json)，包含客户10组与工作人员6组能力及来源字节哈希。是部分能力盘点，不是完整逐端点schema。身份/范围/缓存/错误/资料来源和待核实项均显式记录。决策、兼容范围与阻断见 [40-pf00-decisions.md](40-pf00-decisions.md)。
+
+`pnpm check:contracts`检查完整性与来源引用，不能证明字段语义或源码符合契约。核对当前工作树来源：
+
+```powershell
+pnpm check:contracts --sources D:/MyWebSite/vxtureagents/vx-agent-vxtpl D:/MyWebSite/vxturestudio/vxture-karda
+```
+
+此命令只读被列出的源码字节，任何变化都会失败；复查变化后更新快照，不能只为通过检查刷新hash。CI不持有兄弟私有仓，故只检查manifest完整性，不伪称源码新鲜度或生产版本已验证。

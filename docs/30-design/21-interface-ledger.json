@@ -1,0 +1,770 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "phase": "PF00",
+  "status": "partial-verified-contract-inventory",
+  "notImplementation": true,
+  "referenceDocuments": [
+    {
+      "url": "https://vxturestudio.feishu.cn/wiki/BLiew6NUnix96zkmJrTcmUJ3nab",
+      "title": "产品接入通则",
+      "read": "targeted-current-status-and-navigation",
+      "note": "M2 states locally verified, not released; historical statuses retained"
+    },
+    {
+      "url": "https://vxturestudio.feishu.cn/wiki/DQJ7wEy5WiZ6HSk1pmFcc9eKnQc",
+      "title": "Karda 产品运营接口与配置要求",
+      "read": "targeted-access-members-config-release-notes",
+      "note": "v1.0 is historical; v1.2 M3 says Karda0.12.79 deployed and integration pending"
+    },
+    {
+      "url": "https://vxturestudio.feishu.cn/wiki/PdH7wiLT7iKaehkwVqqcm5oanLd",
+      "title": "Karda 架构与实施文档总索引",
+      "read": "current-summary-and-reference-links",
+      "note": "Index says0.12.76; newer product document0.12.79. Not same-time production proof"
+    },
+    {
+      "url": "https://vxturestudio.feishu.cn/wiki/H1SswJnHyitBhgk6egVcV0Rxngc",
+      "title": "产品运营授权、计量与成本 API 参考",
+      "read": "targeted-current-M2-status-inventory-OPS08-OPS09-OPS10",
+      "note": "Current M2/M4 marked local, not released; OPS08/09/10 read. Full schemas, deployment SHA and live registration not verified."
+    }
+  ],
+  "sourceSnapshots": {
+    "customer-access": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/api/access/route.ts",
+      "sha256": "5aa811bbf0b27634456d47ec79516a00ed8167e71decd30c0e25b83422874bb3",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-session": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/auth/session/route.ts",
+      "sha256": "bf01d1da5d2e5bd57e038a73f7a37ece54debf860769e8e8098d6b07d4713481",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-oidc": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/auth/lib/oidc.ts",
+      "sha256": "855204765f1606a107d0b5e51e45f201840bbd5523dc377ab3a53ddeb1e02d55",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-authority": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/entitlement/product-authority.ts",
+      "sha256": "feb8428885f209283e59b5103fe62623a126055eb9e3cb6632c8625c57e384d3",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-cache": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/entitlement/platform-resolver.ts",
+      "sha256": "bba88a3a9ba1a49d450e30369aac81e358a8b109947b05072d6fc424eea2e1cb",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-s2s": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/lib/s2s-token.ts",
+      "sha256": "cef311d4383690f4345ff7112a1a927ddf8c13505c86c89ad54b018262c4b2f4",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-events": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/auth/events/route.ts",
+      "sha256": "5b06269cc3b7d092a53a837b79a4c034dea5345209751df54e9e7810d15a4ace",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-provisioning": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/provisioning/lib/platform-client.ts",
+      "sha256": "2805f24c4579f19e12c21810364652de10a7e1863a0236f4cf1b48483fa5d9e9",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-consume": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/usage/lib/flush.ts",
+      "sha256": "03805798a58af06a5a4f718be3b97520bc017f682eb3ee5f10bded5902751a88",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "worker-config": {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/config.ts",
+      "sha256": "febecf7699f339e08726a586829ca9708831462316dab1d6af3e40377e46a638",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-session": {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/session.ts",
+      "sha256": "6ed7b7a4de14f6b701d7126037c26e29cb8dcae30a64a4c60ff2e6410496e076",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-contract": {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/platform-contract.ts",
+      "sha256": "73efa2585175ed71d9c358a6242e66bce75e2d8fa783d3443f485feffc9e4941",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-authority": {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/authority.ts",
+      "sha256": "af0a8657cbb81c1f58912c6b4c91070a68d74e5cdc672b884e39d9a9fefe691a",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-execution": {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/execution-client.ts",
+      "sha256": "bf3ba5ac4f6e9504eb0af03bdecb2d9788801f4bca08a4e3bc8884590783f3ec",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-inventory": {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/inventory-client.ts",
+      "sha256": "9bdf3bf9a6b8e3e2b199b3d3072815db55c73a677b41dfe7c6a4a422dae3487d",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    }
+  },
+  "interfaces": [
+    {
+      "id": "C01",
+      "plane": "customer",
+      "method": "GET",
+      "path": "/auth/session",
+      "identity": "Same-origin opaque customer RP cookie; server validates JWT and session",
+      "request": "No browser identity/token body",
+      "response": "authenticated:boolean; optional verified user display; 503 reason=session_unavailable",
+      "scopeChecks": [
+        "issuer",
+        "clientId/audience",
+        "subject",
+        "active organization/workspace"
+      ],
+      "cache": "no-store; refresh serialized; store scoped by client",
+      "errors": "Anonymous 200 differs from unavailable 503 and inactive reason",
+      "sources": [
+        "customer-session",
+        "customer-oidc"
+      ],
+      "openQuestions": [
+        "Minimize profile fields for framework DTO; verify caller needs email/phone"
+      ],
+      "mutating": false,
+      "verification": {
+        "source": "read",
+        "document": "partial",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "C02",
+      "plane": "customer",
+      "method": "GET",
+      "path": "/api/access",
+      "identity": "Current customer workspace session",
+      "request": "No browser product/subject/workspace selection",
+      "response": "AccessState union: anonymous/inactive-account/no-workspace/unconfigured/unavailable/authenticated; dev-only open",
+      "scopeChecks": [
+        "product",
+        "subject",
+        "organization",
+        "workspace",
+        "subscription",
+        "seat"
+      ],
+      "cache": "no-store; C2 may cache45s; seat read stays live",
+      "errors": "503 session/entitlement unavailable distinct from deny",
+      "sources": [
+        "customer-access",
+        "customer-authority",
+        "customer-cache"
+      ],
+      "openQuestions": [
+        "Dev-only open must not enter released authorization adapters"
+      ],
+      "mutating": false,
+      "verification": {
+        "source": "read",
+        "document": "partial",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "C03",
+      "plane": "customer",
+      "method": "POST",
+      "path": "/oidc/token",
+      "identity": "Product confidential client; code+PKCE or refresh; server only",
+      "request": "OAuth form; code_verifier+redirect_uri or refresh_token",
+      "response": "TokenSet stored server-side only",
+      "scopeChecks": [
+        "issuer",
+        "audience/clientId",
+        "RS256",
+        "expiry",
+        "nonce/state binding"
+      ],
+      "cache": "Per-client session rotation lock; no browser tokens",
+      "errors": "OAuth errors; timeout; no fallback credential",
+      "sources": [
+        "customer-oidc",
+        "customer-s2s"
+      ],
+      "openQuestions": [
+        "Audit browser-binding/state/refresh/logout sources before implementation"
+      ],
+      "mutating": true,
+      "verification": {
+        "source": "read",
+        "document": "partial",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "C04",
+      "plane": "customer",
+      "method": "POST",
+      "path": "/oidc/token [token-exchange]",
+      "identity": "Product confidential client + verified OBO or authorized service context",
+      "request": "audience; subject_token for OBO; workspace for service; provisioning:read separate",
+      "response": "Bearer+claims server-only",
+      "scopeChecks": [
+        "audience",
+        "act.sub/product",
+        "mode",
+        "scope",
+        "subject",
+        "organization",
+        "workspace"
+      ],
+      "cache": "Current module Map assumes one product; replace per-runtime scope/credential generation",
+      "errors": "No OBO->service/product fallback; retryable only specified faults",
+      "sources": [
+        "customer-s2s",
+        "customer-authority"
+      ],
+      "openQuestions": [
+        "Confirm every scope combination with current Feishu API; instance cache migration"
+      ],
+      "mutating": false,
+      "verification": {
+        "source": "read",
+        "document": "partial",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "C05",
+      "plane": "customer",
+      "method": "GET",
+      "path": "/platform/entitlements",
+      "identity": "OBO tool:vxture ticket",
+      "request": "workspace_id/product query from verified context",
+      "response": "workspace_id,product,status,tier,bundled,limits,quota_pools and periods",
+      "scopeChecks": [
+        "aud",
+        "act",
+        "mode",
+        "scope",
+        "sub",
+        "org_id",
+        "workspace_id",
+        "response.product"
+      ],
+      "cache": "45s stage/client/product/workspace; invalidation write fence",
+      "errors": "Unavailable fail closed; empty coverage is not network error",
+      "sources": [
+        "customer-authority",
+        "customer-cache"
+      ],
+      "openQuestions": [
+        "Tolerant numeric parser must not become generic resource unknown->0 model"
+      ],
+      "mutating": false,
+      "verification": {
+        "source": "read",
+        "document": "partial",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "C06",
+      "plane": "customer",
+      "method": "GET",
+      "path": "/platform/product-access",
+      "identity": "Verified OBO platform ticket",
+      "request": "Scope from ticket",
+      "response": "subject,product,org_id,workspace_id,allowed",
+      "scopeChecks": [
+        "response.subject",
+        "response.product",
+        "response.org_id",
+        "response.workspace_id"
+      ],
+      "cache": "Live seat decision; not shared C2 authorization cache",
+      "errors": "Missing/invalid response rejects",
+      "sources": [
+        "customer-authority"
+      ],
+      "openQuestions": [],
+      "mutating": false,
+      "verification": {
+        "source": "read",
+        "document": "partial",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "C07",
+      "plane": "customer",
+      "method": "GET",
+      "path": "/platform/product-roster",
+      "identity": "Verified product OBO ticket",
+      "request": "limit=10 in current summary; pagination contract separate",
+      "response": "authorization_mode,version,items,nextCursor; each eligible subject/display_name",
+      "scopeChecks": [
+        "product",
+        "workspace",
+        "organization",
+        "subject format"
+      ],
+      "cache": "No authorization based on display count",
+      "errors": "Invalid item/page rejects",
+      "sources": [
+        "customer-authority"
+      ],
+      "openQuestions": [
+        "Current vxtpl summary reads first page only; framework cannot call it full roster"
+      ],
+      "mutating": false,
+      "verification": {
+        "source": "read",
+        "document": "partial",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "C08",
+      "plane": "customer",
+      "method": "GET",
+      "path": "/auth/events",
+      "identity": "Same-origin RP cookie and allowed Origin",
+      "request": "No query parameters accepted",
+      "response": "SSE revoked;20s heartbeat;204 disabled/no cookie",
+      "scopeChecks": [
+        "clientId",
+        "session",
+        "origin"
+      ],
+      "cache": "Single browser subscription desired; reconnect rechecks; cleanup abort",
+      "errors": "503 storage failure;403 origin/query violation",
+      "sources": [
+        "customer-events"
+      ],
+      "openQuestions": [
+        "Workforce must not inherit customer SSE availability without contract"
+      ],
+      "mutating": false,
+      "verification": {
+        "source": "read",
+        "document": "partial",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "C09",
+      "plane": "customer",
+      "method": "GET/POST",
+      "path": "/platform/provisioning; /provisioning/ack",
+      "identity": "provisioning:read service ticket vs workspace-bound service ACK",
+      "request": "cursor/limit100 or workspace/product/delivery/seq ready",
+      "response": "Items page; ACK workspace/product/acked_at/replayed",
+      "scopeChecks": [
+        "aud",
+        "act/product",
+        "scope",
+        "mode",
+        "workspace",
+        "delivery/version"
+      ],
+      "cache": "Idempotency+sequence+transaction store; no tokens in UI",
+      "errors": "Unconfirmed ACK retried; scope mismatch rejects",
+      "sources": [
+        "customer-provisioning"
+      ],
+      "openQuestions": [
+        "Webhook raw-signature and persistence transaction audit remains PF07 input"
+      ],
+      "mutating": true,
+      "verification": {
+        "source": "read",
+        "document": "partial",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "C10",
+      "plane": "customer",
+      "method": "POST",
+      "path": "/usage/consume",
+      "identity": "Workspace-bound product service ticket",
+      "request": "Original usage row and original idempotency key; verified workspace attribution",
+      "response": "200 with nonempty event_id,gated,replayed?",
+      "scopeChecks": [
+        "aud",
+        "act/product",
+        "mode",
+        "scope",
+        "workspace"
+      ],
+      "cache": "Outbox replay same key; confirmed receipt+cache eviction before markFlushed",
+      "errors": "No receipt/eviction failure retains row",
+      "sources": [
+        "customer-consume"
+      ],
+      "openQuestions": [
+        "Audit full worker HTTP payload/transport and source authority before PF07"
+      ],
+      "mutating": true,
+      "verification": {
+        "source": "read",
+        "document": "partial",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "W01",
+      "plane": "workforce",
+      "method": "GET",
+      "path": "/operations/auth/login; /operations/auth/callback",
+      "identity": "Independent confidential workforce client; separate RP cookie",
+      "request": "Registered redirect+PKCE; server selected product UUID",
+      "response": "Employee session; no tenant/org context",
+      "scopeChecks": [
+        "RS256",
+        "issuer",
+        "exact aud",
+        "opr_ subject",
+        "userType operator",
+        "realm workforce when present",
+        "openid",
+        "sid",
+        "jti",
+        "roles",
+        "no act/mode/tenant context"
+      ],
+      "cache": "Independent client/session; central revocation; no customer fallback",
+      "errors": "Unconfigured or invalid session rejects",
+      "sources": [
+        "worker-config",
+        "worker-session"
+      ],
+      "openQuestions": [
+        "Callback/logout PKCE source audit still required; exact vxtpl registration remains absent"
+      ],
+      "mutating": false,
+      "verification": {
+        "source": "read",
+        "document": "targeted-read",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [
+        "https://vxturestudio.feishu.cn/wiki/BLiew6NUnix96zkmJrTcmUJ3nab",
+        "https://vxturestudio.feishu.cn/wiki/DQJ7wEy5WiZ6HSk1pmFcc9eKnQc",
+        "https://vxturestudio.feishu.cn/wiki/PdH7wiLT7iKaehkwVqqcm5oanLd",
+        "https://vxturestudio.feishu.cn/wiki/H1SswJnHyitBhgk6egVcV0Rxngc"
+      ],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "W02",
+      "plane": "workforce",
+      "method": "POST",
+      "path": "/oidc/operations/access",
+      "identity": "OAuth-form-encoded Basic client auth + server-held workforce access_token",
+      "request": "JSON subject_token only; no browser product/environment override",
+      "response": "product_id UUID,subject,authorized,role owner/member/null,revision decimal string,owner_missing",
+      "scopeChecks": [
+        "response.product_id",
+        "response.subject",
+        "revision string",
+        "authorized/role consistency",
+        "owner_missing"
+      ],
+      "cache": "no-store; every protected request/task step/commit rechecks",
+      "errors": "200 authorized=false denial;401 invalid;503 unavailable never allow",
+      "sources": [
+        "worker-contract",
+        "worker-authority",
+        "worker-session"
+      ],
+      "openQuestions": [
+        "Production contract SHA and live product registration not validated; complete security headers/error schema audit required"
+      ],
+      "mutating": false,
+      "verification": {
+        "source": "read",
+        "document": "targeted-read",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [
+        "https://vxturestudio.feishu.cn/wiki/BLiew6NUnix96zkmJrTcmUJ3nab",
+        "https://vxturestudio.feishu.cn/wiki/DQJ7wEy5WiZ6HSk1pmFcc9eKnQc",
+        "https://vxturestudio.feishu.cn/wiki/PdH7wiLT7iKaehkwVqqcm5oanLd",
+        "https://vxturestudio.feishu.cn/wiki/H1SswJnHyitBhgk6egVcV0Rxngc"
+      ],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "W03",
+      "plane": "workforce",
+      "method": "POST",
+      "path": "/oidc/operations/members",
+      "identity": "Current centrally authorized product Owner workforce token",
+      "request": "subject_token; optional limit integer1..100 default20 (Karda requests100); cursor optional opaque nonempty max512",
+      "response": "product_id,enabled,revision,owner_count,owner_missing,recommended_owner_count2,items,nextCursor",
+      "scopeChecks": [
+        "same product/revision",
+        "unique opr subject",
+        "owner/member",
+        "effective boolean",
+        "current owner recheck"
+      ],
+      "cache": "No cached authorization; complete same-revision pages only; cursor/loop/page budget",
+      "errors": "409 directory changed restart; partial list cannot revoke local roles",
+      "sources": [
+        "worker-contract",
+        "worker-authority"
+      ],
+      "openQuestions": [
+        "Define generic page budget/result model; retain full-read safety"
+      ],
+      "mutating": false,
+      "verification": {
+        "source": "read",
+        "document": "targeted-read",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [
+        "https://vxturestudio.feishu.cn/wiki/BLiew6NUnix96zkmJrTcmUJ3nab",
+        "https://vxturestudio.feishu.cn/wiki/DQJ7wEy5WiZ6HSk1pmFcc9eKnQc",
+        "https://vxturestudio.feishu.cn/wiki/PdH7wiLT7iKaehkwVqqcm5oanLd",
+        "https://vxturestudio.feishu.cn/wiki/H1SswJnHyitBhgk6egVcV0Rxngc"
+      ],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "W04",
+      "plane": "workforce",
+      "method": "POST",
+      "path": "/oidc/operations/mutate; /oidc/operations/events",
+      "identity": "Current centrally authorized product owner via ProductDelegation; not an Opera admin token",
+      "request": "mutate: exactly subject_token/action/command; grant|revoke|transfer; If-Match+Idempotency-Key; events wire schema pending",
+      "response": "Not fully audited; do not expose public handler yet",
+      "scopeChecks": [
+        "product UUID",
+        "subject",
+        "revision"
+      ],
+      "cache": "No stale directory authority",
+      "errors": "Version/idempotency/errors require authoritative API audit",
+      "sources": [
+        "worker-contract"
+      ],
+      "openQuestions": [
+        "Mentioned by doc; Karda initial access/members adapter does not implement these; no new grant implementation",
+        "configure/recover belong to Opera governance, not product owner; events are not assumed SSE or logout propagation"
+      ],
+      "mutating": true,
+      "verification": {
+        "source": "read",
+        "document": "targeted-read",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [
+        "https://vxturestudio.feishu.cn/wiki/BLiew6NUnix96zkmJrTcmUJ3nab",
+        "https://vxturestudio.feishu.cn/wiki/DQJ7wEy5WiZ6HSk1pmFcc9eKnQc",
+        "https://vxturestudio.feishu.cn/wiki/PdH7wiLT7iKaehkwVqqcm5oanLd",
+        "https://vxturestudio.feishu.cn/wiki/H1SswJnHyitBhgk6egVcV0Rxngc"
+      ],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "W05",
+      "plane": "workforce",
+      "method": "POST",
+      "path": "/oidc/operations/context; /oidc/operations/task-grants/{create,read,revoke}; /oidc/token [operations execution]",
+      "identity": "Distinct employee or explicit task grant credential; per product UUID + stable/beta",
+      "request": "Credential union subject_token XOR task_grant_id; task/call/audience binding",
+      "response": "Scoped readiness/quota; task grant; operation execution token",
+      "scopeChecks": [
+        "product_id",
+        "environment",
+        "task_id",
+        "call_id",
+        "execution_id",
+        "authz_ref",
+        "audience",
+        "no customer workspace"
+      ],
+      "cache": "No automatic retry of unknown paid dispatch; new paid call requires explicit recovery",
+      "errors": "Unready/revoked rejects; unknown amounts preserved",
+      "sources": [
+        "worker-execution"
+      ],
+      "openQuestions": [
+        "Full API subdocument and release status must be pinned; local Karda source is not production proof"
+      ],
+      "mutating": true,
+      "verification": {
+        "source": "read",
+        "document": "targeted-read",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [
+        "https://vxturestudio.feishu.cn/wiki/BLiew6NUnix96zkmJrTcmUJ3nab",
+        "https://vxturestudio.feishu.cn/wiki/DQJ7wEy5WiZ6HSk1pmFcc9eKnQc",
+        "https://vxturestudio.feishu.cn/wiki/PdH7wiLT7iKaehkwVqqcm5oanLd",
+        "https://vxturestudio.feishu.cn/wiki/H1SswJnHyitBhgk6egVcV0Rxngc"
+      ],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    },
+    {
+      "id": "W06",
+      "plane": "workforce",
+      "method": "POST/PUT/GET",
+      "path": "/oidc/operations/metering-token; /usage/operations/gauge; /usage/operations/gauges",
+      "identity": "InventoryReporter via confidential operations client+explicit metering profile; no employee login",
+      "request": "operations:storage:report; storage.bytes value decimal string and observed_at",
+      "response": "Product/environment/cost-subject-bound inventory receipt; no employee execution authority",
+      "scopeChecks": [
+        "purpose operations_inventory",
+        "client_id",
+        "product_id",
+        "environment",
+        "profile_revision",
+        "scope",
+        "aud vxture",
+        "no sub/realm/act/workspace"
+      ],
+      "cache": "300s token with expiry margin; blocked on revocation; preserve outbox/unknown writes",
+      "errors": "Revoked blocks reporting; inventory unknown/stale never0",
+      "sources": [
+        "worker-inventory"
+      ],
+      "openQuestions": [
+        "New API production availability inconsistent across references; do not enable until pinned release/live validation"
+      ],
+      "mutating": true,
+      "verification": {
+        "source": "read",
+        "document": "targeted-read",
+        "live": "not-run"
+      },
+      "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
+      "documentReferences": [
+        "https://vxturestudio.feishu.cn/wiki/BLiew6NUnix96zkmJrTcmUJ3nab",
+        "https://vxturestudio.feishu.cn/wiki/DQJ7wEy5WiZ6HSk1pmFcc9eKnQc",
+        "https://vxturestudio.feishu.cn/wiki/PdH7wiLT7iKaehkwVqqcm5oanLd",
+        "https://vxturestudio.feishu.cn/wiki/H1SswJnHyitBhgk6egVcV0Rxngc"
+      ],
+      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
+      "schemaStatus": "partial-source-inventory",
+      "readiness": "blocked-for-extraction"
+    }
+  ],
+  "inventoryKind": "capability-groups-not-complete-wire-schemas"
+}

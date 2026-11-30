@@ -11,7 +11,11 @@
 | [本地工作](../40-implementation/10-workspace.md) | 目录、命令、真实打包消费者和兼容矩阵 |
 | [包发布](../50-deployment/10-package-release.md) | PR review、Environment审批与阻断项 |
 | [保护状态](../60-operations/10-protection-status.md) | GitHub实际配置与套餐限制 |
-| [批次](../70-workplan/10-framework-batches.md) | PF00-PF06及验收 |
+| [批次](../70-workplan/10-framework-batches.md) | PF00-PF09及验收 |
 | [Agent交接](../90-memory/10-agent.md) | 执行边界和后续工作 |
 
 - [双平面安全边界](../30-design/30-two-plane-security.md)：客户/工作人员隔离、karda参考与待核实契约。
+
+- [PF00决策与阻断](../30-design/40-pf00-decisions.md)：边界、凭证、纯契约入口、候选兼容与未验项。
+- [威胁验收矩阵](../30-design/50-pf00-threat-acceptance.md)：后续实现的正反向证据要求。
+- [机器接口台账](../30-design/21-interface-ledger.json)：来源快照与能力组核对状态。

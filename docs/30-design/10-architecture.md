@@ -42,4 +42,4 @@ PF01需以实际打包安装证明React客户端入口保留use client，纯契�
 
 ## 双平面补充
 
-客户customer与产品员工workforce是独立接入平面，不是同一会话上的角色切换。详见[双平面安全边界](30-two-plane-security.md)。共用视觉，不共用凭证、权限与缓存；工作人员契约优先参考owner提供的karda案例，尚待核验，不急于实现。
+客户customer与产品员工workforce是独立接入平面，不是同一会话上的角色切换。详见[双平面安全边界](30-two-plane-security.md)。共用视觉，不共用凭证、权限与缓存；工作人员契约已定向对照 Karda 与现行飞书文档；完整 wire schema 与真实环境仍待核验，不急于实现。详见40-pf00-decisions.md。
