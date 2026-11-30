@@ -8,6 +8,7 @@ const json = async file => JSON.parse(await readFile(file, 'utf8'));
 const root = await json('package.json');
 assert.equal(root.private, true);
 assert.equal(root.packageManager, 'pnpm@10.30.3');
+assert.equal(root.frameworkPhase, 'PF01');
 const policy = await json('release-policy.json');
 assert.equal(policy.visibility, 'private');
 assert.equal(policy.repository, 'VXTURESTUDIO/vxture-framework');
@@ -21,7 +22,8 @@ for (const item of policy.packages) {
   assert.equal(pkg.publishConfig.registry, 'https://npm.pkg.github.com');
   if (policy.stage === 'planned') {
     assert.equal(pkg.private, true, 'Planned packages must not publish');
-    assert.equal(pkg.exports, undefined, 'No pretend implementation exports');
+    assert.ok(pkg.exports, 'PF01 requires real built exports while publication remains blocked');
+    assert.equal(pkg.version, '0.0.0', 'No release version assigned during boundary foundation');
   }
 }
 async function docs(directory) {

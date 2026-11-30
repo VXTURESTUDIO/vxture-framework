@@ -11,4 +11,4 @@
 - The current Free plan cannot enforce the desired private-repository protections. Report the blocker; do not make the repo public or substitute a text flag for review.
 - Run pnpm check and pnpm test. Package readiness intentionally fails until implementation, packed consumers, isolation checks, Figma and vxtpl evidence are complete.
 - Keep source/config/root metadata ASCII. Number docs under the platform decade taxonomy; Chinese documentation is permitted in docs/.
-- Current scope is PF00 repository/contract foundation. Do not silently implement or publish PF01-PF06.
+- The user explicitly authorized PF01 on 2026-12-01 despite the recorded PF00 external blockers. Scope: package boundaries, pure contracts, local fixtures and packed consumers only. No live authentication, platform credentials, UI screens or publication. PF01 uses a stacked PR against the unmerged PF00 branch; do not merge either without the required human review.

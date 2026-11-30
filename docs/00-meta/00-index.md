@@ -1,6 +1,6 @@
 # 文档地图
 
-本仓是私有产品通用框架源码仓，不是产品运行服务。当前仅仓库基础与规划，尚无可消费框架包。
+本仓是私有产品通用框架源码仓，不是产品运行服务。PF01提供本地构建与tarball边界消费者，尚无正式发布的框架包。
 
 | 文档 | 内容 |
 | --- | --- |
@@ -28,3 +28,6 @@
 - [PF00实际验证结论](../60-operations/20-pf00-verification.md)：156既有测试、失败反例、HTTP/GitHub结果与无法验证条件。
 
 - [平台接口来源锁定](../30-design/22-platform-contract-pin.json)：M2现行context与历史P1提案的区分，源码审阅不代表已部署。
+
+- [PF01边界实现与验收](../40-implementation/20-pf01-boundaries.md)：本地导出、私有tarball、Next与浏览器隔离证据。
+- [PF01实际验证记录](../60-operations/30-pf01-verification.md)：81回归、真实消费者、六项证据篡改反例与发布拒绝。

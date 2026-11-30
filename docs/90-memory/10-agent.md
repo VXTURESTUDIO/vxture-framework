@@ -17,3 +17,7 @@ PF00首轮能力台账、来源哈希、包入口决策、兼容候选与威胁�
 用户要求验证执行到底，不能只列待办。2026-12-01实际结果见60-operations/20-pf00-verification.md：既有测试59+71+11+15=156通过；额外missing-exp本地JWT反例失败（当前vxtpl verifyToken接受无exp）。5个本地拒绝HTTP分支通过。127地址服务可达，local session匿名/login503/access dev-open，production session两次socket失败，Discovery200。平台/产品注册及启用配置不足无法正向联调；release.yml在main404、GitHub保护403/空规则/review空，不能执行真实审批发布。pnpm verify:pf00复验并exit1报告阻断；不是发布SDK。
 
 PF00最终收尾更新：missing-exp已修在vxtpl PR114/f0a80c1，源工作树只镜像两auth文件；独立工作树D:/MyWebSite/vxtureagents/vxtpl-pf00-jwt-expiry，离线frozen安装成功、定向21通过且远端所有checks通过。最新vxtpl85+Karda15+framework65=165选定回归通过。W05原“cost-context冲突”是错误审计（忽略M2优先级），已撤回；平台615ef150 router和当前M2都是context，22号pin+6负向检查锁定源；不改平台/Karda端点。最终工程checksPassed=true但整体not-accepted，只有实际身份环境/生产版本及GitHub保护/独立review外部阻断；不能冒充正式PF00通过，不能自审/合并发布。最新事实23号快照，21号是历史首次失败。
+
+用户已明确授权继续PF01。当前分支codex/framework-pf01-boundaries从origin/main建立并快进纳入PF00；叠加PR以PF00分支为base，不合并未审基础。只做纯DTO、受控React状态、展示scope和Node-only边界，保持private0.0.0/planned。必须完成packed/browser/Next正反例及证据时效，初次TS解析与PostCSS审计问题已修待最终复验。
+
+PF01本地最终复验已通过：81项、独立tarball/无React消费者/SSR/类型、esbuild和真实Next15生产构建+HTTP200，以及三种server客户端导入拒绝；证据检查和6项篡改拒绝通过，audit无已知漏洞，release:prepare按planned拒绝。见60-operations/30-pf01-verification.md。下一步只提交叠加PR并核验精确head远端CI，不自动PF02，不把PF00外部阻断改成通过。

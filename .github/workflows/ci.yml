@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main]
+    branches: [main, codex/framework-repository-foundation]
   push:
     branches: [main]
 permissions:
@@ -17,9 +17,37 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - name: Frozen workspace dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Repository contracts
         run: node scripts/check-repository.mjs
+      - name: Dependency security audit
+        run: pnpm audit --audit-level high
       - name: Guardrail negative controls
-        run: node --test tests/*.test.mjs
+        run: pnpm test
+      - name: Packed consumers
+        run: pnpm test:packed
+      - name: Browser boundary
+        run: pnpm test:browser-boundary
+      - name: Next App Router positive and negative consumers
+        run: pnpm test:next-consumer
+      - name: PF01 evidence freshness
+        run: pnpm check:pf01:evidence
+      - name: Evidence tampering negative controls
+        run: pnpm test:pf01:evidence-negative
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pf01-boundary-evidence
+          path: |
+            output/pf01/*.json
+            output/pf01/*.html
+            output/pf01/*.js
+            output/pf01/next-validated/**
+            output/pf01/tarballs-*/*.tgz
+          if-no-files-found: warn
       - name: Whitespace
         run: git diff --check

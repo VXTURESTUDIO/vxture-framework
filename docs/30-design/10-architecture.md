@@ -12,7 +12,7 @@ product-framework-server (server-only runtime + protocol ports)
 Vxture platform
 ```
 
-两个包的源码同仓，分别发布。首轮保持同一框架契约版本；DS独立SemVer，不要求与框架同号。包名@vxturestudio/product-framework和@vxturestudio/product-framework-server。当前清单private=true、版本0.0.0、无exports；这是明确未实现状态，不冒充SDK。
+两个包的源码同仓，分别发布。首轮保持同一框架契约版本；DS独立SemVer，不要求与框架同号。包名@vxturestudio/product-framework和@vxturestudio/product-framework-server。PF01在private=true、版本0.0.0下增加真实本地边界导出；未发布，不代表平台接入SDK已完成。纯契约根入口和/contracts均不引入React；/react是唯一React依赖入口，React为optional peer。server仅type-only引用契约并按条件导出阻止浏览器实现导入。
 
 规划入口：framework/contracts纯DTO/配置/错误模型；framework/react与client按需；server不依赖React/DS。contracts不能反向依赖React或server；如果实际发布验证表明共享类型需要独立纯契约包，在PF00补充提案，不能让server导入前端根入口而引入React运行时。
 

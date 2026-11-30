@@ -19,7 +19,7 @@
 
 ## 实现成熟度
 
-release-policy.stage=planned、六项readiness=false；包private=true、版本0.0.0、无exports。即使套餐问题解决，仍不能发布。PF01-PF06实现、pack/消费者、隔离、浏览器边界、Figma及vxtpl验收完成后，经review变更为可发布版本。
+release-policy.stage=planned、六项readiness=false；包private=true、版本0.0.0。PF01新增真实本地构建与exports，仅用于边界验证，不改变发布就绪状态。即使套餐问题解决，仍不能发布。后续实现、pack/消费者、隔离、浏览器边界、Figma及vxtpl验收完成后，经review变更为可发布版本。
 
 publishConfig中不放access=public。GitHub Packages初次发布默认private，首次发布后必须核对包可见性、所属仓库和被授权产品的读取能力，不以源码私有推断包私有。
 
