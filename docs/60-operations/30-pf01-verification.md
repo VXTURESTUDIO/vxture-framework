@@ -24,6 +24,8 @@
 
 首次Next检查发现现代子路径在旧node模块解析模式下不可见，现使用bundler并提供独立types条件；浏览器实现依然禁止。审计发现传递PostCSS漏洞，统一锁定8.5.26后复查无已知漏洞。检查器曾允许缺少某些产物字段，现改为强制字段，并用删除字段负向测试验证。
 
+首次远端Linux CI暴露本地缓存掩盖的安装问题：frozen安装并不填充pnpm解析所需的离线registry元数据。隔离消费者现采用prefer-offline，容许获取公开测试依赖；两个私有包始终通过dependency与override双重固定为本次tarball，不请求私有registry。不将纯fixture验证误称为完全离线安装验证。
+
 本批没有控件/CSS或产品页面，没有Figma/DS视觉验收；ResourceSnapshot只提供类型，不提供资源API或解析器。runtime展示scope仅实例内稳定，不能作为认证或持久缓存键。不提供真实会话、门禁、平台请求、权限或员工登录。
 
 ## 评审与发布

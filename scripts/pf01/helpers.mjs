@@ -75,6 +75,9 @@ export async function installConsumer(artifacts, dependencies = {}) {
   await write(directory, 'package.json', JSON.stringify({ private: true, type: 'module',
     dependencies: { ...dependencies, ...local }, pnpm: { overrides: { ...workspace.pnpm.overrides, ...local } } }, null, 2));
   await write(directory, '.npmrc', 'registry=https://registry.npmjs.org/\nauto-install-peers=false\n');
-  pnpm(['install', '--ignore-workspace', '--offline', '--ignore-scripts', '--lockfile=false'], directory);
+  // Frozen workspace installation does not populate registry resolution metadata.
+  // Public fixture dependencies may resolve online on a clean runner; private
+  // packages remain pinned to local tarballs through both dependencies and overrides.
+  pnpm(['install', '--ignore-workspace', '--prefer-offline', '--ignore-scripts', '--lockfile=false'], directory);
   return directory;
 }
