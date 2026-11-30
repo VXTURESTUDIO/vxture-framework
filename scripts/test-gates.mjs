@@ -47,6 +47,12 @@ try {
   const url = `http://127.0.0.1:${port}`;
   const states = await import('../packages/framework/dist/gates/index.js');
   async function metrics() {
+    // DS Button uses transition-all; compare settled typography after preference
+    // changes instead of sampling one control mid-transition and another before it.
+    await page.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    });
     return page.locator('.vxf-gate-card').evaluate(node => {
       const style = getComputedStyle(node), content = node.querySelector('.vxf-gate-content');
       const buttons = [...node.querySelectorAll('.vxf-gate-actions > *')];
