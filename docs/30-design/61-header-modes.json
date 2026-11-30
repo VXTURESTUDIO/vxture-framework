@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "status": "design-contract-not-rendered",
   "authority": "platform/product_260 section11; owner 2026-11-30",
   "groupOrder": [
@@ -25,7 +25,6 @@
     "G6",
     "G7"
   ],
-  "actionGroup": "G8",
   "spacing": {
     "betweenGroups": 16,
     "withinGroup": 8,
@@ -75,12 +74,20 @@
         "G6": true,
         "G7": true
       },
-      "actions": [
-        "notifications",
-        "help"
-      ],
       "region": null,
-      "searchConflict": "none"
+      "searchConflict": "none",
+      "buttons": [
+        {
+          "id": "notifications",
+          "labelKey": "header.notifications",
+          "functionKey": "notifications"
+        },
+        {
+          "id": "help",
+          "labelKey": "header.help",
+          "functionKey": "help"
+        }
+      ]
     },
     {
       "id": "focused",
@@ -90,12 +97,20 @@
         "G6": true,
         "G7": false
       },
-      "actions": [
-        "save",
-        "more"
-      ],
       "region": null,
-      "searchConflict": "none"
+      "searchConflict": "none",
+      "buttons": [
+        {
+          "id": "save",
+          "labelKey": "header.save",
+          "functionKey": "save"
+        },
+        {
+          "id": "more",
+          "labelKey": "header.more",
+          "functionKey": "more"
+        }
+      ]
     },
     {
       "id": "editor",
@@ -105,17 +120,25 @@
         "G6": false,
         "G7": false
       },
-      "actions": [
-        "share",
-        "more"
-      ],
       "region": {
         "from": "G4",
         "to": "G7",
         "componentKey": "editor-toolbar",
         "overflow": "collapse"
       },
-      "searchConflict": "search-disabled"
+      "searchConflict": "search-disabled",
+      "buttons": [
+        {
+          "id": "share",
+          "labelKey": "header.share",
+          "functionKey": "share"
+        },
+        {
+          "id": "more",
+          "labelKey": "header.more",
+          "functionKey": "more"
+        }
+      ]
     },
     {
       "id": "editor-search",
@@ -125,17 +148,25 @@
         "G6": true,
         "G7": false
       },
-      "actions": [
-        "save",
-        "more"
-      ],
       "region": {
         "from": "G4",
         "to": "G5",
         "componentKey": "document-breadcrumb",
         "overflow": "compact-variant"
       },
-      "searchConflict": "replace-region-preserve-state"
+      "searchConflict": "replace-region-preserve-state",
+      "buttons": [
+        {
+          "id": "save",
+          "labelKey": "header.save",
+          "functionKey": "save"
+        },
+        {
+          "id": "more",
+          "labelKey": "header.more",
+          "functionKey": "more"
+        }
+      ]
     }
   ],
   "acceptance": [
@@ -152,5 +183,12 @@
     "narrow-all-required-actions-reachable",
     "ds-typography-density-text-preferences",
     "plane-does-not-change"
-  ]
+  ],
+  "buttonGroup": {
+    "group": "G8",
+    "kind": "button-group",
+    "gap": 4,
+    "configurable": "buttons-and-functions",
+    "allowArbitraryContent": false
+  }
 }

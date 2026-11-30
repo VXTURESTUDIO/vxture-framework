@@ -7,7 +7,7 @@
 1. **代码review**：短期分支 -> PR -> quality-gate -> 至少一名人工review -> squash main。main保护须强制检查及review并覆盖管理员。现有GitHub Free对私有仓不支持该保护；不能把PR存在当作已强制审批。
 2. **发布审批**：main指定提交 -> 手动release-framework（默认dry_run）-> 保护预检 -> 真实打包/验收 -> 不可变tarball artifact -> package-release Environment人工批准 -> 再核验保护及SHA -> 发布同一artifact。不得由agent代替human点Approve。
 
-当前审批候选reviewer为仓库管理员stonesmoker（GitHub ID163819449，来自当前登录账号）。正式启用时确认reviewer名单、self-review限制及触发人：如果启用prevent_self_review，发起人与批准人必须不同，不能让唯一reviewer发起后又无法批准。严禁用输入approved=true、Issue评论或仓库变量替代GitHub保护。
+当前审批候选reviewer为仓库管理员stonesmoker（GitHub ID163819449，来自当前登录账号）。正式启用时确认reviewer名单、self-review限制及触发人：必须启用prevent_self_review，发起人与批准人必须不同，不能让唯一reviewer发起后又无法批准。严禁用输入approved=true、Issue评论或仓库变量替代GitHub保护。
 
 ## 当前阻断
 
@@ -26,3 +26,9 @@ publishConfig中不放access=public。GitHub Packages初次发布默认private�
 版本不可覆盖；发布先校验tarball SHA256、sourceSHA、包名和版本，预发布进入alpha/beta/rc对应dist-tag，不能误推latest。重跑遇到已存在版本会失败，不静默当成功，按registry内容/完整性审计后决定下一版本。
 
 本轮只建立管线与审批阻断，不触发首次发布。main无保护时不能宣称仓库治理已收口，也不合并未经review的首批基础PR。
+
+## 2026-12-01 审批预检补强
+
+现在同时要求Environment防止自审，并查询当前main SHA关联的唯一已合并PR、merge_commit_sha、main目标分支、该PR最终head的人工批准；只接受配置reviewer且非PR作者，批准时间须早于合并。旧head批准、Bot、自审、dismissed、未解决changes-requested、无批准及不完整分页均拒绝。工作流增加pull-requests:read，不授予写入或管理权限。保护读取权限仍可能超出默认GITHUB_TOKEN，未实测可读取时保持阻断，不自动创建高权限PAT。
+
+PR作者与发布触发人是不同检查：前者在PR记录校验，后者由Environment prevent_self_review强制。当前账号若同时为PR作者与唯一reviewer，不能自审，应由有权限的独立人类reviewer完成评审。代码检查不能替代GitHub保护或人类操作。

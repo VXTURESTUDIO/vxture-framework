@@ -8,8 +8,8 @@
     {
       "url": "https://vxturestudio.feishu.cn/wiki/BLiew6NUnix96zkmJrTcmUJ3nab",
       "title": "产品接入通则",
-      "read": "targeted-current-status-and-navigation",
-      "note": "M2 states locally verified, not released; historical statuses retained"
+      "read": "targeted-current-status-C2-webhook-standard-path-X1-errors",
+      "note": "2026-12-01 targeted sections read; some imported table blocks render as images and their full schemas were not transcribed or verified; no production proof"
     },
     {
       "url": "https://vxturestudio.feishu.cn/wiki/DQJ7wEy5WiZ6HSk1pmFcc9eKnQc",
@@ -26,7 +26,7 @@
     {
       "url": "https://vxturestudio.feishu.cn/wiki/H1SswJnHyitBhgk6egVcV0Rxngc",
       "title": "产品运营授权、计量与成本 API 参考",
-      "read": "targeted-current-M2-status-inventory-OPS08-OPS09-OPS10",
+      "read": "targeted-current-M2-OPS08-OPS09-OPS10-OPS11-errors",
       "note": "Current M2/M4 marked local, not released; OPS08/09/10 read. Full schemas, deployment SHA and live registration not verified."
     }
   ],
@@ -247,6 +247,55 @@
       "sha256": "e26c4a40bcb34ae27e9d0c5f82f9f51139d77e1bca5475d0a2f0579ec6f802e3",
       "snapshot": "working-tree",
       "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-logout-csrf": {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/logout-csrf.ts",
+      "sha256": "4d15670452d0f4ea6d5b021895dfca00979cf18b8e7f41699048ab5a092785ef",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-logout-response": {
+      "repository": "karda",
+      "path": "portals/app/app/auth/lib/logout-response.ts",
+      "sha256": "ec01219af0f0b6e22db90fec039632a5933da84abd0df59a7dbdd5771e649ac1",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-store": {
+      "repository": "karda",
+      "path": "portals/app/app/auth/lib/session-store.ts",
+      "sha256": "e77f69387c70f02cf399c4ee465254298a1698601c98df90202d33721e2613d4",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-backchannel": {
+      "repository": "karda",
+      "path": "portals/app/app/operations/auth/backchannel-logout/route.ts",
+      "sha256": "e6f921b9c808ac92dc28b5d8a5fa6886515c1ed0316e8c57803ab82949b37178",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-logout-claims": {
+      "repository": "karda",
+      "path": "portals/app/app/auth/lib/logout.ts",
+      "sha256": "585f2c864f9be5fcdca07e48f180e381fd4925ee1f3b9111ad344713d477e175",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-identity": {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/identity.ts",
+      "sha256": "9e24c50d1bff804e2685012603d62ca45ff7f76c273605c060182f4264f81a46",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "customer-webhook-standard": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/api/webhooks/vxture/route.ts",
+      "sha256": "aea2f2bcbe98fda3859c65fc197d31b20f5bde75fe09852ba08c6425c908927a",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
     }
   },
   "interfaces": [
@@ -575,10 +624,11 @@
         "customer-signature",
         "customer-handler",
         "customer-prisma",
-        "customer-reconcile"
+        "customer-reconcile",
+        "customer-webhook-standard"
       ],
       "openQuestions": [
-        "Webhook raw-signature and persistence transaction audit remains PF07 input"
+        "Standard /api/webhooks/vxture route delegates to the same handler; legacy alias exists, deployed registration migration not verified. Signature exact raw bytes, total request bound and strict timestamp/header syntax need implementation review; external initialization is not database-transactional."
       ],
       "mutating": true,
       "verification": {
@@ -638,17 +688,13 @@
       "request": "Registered redirect+PKCE; server selected product UUID",
       "response": "Employee session; no tenant/org context",
       "scopeChecks": [
-        "RS256",
-        "issuer",
-        "exact aud",
-        "opr_ subject",
-        "userType operator",
-        "realm workforce when present",
-        "openid",
-        "sid",
-        "jti",
-        "roles",
-        "no act/mode/tenant context"
+        "RS256/issuer/audience verified by shared JWT verifier",
+        "sub must match stored session and ID/access token identity",
+        "workforce helper: opr_ format and userType=operator; realm if present must be workforce",
+        "workforce helper rejects truthy active_org/active_workspace; strict field absence requires separate design review",
+        "expiry is safe integer and current; sid if supplied must match stored sid",
+        "roles if supplied must be array of strings; presence is not required by current session helper",
+        "claims act/mode/openid/sid/jti presence are NOT uniformly enforced in the reviewed helpers; do not claim source parity"
       ],
       "cache": "Independent client/session; central revocation; no customer fallback",
       "errors": "Unconfigured or invalid session rejects",
@@ -657,10 +703,16 @@
         "worker-session",
         "worker-login",
         "worker-callback",
-        "worker-logout"
+        "worker-logout",
+        "worker-logout-csrf",
+        "worker-logout-response",
+        "worker-store",
+        "worker-backchannel",
+        "worker-logout-claims",
+        "worker-identity"
       ],
       "openQuestions": [
-        "Karda login/callback lacks observed browser-binding cookie mechanism present in vxtpl; do not copy directly. Full independent registration/backchannel integration and live negative proof remain required."
+        "Source audit complete for listed helpers, not runtime verification. Browser binding, duplicate callback parameters, store transaction error handling and late-callback revocation fence differ from vxtpl; all block direct extraction. Independent registration/live tests remain absent."
       ],
       "mutating": false,
       "verification": {
@@ -771,21 +823,20 @@
       "method": "POST",
       "path": "/oidc/operations/mutate; /oidc/operations/events",
       "identity": "Current centrally authorized product owner via ProductDelegation; not an Opera admin token",
-      "request": "mutate: exactly subject_token/action/command; grant|revoke|transfer; If-Match+Idempotency-Key; events wire schema pending",
-      "response": "Not fully audited; do not expose public handler yet",
+      "request": "mutate: subject_token/action/command with If-Match and Idempotency-Key; grant/revoke/transfer only. events: subject_token,after nonnegative signed-bigint decimal string,limit default100 range1..100",
+      "response": "mutate OperationsView; events items(event_id UUID,revision string,action,occurred_at ISO,subject opr UUID|null),nextCursor string|null; nextCursor passed unchanged as after",
       "scopeChecks": [
         "product UUID",
         "subject",
         "revision"
       ],
       "cache": "No stale directory authority",
-      "errors": "Version/idempotency/errors require authoritative API audit",
+      "errors": "412 OPERATIONS_REVISION_CONFLICT requires reread and user decision;409 OPERATIONS_ROSTER_CHANGED restarts pagination;428 missing/invalid preconditions;503 unavailable fails closed with bounded backoff",
       "sources": [
         "worker-contract"
       ],
       "openQuestions": [
-        "Mentioned by doc; Karda initial access/members adapter does not implement these; no new grant implementation",
-        "configure/recover belong to Opera governance, not product owner; events are not assumed SSE or logout propagation"
+        "OPS10/11 and error sections now targeted-read; full command shared schemas and pinned deployed version still required. Karda does not expose these adapters. Persistent polling is not SSE, push or webhook."
       ],
       "mutating": true,
       "verification": {
@@ -800,7 +851,7 @@
         "https://vxturestudio.feishu.cn/wiki/PdH7wiLT7iKaehkwVqqcm5oanLd",
         "https://vxturestudio.feishu.cn/wiki/H1SswJnHyitBhgk6egVcV0Rxngc"
       ],
-      "audit": "Product retains business audit sink; framework must emit minimal scope/result metadata, never credentials. Exact per-operation audit schema pending.",
+      "audit": "Platform authorization/revision/event/success audit commit atomically; original actor retained. Events are invalidation/history only and do not grant authority.",
       "transport": "Pending complete wire audit: timeout, size bounds, cancellation, status/error mapping, rate limit and retry policy; no implementation acceptance.",
       "schemaStatus": "partial-source-inventory",
       "readiness": "blocked-for-extraction"
@@ -894,5 +945,6 @@
       "readiness": "blocked-for-extraction"
     }
   ],
-  "inventoryKind": "capability-groups-not-complete-wire-schemas"
+  "inventoryKind": "capability-groups-not-complete-wire-schemas",
+  "lastReviewed": "2026-12-01"
 }

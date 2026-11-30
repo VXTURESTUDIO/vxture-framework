@@ -5,11 +5,15 @@ export function assertHeaderMode(contract, mode) {
   assert.match(mode.id, /^[a-z][a-z0-9-]*$/);
   assert.deepEqual(Object.keys(mode.visible).sort(), ['G4', 'G5', 'G6', 'G7']);
   Object.values(mode.visible).forEach(value => assert.equal(typeof value, 'boolean'));
-  assert.ok(Array.isArray(mode.actions));
-  assert.equal(new Set(mode.actions).size, mode.actions.length, 'Duplicate actions');
-  mode.actions.forEach(action => {
-    assert.match(action, /^[a-z][a-z0-9-]*$/);
-    assert.ok(!['login', 'sign-in', 'sign-up'].includes(action), 'Authentication belongs to gate');
+  assert.equal(mode.actions, undefined, 'G8 uses button definitions, not arbitrary actions');
+  assert.ok(Array.isArray(mode.buttons), 'G8 remains a button group');
+  assert.equal(new Set(mode.buttons.map(button => button.id)).size, mode.buttons.length, 'Duplicate buttons');
+  mode.buttons.forEach(button => {
+    assert.deepEqual(Object.keys(button).sort(), ['functionKey', 'id', 'labelKey']);
+    assert.match(button.id, /^[a-z][a-z0-9-]*$/);
+    assert.match(button.labelKey, /^[a-z][a-zA-Z0-9.-]*$/);
+    assert.match(button.functionKey, /^[a-z][a-z0-9-]*$/);
+    assert.ok(!['login', 'sign-in', 'sign-up'].includes(button.functionKey), 'Authentication belongs to gate');
   });
   if (mode.region !== null) {
     const allowed = contract.region.allowedGroups;
@@ -26,12 +30,16 @@ export function assertHeaderMode(contract, mode) {
 }
 
 export function assertHeaderContract(contract) {
-  assert.equal(contract.schemaVersion, 1);
+  assert.equal(contract.schemaVersion, 2);
   assert.equal(contract.status, 'design-contract-not-rendered');
   assert.deepEqual(contract.groupOrder, Array.from({ length: 9 }, (_, i) => `G${i + 1}`));
   assert.deepEqual(contract.persistentGroups, ['G1', 'G2', 'G3', 'G9']);
   assert.deepEqual(contract.configurableGroups, ['G4', 'G5', 'G6', 'G7']);
-  assert.equal(contract.actionGroup, 'G8');
+  assert.equal(contract.actionGroup, undefined);
+  assert.deepEqual(contract.buttonGroup, {
+    group: 'G8', kind: 'button-group', gap: 4,
+    configurable: 'buttons-and-functions', allowArbitraryContent: false,
+  });
   assert.deepEqual(contract.spacing, { betweenGroups: 16, withinGroup: 8, withinActions: 4 });
   assert.deepEqual(contract.identity, { launcherOuter: 32, launcherIcon: 24, logo: 32, ai: 32, avatar: 32 });
   assert.deepEqual(contract.search, {

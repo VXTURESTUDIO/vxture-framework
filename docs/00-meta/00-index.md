@@ -22,3 +22,5 @@
 
 - [Header模式契约](../30-design/60-header-modes.md)：显隐、单行长组件与搜索冲突/恢复。
 - [第二轮源码审计](../30-design/70-pf00-source-review.md)：客户RP、工作人员差异与配发/计量审计待办。
+
+- [PF00执行与收口清单](../70-workplan/20-pf00-closeout.md)：逐项结果、阻断与强制点。

@@ -40,3 +40,16 @@ Karda使用独立workforce client、cookie及/operations回调。callback核对n
 | A06 | 私有仓review/Environment保护不可用及人工review | PF00治理收口与任何发布仍阻断 |
 
 本轮增加覆盖深度，但没有将partial改成verified，也没有把未决项挪到后续就宣布PF00完成。单纯框架构建PF01可另行批准以无网络fixture准备；不自动开工。
+
+## 2026-12-01 补充核查（覆盖上文待读helper表述）
+
+新增7份来源快照，总计38份。Karda logout-csrf、logout-response、共用session-store、员工backchannel及logout claims helper已读取。
+
+- logout CSRF为本client secret和session生成HMAC，固定64位hex并常量时间比对；校验Origin与Sec-Fetch-Site。无Origin/null只在same-origin metadata且session token有效时接受。删除失败503，删除成功后303转GET至Accounts并清cookie，避免307携带表单重发。
+- Karda takeAuthState为GETDEL，只做单次消费，没有绑定发起浏览器。putSession调用Redis multi/exec但未观察到逐条结果错误检查；deleteSessionsBySid移除现有会话但没有vxtpl同等revoked sid晚到callback屏障。共享化必须设计并验证浏览器绑定、事务失败及撤销后重建反例，不能照搬。
+- 员工backchannel使用独立client验token、logoutSid要求event/nonce缺失/sid/jti/iat/exp；读取入口未观察到content-type、唯一logout_token、大小上限、有限iat窗口等vxtpl同等检查。JWT验证错误统一400，临时密钥故障区分仍需改进设计。存储删除失败503。这里只说明观察差异，不将每项差异都自动宣称可利用漏洞。
+- Karda workforce helper使用宽松opr_格式正则与truthy active_org/workspace排除。更强约束来自session/transport边界，不能只抽identity helper就宣称已验证完整身份。claims共同签发只依赖权威明确保证，不能自行强加不存在的字段契约。
+- vxtpl标准webhook路径/api/webhooks/vxture已存在，直接转出原provisioning处理器并单独声明force-dynamic。旧路径与新路径不双处理；线上登记迁移尚未核验。框架规范必须保留标准入口，不能误写成缺失标准路由。
+- 飞书通则再次核对C2、webhook标准路径与X1错误；部分导入表块仅呈现为图像，本次未完成全部表格schema核对。OPS11和错误章节现已核对：持久分页，无SSE/push；人员写revision冲突412与名单翻页409语义不同，不能沿用库存profile的409规则混写。
+
+A02/A04的本轮源码阅读任务完成；发现问题没有修复，实施前仍阻断。A01/A03的完整wire/schema/生产版本尚开放；A05/A06外部条件未满足。完整清单以../70-workplan/20-pf00-closeout.md为当前执行入口。
