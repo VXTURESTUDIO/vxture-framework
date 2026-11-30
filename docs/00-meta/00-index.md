@@ -19,3 +19,6 @@
 - [PF00决策与阻断](../30-design/40-pf00-decisions.md)：边界、凭证、纯契约入口、候选兼容与未验项。
 - [威胁验收矩阵](../30-design/50-pf00-threat-acceptance.md)：后续实现的正反向证据要求。
 - [机器接口台账](../30-design/21-interface-ledger.json)：来源快照与能力组核对状态。
+
+- [Header模式契约](../30-design/60-header-modes.md)：显隐、单行长组件与搜索冲突/恢复。
+- [第二轮源码审计](../30-design/70-pf00-source-review.md)：客户RP、工作人员差异与配发/计量审计待办。

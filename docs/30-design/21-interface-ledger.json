@@ -135,6 +135,118 @@
       "sha256": "9bdf3bf9a6b8e3e2b199b3d3072815db55c73a677b41dfe7c6a4a422dae3487d",
       "snapshot": "working-tree",
       "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "customer-login": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/auth/login/route.ts",
+      "sha256": "c946e827ed4dc0b4ec3fbfcfce0b86036e1313764019c0a494035569e1ef9b99",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-callback": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/auth/callback/route.ts",
+      "sha256": "f4542defe591b3bda7a9f0b29a3b694b4e77117ed29a64c24c94031a630fd82d",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-logout": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/auth/logout/route.ts",
+      "sha256": "a0d95b55eee8c51e2b266b859a663387f05df241211d0151a771d428018f1f0b",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-backchannel": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/auth/backchannel-logout/route.ts",
+      "sha256": "6de3279ac56c5291b438be8264186ba15ca9703b3e8edc189b595ac3cb5bfacb",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-cookie": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/auth/lib/cookie.ts",
+      "sha256": "ba765d1eb9229267ced61150f82b4319646ccfbdb1cb436c0391c14572775999",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-return": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/auth/lib/return-to.ts",
+      "sha256": "0d08c24631f98c1e44ec10b249d5e47321a1b3bf512c559ff37ec7aefc8f96e2",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-session-runtime": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/auth/lib/session.ts",
+      "sha256": "4181a6e7f88411be8aec29710bdd6aa93404c280063ee3b7cda1c563bbc91f84",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-store": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/auth/lib/session-store.ts",
+      "sha256": "6ba39bd689d6d47220dbc223b4a31c3f7364df651a1967c056b3dfd85da11c00",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-webhook": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/provisioning/webhook/route.ts",
+      "sha256": "d96e34142fd52fdad959c62fc9da10e2933ed176129cf61b4ee07cdbc61ac23a",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-signature": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/provisioning/lib/verify.ts",
+      "sha256": "696849bee9101d81dc5460b08908c970177354cb8c2249139e9b76a0ed9273e8",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-handler": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/provisioning/lib/handler.ts",
+      "sha256": "b2d26b935031f30bcf298cefc93df9c99bc3e8372e1352e29d0b81513f028261",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-prisma": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/provisioning/lib/prisma-store.ts",
+      "sha256": "003ff2242b1dba966673a954416c4a934b554f767317ea9996b978548cc30e5d",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "customer-reconcile": {
+      "repository": "vxtpl",
+      "path": "portals/app/app/provisioning/lib/reconcile.ts",
+      "sha256": "01b36db6f8d7c70b487d9c78ecabfc53f8e3101ced01afd1595027de8db992c9",
+      "snapshot": "working-tree",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
+    },
+    "worker-login": {
+      "repository": "karda",
+      "path": "portals/app/app/operations/auth/login/route.ts",
+      "sha256": "5ef26ac984c12b7ea65c72080b189383b70e088ca5bd299f4620a56425a15de4",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-callback": {
+      "repository": "karda",
+      "path": "portals/app/app/operations/auth/callback/route.ts",
+      "sha256": "341bdd79ea10148f3de249b091cacef46b63615fd2b465aedb2cd3b8f3dadb95",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
+    },
+    "worker-logout": {
+      "repository": "karda",
+      "path": "portals/app/app/operations/auth/logout/route.ts",
+      "sha256": "e26c4a40bcb34ae27e9d0c5f82f9f51139d77e1bca5475d0a2f0579ec6f802e3",
+      "snapshot": "working-tree",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b"
     }
   },
   "interfaces": [
@@ -232,10 +344,18 @@
       "errors": "OAuth errors; timeout; no fallback credential",
       "sources": [
         "customer-oidc",
-        "customer-s2s"
+        "customer-s2s",
+        "customer-login",
+        "customer-callback",
+        "customer-logout",
+        "customer-backchannel",
+        "customer-cookie",
+        "customer-return",
+        "customer-session-runtime",
+        "customer-store"
       ],
       "openQuestions": [
-        "Audit browser-binding/state/refresh/logout sources before implementation"
+        "Targeted login/callback/logout/backchannel/store source review recorded in70-pf00-source-review.md; authoritative current cloud wire schema and runtime negative proof still required"
       ],
       "mutating": true,
       "verification": {
@@ -450,7 +570,12 @@
       "cache": "Idempotency+sequence+transaction store; no tokens in UI",
       "errors": "Unconfirmed ACK retried; scope mismatch rejects",
       "sources": [
-        "customer-provisioning"
+        "customer-provisioning",
+        "customer-webhook",
+        "customer-signature",
+        "customer-handler",
+        "customer-prisma",
+        "customer-reconcile"
       ],
       "openQuestions": [
         "Webhook raw-signature and persistence transaction audit remains PF07 input"
@@ -529,10 +654,13 @@
       "errors": "Unconfigured or invalid session rejects",
       "sources": [
         "worker-config",
-        "worker-session"
+        "worker-session",
+        "worker-login",
+        "worker-callback",
+        "worker-logout"
       ],
       "openQuestions": [
-        "Callback/logout PKCE source audit still required; exact vxtpl registration remains absent"
+        "Karda login/callback lacks observed browser-binding cookie mechanism present in vxtpl; do not copy directly. Full independent registration/backchannel integration and live negative proof remain required."
       ],
       "mutating": false,
       "verification": {

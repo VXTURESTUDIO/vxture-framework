@@ -9,3 +9,5 @@ release:prepare应该拒绝planned状态。不要为让bootstrap“绿”而把r
 下一步：首批PR人工review；组织套餐支持恢复后启用真实main/Environment保护，核验reviewer和触发人关系；PF00逐接口完整账本/支持矩阵确认后再PF01。发布保护缺失与未实现均必须保持阻断，不代审批。
 
 PF00首轮能力台账、来源哈希、包入口决策、兼容候选与威胁矩阵已补；三份Karda文档及链接API已定向读取，非全文完整审计。所有接口live=not-run、readiness=blocked-for-extraction。完整schema/回调退出/平台发布版本与保护仍阻断；不自动开始PF01。
+
+本轮Header用户修订优先于旧固定九组表述：常态九组，G4–G7可显隐/一个连续长组件区，G8动作可配，搜索图标展开时导航收为图标，关闭恢复配置/焦点/dirty状态。仅设计契约，尚无UI实现。源码快照31份；70号审计发现Karda握手浏览器绑定不同于vxtpl，不能整套复制。PF00保留A01–A06开放项，未完成收口。
