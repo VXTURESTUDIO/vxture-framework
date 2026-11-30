@@ -25,3 +25,5 @@ PF01本地最终复验已通过：81项、独立tarball/无React消费者/SSR/�
 PF01已提交PR #2，base为PF00分支，代码提交a86d5a3。实际远端CI已启动；后续以PR最新head结果复核，不用旧head绿灯替代。保持当前工作树与origin/codex/framework-pf01-boundaries一致、人工review待办，不自审/合并/发布。
 
 PF01最终290d59c远端CI46482765414全部成功，证据artifact已归档。owner随后明确授权PF02–PF09连续执行到实际阻断。当前PF02分支codex/framework-pf02-gates从origin/main建立并快进PF01，draft PR #3 base为PF01。已实现受控GateCard/Page/Recovery、18客户+13员工状态与DS17真实消费，86测试通过。CI46490067728因DS_PACKAGES_READ_TOKEN缺失下载401，禁止复制本地带repo/workflow权限的凭证到GitHub；需专用读取配置。Next15新依赖Activity兼容问题按vxtpl pin4.12.3修复，gate fixture bundler解析已补待最终浏览器复验。Figma只原位修79:672到318×48及内宽，未完成全状态集。详见60-operations/40-pf02-verification.md。PF03–09没有开始，不绕过PF02退出或原PF00外部阻断。
+
+PF02本轮最终a2cb6f6：86项/源契约4反例/packed/真实Next正反/边界/6证据篡改均通过。门禁浏览器上一轮124状态、18偏好、6运行时反例及桌面恢复通过后，768长品牌失败；已原生min-w-0/truncate修复。此前焦点边界已显式循环并由桌面复验通过，DS transition-all改等待动画结束严格比较。最后全量复验独立消费者install240秒超时，gates.json passed=false phase=install，不能当通过或拼接旧报告；Figma完整状态集也未验。CI46497149535继续DS401。两层真实阻断：专用DS CI读凭证、原PF00真实授权及保护；停在PF02部分交付，不自动PF03。详情40-pf02-verification.md。主vxtpl未修改，未合并发布。

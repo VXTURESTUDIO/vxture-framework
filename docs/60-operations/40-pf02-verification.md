@@ -22,3 +22,13 @@
 PF02真实浏览器186组合、偏好27组合、恢复层/草稿/焦点和运行时负向检查仍以实际执行报告决定，未通过前保持未验；Figma完整预设集未完成。PR保持draft，框架无正式发布，vxtpl尚未迁移、原代码未删除。
 
 PF03–PF09未开始：PF02退出条件尚未成立；原PF00真实平台注册/授权环境、员工契约完整性、独立人工review与私有发布保护亦未解除。不把这些工作改成fixture通过后声称真实接入已完成。
+
+## 本轮最终复验
+
+代码a2cb6f6：86项回归、构建/类型、DS源契约及4项负向检查通过；最新tarball Node/RSC条件/SSR/类型、esbuild边界、真实Next正反构建及6项证据篡改检查全部通过。audit无已知漏洞。本地与origin/codex/framework-pf02-gates一致。
+
+门禁专项不能算通过。实际执行中发现并处理：DS transition-all导致偏好切换瞬态14/16px不同步，改为等待有限动画完成后严格比较；原生dialog在Tab边界未满足控件内循环，补齐首尾Tab/Shift+Tab循环；公开Header超长品牌在768px溢出，通过ShellBrand原生className/labelClassName提供min-w-0/truncate。没有删除断言、提高容差或改字号预期。
+
+焦点修复后的上一轮实际完成124个状态/窗口/语言组合、18个偏好组合、6个运行时坏样式反例，1579px恢复重试/草稿/焦点通过；随后768px长文场景因品牌溢出失败。品牌修复后的最后一轮在独立消费者安装阶段达到既有240秒上限，ETIMEDOUT，尚未再次跑到浏览器；output/pf01/gates.json已保存passed=false、phase=install及输入/构建摘要。未增加超时容差，不能把前一轮部分覆盖拼成全量通过。下次解除环境阻断后必须从新tarball完整重跑186状态/27偏好/三窗口恢复与9个运行时反例。
+
+最新代码远端[CI46497149535](https://github.com/VXTURESTUDIO/vxture-framework/actions/runs/46497149535)仍在frozen install以DS401失败，NODE_AUTH_TOKEN为空。PR #3维持draft。PF02是部分工程交付、验收阻断；Figma只修现有卡片按钮及内宽，完整预设集未做。没有修改vxtpl主工作树，没有迁移/删除产品代码，没有合并/发布。
