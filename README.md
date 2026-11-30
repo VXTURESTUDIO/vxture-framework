@@ -1,12 +1,12 @@
 # Vxture Product Framework
 
-Private source repository for the shared product UI framework and the server-side integration library. This repository is being bootstrapped; no framework package is released yet.
+Private source repository for the shared product UI framework and the server-side integration library. PF01 provides local boundary foundations; no framework package is released yet.
 
 The product owns its deployment, credentials, authorization and business data. The framework shares mechanisms, not product authority. The design system remains a separate dependency.
 
 ## Status
 
-Repository foundation only. Both planned packages are private, have no implementation exports, and cannot be released. No container, listening service, shared credential store or platform grant is created here.
+Both packages remain private at 0.0.0 and cannot be released. PF01 implements strict display contracts, a controlled React provider, a display scope coordinator and a Node-only instance namespace; it does not implement authentication or product screens. No container, listening service, shared credential store or platform grant is created here.
 
 - Frontend: `@vxturestudio/product-framework`
 - BFF library: `@vxturestudio/product-framework-server`
@@ -23,6 +23,10 @@ Node 24 and pnpm 10.30.3:
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm check
 pnpm test
+pnpm test:packed
+pnpm test:browser-boundary
+pnpm test:next-consumer
+pnpm check:pf01:evidence
 ```
 
 See [documentation map](docs/00-meta/00-index.md), [architecture](docs/30-design/10-architecture.md), [release approval](docs/50-deployment/10-package-release.md) and [batch plan](docs/70-workplan/10-framework-batches.md).

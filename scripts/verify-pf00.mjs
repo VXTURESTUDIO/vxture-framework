@@ -28,6 +28,8 @@ async function command(file, args, options = {}) {
 
 const structure = await command(process.execPath, ['scripts/check-repository.mjs']);
 add('repository-contracts', structure.code === 0 ? 'passed' : 'failed', { exitCode: structure.code });
+const packageBuild = await command(process.execPath, ['node_modules/typescript/bin/tsc', '-b']);
+add('package-build', packageBuild.code === 0 ? 'passed' : 'failed', { exitCode: packageBuild.code });
 const tests = await command(process.execPath, ['--test', 'tests/*.test.mjs']);
 const count = label => Number(tests.stdout.match(new RegExp(`(?:# |\\u2139 )${label} (\\d+)`))?.[1] ?? -1);
 add('framework-tests', tests.code === 0 ? 'passed' : 'failed', {
@@ -148,10 +150,11 @@ for (const [name, root, required] of [
   });
 }
 add('package-runtime-and-ui', 'not-in-phase', {
-  reason: 'Both packages have no implementation exports in PF00; packed/browser/Figma implementation acceptance belongs to later batches.',
+  reason: 'PF01 boundary exports are local-only; this PF00 diagnostic does not replace packed/Next/browser tests or future UI/Figma acceptance.',
 });
 report.checks.sort((a, b) => a.id.localeCompare(b.id));
 const engineeringIds = ['repository-contracts', 'framework-tests', 'source-freshness',
+  'package-build',
   'planned-release-refusal', 'customer-jwt-missing-exp', 'platform-context-reference',
   'callback-without-state', 'cross-origin-logout', 'unsigned-standard-webhook',
   'unsigned-legacy-webhook', 'invalid-backchannel'];

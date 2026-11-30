@@ -1,0 +1,28 @@
+export interface ScopeLease { readonly scopeKey: string; readonly generation: number }
+/** Coordinates display requests only; never validates identity or grants permissions. */
+export function createScopeCoordinator() {
+  let current: ScopeLease | null = null;
+  let generation = 0;
+  let disposed = false;
+  const pending = new Set<AbortController>();
+  function cancel(): void { for (const controller of pending) controller.abort(); pending.clear(); }
+  function ensureLive(): void { if (disposed) throw new Error("Scope coordinator is disposed"); }
+  return Object.freeze({
+    enter(scopeKey: string): ScopeLease {
+      ensureLive();
+      if (!scopeKey || scopeKey.length > 256) throw new Error("Invalid display scope");
+      cancel();
+      current = Object.freeze({ scopeKey, generation: ++generation });
+      return current;
+    },
+    isCurrent(lease: ScopeLease): boolean { return !disposed && current === lease; },
+    track(controller: AbortController): () => void {
+      ensureLive();
+      if (!current) throw new Error("Enter a display scope before tracking requests");
+      pending.add(controller);
+      return () => pending.delete(controller);
+    },
+    clear(): void { ensureLive(); cancel(); current = null; generation++; },
+    dispose(): void { cancel(); current = null; disposed = true; },
+  });
+}

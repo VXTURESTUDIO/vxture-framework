@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { readFile, readdir, realpath, mkdir, mkdtemp, writeFile, access } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { root, output, run, pnpm, digest, buildDigest, inputDigest, installConsumer, write } from './pf01/helpers.mjs';
+
+pnpm(['build']);
+await mkdir(output, { recursive: true });
+const packDirectory = await mkdtemp(resolve(output, 'tarballs-'));
+for (const name of ['framework', 'framework-server']) pnpm(['pack', '--pack-destination', packDirectory], resolve(root, 'packages', name));
+const artifacts = [];
+for (const file of await readdir(packDirectory)) {
+  const path = resolve(packDirectory, file);
+  const entries = run('tar', ['-tf', path]).stdout.trim().split(/\r?\n/);
+  assert.ok(entries.every(entry => /^package\/(?:dist\/|README\.md$|package\.json$)/.test(entry) && !entry.includes('..')), 'Unexpected package content');
+  const manifest = JSON.parse(run('tar', ['-xOf', path, 'package/package.json']).stdout);
+  assert.equal(manifest.private, true, 'Local verification must not enable publishing');
+  assert.ok(!JSON.stringify(manifest).includes('workspace:'), 'Packed dependencies must resolve outside workspace');
+  for (const entry of entries.filter(entry => entry.endsWith('.js') || entry.endsWith('.d.ts'))) {
+    const source = run('tar', ['-xOf', path, entry]).stdout;
+    assert.ok(!/process\.env|clientSecret|refreshToken|PF01_SECRET_CANARY/.test(source), 'Sensitive source leaked into package');
+    if (manifest.name.endsWith('/product-framework')) assert.ok(!/node:|ioredis|\.\.\/.*framework-server/.test(source));
+    if (entry.endsWith('react/index.js')) assert.match(source, /^"use client";/);
+  }
+  artifacts.push({ name: manifest.name, path, sha256: digest(await readFile(path)) });
+}
+assert.equal(artifacts.length, 2);
+const pure = await installConsumer(artifacts);
+await assert.rejects(access(resolve(pure, 'node_modules/react')), 'Pure server/contracts consumer must not install React');
+await write(pure, 'pure.mjs', `
+import assert from 'node:assert/strict';
+import {CONTRACT_VERSION} from '@vxturestudio/product-framework/contracts';
+import {createFrameworkRuntime} from '@vxturestudio/product-framework-server';
+assert.equal(CONTRACT_VERSION,1);
+const runtime=createFrameworkRuntime({productCode:'fixturea',issuer:'https://accounts.example',clientId:'a',plane:'workforce',environment:'stable',configGeneration:1});
+assert.match(runtime.displayScope({plane:'workforce',subject:'fixture-person'}),/^[a-f0-9]{64}$/);
+runtime.dispose();
+`);
+run(process.execPath, ['pure.mjs'], pure);
+run(process.execPath, ['--conditions=react-server', 'pure.mjs'], pure);
+const browserFailure = run(process.execPath, ['--conditions=browser', 'pure.mjs'], pure, 1);
+assert.match(browserFailure.stderr, /ERR_PACKAGE_PATH_NOT_EXPORTED/);
+
+const deps = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8')).devDependencies;
+const consumer = await installConsumer(artifacts, Object.fromEntries(Object.entries(deps).filter(([key]) => key !== 'esbuild')));
+for (const item of artifacts) assert.ok((await realpath(resolve(consumer, 'node_modules', item.name))).startsWith(consumer), 'Consumer resolved workspace sources');
+await write(consumer, 'ssr.mjs', `
+import assert from 'node:assert/strict';
+import React from 'react';
+import {renderToString} from 'react-dom/server';
+import {FrameworkProvider,useFrameworkSnapshot} from '@vxturestudio/product-framework/react';
+const snapshot={schemaVersion:1,plane:'workforce',status:'authenticated',scopeKey:'fixture-scope',person:{displayName:'Packed fixture'}};
+function Child(){return React.createElement('span',null,useFrameworkSnapshot().person.displayName);}
+assert.match(renderToString(React.createElement(FrameworkProvider,{snapshot},React.createElement(Child))),/Packed fixture/);
+assert.throws(()=>renderToString(React.createElement(Child)),/FrameworkProvider/);
+`);
+run(process.execPath, ['ssr.mjs'], consumer);
+await write(consumer, 'type-check.ts', `
+import {parseSessionSnapshot,type SessionSnapshot} from '@vxturestudio/product-framework/contracts';
+import {createFrameworkRuntime} from '@vxturestudio/product-framework-server';
+import {FrameworkProvider} from '@vxturestudio/product-framework/react';
+const snapshot:SessionSnapshot={schemaVersion:1,plane:'workforce',status:'anonymous',scopeKey:null,person:null};
+parseSessionSnapshot(snapshot); void FrameworkProvider;
+// @ts-expect-error Workforce snapshots cannot carry tenant context.
+const invalid:SessionSnapshot={...snapshot,workspace:null};
+// @ts-expect-error Runtime plane cannot come from an arbitrary role string.
+createFrameworkRuntime({productCode:'fixturea',issuer:'https://accounts.example',clientId:'a',plane:'owner',environment:'stable',configGeneration:1});
+void invalid;
+`);
+run(process.execPath, [resolve(root, 'node_modules/typescript/bin/tsc'), '--strict', '--noEmit', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--target', 'ES2022', 'type-check.ts'], consumer);
+await writeFile(resolve(output, 'packed.json'), JSON.stringify({ consumer, pureConsumer: pure, artifacts,
+  buildDigest: await buildDigest(), inputDigest: await inputDigest(),
+  passed: ['node', 'react-server-condition', 'no-react-server-install', 'browser-condition-denial', 'react-ssr', 'types', 'content-scan'] }, null, 2));
+console.log('Two private tarballs installed and verified in isolated consumers; Node/RSC-condition/SSR/types/content checks passed.');
