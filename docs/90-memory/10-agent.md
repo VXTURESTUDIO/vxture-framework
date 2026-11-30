@@ -23,3 +23,5 @@ PF00最终收尾更新：missing-exp已修在vxtpl PR114/f0a80c1，源工作树�
 PF01本地最终复验已通过：81项、独立tarball/无React消费者/SSR/类型、esbuild和真实Next15生产构建+HTTP200，以及三种server客户端导入拒绝；证据检查和6项篡改拒绝通过，audit无已知漏洞，release:prepare按planned拒绝。见60-operations/30-pf01-verification.md。下一步只提交叠加PR并核验精确head远端CI，不自动PF02，不把PF00外部阻断改成通过。
 
 PF01已提交PR #2，base为PF00分支，代码提交a86d5a3。实际远端CI已启动；后续以PR最新head结果复核，不用旧head绿灯替代。保持当前工作树与origin/codex/framework-pf01-boundaries一致、人工review待办，不自审/合并/发布。
+
+PF01最终290d59c远端CI46482765414全部成功，证据artifact已归档。owner随后明确授权PF02–PF09连续执行到实际阻断。当前PF02分支codex/framework-pf02-gates从origin/main建立并快进PF01，draft PR #3 base为PF01。已实现受控GateCard/Page/Recovery、18客户+13员工状态与DS17真实消费，86测试通过。CI46490067728因DS_PACKAGES_READ_TOKEN缺失下载401，禁止复制本地带repo/workflow权限的凭证到GitHub；需专用读取配置。Next15新依赖Activity兼容问题按vxtpl pin4.12.3修复，gate fixture bundler解析已补待最终浏览器复验。Figma只原位修79:672到318×48及内宽，未完成全状态集。详见60-operations/40-pf02-verification.md。PF03–09没有开始，不绕过PF02退出或原PF00外部阻断。

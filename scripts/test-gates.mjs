@@ -11,10 +11,15 @@ import { writeGateFixture } from './pf02/fixture.mjs';
 const packed = await getConsumer();
 const deps = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8')).devDependencies;
 const names = ['@types/node', '@types/react', '@types/react-dom', 'typescript', 'react', 'react-dom', 'next', '@vxture/design-system', '@phosphor-icons/react', 'next-themes', 'tailwindcss', 'tailwindcss-animate', '@tailwindcss/postcss'];
-const consumer = await installConsumer(packed.artifacts, Object.fromEntries(names.map(key => [key, deps[key]])));
+async function setupFailure(error, phase) {
+  await writeFile(resolve(output, 'gates.json'), JSON.stringify({ passed: false, phase,
+    inputDigest: packed.inputDigest, buildDigest: packed.buildDigest, error: error.stack }, null, 2));
+  throw error;
+}
+const consumer = await installConsumer(packed.artifacts, Object.fromEntries(names.map(key => [key, deps[key]]))).catch(error => setupFailure(error, 'install'));
 await writeGateFixture(consumer);
 const next = resolve(consumer, 'node_modules/next/dist/bin/next');
-run(process.execPath, [next, 'build'], consumer);
+try { run(process.execPath, [next, 'build'], consumer); } catch (error) { await setupFailure(error, 'build'); }
 const reservation = createServer();
 await new Promise((yes, no) => { reservation.once('error', no); reservation.listen(0, '127.0.0.1', yes); });
 const port = reservation.address().port;

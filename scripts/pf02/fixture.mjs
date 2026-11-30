@@ -1,6 +1,11 @@
 import { write } from '../pf01/helpers.mjs';
 
 export async function writeGateFixture(directory) {
+  await write(directory, 'tsconfig.json', JSON.stringify({ compilerOptions: {
+    target: 'ES2022', module: 'esnext', moduleResolution: 'bundler', jsx: 'preserve',
+    strict: true, noEmit: true, esModuleInterop: true, skipLibCheck: false,
+    plugins: [{ name: 'next' }],
+  }, include: ['next-env.d.ts', '**/*.ts', '**/*.tsx', '.next/types/**/*.ts'], exclude: ['node_modules'] }));
   await write(directory, 'next.config.mjs', 'export default {experimental:{cpus:1},outputFileTracingRoot:process.cwd()};\n');
   await write(directory, 'postcss.config.mjs', 'export default {plugins:{"@tailwindcss/postcss":{}}};\n');
   await write(directory, 'app/globals.css', `@import "tailwindcss";
