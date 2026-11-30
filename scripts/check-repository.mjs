@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+
+const json = async file => JSON.parse(await readFile(file, 'utf8'));
+const root = await json('package.json');
+assert.equal(root.private, true);
+assert.equal(root.packageManager, 'pnpm@10.30.3');
+const policy = await json('release-policy.json');
+assert.equal(policy.visibility, 'private');
+assert.equal(policy.repository, 'VXTURESTUDIO/vxture-framework');
+assert.equal(policy.environment, 'package-release');
+assert.ok(policy.reviewerIds.length > 0);
+assert.deepEqual(policy.packages.map(item => item.name), ['@vxturestudio/product-framework', '@vxturestudio/product-framework-server']);
+for (const item of policy.packages) {
+  const pkg = await json(`${item.directory}/package.json`);
+  assert.equal(pkg.name, item.name);
+  assert.equal(pkg.repository.url, 'https://github.com/VXTURESTUDIO/vxture-framework.git');
+  assert.equal(pkg.publishConfig.registry, 'https://npm.pkg.github.com');
+  if (policy.stage === 'planned') {
+    assert.equal(pkg.private, true, 'Planned packages must not publish');
+    assert.equal(pkg.exports, undefined, 'No pretend implementation exports');
+  }
+}
+async function docs(directory) {
+  for (const item of await readdir(directory, { withFileTypes: true })) {
+    assert.match(item.name, /^\d{2}-[a-z0-9-]+(?:\.md)?$/, `Unnumbered docs: ${item.name}`);
+    if (item.isDirectory()) await docs(`${directory}/${item.name}`);
+  }
+}
+await docs('docs');
+const workflow = await readFile('.github/workflows/release.yml', 'utf8');
+assert.ok(workflow.includes('environment: package-release'));
+assert.equal((workflow.match(/node scripts\/release\/preflight\.mjs/g) ?? []).length, 2, 'Both sides of approval must check protections');
+assert.ok(workflow.includes('needs: prepare'));
+assert.ok(workflow.includes('default: true'));
+assert.ok(!workflow.includes('pull_request_target') && !workflow.includes('tags:'), 'No unreviewed release trigger');
+console.log('Repository structure, documentation and release foundation checks passed (not package implementation acceptance).');

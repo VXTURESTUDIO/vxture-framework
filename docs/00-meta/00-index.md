@@ -1,0 +1,15 @@
+# 文档地图
+
+本仓是私有产品通用框架源码仓，不是产品运行服务。当前仅仓库基础与规划，尚无可消费框架包。
+
+| 文档 | 内容 |
+| --- | --- |
+| [权威来源](../10-standards/10-authority.md) | 平台规范、文档编号与范围 |
+| [框架范围](../20-specs/10-framework-scope.md) | 前端/server/产品职责及配置模型 |
+| [架构](../30-design/10-architecture.md) | 双包、实例隔离、敏感依赖和运行边界 |
+| [接口账本](../30-design/20-interface-ledger.md) | vxtpl已有接口入口与待核对字段 |
+| [本地工作](../40-implementation/10-workspace.md) | 目录、命令、真实打包消费者和兼容矩阵 |
+| [包发布](../50-deployment/10-package-release.md) | PR review、Environment审批与阻断项 |
+| [保护状态](../60-operations/10-protection-status.md) | GitHub实际配置与套餐限制 |
+| [批次](../70-workplan/10-framework-batches.md) | PF00-PF06及验收 |
+| [Agent交接](../90-memory/10-agent.md) | 执行边界和后续工作 |

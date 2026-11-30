@@ -1,0 +1,14 @@
+{
+  "name": "@vxturestudio/product-framework-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Planned product BFF integration library; no public implementation yet",
+  "type": "module",
+  "files": ["dist", "README.md"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VXTURESTUDIO/vxture-framework.git",
+    "directory": "packages/framework-server"
+  },
+  "publishConfig": { "registry": "https://npm.pkg.github.com" }
+}
