@@ -67,7 +67,7 @@ export interface GatePageProps extends GateCardProps {
 /** Public chrome only; authenticated Header modes belong to a separate framework. */
 export function GatePage(props: GatePageProps) {
   return <div className="vxf-gate-page" lang={props.locale}>
-    <header className="vxf-gate-header"><ShellBrand href={safeGateHref(props.brandHref)} logoSrc={props.logoSrc ? safeGateHref(props.logoSrc) : undefined} label={props.productName} labelClassName="text-heading-1" logoClassName="size-icon-xl" />
+    <header className="vxf-gate-header"><ShellBrand href={safeGateHref(props.brandHref)} logoSrc={props.logoSrc ? safeGateHref(props.logoSrc) : undefined} label={props.productName} className="min-w-0" labelClassName="text-heading-1 truncate" logoClassName="size-icon-xl" />
       {props.onLocaleChange && <NativeSelect aria-label={props.locale === "zh-CN" ? "\u8bed\u8a00" : "Language"} value={props.locale} onChange={event => props.onLocaleChange?.(event.currentTarget.value as GateLocale)}><option value="zh-CN">{"CN \u7b80\u4f53\u4e2d\u6587"}</option><option value="en-US">EN English</option></NativeSelect>}
     </header>
     <main className="vxf-gate-main"><GateCard {...props} />
