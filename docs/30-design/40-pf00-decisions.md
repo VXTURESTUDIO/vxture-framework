@@ -72,3 +72,7 @@ PF00.1 仓库治理材料与保护预检已实现；人工 review 和真实保�
 本批可验：`pnpm check`、`pnpm test`、台账来源字节核对。前两者由 CI 执行，不能访问兄弟私有工作树；来源新鲜度需在本地显式提供两个根目录。两者均不证明身份验证实现或实际平台授权。
 
 Header模式修订：G4–G7可显隐并支持一个连续单行长组件区域；常态G6为图标，展开搜索收起导航为菜单图标。具体配置约束与搜索冲突/状态恢复见60-header-modes.md和61-header-modes.json；覆盖此前“所有页面固定显示九组”的表述。
+
+## 2026-12-01 验证结论
+
+具体执行已完成并记录于../60-operations/20-pf00-verification.md：156项既有测试通过，5个实际HTTP拒绝分支通过；额外missing-exp反例失败，W05当前目标与历史adapter版本一致性失败。真实customer/workforce正向授权、生产schema与GitHub审批执行按实际尝试判为无法验证或不符合条件。不是“未做完留待后续”；是带失败和外部阻断的NOT ACCEPTED结论。不删除既有未决约束、不改包private/planned。

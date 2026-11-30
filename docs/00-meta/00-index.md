@@ -24,3 +24,5 @@
 - [第二轮源码审计](../30-design/70-pf00-source-review.md)：客户RP、工作人员差异与配发/计量审计待办。
 
 - [PF00执行与收口清单](../70-workplan/20-pf00-closeout.md)：逐项结果、阻断与强制点。
+
+- [PF00实际验证结论](../60-operations/20-pf00-verification.md)：156既有测试、失败反例、HTTP/GitHub结果与无法验证条件。

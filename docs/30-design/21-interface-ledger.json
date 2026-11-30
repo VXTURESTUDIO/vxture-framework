@@ -8,8 +8,8 @@
     {
       "url": "https://vxturestudio.feishu.cn/wiki/BLiew6NUnix96zkmJrTcmUJ3nab",
       "title": "产品接入通则",
-      "read": "targeted-current-status-C2-webhook-standard-path-X1-errors",
-      "note": "2026-12-01 targeted sections read; some imported table blocks render as images and their full schemas were not transcribed or verified; no production proof"
+      "read": "targeted-text-and-visual-tables-C2-envelope-C1-exchange-C3-consume-provisioning-X1",
+      "note": "2026-12-01 visually read table sections using browser screenshots after AX returned images; not a full mirror of 68 platform tables. Confirmed schema details and known production-version gaps are recorded in20-pf00-verification.md."
     },
     {
       "url": "https://vxturestudio.feishu.cn/wiki/DQJ7wEy5WiZ6HSk1pmFcc9eKnQc",
@@ -26,8 +26,8 @@
     {
       "url": "https://vxturestudio.feishu.cn/wiki/H1SswJnHyitBhgk6egVcV0Rxngc",
       "title": "产品运营授权、计量与成本 API 参考",
-      "read": "targeted-current-M2-OPS08-OPS09-OPS10-OPS11-errors",
-      "note": "Current M2/M4 marked local, not released; OPS08/09/10 read. Full schemas, deployment SHA and live registration not verified."
+      "read": "targeted-security-OperationsView-OPS02-03-04-08-09-10-11-GRANT-EXEC-CTX-M2-inventory",
+      "note": "2026-12-01 read shared command/security schema and GRANT/EXEC/CTX. Current target cost-context differs from Karda historical context adapter. M2 inventory remains marked local/unreleased; cannot assert production parity."
     }
   ],
   "sourceSnapshots": {
@@ -326,7 +326,8 @@
       "verification": {
         "source": "read",
         "document": "partial",
-        "live": "not-run"
+        "live": "not-run",
+        "probe": "2026-12-01 local127.0.0.1:4000 GET200 authenticated=false; positive platform session unavailable"
       },
       "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
       "documentReferences": [],
@@ -365,7 +366,8 @@
       "verification": {
         "source": "read",
         "document": "partial",
-        "live": "not-run"
+        "live": "not-run",
+        "probe": "2026-12-01 local GET200 status=open reason=dev-no-oidc; dev fixture is not platform authorization"
       },
       "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
       "documentReferences": [],
@@ -404,13 +406,15 @@
         "customer-store"
       ],
       "openQuestions": [
-        "Targeted login/callback/logout/backchannel/store source review recorded in70-pf00-source-review.md; authoritative current cloud wire schema and runtime negative proof still required"
+        "Targeted login/callback/logout/backchannel/store source review recorded in70-pf00-source-review.md; authoritative current cloud wire schema and runtime negative proof still required",
+        "FAILED executable probe2026-12-01: verifyToken accepts a locally signed correct-issuer/audience RS256 JWT with no exp. requiredClaims absence contradicts required-exp source contract; current tests do not cover this. Do not extract until fixed and negative-tested."
       ],
       "mutating": true,
       "verification": {
         "source": "read",
         "document": "partial",
-        "live": "not-run"
+        "live": "not-run",
+        "probe": "2026-12-01 local /auth/login GET503 not configured; Accounts discovery GET200; no valid client/session for code/refresh positive test"
       },
       "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
       "documentReferences": [],
@@ -443,12 +447,12 @@
         "customer-authority"
       ],
       "openQuestions": [
-        "Confirm every scope combination with current Feishu API; instance cache migration"
+        "Authoritative exchange/OBO/service distinction reviewed visually; exact registered product grants and deployed version unavailable, so live exchange cannot be verified. Instance-scoped cache migration remains required."
       ],
       "mutating": false,
       "verification": {
         "source": "read",
-        "document": "partial",
+        "document": "targeted-read",
         "live": "not-run"
       },
       "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
@@ -465,7 +469,7 @@
       "path": "/platform/entitlements",
       "identity": "OBO tool:vxture ticket",
       "request": "workspace_id/product query from verified context",
-      "response": "workspace_id,product,status,tier,bundled,limits,quota_pools and periods",
+      "response": "Single product workspace_id/product envelope; subscription status/trial_ends_at/current_period_end/cancel_at_period_end/data_retention_until; tier,bundled,limits; quota_pools metric/limit/remaining/priority/enforcement (visual original reviewed)",
       "scopeChecks": [
         "aud",
         "act",
@@ -483,12 +487,12 @@
         "customer-cache"
       ],
       "openQuestions": [
-        "Tolerant numeric parser must not become generic resource unknown->0 model"
+        "Source tolerant parser defaults some missing numbers to0; do not use as generic unknown model. Deployment schema revision and live workspace sample unavailable."
       ],
       "mutating": false,
       "verification": {
         "source": "read",
-        "document": "partial",
+        "document": "targeted-read",
         "live": "not-run"
       },
       "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
@@ -591,7 +595,8 @@
       "verification": {
         "source": "read",
         "document": "partial",
-        "live": "not-run"
+        "live": "not-run",
+        "probe": "2026-12-01 local GET204 with no cookie; authenticated revoke/heartbeat remains unavailable"
       },
       "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
       "documentReferences": [],
@@ -607,7 +612,7 @@
       "path": "/platform/provisioning; /provisioning/ack",
       "identity": "provisioning:read service ticket vs workspace-bound service ACK",
       "request": "cursor/limit100 or workspace/product/delivery/seq ready",
-      "response": "Items page; ACK workspace/product/acked_at/replayed",
+      "response": "provisioning items workspace_id/tenant_id/state/seq/updated_at plus nextCursor, no-store; state pending/provisioned/deprovisioned. ACK validates product/workspace/acked_at/replayed.",
       "scopeChecks": [
         "aud",
         "act/product",
@@ -633,7 +638,7 @@
       "mutating": true,
       "verification": {
         "source": "read",
-        "document": "partial",
+        "document": "targeted-read",
         "live": "not-run"
       },
       "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
@@ -649,8 +654,8 @@
       "method": "POST",
       "path": "/usage/consume",
       "identity": "Workspace-bound product service ticket",
-      "request": "Original usage row and original idempotency key; verified workspace attribution",
-      "response": "200 with nonempty event_id,gated,replayed?",
+      "request": "workspace_id,product,metric,amount,idempotency_key; optional end_user_id and intent default report vs reserve. Idempotency scope workspace/product/key; no-space printableASCII <=128, not necessarily UUID. x-request-id correlation optional.",
+      "response": "Report legal fact200 even gated; receipt event_id,gated,reason?,consumed,remaining_total,per_pool_breakdown,replayed. Reserve can409 without event when hard capacity insufficient; report and reserve never silently substituted.",
       "scopeChecks": [
         "aud",
         "act/product",
@@ -669,7 +674,7 @@
       "mutating": true,
       "verification": {
         "source": "read",
-        "document": "partial",
+        "document": "targeted-read",
         "live": "not-run"
       },
       "owner": "product-hosts-route; framework-server-implements-confirmed-mechanism",
@@ -823,7 +828,7 @@
       "method": "POST",
       "path": "/oidc/operations/mutate; /oidc/operations/events",
       "identity": "Current centrally authorized product owner via ProductDelegation; not an Opera admin token",
-      "request": "mutate: subject_token/action/command with If-Match and Idempotency-Key; grant/revoke/transfer only. events: subject_token,after nonnegative signed-bigint decimal string,limit default100 range1..100",
+      "request": "JSON mutate exactly subject_token/action/command. grant command subject/role owner|member/reason trim1..500; revoke subject/reason; transfer subject/previous_owner_role member|revoked/reason. Quoted decimal If-Match and printable no-space ASCII Idempotency-Key1..128. events subject_token/after decimal signed-bigint/limit1..100 default100.",
       "response": "mutate OperationsView; events items(event_id UUID,revision string,action,occurred_at ISO,subject opr UUID|null),nextCursor string|null; nextCursor passed unchanged as after",
       "scopeChecks": [
         "product UUID",
@@ -836,7 +841,7 @@
         "worker-contract"
       ],
       "openQuestions": [
-        "OPS10/11 and error sections now targeted-read; full command shared schemas and pinned deployed version still required. Karda does not expose these adapters. Persistent polling is not SSE, push or webhook."
+        "Shared command and view schema now read; mutation idempotency original actor/request/revision cannot grant current authority. No Karda adapter implementation or pinned live product/environment registration available."
       ],
       "mutating": true,
       "verification": {
@@ -860,7 +865,7 @@
       "id": "W05",
       "plane": "workforce",
       "method": "POST",
-      "path": "/oidc/operations/context; /oidc/operations/task-grants/{create,read,revoke}; /oidc/token [operations execution]",
+      "path": "/oidc/operations/context [Karda historical]; /oidc/operations/cost-context [current target]; /oidc/operations/task-grants/{create,read,revoke}; /oidc/token [operations execution]",
       "identity": "Distinct employee or explicit task grant credential; per product UUID + stable/beta",
       "request": "Credential union subject_token XOR task_grant_id; task/call/audience binding",
       "response": "Scoped readiness/quota; task grant; operation execution token",
@@ -880,7 +885,8 @@
         "worker-execution"
       ],
       "openQuestions": [
-        "Full API subdocument and release status must be pinned; local Karda source is not production proof"
+        "FAILED consistency review: current target CTX uses cost-context with subject/quotas, Karda uses context with product/environment/readiness envelope. Historical/current version distinction and deployed SHA unresolved; do not auto-rename or enable.",
+        "GRANT/EXEC requests reviewed; production extension availability and actual resource permission directory cannot be confirmed without registration/session."
       ],
       "mutating": true,
       "verification": {
@@ -946,5 +952,6 @@
     }
   ],
   "inventoryKind": "capability-groups-not-complete-wire-schemas",
-  "lastReviewed": "2026-12-01"
+  "lastReviewed": "2026-12-01",
+  "liveMeaning": "Authenticated platform acceptance only; anonymous/development HTTP probes are recorded separately and do not constitute live authorization."
 }

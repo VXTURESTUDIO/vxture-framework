@@ -53,3 +53,11 @@ Karda使用独立workforce client、cookie及/operations回调。callback核对n
 - 飞书通则再次核对C2、webhook标准路径与X1错误；部分导入表块仅呈现为图像，本次未完成全部表格schema核对。OPS11和错误章节现已核对：持久分页，无SSE/push；人员写revision冲突412与名单翻页409语义不同，不能沿用库存profile的409规则混写。
 
 A02/A04的本轮源码阅读任务完成；发现问题没有修复，实施前仍阻断。A01/A03的完整wire/schema/生产版本尚开放；A05/A06外部条件未满足。完整清单以../70-workplan/20-pf00-closeout.md为当前执行入口。
+
+## 2026-12-01 执行验证的最终补充
+
+本轮不再停在源码阅读：vxtpl71+11、Karda15、框架59项既有测试全部执行通过。5个真实本地HTTP拒绝分支符合预期；本地合法登录/真实准入不可验证的原因已由接口503未配置和配置布尔检查证实。
+
+新增本地签名反例确认vxtpl verifyToken接受无exp JWT；这是源注释所声明“exp必须校验”的失败，不能因既有测试全绿忽略。还确认当前运营目标cost-context与Karda历史context调用及response形状不同，缺部署版本不能判断兼容。相关原件表格本轮已通过截图读取，不再沿用“图片未读”作为停工理由。
+
+最终逐组、逐条件结果见../60-operations/20-pf00-verification.md，机器事实快照见21-pf00-verification.json。没有修改vxtpl/Karda源代码或触发真实收费/配发/权限写入；失败项不视作已修复。PF00验证执行有结论，整体验收仍不通过。

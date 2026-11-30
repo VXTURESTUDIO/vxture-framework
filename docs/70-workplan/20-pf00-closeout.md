@@ -1,17 +1,17 @@
 # PF00 执行与收口清单
 
-日期：2026-12-01。状态：继续执行，未整体验收。以下区分文档/检查器交付与运行实现，不能把后续验收提前标为通过。
+日期：2026-12-01。状态：本轮验证已执行完，整体未通过；失败和不可执行条件见60-operations/20-pf00-verification.md。以下区分文档/检查器交付与运行实现，不能把后续验收提前标为通过。
 
 | ID | 任务 | 本轮结果 | 完成依据 / 未完成的具体动作 |
 | --- | --- | --- | --- |
 | T01 | DS/框架/产品职责、双包嵌入、双平面边界 | 文档完成，待人工review | 10架构、40决策，平台PR767；无秘密、无跨产品凭证共享、无容器 |
 | T02 | Header多模式、中部长组件、G8纠正 | 契约与检查完成，UI未实现 | 60/61号契约schemaVersion2：G8固定button-group，只允许buttons{id,labelKey,functionKey}；拒绝任意action/slot；PF05做实际DS/HTML/Figma/浏览器 |
 | T03 | RP登录/退出/撤销、配发与计量来源核查 | 本轮定向源码审计完成，差异未修复 | 38份字节快照与70号审计；W01原先把可选claims写成必需校验，已纠正；Karda绑定/注销围栏/写存储/报错差异已明确，不直接复制 |
-| T04 | 所有能力逐端点权威wire schema、错误、版本 | 未完成，阻断PF00契约验收 | 16能力组仍partial；C1/C2/C3全表schema、OPS共用command/执行/库存完整细则需继续核对；Feishu图片表不能当已读字段 |
+| T04 | 所有能力逐端点权威wire schema、错误、版本 | 已审查，版本一致性未通过 | 相关视觉表格与OPS共用command/执行已实际核对；W05路径/响应版本不同，生产schema无部署/会话样本，不能验为相符 |
 | T05 | 发布预检检查实际人类批准 | 检查器与负向验证完成，线上权限未验 | 精确main SHA→已合并PR→最终head人工批准；非作者/非Bot/同head/合并前/未dismiss/无changes；Environment防自审 |
-| T06 | 本地质量、来源新鲜度与远端同提交CI | 执行检查；以当前PR CI为准 | pnpm check/test、38源码hash、diff-check；首次运行失败时必须修正并重跑，不沿用旧报告 |
+| T06 | 本地质量、来源新鲜度与远端同提交CI | 实际执行通过 | pnpm check/test、38源码hash、diff-check；首次运行失败时必须修正并重跑，不沿用旧报告 |
 | T07 | GitHub私有保护、独立人工review | 外部阻断 | 2026-12-01复查main保护403；Environment rules=[]、can_admins_bypass=true；两PR reviews=[]。保护及独立review均不可由agent模拟 |
-| T08 | 独立产品注册/部署SHA/真实授权环境 | 外部证据缺失，未验 | 不读取或展示secret；需平台注册/权限目录、实际部署与授权场景证据；本地fixture不算真实放行 |
+| T08 | 独立产品注册/部署SHA/真实授权环境 | 已尝试，无法验证 | Discovery200；127本地session匿名、login503未配置、access开发open；生产session两次连接中断；配置缺值，无法继续正向联调 |
 | T09 | PF00退出确认 | 未满足 | T04、T07、T08未完成，不改release planned/private、不合并、不发布、不自动PF01 |
 
 ## 可执行检查
@@ -37,3 +37,5 @@ pnpm release:prepare
 在支持私有仓规则的GitHub套餐/权限下启用并验证main与Environment保护；安排非PR作者、已配置且有权限的人类reviewer。保护查询所需权限也必须有真实证明。平台授权环境与产品注册证据在联网验证前提供，不能从代码中的变量名推断已注册。
 
 当前框架PR1、平台规范PR767仍等待review。即便所有CI通过，也不等于以上两项已经完成。
+
+最终本轮验证报告：[20-pf00-verification.md](../60-operations/20-pf00-verification.md)。既有测试156通过，另加缺exp反例实际失败；5条HTTP拒绝分支符合预期。已执行不等于已验收，不再以“尚未读取表格”作为停工理由。

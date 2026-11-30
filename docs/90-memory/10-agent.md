@@ -13,3 +13,5 @@ PF00首轮能力台账、来源哈希、包入口决策、兼容候选与威胁�
 本轮Header用户修订优先于旧固定九组表述：常态九组，G4–G7可显隐/一个连续长组件区，G8固定按钮组，组内按钮及其功能可配置，搜索图标展开时导航收为图标，关闭恢复配置/焦点/dirty状态。仅设计契约，尚无UI实现。源码快照31份；70号审计发现Karda握手浏览器绑定不同于vxtpl，不能整套复制。PF00保留A01–A06开放项，未完成收口。
 
 2026-12-01当前执行入口：70-workplan/20-pf00-closeout.md。G8不是任意动作槽，是固定按钮组，buttons定义id/labelKey/functionKey。T04完整wire、T07真实保护/独立review、T08真实环境证据仍开放；38份来源已核对。release预检现增加精确commit对应PR最终head人工批准检查和Environment防自审，仍未线上实测权限，失败关闭。
+
+用户要求验证执行到底，不能只列待办。2026-12-01实际结果见60-operations/20-pf00-verification.md：既有测试59+71+11+15=156通过；额外missing-exp本地JWT反例失败（当前vxtpl verifyToken接受无exp）。5个本地拒绝HTTP分支通过。127地址服务可达，local session匿名/login503/access dev-open，production session两次socket失败，Discovery200。平台/产品注册及启用配置不足无法正向联调；release.yml在main404、GitHub保护403/空规则/review空，不能执行真实审批发布。pnpm verify:pf00复验并exit1报告阻断；不是发布SDK。
