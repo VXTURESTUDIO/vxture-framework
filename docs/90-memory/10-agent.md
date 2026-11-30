@@ -21,3 +21,5 @@ PF00最终收尾更新：missing-exp已修在vxtpl PR114/f0a80c1，源工作树�
 用户已明确授权继续PF01。当前分支codex/framework-pf01-boundaries从origin/main建立并快进纳入PF00；叠加PR以PF00分支为base，不合并未审基础。只做纯DTO、受控React状态、展示scope和Node-only边界，保持private0.0.0/planned。必须完成packed/browser/Next正反例及证据时效，初次TS解析与PostCSS审计问题已修待最终复验。
 
 PF01本地最终复验已通过：81项、独立tarball/无React消费者/SSR/类型、esbuild和真实Next15生产构建+HTTP200，以及三种server客户端导入拒绝；证据检查和6项篡改拒绝通过，audit无已知漏洞，release:prepare按planned拒绝。见60-operations/30-pf01-verification.md。下一步只提交叠加PR并核验精确head远端CI，不自动PF02，不把PF00外部阻断改成通过。
+
+PF01已提交PR #2，base为PF00分支，代码提交a86d5a3。实际远端CI已启动；后续以PR最新head结果复核，不用旧head绿灯替代。保持当前工作树与origin/codex/framework-pf01-boundaries一致、人工review待办，不自审/合并/发布。

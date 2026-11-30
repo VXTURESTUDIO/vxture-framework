@@ -29,3 +29,5 @@
 ## 评审与发布
 
 PF01使用叠加PR，base为codex/framework-repository-foundation。远端CI结论以该PR最新head检查为准；本记录不能替代人工评审。PF00私有保护、独立人工review、真实授权环境阻断继续保留。即使PF01工程验证通过，两个包仍private=true、0.0.0、release planned/readiness全部false，不合并或发布。
+
+评审入口：[PF01 PR #2](https://github.com/VXTURESTUDIO/vxture-framework/pull/2)，基础为[PF00 PR #1](https://github.com/VXTURESTUDIO/vxture-framework/pull/1)。检查结果与产物以PR Checks页面的精确head运行记录为准。

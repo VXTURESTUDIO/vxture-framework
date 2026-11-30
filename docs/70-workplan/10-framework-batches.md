@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | PF00.1 仓库治理 | 双包、CI、review/发布审批、证据规则 | 人工review、真实保护核验、本地远端一致 | PR #1基础已建，Free私有保护阻断，未收口 |
 | PF00.2 双平面契约 | DS/框架/产品矩阵、客户与员工接口账本、karda案例核对、威胁模型 | 每接口有权威/schema/身份/权限/数据范围/缓存/审计来源；工作人员缺口明确 | 16能力组/38源码盘点与威胁矩阵完成；JWT缺陷已修PR114、context源版本已核定；生产正向验证外部阻断 |
-| PF01 包边界 | contracts、前端/Node入口、构建、双平面fixture、真实tarball消费者 | RSC/SSR/browser、server不可进浏览器、无秘密、隔离负向有效 | 本地工程验收通过：81测试、packed/browser/Next、6项证据篡改反例；待PR远端检查及人工review；不接真实认证 |
+| PF01 包边界 | contracts、前端/Node入口、构建、双平面fixture、真实tarball消费者 | RSC/SSR/browser、server不可进浏览器、无秘密、隔离负向有效 | 本地工程验收通过：81测试、packed/browser/Next、6项证据篡改反例；PR #2最新head CI可追溯，待人工review；不接真实认证 |
 | PF02 受控门禁 | 一框架+18客户预设+适用员工状态、独立预览/Figma | 无网络授权逻辑；DS控件、400px、长文/三窗口/偏好/键盘/恢复不可绕过 | 未开始 |
 | PF03 客户接入纵切 | 从vxtpl逐条抽RP/会话/准入/C2和同源协调 | 原语义不变；席位/订阅独立、OBO、缓存围栏/撤销/并发/草稿隔离 | 未开始 |
 | PF04 工作人员接入纵切 | 按已核实契约接独立workforce会话、产品权限/scope及员工门禁 | 错plane票据、客户owner、无grant/撤销/越scope拒绝；操作审计；真实联调 | 未开始，karda为参考，不把客户链路改role冒充 |
