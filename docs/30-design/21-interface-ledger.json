@@ -27,7 +27,7 @@
       "url": "https://vxturestudio.feishu.cn/wiki/H1SswJnHyitBhgk6egVcV0Rxngc",
       "title": "产品运营授权、计量与成本 API 参考",
       "read": "targeted-security-OperationsView-OPS02-03-04-08-09-10-11-GRANT-EXEC-CTX-M2-inventory",
-      "note": "2026-12-01 read shared command/security schema and GRANT/EXEC/CTX. Current target cost-context differs from Karda historical context adapter. M2 inventory remains marked local/unreleased; cannot assert production parity."
+      "note": "M2 correction and committed platform615ef150 take precedence over historical P1 cost-context proposal. Current route/context response agrees with Karda reference; production version still unverified. Prior failure diagnosis corrected after server-source review."
     }
   ],
   "sourceSnapshots": {
@@ -48,7 +48,7 @@
     "customer-oidc": {
       "repository": "vxtpl",
       "path": "portals/app/app/auth/lib/oidc.ts",
-      "sha256": "855204765f1606a107d0b5e51e45f201840bbd5523dc377ab3a53ddeb1e02d55",
+      "sha256": "c44b0d64bb51ca5564f060ca08b9a2f31d07efba9302734b4843b1ef28fb9973",
       "snapshot": "working-tree",
       "head": "200279a4d740b76b77e96d3603950ae2f110fe96"
     },
@@ -407,7 +407,7 @@
       ],
       "openQuestions": [
         "Targeted login/callback/logout/backchannel/store source review recorded in70-pf00-source-review.md; authoritative current cloud wire schema and runtime negative proof still required",
-        "FAILED executable probe2026-12-01: verifyToken accepts a locally signed correct-issuer/audience RS256 JWT with no exp. requiredClaims absence contradicts required-exp source contract; current tests do not cover this. Do not extract until fixed and negative-tested."
+        "Missing-exp defect locally fixed by requiring exp and three regression cases; isolated commit f0a80c1 pending review/deployment. Positive platform code/refresh/session remains unavailable."
       ],
       "mutating": true,
       "verification": {
@@ -865,7 +865,7 @@
       "id": "W05",
       "plane": "workforce",
       "method": "POST",
-      "path": "/oidc/operations/context [Karda historical]; /oidc/operations/cost-context [current target]; /oidc/operations/task-grants/{create,read,revoke}; /oidc/token [operations execution]",
+      "path": "/oidc/operations/context; /oidc/operations/task-grants/{create,read,revoke}; /oidc/token [operations execution]",
       "identity": "Distinct employee or explicit task grant credential; per product UUID + stable/beta",
       "request": "Credential union subject_token XOR task_grant_id; task/call/audience binding",
       "response": "Scoped readiness/quota; task grant; operation execution token",
@@ -885,8 +885,8 @@
         "worker-execution"
       ],
       "openQuestions": [
-        "FAILED consistency review: current target CTX uses cost-context with subject/quotas, Karda uses context with product/environment/readiness envelope. Historical/current version distinction and deployed SHA unresolved; do not auto-rename or enable.",
-        "GRANT/EXEC requests reviewed; production extension availability and actual resource permission directory cannot be confirmed without registration/session."
+        "Previous cost-context mismatch was an audit error: P1 proposal is superseded by M2 correction and platform615ef150 implementation. Source reference pins current context route/response; see22-platform-contract-pin.json.",
+        "No deployment SHA/sample is confirmed, so source-reference parity does not authorize a production capability. Execution prerequisites and live negative tests remain required at integration."
       ],
       "mutating": true,
       "verification": {

@@ -61,3 +61,7 @@ A02/A04的本轮源码阅读任务完成；发现问题没有修复，实施前�
 新增本地签名反例确认vxtpl verifyToken接受无exp JWT；这是源注释所声明“exp必须校验”的失败，不能因既有测试全绿忽略。还确认当前运营目标cost-context与Karda历史context调用及response形状不同，缺部署版本不能判断兼容。相关原件表格本轮已通过截图读取，不再沿用“图片未读”作为停工理由。
 
 最终逐组、逐条件结果见../60-operations/20-pf00-verification.md，机器事实快照见21-pf00-verification.json。没有修改vxtpl/Karda源代码或触发真实收费/配发/权限写入；失败项不视作已修复。PF00验证执行有结论，整体验收仍不通过。
+
+## 最终修复与误报撤回
+
+vxtpl缺exp已补requiredClaims与3个回归，PR114/commit f0a80c1，尚未部署。W05 cost-context差异此前是本代理的审计错误：忽略文档M2优先级，也未及时核对平台已提交router；现核定平台615ef150的context路由与字段对应Karda。22号pin记录来源并新增负向控制，不能为修误报改产品接口。最新source字节、修复复验与实际外部阻断见60-operations/23号记录。

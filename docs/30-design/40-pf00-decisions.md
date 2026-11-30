@@ -76,3 +76,7 @@ Header模式修订：G4–G7可显隐并支持一个连续单行长组件区域�
 ## 2026-12-01 验证结论
 
 具体执行已完成并记录于../60-operations/20-pf00-verification.md：156项既有测试通过，5个实际HTTP拒绝分支通过；额外missing-exp反例失败，W05当前目标与历史adapter版本一致性失败。真实customer/workforce正向授权、生产schema与GitHub审批执行按实际尝试判为无法验证或不符合条件。不是“未做完留待后续”；是带失败和外部阻断的NOT ACCEPTED结论。不删除既有未决约束、不改包private/planned。
+
+## 最终收尾更正
+
+缺exp已在独立vxtpl PR114修复并回归；此前W05差异结论撤回：误把历史P1 cost-context当成现行接口。M2校订和平台615ef150源实现均为context，现已锁定22号source pin并加负向控制。源码一致不等于生产已验证。最新工程检查全部通过；正式PF00仍受真实环境和审批治理外部条件阻断。详见60-operations/20、23号最终复核记录，优先于本文此前阶段状态。

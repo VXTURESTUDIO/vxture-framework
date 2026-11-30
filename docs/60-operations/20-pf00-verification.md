@@ -2,6 +2,17 @@
 
 验证日期：2026-12-01（Asia/Shanghai）。本轮已执行现阶段可执行的检查，并明确记录失败及无法执行的条件。验证执行结束不等于PF00验收通过；总体结论为 **NOT ACCEPTED**。本记录替代“未完成，后续再看”的笼统状态。
 
+## 最终收尾复核（优先于下列首次验证记录）
+
+- **内部工程检查已全部通过**，最新机器记录见23-pf00-closeout-verification.json，engineeringChecksPassed=true。整体仍not-accepted，外部项没有伪装通过。
+- JWT缺exp问题已经修复：requiredClaims包含exp，新增缺exp/非数字exp/容差3个回归；vxtpl独立PR114，commit f0a80c11e5557080dc82c832e67a79fc8ff23497。原工作树只同步这两份auth文件，其他页面改动未进入PR。修复尚未合并或部署。
+- 本地vxtpl认证/票据/配发/计量回归 **85通过、0失败、0跳过**；独立工作树的oidc/session **21通过**（属于前述范围，不重复计数）。框架 **65通过**，Karda此前同字节 **15通过**，选定回归合计 **165通过**；5条HTTP拒绝检查仍通过。PR114远端build/test-coverage/quality-gate/audit/gitleaks/CodeQL全部通过。
+- **撤回此前W05“接口版本一致性失败”的结论**：它来自把历史P1提案cost-context当成现行接口的审计错误。文档顶部M2校订优先，已提交平台615ef15027bd500a117267a736a3bb60b0d946c5的ProductOperationsRouter注册POST context，返回product_id/environment/cost_subject_id/enabled/ready/execution_available/quotas/resource_availability，与Karda相符。源提交/文件hash锁定于22-platform-contract-pin.json；新增反例禁止历史路径误用、source hash变化和“源码审阅=生产验证”。没有修改平台或Karda接口来消除误报。
+- 诊断器已基于上述权威证据修正误报。它验证真实server/client源码与锁定hash；任何不匹配仍失败。**生产部署版本/已认证返回仍无法验证**，保留独立platform-deployed-schema阻断，不用源码一致代替线上证据。
+- 当前剩余外部阻断只有两类：**真实接入条件**（本产品server配置、授权会话、平台部署/生产连接）与**审批治理条件**（私有保护不可用、无独立review、未审工作流不在main）。各项已尝试的证据和恢复条件在下方，无遗留“未读表格”等代理可执行待办。Karda安全差异及通用runtime隔离属于后续抽取前的强制实现约束，尚无共享实现可修，不把它们标为已修复。
+
+以下保留首次验证结果，用于审计前后对照；缺exp失败和cost-context误判均已由上述最新记录覆盖。
+
 ## 已实际执行的结果
 
 | 检查 | 实际结果 | 边界 |

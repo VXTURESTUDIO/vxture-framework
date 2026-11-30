@@ -5,11 +5,12 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { assertSourceFreshness, ledgerPath } from './check-contract-ledger.mjs';
+import { assertContextReference } from './context-reference.mjs';
 
 // Read-only diagnostics. No credentials are printed or sent to local probes.
 const execute = promisify(execFile);
 const roots = { vxtpl: resolve(process.argv[2] ?? ''), karda: resolve(process.argv[3] ?? '') };
-assert.equal(process.argv.length, 4, 'Use node scripts/verify-pf00.mjs <vxtpl-root> <karda-root>');
+assert.ok(process.argv.length === 4 || process.argv.length === 5, 'Use node scripts/verify-pf00.mjs <vxtpl-root> <karda-root> [platform-root]');
 const ledger = JSON.parse(await readFile(ledgerPath, 'utf8'));
 const report = { schemaVersion: 1, observedAt: new Date().toISOString(),
   acceptance: 'not-accepted', checks: [] };
@@ -117,14 +118,16 @@ for (const [id, path, select] of [
 }
 const executionFile = resolve(roots.karda, 'portals/app/app/operations/lib/execution-client.ts');
 const executionSource = await readFile(executionFile, 'utf8');
-const legacyContext = executionSource.includes("'/oidc/operations/context'");
-add('platform-schema-parity', legacyContext ? 'failed' : 'unavailable', {
-  sourceSha256: createHash('sha256').update(executionSource).digest('hex'),
-  observedContextPath: legacyContext ? '/oidc/operations/context' : 'requires-review',
-  targetContractPath: '/oidc/operations/cost-context',
-  contractObservationDate: '2026-12-01',
-  reason: 'Compare the current target document with the historical adapter; deployment revision is unverified. This scan is not full schema validation.',
-});
+const contextPin = JSON.parse(await readFile('docs/30-design/22-platform-contract-pin.json', 'utf8'));
+if (process.argv[4]) {
+  try {
+    const server = await readFile(resolve(process.argv[4], contextPin.platform.path), 'utf8');
+    assertContextReference(contextPin, server, executionSource);
+    add('platform-context-reference', 'passed', { path: contextPin.path, sourceCommit: contextPin.platform.commit,
+      reason: 'Current M2 source and client agree; historical P1 cost-context is not the current implementation. No deployment assertion.' });
+  } catch (error) { add('platform-context-reference', 'failed', { reason: error.message }); }
+} else add('platform-context-reference', 'unavailable', { reason: 'Provide the platform checkout to verify the pinned source bytes' });
+add('platform-deployed-schema', 'unavailable', { reason: 'Source agreement is not an authenticated response from a pinned deployed version' });
 for (const [name, root, required] of [
   ['customer', roots.vxtpl, ['OIDC_RP_ENABLED', 'OIDC_CLIENT_SECRET', 'OIDC_REDIRECT_URI', 'PLATFORM_API_URL']],
   ['workforce', roots.karda, ['KARDA_OPS_ENABLED', 'KARDA_OPS_CLIENT_ID', 'KARDA_OPS_CLIENT_SECRET', 'KARDA_OPS_PRODUCT_ID', 'PLATFORM_API_URL']],
@@ -148,6 +151,13 @@ add('package-runtime-and-ui', 'not-in-phase', {
   reason: 'Both packages have no implementation exports in PF00; packed/browser/Figma implementation acceptance belongs to later batches.',
 });
 report.checks.sort((a, b) => a.id.localeCompare(b.id));
+const engineeringIds = ['repository-contracts', 'framework-tests', 'source-freshness',
+  'planned-release-refusal', 'customer-jwt-missing-exp', 'platform-context-reference',
+  'callback-without-state', 'cross-origin-logout', 'unsigned-standard-webhook',
+  'unsigned-legacy-webhook', 'invalid-backchannel'];
+report.engineeringChecksPassed = engineeringIds.every(id => report.checks.some(check => check.id === id && check.status === 'passed'));
+report.externalAcceptanceBlockers = report.checks.filter(check =>
+  !engineeringIds.includes(check.id) && ['failed', 'unavailable'].includes(check.status)).map(check => check.id);
 await mkdir('output/pf00', { recursive: true });
 await writeFile('output/pf00/verification.json', JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report, null, 2));

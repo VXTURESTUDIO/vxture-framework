@@ -15,3 +15,5 @@ PF00首轮能力台账、来源哈希、包入口决策、兼容候选与威胁�
 2026-12-01当前执行入口：70-workplan/20-pf00-closeout.md。G8不是任意动作槽，是固定按钮组，buttons定义id/labelKey/functionKey。T04完整wire、T07真实保护/独立review、T08真实环境证据仍开放；38份来源已核对。release预检现增加精确commit对应PR最终head人工批准检查和Environment防自审，仍未线上实测权限，失败关闭。
 
 用户要求验证执行到底，不能只列待办。2026-12-01实际结果见60-operations/20-pf00-verification.md：既有测试59+71+11+15=156通过；额外missing-exp本地JWT反例失败（当前vxtpl verifyToken接受无exp）。5个本地拒绝HTTP分支通过。127地址服务可达，local session匿名/login503/access dev-open，production session两次socket失败，Discovery200。平台/产品注册及启用配置不足无法正向联调；release.yml在main404、GitHub保护403/空规则/review空，不能执行真实审批发布。pnpm verify:pf00复验并exit1报告阻断；不是发布SDK。
+
+PF00最终收尾更新：missing-exp已修在vxtpl PR114/f0a80c1，源工作树只镜像两auth文件；独立工作树D:/MyWebSite/vxtureagents/vxtpl-pf00-jwt-expiry，离线frozen安装成功、定向21通过且远端所有checks通过。最新vxtpl85+Karda15+framework65=165选定回归通过。W05原“cost-context冲突”是错误审计（忽略M2优先级），已撤回；平台615ef150 router和当前M2都是context，22号pin+6负向检查锁定源；不改平台/Karda端点。最终工程checksPassed=true但整体not-accepted，只有实际身份环境/生产版本及GitHub保护/独立review外部阻断；不能冒充正式PF00通过，不能自审/合并发布。最新事实23号快照，21号是历史首次失败。

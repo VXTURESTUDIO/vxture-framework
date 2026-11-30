@@ -26,3 +26,5 @@
 - [PF00执行与收口清单](../70-workplan/20-pf00-closeout.md)：逐项结果、阻断与强制点。
 
 - [PF00实际验证结论](../60-operations/20-pf00-verification.md)：156既有测试、失败反例、HTTP/GitHub结果与无法验证条件。
+
+- [平台接口来源锁定](../30-design/22-platform-contract-pin.json)：M2现行context与历史P1提案的区分，源码审阅不代表已部署。
