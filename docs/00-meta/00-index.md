@@ -13,3 +13,5 @@
 | [保护状态](../60-operations/10-protection-status.md) | GitHub实际配置与套餐限制 |
 | [批次](../70-workplan/10-framework-batches.md) | PF00-PF06及验收 |
 | [Agent交接](../90-memory/10-agent.md) | 执行边界和后续工作 |
+
+- [双平面安全边界](../30-design/30-two-plane-security.md)：客户/工作人员隔离、karda参考与待核实契约。
