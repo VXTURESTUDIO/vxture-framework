@@ -85,7 +85,7 @@ try {
           check(m, width, model.actions.length);
           assert.equal(await page.locator('.vxf-gate-heading h1').textContent(), model.title);
           if (plane === 'workforce') assert.equal(await page.locator('.vxf-gate-scope').count(), 0);
-          report.cases.push({ width, plane, locale, state, ...m });
+          report.cases.push({ viewportWidth: width, plane, locale, state, ...m });
         }
       }
     }

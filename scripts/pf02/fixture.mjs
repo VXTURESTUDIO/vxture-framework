@@ -36,7 +36,7 @@ return <><div className="flex flex-wrap gap-4 p-4" data-fixture-controls>
 <NativeSelect aria-label="State" value={selection.state} onChange={e=>setSelection({...selection,state:e.target.value} as GateSelection)}>{states.map(state=><option key={state}>{state}</option>)}</NativeSelect>
 <Button onClick={()=>setRecovery(true)}>Open recovery</Button><Button onClick={()=>setLong(v=>!v)}>Toggle long copy</Button>
 <Input aria-label="Preserved draft" defaultValue="Unsaved work"/><output aria-label="Rechecks">{count}</output>
-<Button size="xl" data-ds-reference>DS reference</Button>
+<Button size="xl" lang={locale} data-ds-reference>DS reference</Button>
 </div><GatePage {...props} brandHref="/" copyright="Framework preview" legalLinks={[{label:'Privacy',href:'/privacy'}]} onLocaleChange={setLocale}/>
 {recovery&&<GateRecovery {...props}/>}</>;
 }`);

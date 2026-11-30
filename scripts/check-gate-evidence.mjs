@@ -8,7 +8,7 @@ const report = JSON.parse(await readFile(resolve(output, 'gates.json'), 'utf8'))
 assert.equal(report.passed, true, 'Gate browser verification did not pass');
 assert.equal(report.inputDigest, packed.inputDigest, 'Gate input evidence is stale');
 assert.equal(report.buildDigest, packed.buildDigest, 'Gate build evidence is stale');
-assert.equal(new Set(report.cases.map(c => `${c.width}:${c.plane}:${c.locale}:${c.state}`)).size, 186);
+assert.equal(new Set(report.cases.map(c => `${c.viewportWidth}:${c.plane}:${c.locale}:${c.state}`)).size, 186);
 assert.equal(report.preferences.length, 27);
 assert.deepEqual(report.recoveryWidths, [1579, 768, 360]);
 assert.equal(new Set(report.negativeControls).size, 9);
