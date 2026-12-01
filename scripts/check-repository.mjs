@@ -4,10 +4,12 @@ import { assertContractLedger, ledgerPath } from './check-contract-ledger.mjs';
 import { assertHeaderContract } from './header-contract.mjs';
 import { assertContextPin } from './context-reference.mjs';
 import { assertWorkspace } from './check-framework-boundaries.mjs';
+import { checkOwnership } from './af01/ownership.mjs';
 
 const json = async file => JSON.parse(await readFile(file, 'utf8'));
 const root = await json('package.json');
 await assertWorkspace();
+await checkOwnership();
 assert.equal(root.private, true);
 assert.equal(root.packageManager, 'pnpm@10.30.3');
 assert.equal(root.frameworkPhase, 'PF02');
