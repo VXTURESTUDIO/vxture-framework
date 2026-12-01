@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { createOidcClient, type OidcClientConfig } from "./oidc.js";
 import { WriteError, trustedBase, boundedJson } from "./write-core.js";
-import { isIdempotencyKey } from "@vxturestudio/product-framework/mutations";
+import { isIdempotencyKey } from "@vxturestudio/app-framework/mutations";
 export interface UsageFact {
     readonly workspaceId: string;
     readonly metric: string;

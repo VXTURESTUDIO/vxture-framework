@@ -14,7 +14,7 @@
       }
     ],
     "paths": {
-      "@vxturestudio/product-framework/*": [
+      "@vxturestudio/app-framework/*": [
         "../../packages/framework/dist/*"
       ]
     },

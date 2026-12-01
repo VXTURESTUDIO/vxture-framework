@@ -9,7 +9,7 @@ import { createIntegrationFixture } from '../pf03/integration-fixture.mjs';
 const packed = process.argv.includes('--packed') ? await getConsumer() : null;
 const library = await import(pathToFileURL(packed ? resolvePackedServer(packed) : fileURLToPath(new URL('../../packages/framework-server/dist/index.js', import.meta.url))).href);
 const resolveDir = packed?.pureConsumer ?? fileURLToPath(new URL('../../', import.meta.url));
-const importPath = packed ? '@vxturestudio/product-framework/client' : './packages/framework/dist/client/index.js';
+const importPath = packed ? '@vxturestudio/app-framework/client' : './packages/framework/dist/client/index.js';
 const code = await build({ stdin: { contents: `import {createCustomerSessionClient,createWorkforceSessionClient} from ${JSON.stringify(importPath)};
 const staff=location.pathname.startsWith('/operations');const client=staff?createWorkforceSessionClient():createCustomerSessionClient();window.fixtureClient=client;
 client.subscribe(()=>document.querySelector('#status').textContent=client.current()?.status??'unknown');

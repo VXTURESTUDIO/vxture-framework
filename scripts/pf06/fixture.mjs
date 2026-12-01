@@ -5,9 +5,9 @@ export async function writeResourceFixture(directory){
  await write(directory,'app/page.tsx',`"use client";
 import {useEffect,useState} from 'react';
 import {ThemeProvider,useTheme,ShellPanelSurface,ShellPanelRow,ShellPanelSection} from '@vxture/design-system';
-import {ResourcePanel,HistoryPanel} from '@vxturestudio/product-framework/resources/react';
-import {parseResourceReport} from '@vxturestudio/product-framework/resources';
-import type {ResourceReading,ResourceState,HistoryPage} from '@vxturestudio/product-framework/resources';
+import {ResourcePanel,HistoryPanel} from '@vxturestudio/app-framework/resources/react';
+import {parseResourceReport} from '@vxturestudio/app-framework/resources';
+import type {ResourceReading,ResourceState,HistoryPage} from '@vxturestudio/app-framework/resources';
 function Fixture(){const theme=useTheme();const [plane,setPlane]=useState<'customer'|'workforce'>('customer');const [cursor,setCursor]=useState('');const [empty,setEmpty]=useState(false);
  useEffect(()=>{(window as any).pf06={theme,setPlane,setEmpty,cursor};},[theme,cursor]);
  const states:ResourceState[]=['ready','unknown','loading','unavailable','unsupported'];

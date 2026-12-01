@@ -3,7 +3,7 @@
 Private, local-only Node24 ESM package at 0.0.0. It is embedded in a product BFF, not deployed as a shared service. Browser imports are denied by package exports and checked in actual browser and Next builds.
 
 ```ts
-import { createFrameworkRuntime } from '@vxturestudio/product-framework-server';
+import { createFrameworkRuntime } from '@vxturestudio/app-framework-server';
 const runtime = createFrameworkRuntime({
   productCode: 'fixturea', issuer: 'https://accounts.example', clientId: 'fixture-a',
   plane: 'workforce', environment: 'stable', configGeneration: 1,

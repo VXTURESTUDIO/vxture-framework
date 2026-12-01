@@ -1,5 +1,5 @@
 import { WriteError, boundedJson } from "./write-core.js";
-import { isRevision, isOperator, type StaffCommand, type MutationPreconditions } from "@vxturestudio/product-framework/mutations";
+import { isRevision, isOperator, type StaffCommand, type MutationPreconditions } from "@vxturestudio/app-framework/mutations";
 import { CustomerProtocolError, type ServerSession } from "./customer.js";
 export class WorkforceError extends Error {
   readonly code: "denied" | "conflict" | "unavailable" | "invalid_response";
@@ -76,7 +76,7 @@ export function createWorkforceAuthority(issuer: string, clientId: string, produ
     },
     events(session: ServerSession, after: string, limit: number) { return post('/oidc/operations/events',{subject_token:session.accessToken,after,limit}); },
     context(session: ServerSession) { return post("/oidc/operations/context", {subject_token:session.accessToken}); },
-    history(session: ServerSession, kind: "usage" | "costs", query: import("@vxturestudio/product-framework/resources").HistoryQuery) {
+    history(session: ServerSession, kind: "usage" | "costs", query: import("@vxturestudio/app-framework/resources").HistoryQuery) {
       if(kind!=="usage"&&kind!=="costs")throw new WorkforceError("denied");
       return post("/oidc/operations/"+kind+"/query", {...query,subject_token:session.accessToken});
     },

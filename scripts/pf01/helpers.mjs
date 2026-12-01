@@ -64,6 +64,7 @@ export async function inputDigest() {
   for(const name of ['next.config.mjs','postcss.config.mjs','public/logo.svg'])entries.push(['showcase/'+name,digest(await readFile(resolve(root,'examples/developer-site',name)))]);
   await walk(resolve(root, 'tests'));
   for (const file of ['package.json', 'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.base.json',
+    'framework-boundaries.json', 'scripts/check-framework-boundaries.mjs',
     'scripts/test-packed.mjs', 'scripts/test-browser-boundary.mjs', 'scripts/test-next-consumer.mjs',
     'scripts/check-pf01-evidence.mjs', 'scripts/test-pf01-evidence-negative.mjs', 'scripts/test-gates.mjs',
     'scripts/check-gate-design.mjs', 'scripts/check-gate-evidence.mjs', '.github/workflows/ci.yml']) entries.push([file, digest(await readFile(resolve(root, file)))]);

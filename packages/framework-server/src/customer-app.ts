@@ -1,7 +1,7 @@
-import { parseStaffCommand, parseMutationPreconditions, parseStaffEventPage, isRevision, type StaffCommand, type MutationPreconditions, type StaffEventPage } from "@vxturestudio/product-framework/mutations";
+import { parseStaffCommand, parseMutationPreconditions, parseStaffEventPage, isRevision, type StaffCommand, type MutationPreconditions, type StaffEventPage } from "@vxturestudio/app-framework/mutations";
 import { WriteError, boundedBytes } from "./write-core.js";
 import type { WorkforceWritePorts } from "./staff-writes.js";
-import { validateResourceMetrics, validateHistoryQuery, type ResourceMetric, type HistoryKind, type HistoryQuery } from "@vxturestudio/product-framework/resources";
+import { validateResourceMetrics, validateHistoryQuery, type ResourceMetric, type HistoryKind, type HistoryQuery } from "@vxturestudio/app-framework/resources";
 import { ResourceAccessError, customerResourceReport, workforceResourceReport, projectHistoryPage, resourceScopeKey } from "./resources.js";
 import { createHash, randomBytes } from "node:crypto";
 import { CustomerProtocolError, createPlaneProtocolRuntime } from "./customer.js";

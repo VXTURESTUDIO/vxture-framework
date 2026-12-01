@@ -1,4 +1,6 @@
-# 双包架构与隔离
+# App 架构与隔离
+
+当前包名与 DS/App/AI/产品四层职责以 [90-app-ai-boundaries.md](90-app-ai-boundaries.md) 为准；下文旧 product-framework 命名保留为 PF01 架构历史。两包更名为 app-framework/app-framework-server，AI 两包独立规划且不与 App 互相依赖。server 可引用本领域 contracts/resources/mutations 的纯运行时代码，不能引用 React/DS。旧“仅 type-only”描述不适用于后续已实现的纯解析器。
 
 ```text
 design-system (visual primitives)

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { parseHistoryPage, isExactDecimal, validateResourceMetrics, parseResourceReport, type ResourceMetric, type ResourceReading, type ResourceReport } from "@vxturestudio/product-framework/resources";
+import { parseHistoryPage, isExactDecimal, validateResourceMetrics, parseResourceReport, type ResourceMetric, type ResourceReading, type ResourceReport } from "@vxturestudio/app-framework/resources";
 import { CustomerProtocolError } from "./customer.js";
 export class ResourceAccessError extends Error {
     constructor(readonly status: 401 | 403 | 409) { super('Resource access denied'); }
@@ -91,7 +91,7 @@ export function workforceResourceReport(raw: unknown, productId: string, environ
     });
     return parseResourceReport({ schemaVersion: 1, plane: 'workforce', scopeKey, receivedAt: new Date().toISOString(), readings }, 'workforce', scopeKey);
 }
-export function projectHistoryPage(raw: unknown, productId: string, environment: string, scopeKey: string, kind: import("@vxturestudio/product-framework/resources").HistoryKind, query: import("@vxturestudio/product-framework/resources").HistoryQuery) {
+export function projectHistoryPage(raw: unknown, productId: string, environment: string, scopeKey: string, kind: import("@vxturestudio/app-framework/resources").HistoryKind, query: import("@vxturestudio/app-framework/resources").HistoryQuery) {
     const r = record(raw);
     if (!Array.isArray(r.items) || r.items.length > (query.limit ?? 100) || !(r.nextCursor === null || typeof r.nextCursor === 'string' && r.nextCursor.length > 0 && r.nextCursor.length <= 512) || query.cursor !== undefined && r.nextCursor === query.cursor)
         throw new CustomerProtocolError('invalid_response');

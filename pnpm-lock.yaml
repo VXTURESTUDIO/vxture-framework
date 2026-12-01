@@ -72,7 +72,7 @@ importers:
 
   packages/framework-server:
     dependencies:
-      '@vxturestudio/product-framework':
+      '@vxturestudio/app-framework':
         specifier: workspace:*
         version: link:../framework
       jose:
