@@ -1,0 +1,92 @@
+{
+  "repository": "vxture/vx-agent-yucer",
+  "commit": "67404d5c0eee29f20cb9926c26b6c8cc20345f8b",
+  "sources": [
+    {
+      "path": "docs/20-specs/37-xiaoyu-collaboration.md",
+      "file": "37-xiaoyu-collaboration.md",
+      "gitBlob": "c7b49810c39785c178bd7f0ceb9971295b10bcf4",
+      "sha256": "5793afa4348592a7dd9f78200332ed4f5329f2aabffb25f352ae0e5fab1ed93e"
+    },
+    {
+      "path": "docs/30-design/design_yucer_170_copilot-experience.md",
+      "file": "design_yucer_170_copilot-experience.md",
+      "gitBlob": "b8ba52007c80bd62c60a5a0fb4bff0f503c4ed31",
+      "sha256": "f9468c82581193069516b0d7e169fc9cee1d8da41860fab03f214d080ef26cbe"
+    },
+    {
+      "path": "docs/30-design/design_yucer_240_xiaoyu-collaboration.md",
+      "file": "design_yucer_240_xiaoyu-collaboration.md",
+      "gitBlob": "8b1d4a07098fa6a7750518f0295dc20cb285a680",
+      "sha256": "6e052a1f1378b5c04950b18fd3ea6735ef40d817de599903fd99e2dbdd80c227"
+    },
+    {
+      "path": "portals/app/app/(app)/components/xiaoyu-dock.tsx",
+      "file": "xiaoyu-dock.tsx",
+      "gitBlob": "6a3413a51113fb8314a6cfdb4e4c5961a22702cd",
+      "sha256": "496bbe9d4734298897d44181607f53e0af4f049e1a5f9d434405d4f05912a65d"
+    },
+    {
+      "path": "portals/app/app/(app)/components/xiaoyu-workspace.tsx",
+      "file": "xiaoyu-workspace.tsx",
+      "gitBlob": "051d07fb54933f78025d0d292b47330a4925238e",
+      "sha256": "6b7dfdc688baba96b8549d8c4d073956e78747f17de1828d3ade611f4f58b3d1"
+    },
+    {
+      "path": "portals/app/app/(app)/components/xiaoyu-provider.tsx",
+      "file": "xiaoyu-provider.tsx",
+      "gitBlob": "da4706bed4564e1f488d3a94c4ba133f425aa2c9",
+      "sha256": "352b671f1c0c6460e5d755d7f592f0f306c68dd9db0a7e53a622e8ee6c5d3fde"
+    },
+    {
+      "path": "portals/app/app/(app)/components/xiaoyu-execution-provider.tsx",
+      "file": "xiaoyu-execution-provider.tsx",
+      "gitBlob": "07d731337d6441705fcc74c833ce9a14b42cb074",
+      "sha256": "83e9ffe5e952e1c4adbb724b047cabf8202eb42b9fe53b3f845f70526d99a797"
+    },
+    {
+      "path": "portals/app/app/(app)/components/xiaoyu-input-tools.tsx",
+      "file": "xiaoyu-input-tools.tsx",
+      "gitBlob": "1c485e7b76c9fb7fe4c3c16143fd8994eb0c43ba",
+      "sha256": "80783c12e63722636551178454be06fe281ee1ab1dd1f763afa476bdd90bbdf5"
+    },
+    {
+      "path": "portals/app/app/(app)/components/xiaoyu-markdown.tsx",
+      "file": "xiaoyu-markdown.tsx",
+      "gitBlob": "cf54a9d618a276ad6b1718e7a2ec271bef7f53e3",
+      "sha256": "49034ec6cbd6f8ef3ea5ba8c4677364fcf038c3582db1712d40a18f96cdee8e4"
+    },
+    {
+      "path": "portals/app/app/(app)/components/collaboration-frame.tsx",
+      "file": "collaboration-frame.tsx",
+      "gitBlob": "ea6c8ccadd00bf7f00af00c23f38a41c4f73bc3d",
+      "sha256": "1a3cdede0660f500b1ef8c38c306fd8bcc70fa9b1a1f0152c838e9db0e167663"
+    },
+    {
+      "path": "portals/app/app/(app)/lib/xiaoyu-client.ts",
+      "file": "xiaoyu-client.ts",
+      "gitBlob": "adce423b1d43aaa442d2098d8036fd2e17ae5f30",
+      "sha256": "3ffe679aa8170290612faf74eed15790e9201bbf64c341e6bd47b4fc45a0d16f"
+    },
+    {
+      "path": "portals/app/app/(app)/lib/xiaoyu-conversation-sessions.ts",
+      "file": "xiaoyu-conversation-sessions.ts",
+      "gitBlob": "7701e4c737dfffdc9ea2bb8508c35bc3b8d2c303",
+      "sha256": "44a398030ca630e02ab173a17c3b7fc2a1c601186cdc20f7138e78915a6707cb"
+    },
+    {
+      "path": "portals/app/app/(app)/copilot/page.tsx",
+      "file": "page.tsx",
+      "gitBlob": "99b0624341329dbd31a3bd07b581a310a138155e",
+      "sha256": "03972764e47d662d673bb5c2778da7b848afc4d61933bb7b2bc562a0ab945544"
+    }
+  ],
+  "access": "read-only GitHub contents API at exact commit; git blob SHA1 and SHA256 checked",
+  "localCheckout": "80f5114ae68f5eb65c8d99b494381989385b473f",
+  "liveObserved": [
+    "home assistant closed/open",
+    "task conversation",
+    "full collaboration view",
+    "all-tasks popover"
+  ]
+}

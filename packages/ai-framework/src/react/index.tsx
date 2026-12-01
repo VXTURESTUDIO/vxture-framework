@@ -1,0 +1,112 @@
+"use client";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { AgentAvatar, Banner, Button, Card, Icon, Input, Popover, PopoverContent, PopoverTrigger,
+  ShellPanelRow, ShellPanelSection, StatusBadge, Textarea } from '@vxture/design-system';
+import { terminal, type Message, type RunStatus, type SubmitCommand, type CancelCommand, type ConfirmationCommand } from '../contracts/index.js';
+import type { AiController, AiCommandLease } from '../controller/index.js';
+
+export interface AiPanelLabels {
+  readonly title:string; readonly history:string; readonly historySearch:string; readonly historyEmpty:string; readonly historyUnavailable:string;
+  readonly loading:string; readonly newConversation:string; readonly context:string; readonly noContext:string;
+  readonly greeting:string; readonly greetingHint:string; readonly input:string; readonly send:string;
+  readonly submitUnknown:string; readonly submitFailed:string; readonly denied:string; readonly revalidating:string;
+  readonly recover:string; readonly disconnected:string; readonly recoveryRequired:string; readonly modelCompleted:string;
+  readonly approve:string; readonly reject:string; readonly expired:string; readonly confirmation:string; readonly confirming:string;
+  readonly cancel:string; readonly cancelling:string; readonly artifact:string; readonly newMessages:string;
+  readonly sample:string; readonly moreHistory:string; readonly unsent:string;
+  readonly roles:Readonly<Record<Message['role'],string>>; readonly statuses:Readonly<Record<RunStatus,string>>;
+}
+export const EN_AI_LABELS:AiPanelLabels=Object.freeze({title:'Assistant',history:'Task history',historySearch:'Search tasks',historyEmpty:'No tasks yet',historyUnavailable:'Task history unavailable',loading:'Loading',newConversation:'New conversation',context:'Discussion focus',noContext:'No page context',greeting:'What shall we work on?',greetingHint:'Describe your goal, or continue a task from history.',input:'Message',send:'Send message',submitUnknown:'Submission outcome unknown. Check the original intent before sending again.',submitFailed:'Message was not committed. Your draft is preserved.',denied:'AI access unavailable',revalidating:'Checking current access',recover:'Check status',disconnected:'Connection interrupted; the task may still be running.',recoveryRequired:'Reconciliation required before further actions.',modelCompleted:'Response generated; the task is still running.',approve:'Approve',reject:'Reject',expired:'Confirmation expired',confirmation:'Review operation',confirming:'Confirmation submitted',cancel:'Request cancellation',cancelling:'Cancellation requested',artifact:'Open artifact',newMessages:'New messages',sample:'Sample data',moreHistory:'Load more tasks',unsent:'Save or explicitly discard the draft before switching tasks.',roles:{user:'You',assistant:'Assistant',tool:'Tool result',system:'Notice'},statuses:{queued:'Queued',running:'Running','awaiting-confirmation':'Awaiting confirmation',cancelling:'Cancelling',succeeded:'Completed',partial:'Partially completed',failed:'Failed',cancelled:'Cancelled','outcome-unknown':'Outcome unknown'}});
+export interface AiPanelProps {
+  readonly controller:AiController; readonly labels?:AiPanelLabels; readonly agentName:string;
+  readonly contextLabel?:string; readonly contextActions?:ReactNode; readonly headerActions?:ReactNode;
+  readonly composerTools?:ReactNode; readonly sample?:boolean;
+  /** Product-reviewed operation details/diff; never model-supplied executable markup. */
+  readonly confirmationDetails?:ReactNode;
+  readonly now:number; readonly createIntent:()=>string;
+  /** Dispatch completion is not a receipt. The host settles using controller methods. */
+  readonly onSubmit:(lease:AiCommandLease<SubmitCommand>)=>void|Promise<void>;
+  readonly onCancel?:(lease:AiCommandLease<CancelCommand>)=>void|Promise<void>;
+  readonly onConfirm?:(lease:AiCommandLease<ConfirmationCommand>)=>void|Promise<void>;
+  readonly onRecover?:()=>void; readonly onHistory?:()=>void; readonly hasMoreHistory?:boolean;
+  readonly onMoreHistory?:()=>void; readonly onSelectConversation?:(id:string)=>void;
+  readonly onNewConversation?:()=>void; readonly onArtifact?:(reference:string)=>void;
+  /** Trusted product renderer, never HTML supplied by a model. Plain text is the safe default. */
+  readonly renderMessage?:(message:Message)=>ReactNode;
+}
+export function AiPanel(props:AiPanelProps) {
+  const {controller,agentName,now}=props,labels=props.labels??EN_AI_LABELS;
+  const state=useSyncExternalStore(controller.subscribe,controller.getSnapshot,controller.getSnapshot);
+  // Identity remounts only the AI view; product pages and the controller stay host-owned.
+  const identity=JSON.stringify([state.scope,state.conversationId]);
+  return <PanelView key={identity} {...props} labels={labels} agentName={agentName} now={now}/>;
+}
+function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
+  const {controller,labels:l}=props,state=useSyncExternalStore(controller.subscribe,controller.getSnapshot,controller.getSnapshot);
+  const {run,draft}=state, snapshot=run?.snapshot;
+  const [historyOpen,setHistoryOpen]=useState(false),[filter,setFilter]=useState(''),[bottom,setBottom]=useState(true),[switchWarning,setSwitchWarning]=useState(false);
+  const transcript=useRef<HTMLDivElement>(null),end=useRef<HTMLDivElement>(null),input=useRef<HTMLTextAreaElement>(null),composing=useRef(false);
+  const ready=state.access==='ready', unresolved=!!run&&(!terminal(run.snapshot.status)||run.sync!=='current');
+  const locked=!ready||['submitting','outcome-unknown'].includes(draft.status),sendDisabled=locked||unresolved||!draft.text.trim()||draft.context!=='current';
+  const following=useRef(true);
+  useEffect(()=>{if(following.current)end.current?.scrollIntoView({block:'nearest'});},[snapshot?.revision]);
+  const dispatch=<T extends SubmitCommand|CancelCommand|ConfirmationCommand,>(kind:'submit'|'cancel'|'confirmation',action:()=>AiCommandLease<T>,callback:(lease:AiCommandLease<T>)=>void|Promise<void>)=>{
+    const lease=action();
+    try { void Promise.resolve(callback(lease)).catch(()=>{try{controller.unknown(lease.token,kind);}catch{/* A matching receipt may already have settled. */}}); }
+    catch {try{controller.unknown(lease.token,kind);}catch{/* No re-dispatch. */}}
+  };
+  const send=()=>{if(!sendDisabled)dispatch('submit',()=>controller.beginSubmission(props.createIntent()),props.onSubmit);};
+  const canSwitch=()=>{if(draft.text||unresolved||locked){setSwitchWarning(true);return false;}setSwitchWarning(false);return true;};
+  const confirmation=snapshot?.confirmation,expired=!!confirmation&&props.now>=confirmation.expiresAt;
+  const confirmationDisabled=!ready||run?.sync!=='current'||run?.confirmationRequest!=='none'||run?.cancelRequest!=='none'||expired;
+  const finishScroll=()=>{end.current?.scrollIntoView({block:'nearest'});following.current=true;setBottom(true);};
+  return <section className="vx-ai-panel" aria-label={l.title} data-ai-plane={state.scope.plane} data-sample={props.sample||undefined}>
+    <header className="vx-ai-header">
+      <div className="vx-ai-identity"><AgentAvatar size="xl" running={snapshot?.status==='running'}/><h2 className="text-label-medium">{props.agentName}</h2>{props.sample&&<StatusBadge icon={false}>{l.sample}</StatusBadge>}</div>
+      <div className="vx-ai-controls">
+        <Button variant="ghost" size="icon-default" aria-label={l.newConversation} disabled={!ready||locked||unresolved} onClick={()=>{if(canSwitch()){if(props.onNewConversation)props.onNewConversation();else controller.selectConversation(null);}}}><Icon name="plus" size="sm"/></Button>
+        <Popover open={historyOpen} onOpenChange={v=>{setHistoryOpen(v);if(v)props.onHistory?.();}}>
+          <PopoverTrigger asChild><Button variant="ghost" size="icon-default" aria-label={l.history} disabled={!ready}><Icon name="list" size="sm"/></Button></PopoverTrigger>
+          <PopoverContent width="md" align="end" aria-label={l.history}>
+            {switchWarning&&<Banner tone="warning" title={l.unsent}/>}
+            <Input value={filter} aria-label={l.historySearch} onChange={e=>setFilter(e.target.value)}/>
+            <div className="vx-ai-history"><ShellPanelSection title={l.history}>
+              {state.historyStatus==='loading'?<p className="text-body-small">{l.loading}</p>:state.historyStatus==='unavailable'?<p role="status" className="text-body-small">{l.historyUnavailable}</p>:state.history.filter(row=>row.title.toLowerCase().includes(filter.toLowerCase())).map(row=><ShellPanelRow key={row.id} label={<span className="vx-ai-history-title">{row.title}</span>} active={state.conversationId===row.id} onClick={()=>{if(canSwitch()){setHistoryOpen(false);if(props.onSelectConversation)props.onSelectConversation(row.id);else controller.selectConversation(row.id);}}}/>)}
+              {state.historyStatus==='ready'&&!state.history.length&&<p className="text-body-small text-muted-foreground">{l.historyEmpty}</p>}
+            </ShellPanelSection></div>
+            {props.hasMoreHistory&&props.onMoreHistory&&<Button variant="ghost" onClick={props.onMoreHistory}>{l.moreHistory}</Button>}
+          </PopoverContent>
+        </Popover>{props.headerActions}
+      </div>
+    </header>
+    <div className="vx-ai-context"><Icon name="map-pin" size="sm"/><span className="text-body-small" title={props.contextLabel}>{l.context}: {props.contextLabel||l.noContext}</span>{props.contextActions}</div>
+    {!ready?<div className="vx-ai-body"><Banner tone="warning" title={state.access==='denied'?l.denied:l.revalidating}/></div>:<>
+      <div ref={transcript} role="log" aria-label={l.title} aria-live="off" className="vx-ai-transcript" onScroll={()=>{const el=transcript.current;if(el){const value=el.scrollHeight-el.scrollTop-el.clientHeight<32;following.current=value;setBottom(value);}}}>
+        {switchWarning&&<Banner tone="warning" title={l.unsent}/>}
+        {!snapshot?.messages.length&&<div className="vx-ai-greeting"><Icon name="sparkles" size="lg"/><h3 className="text-heading-3">{l.greeting}</h3><p className="text-body text-muted-foreground">{l.greetingHint}</p></div>}
+        {snapshot?.messages.map(message=><article key={message.id} data-ai-role={message.role} className="vx-ai-message"><p className="text-label-small text-muted-foreground">{message.role==='assistant'?props.agentName:l.roles[message.role]}</p><div className="text-body vx-ai-message-content">{props.renderMessage?props.renderMessage(message):message.text}</div></article>)}
+        {run&&run.sync!=='current'&&<Banner tone="warning" title={run.sync==='disconnected'?l.disconnected:l.recoveryRequired}/>}
+        {draft.status==='outcome-unknown'&&<Banner tone="warning" title={l.submitUnknown}/>}
+        {draft.status==='failed'&&<Banner tone="warning" title={l.submitFailed}/>}
+        {snapshot?.modelCompleted&&snapshot.status==='running'&&<p className="text-body-small text-muted-foreground">{l.modelCompleted}</p>}
+        {snapshot&&<div className="vx-ai-run" role="status"><StatusBadge icon={false} tone={snapshot.status==='failed'?'danger':snapshot.status==='succeeded'?'success':'neutral'}>{l.statuses[snapshot.status]}</StatusBadge>
+          {props.onCancel&&!terminal(snapshot.status)&&snapshot.status!=='outcome-unknown'&&<Button variant="outline" disabled={run?.sync!=='current'||run.cancelRequest!=='none'||snapshot.cancellation!=='none'||run.confirmationRequest!=='none'} onClick={()=>dispatch('cancel',()=>controller.beginCancel(props.createIntent()),props.onCancel!)}>{run?.cancelRequest==='requested'?l.cancelling:l.cancel}</Button>}
+        </div>}
+        {confirmation?.state==='pending'&&<Card><div className="vx-ai-confirmation"><h3 className="text-label-medium">{l.confirmation}</h3><p className="text-body">{confirmation.summary}</p>{props.confirmationDetails}<p className="text-body-small text-muted-foreground">{expired?l.expired:run?.confirmationRequest==='submitting'?l.confirming:''}</p><div className="vx-ai-controls">
+          <Button disabled={confirmationDisabled||!props.onConfirm} onClick={()=>dispatch('confirmation',()=>controller.beginConfirmation('approve',props.now),props.onConfirm!)}>{l.approve}</Button>
+          <Button variant="outline" disabled={confirmationDisabled||!props.onConfirm} onClick={()=>dispatch('confirmation',()=>controller.beginConfirmation('reject',props.now),props.onConfirm!)}>{l.reject}</Button>
+        </div></div></Card>}
+        {!!snapshot?.artifacts.length&&<ShellPanelSection>{snapshot.artifacts.map(a=><ShellPanelRow key={a.id} label={a.title} value={a.state} disabled={!props.onArtifact||!a.reference||!['ready','partial'].includes(a.state)} onClick={()=>{if(a.reference&&['ready','partial'].includes(a.state))props.onArtifact?.(a.reference);}}/>)}</ShellPanelSection>}
+        <div ref={end}/>
+      </div>
+      {!bottom&&<Button variant="secondary" onClick={finishScroll}>{l.newMessages}</Button>}
+      {props.onRecover&&(run?.sync!=='current'&&!!run||draft.status==='outcome-unknown')&&<Button variant="outline" onClick={props.onRecover}>{l.recover}</Button>}
+    </>}
+    <form className="vx-ai-composer" onSubmit={e=>{e.preventDefault();send();}}>
+      <Textarea ref={input} aria-label={l.input} placeholder={l.input} value={ready?draft.text:''} disabled={locked} maxLength={32768} onChange={e=>controller.edit(e.target.value)} rows={3}
+        onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={()=>{composing.current=false;}}
+        onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!composing.current&&!e.nativeEvent.isComposing){e.preventDefault();send();}}}/>
+      <div className="vx-ai-composer-actions">{ready&&props.composerTools}<span/><Button type="submit" disabled={sendDisabled}><Icon name="arrow-up" size="sm"/>{l.send}</Button></div>
+    </form>
+  </section>;
+}

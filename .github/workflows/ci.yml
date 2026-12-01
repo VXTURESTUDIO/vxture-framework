@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts, codex/framework-af03-ds-consumption]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts, codex/framework-af03-ds-consumption, codex/framework-af03-candidate]
   push:
     branches: [main]
 permissions:
@@ -67,6 +67,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: AF02 pure AI packed browser and mutation acceptance
         run: pnpm test:ai-contracts
+      - name: AF04 packed AI UI and generic auxiliary host
+        run: pnpm test:ai-ui
       - name: PF05 packed product shell acceptance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
@@ -120,6 +122,11 @@ jobs:
             output/showcase/*.json
             output/showcase/*.png
             output/af01/*.json
+            output/af04/*.json
+            output/af04/*.png
+            output/af04/consumer.js
+            output/af04/consumer.css
+            output/af04/tarball-*/*.tgz
             output/af02/*.json
             output/af02/*.js
             output/af02/tarball-*/*.tgz

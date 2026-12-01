@@ -62,12 +62,14 @@ export async function inputDigest() {
   await walk(resolve(root, 'scripts/showcase'));
   await walk(resolve(root, 'scripts/af01'));
   await walk(resolve(root, 'scripts/af02'));
+  await walk(resolve(root, 'scripts/af04'));
   await walk(resolve(root, 'examples/developer-site/app'));
   for(const name of ['next.config.mjs','postcss.config.mjs','public/logo.svg'])entries.push(['showcase/'+name,digest(await readFile(resolve(root,'examples/developer-site',name)))]);
   await walk(resolve(root, 'tests'));
   for (const file of ['package.json', 'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.base.json',
     'framework-boundaries.json', 'scripts/check-framework-boundaries.mjs',
     'docs/30-design/93-af01-ownership.json', 'docs/30-design/94-af01-figma.json',
+    'docs/30-design/99-af04-yucer-sources.json', 'docs/30-design/99-af04-figma.json',
     'scripts/test-packed.mjs', 'scripts/test-browser-boundary.mjs', 'scripts/test-next-consumer.mjs',
     'scripts/check-pf01-evidence.mjs', 'scripts/test-pf01-evidence-negative.mjs', 'scripts/test-gates.mjs',
     'scripts/check-gate-design.mjs', 'scripts/check-gate-evidence.mjs', '.github/workflows/ci.yml']) entries.push([file, digest(await readFile(resolve(root, file)))]);
@@ -82,7 +84,7 @@ export async function getConsumer() {
   for (const artifact of record.artifacts) assert.equal(digest(await readFile(artifact.path)), artifact.sha256);
   return record;
 }
-export async function installConsumer(artifacts, dependencies = {}) {
+export async function installConsumer(artifacts, dependencies = {}, { offline = false } = {}) {
   await mkdir(output, { recursive: true });
   const directory = await mkdtemp(resolve(output, 'consumer-'));
   const local = Object.fromEntries(artifacts.map(item => [item.name, `file:${item.path.replaceAll('\\', '/')}`]));
@@ -93,6 +95,6 @@ export async function installConsumer(artifacts, dependencies = {}) {
   // Frozen workspace installation does not populate registry resolution metadata.
   // Public fixture dependencies may resolve online on a clean runner; private
   // packages remain pinned to local tarballs through both dependencies and overrides.
-  pnpm(['install', '--ignore-workspace', '--prefer-offline', '--ignore-scripts', '--lockfile=false'], directory);
+  pnpm(['install', '--ignore-workspace', offline ? '--offline' : '--prefer-offline', '--ignore-scripts', '--lockfile=false'], directory);
   return directory;
 }

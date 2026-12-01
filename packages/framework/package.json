@@ -78,7 +78,12 @@
     "./mutations": {
       "types": "./dist/mutations/index.d.ts",
       "import": "./dist/mutations/index.js"
-    }
+    },
+    "./auxiliary/react": {
+      "types": "./dist/auxiliary/react.d.ts",
+      "import": "./dist/auxiliary/react.js"
+    },
+    "./styles/auxiliary.css": "./styles/auxiliary.css"
   },
   "peerDependencies": {
     "react": "^19.0.0",

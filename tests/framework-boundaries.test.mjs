@@ -17,3 +17,9 @@ test('static, reexport, dynamic and type imports cannot bypass boundaries', () =
   for (const source of ["import x from '@vxturestudio/ai-framework';", "export * from '@vxturestudio/ai-framework';", "import('@vxturestudio/ai-framework');", "type X = import('@vxturestudio/ai-framework').X;", "require('@vxturestudio/ai-framework');", 'import(target);', "import x from '../../ai-framework/src/index.js';", "import x from '@vxturestudio/product-framework';"]) assert.throws(() => assertSource(app, source));
   assertSource(app, "// import('@vxturestudio/ai-framework')\nconst example = 'import(target)';");
 });
+
+
+test('AI controller/contracts stay pure while the explicit React entry may consume DS',()=>{
+ for(const entry of ['contracts','controller']) for(const target of ['react','react/jsx-runtime','@vxture/design-system','@vxturestudio/app-framework']) assert.throws(()=>assertSource(ai,`import x from '${target}';`,new URL(`../packages/ai-framework/src/${entry}/index.ts`,import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, '$1')));
+ assertImport(ai,'@vxture/design-system',new URL('../packages/ai-framework/src/react/index.tsx',import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, '$1'));
+});

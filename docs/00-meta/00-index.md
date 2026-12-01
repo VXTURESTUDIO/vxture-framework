@@ -66,3 +66,7 @@
 
 - [AF03隔离迁移候选](../30-design/97-af03-isolated-candidate.md)：发布前可独立完成的接线、证据和正式提升条件。
 - [统一进度与批次汇报](../70-workplan/34-progress-and-reporting.md)：AF/PF剩余批次、已有验证与每次交付的六项强制汇报。
+
+- [AF04 yucer参考与AI面板设计](../30-design/98-af04-yucer-ai-panel.md)：最新远端来源、问题分级、DS/App/AI/产品边界与受控界面。
+- [AF04执行清单](../70-workplan/35-af04-ai-ui.md)：设计/代码/打包/浏览器/Figma/最终评审逐项状态。
+- [AF04验证与限制](../60-operations/95-af04-verification.md)：实际tarball、浏览器、反例、精确head CI和未交付能力。
