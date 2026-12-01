@@ -1,4 +1,5 @@
 "use client";
+import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, Input, Popover, PopoverTrigger, ShellPanelContent, ShellPanelHeader, ShellPanelSection, ShellPanelRow,
   ShellScopeButton, ShellBrand, ShellIconButton, ShellIconGroup, ShellUserMenu, ShellPreferencePanel, ShellLegalFooter,
@@ -7,6 +8,7 @@ import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contr
 import { safeShellHref, validateHeaderMode, validateShellDestinations, type HeaderMode, type ShellDestination } from "./index.js";
 
 export interface ProductShellScope {
+  readonly resources?: ResourcePanelProps;
   readonly plane: Plane; readonly label: string; readonly detail: string; readonly title: string;
   readonly rows: readonly { readonly id: string; readonly label: string; readonly value: string; readonly description?: string }[];
   readonly links?: readonly ShellDestination[];
@@ -100,6 +102,7 @@ export function ProductShell(props: ProductShellProps) {
         <ShellScopeButton active={scopeOpen} icon={plane === 'customer' ? 'buildings' : 'cpu'} ariaLabel={word('Current scope', '\u5f53\u524d\u8303\u56f4')}
           label={<span className="vx-shell-scope-label"><span className="text-label text-foreground">{scope.label || word('Organization', '\u7ec4\u7ec7')}</span><span className="text-body-small text-muted-foreground">{'\u00b7 ' + (scope.detail || word('Pending', '\u5f85\u540c\u6b65'))}</span></span>} />
         </PopoverTrigger><ShellPanelContent align="start" aria-label={word('Scope details', '\u8303\u56f4\u8be6\u60c5')}><ShellPanelHeader title={scope.title || word('Details pending', '\u8be6\u60c5\u5f85\u540c\u6b65')} lead="icon" icon={plane === 'customer' ? 'buildings' : 'cpu'} metaRows={[{ key: 'detail', content: scope.detail || word('Pending', '\u5f85\u540c\u6b65') }]} />
+          {scope.resources && snapshot.status==='authenticated' && scope.resources.report.plane===plane && scope.resources.report.scopeKey===snapshot.scopeKey && <ResourcePanel {...scope.resources} />}
           <ShellPanelSection divided>{scope.rows.map(row => <ShellPanelRow key={row.id} label={row.label} value={row.value} description={row.description} />)}</ShellPanelSection>
           {!!scope.links?.length && <ShellPanelSection divided>{scope.links.map(link => <ShellPanelRow key={link.id} label={link.label} onClick={() => navigate(link.href)} />)}</ShellPanelSection>}
         </ShellPanelContent></Popover></div>}

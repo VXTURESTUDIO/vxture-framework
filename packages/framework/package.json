@@ -21,7 +21,9 @@
   "engines": {
     "node": ">=24 <25"
   },
-  "sideEffects": ["./styles/*.css"],
+  "sideEffects": [
+    "./styles/*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/contracts/index.d.ts",
@@ -44,12 +46,26 @@
       "import": "./dist/gates/react.js"
     },
     "./styles/gates.css": "./styles/gates.css",
-    "./shell": { "types": "./dist/shell/index.d.ts", "import": "./dist/shell/index.js" },
-    "./shell/react": { "types": "./dist/shell/react.d.ts", "import": "./dist/shell/react.js" },
+    "./shell": {
+      "types": "./dist/shell/index.d.ts",
+      "import": "./dist/shell/index.js"
+    },
+    "./shell/react": {
+      "types": "./dist/shell/react.d.ts",
+      "import": "./dist/shell/react.js"
+    },
     "./styles/shell.css": "./styles/shell.css",
     "./react": {
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.js"
+    },
+    "./resources": {
+      "types": "./dist/resources/index.d.ts",
+      "import": "./dist/resources/index.js"
+    },
+    "./resources/react": {
+      "types": "./dist/resources/react.d.ts",
+      "import": "./dist/resources/react.js"
     }
   },
   "peerDependencies": {

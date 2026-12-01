@@ -43,3 +43,6 @@
 - [PF04来源快照](../30-design/83-pf04-source-pin.json)：9份来源、三条只读中央协议，非部署证明。
 - [PF05产品外壳](../40-implementation/70-pf05-shell.md)：G1–G9、DS面板/导航/偏好/Footer、产品区域与打包浏览器验收。
 - [PF05 Figma模式快照](../30-design/84-pf05-figma-snapshot.json)：桌面双平面四模式，运行交互由浏览器验证。
+- [PF06资源只读](../40-implementation/80-pf06-resources.md)：双平面资源/员工分页历史、精确读数、DS面板与权限前后复核。
+- [PF06来源锁定](../30-design/85-pf06-source-pin.json)：实际平台只读接口来源，不代表部署验收。
+- [PF06 Figma读数参考](../30-design/86-pf06-figma-snapshot.json)：DS实例状态与独立费用读数参考，完整运行验收以浏览器为准。

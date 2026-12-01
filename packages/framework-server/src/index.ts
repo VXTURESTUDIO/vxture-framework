@@ -12,3 +12,5 @@ export { createCustomerApp, createWorkforceApp, safeProductReturnTo } from "./cu
 export type { CustomerAppConfig, CustomerAppPorts, WorkforceAppConfig, WorkforceAppPorts } from "./customer-app.js";
 export { WorkforceError, parseWorkforceAssociation } from "./workforce-authority.js";
 export type { WorkforceAssociation, WorkforceMember, WorkforcePolicy, WorkforceAudit } from "./workforce-authority.js";
+
+export { customerResourceReport, workforceResourceReport } from "./resources.js";

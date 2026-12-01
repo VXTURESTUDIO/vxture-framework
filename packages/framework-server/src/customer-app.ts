@@ -1,3 +1,5 @@
+import { validateResourceMetrics, validateHistoryQuery, type ResourceMetric, type HistoryKind, type HistoryQuery } from "@vxturestudio/product-framework/resources";
+import { ResourceAccessError, customerResourceReport, workforceResourceReport, projectHistoryPage, resourceScopeKey } from "./resources.js";
 import { createHash, randomBytes } from "node:crypto";
 import { CustomerProtocolError, createPlaneProtocolRuntime } from "./customer.js";
 import { createRedisCommercialCache, type RedisEvalPort } from "./commercial-cache.js";
@@ -7,6 +9,7 @@ import { createWorkforceAuthority, WorkforceError, type WorkforcePolicy } from "
 import type { RuntimeIdentity } from "./runtime.js";
 
 export interface CustomerAppConfig extends RuntimeIdentity {
+  readonly resourceMetrics?: readonly ResourceMetric[];
   readonly plane: "customer"; readonly deploymentId: string; readonly appOrigin: string;
   readonly redirectUri: string; readonly postLogoutRedirectUri: string; readonly platformBaseUrl: string;
   readonly cookieName?: string; readonly sessionTtlSeconds?: number;
@@ -37,7 +40,9 @@ export function createWorkforceApp(input: WorkforceAppConfig, ports: WorkforceAp
   return createPlaneApp(input, ports);
 }
 function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: CustomerAppPorts | WorkforceAppPorts) {
-  const cfg = Object.freeze({ ...input });
+  const metrics = Object.freeze((input.resourceMetrics??[]).map(m=>Object.freeze({...m})));
+  validateResourceMetrics(metrics);
+  const cfg = Object.freeze({ ...input, resourceMetrics:metrics });
   const workforce = cfg.plane === "workforce";
   const authPrefix = workforce ? "/operations/auth" : "/auth";
   const accessPath = workforce ? "/api/operations/access" : "/api/access";
@@ -163,7 +168,7 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
     if (seat.subject !== session.subject || typeof seat.allowed !== "boolean") throw new CustomerProtocolError("invalid_response");
     guard();
     // No tier/catalog decisions are re-derived: platform facts, independent UI/data axes.
-    return { context, httpStatus: 200, presentation: { status: seat.allowed && commercial.tier !== null ? "open" as const : "closed" as const, reason: !seat.allowed ? "seat" : commercial.tier === null ? "subscription" : null,
+    return { context, commercial, httpStatus: 200, presentation: { status: seat.allowed && commercial.tier !== null ? "open" as const : "closed" as const, reason: !seat.allowed ? "seat" : commercial.tier === null ? "subscription" : null,
       dataAccess: seat.allowed && (commercial.tier !== null || commercial.bundled) } };
   }
   async function backchannel(req: Request): Promise<Response> {
@@ -206,8 +211,32 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
     }, cancel() { cancelStream(); } });
     return new Response(stream, { headers: { "content-type": "text/event-stream", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" } });
   }
+  const scopeOf = (context: NonNullable<Awaited<ReturnType<typeof serverContext>>>) => resourceScopeKey([namespace,context.session.subject,context.claims.active_org??null,context.claims.active_workspace??null]);
+  async function staffRead(req: Request, action: string, read: (session: NonNullable<Awaited<ReturnType<typeof serverContext>>>["session"], scope: string) => Promise<unknown>) {
+    const before=await app.requirePermission(req,action);
+    if(!before||!authority)throw new WorkforceError("denied");
+    const value=await read(before.session,scopeOf(before));
+    const after=await app.requirePermission(req,action);
+    if(!after||after.id!==before.id||after.session.accessToken!==before.session.accessToken||after.association.revision!==before.association.revision||after.association.role!==before.association.role)throw new WorkforceError("conflict");
+    guard();return value;
+  }
   const app = Object.freeze({
     namespace, cookieName,
+    async resources(req: Request) {
+      if(workforce&&cfg.plane==='workforce'&&authority) return staffRead(req,'resources.read',async(session,scope)=>workforceResourceReport(await authority.context(session),cfg.productId,cfg.environment,scope,metrics));
+      const before=await resolveAccess(req);
+      if(!before.context)throw new ResourceAccessError(401);
+      if(!before.presentation.dataAccess||!('commercial' in before)||!before.commercial)throw new ResourceAccessError(403);
+      const report=customerResourceReport(before.commercial,String(before.context.claims.active_workspace),cfg.productCode,scopeOf(before.context),metrics);
+      const after=await resolveAccess(req);
+      if(!after.context||!after.presentation.dataAccess||after.context.id!==before.context.id||after.context.session.accessToken!==before.context.session.accessToken||scopeOf(after.context)!==report.scopeKey)throw new ResourceAccessError(409);
+      guard();return report;
+    },
+    async history(req: Request, kind: HistoryKind, input: HistoryQuery) {
+      if(!authority||cfg.plane!=='workforce')throw new WorkforceError('denied');
+      let query: HistoryQuery;try{query=validateHistoryQuery(kind,input);}catch{throw new CustomerProtocolError('invalid_input');}
+      return staffRead(req,kind+'.read',async(session,scope)=>projectHistoryPage(await authority.history(session,kind,query),cfg.productId,cfg.environment,scope,kind,query));
+    },
     /** Server-only context; never serialize the session or claims wholesale. */
     serverContext,
     async requirePermission(req: Request, action: string, resource: string | null = null) {
@@ -260,6 +289,14 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
         if (req.method === "GET" && route === authPrefix + "/callback") return await callback(req);
         if (req.method === "POST" && route === authPrefix + "/backchannel-logout") return await backchannel(req);
         if (req.method === "GET" && route === authPrefix + "/events") return await events(req);
+        if(req.method==='GET'&&route===(workforce?'/api/operations/resources':'/api/resources')) {
+          if(url.search)throw new CustomerProtocolError('invalid_input');
+          return reply(200,await app.resources(req));
+        }
+        if(req.method==='GET'&&workforce&&['/api/operations/usage','/api/operations/costs'].includes(route)) {
+          const query:Record<string,unknown>={};for(const [key,value] of url.searchParams){if(key in query)throw new CustomerProtocolError('invalid_input');query[key]=key==='limit'&&/^[1-9][0-9]{0,2}$/.test(value)?Number(value):value;}
+          return reply(200,await app.history(req,route.endsWith('/usage')?'usage':'costs',query as unknown as HistoryQuery));
+        }
         if (req.method === "GET" && route === accessPath) { const result = await resolveAccess(req); return reply(result.httpStatus, result.presentation); }
         if (req.method === "GET" && route === authPrefix + "/session") {
           const ctx = await serverContext(req);
@@ -278,7 +315,7 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
           const res = move(target.href); res.headers.append("set-cookie", cookie(cookieName, "", 0)); return res;
         }
         return reply(404);
-      } catch (error) { return reply(error instanceof WorkforceError ? error.code === "denied" ? 403 : error.code === "conflict" ? 409 : error.code === "invalid_response" ? 400 : 503 : error instanceof CustomerProtocolError && ["invalid_response", "invalid_grant", "invalid_input"].includes(error.code) ? 400 : 503, { error: error instanceof CustomerProtocolError || error instanceof WorkforceError ? error.code : "unavailable" }); }
+      } catch (error) { return reply(error instanceof ResourceAccessError ? error.status : error instanceof WorkforceError ? error.code === "denied" ? 403 : error.code === "conflict" ? 409 : error.code === "invalid_response" ? 400 : 503 : error instanceof CustomerProtocolError && ["invalid_response", "invalid_grant", "invalid_input"].includes(error.code) ? 400 : 503, { error: error instanceof ResourceAccessError ? "denied" : error instanceof CustomerProtocolError || error instanceof WorkforceError ? error.code : "unavailable" }); }
     },
     dispose() { disposed = true; for (const close of [...streams]) close(); protocols.dispose(); },
   });

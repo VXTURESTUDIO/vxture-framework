@@ -49,6 +49,11 @@ export function createWorkforceAuthority(issuer: string, clientId: string, produ
       if (body.valid !== true || !Number.isSafeInteger(body.next_check_at) || Number(body.next_check_at) <= Date.now() / 1000) throw new WorkforceError("invalid_response");
       return true;
     }, access,
+    context(session: ServerSession) { return post("/oidc/operations/context", {subject_token:session.accessToken}); },
+    history(session: ServerSession, kind: "usage" | "costs", query: import("@vxturestudio/product-framework/resources").HistoryQuery) {
+      if(kind!=="usage"&&kind!=="costs")throw new WorkforceError("denied");
+      return post("/oidc/operations/"+kind+"/query", {...query,subject_token:session.accessToken});
+    },
     async members(session: ServerSession) {
       const before = await access(session); if (!before.authorized || before.role !== "owner") throw new WorkforceError("denied");
       const items: WorkforceMember[] = [], subjects = new Set<string>(), cursors = new Set<string>(); let cursor: string | null = null;
