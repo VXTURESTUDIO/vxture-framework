@@ -14,7 +14,7 @@
 | PF04 工作人员接入纵切 | 按已核实契约接独立workforce会话、产品权限/scope及员工门禁 | 错plane票据、客户owner、无grant/撤销/越scope拒绝；操作审计；真实联调 | 独立员工RP/中央会话及关联/产品权限与审计/Owner名册/前端协调已实现；127回归、15组集成、6组浏览器，packed/Next以最新CI为准。真实授权未验，见40-implementation/60-pf04-workforce.md |
 | PF05 双平面外壳 | G1-G9多模式（G4–G7显隐/连续长组件/搜索展开）、用户/范围面板、Footer/偏好 | 视觉共用、目录/数据/动作隔离；运营AI不跳客户对话；DS/键盘/响应式验收 | 已实现DS组合外壳与配置/目录守卫；Figma8个桌面模式，24模式/27偏好浏览器专项首轮通过，新增键盘/区域/证据守卫后以最终CI复验为准，见40-implementation/70-pf05-shell.md |
 | PF06 资源只读 | 客户配额/用量与员工授权范围内运营信息 | 单位/source/observedAt/unknown、分页最小资料、越范围拒绝、不假造API | 工程验收通过：147源测试、16组源/packed集成、双平面三窗口/27偏好/源码与样式及证据反例；PR #9待人工review，最终head继续CI复验。真实平台/部署未验，详见80-pf06-resources与80-pf06-verification |
-| PF07 写操作与事件 | 客户配发/计量与员工grant/revoke/transfer及事件 | 原文签名/幂等/序列/事务/收据；员工权限/CSRF/step-up/审计，业务决策留产品 | 实现中：164源测试、32组集成及10组功能浏览器首轮通过，扩展36组/最终packed与CI待验；见90-pf07-writes-events。ACK版本竞态、真实step-up/平台与部署未验，不虚构已解决 |
+| PF07 写操作与事件 | 客户配发/计量与员工grant/revoke/transfer及事件 | 原文签名/幂等/序列/事务/收据；员工权限/CSRF/step-up/审计，业务决策留产品 | 代码及164源测试/36集成/10功能浏览器完成；PR #10同SHA完整CI和artifact核验后可工程评审，最终结果见PR检查与90-pf07-verification。ACK版本竞态、真实step-up/平台/部署仍未验，未合并发布 |
 | PF08 vxtpl全面验收 | 双平面接入、删除已替代代码、packed消费者、接口/Figma与迁移对账 | 双产品×双平面×双环境、撤销/恢复、设计检查、安全review；真实与fixture分别记录 | 未开始，运营原型不算接入 |
 | PF09 发布收口 | 同SHA验收/dry-run、人工审批、私有发布/读取、vxtpl精确安装 | 保护真实有效、证据可追溯、消费者通过、main本地远端一致 | 未开始；套餐和实现均阻断 |
 

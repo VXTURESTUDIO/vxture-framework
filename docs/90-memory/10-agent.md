@@ -1,5 +1,7 @@
 # Agent工作入口
 
+PF07最终评审入口PR10；60-operations/90-pf07-verification.md定义精确head退出。164源测试、36source集成与10source Chromium通过；local test:packed第二消费者install240秒超时记录失败。最终head CI必须通过所有既有回归及PF07 packed集成/浏览器/六源码八证据反例，下载artifact核对摘要/截图/两tarball，写output/pf07/final-verification.json并更新PR说明后才ready。以PR最终head检查及该运行记录判定最终工程结果，下面“待验”是过程记录，不能借旧绿灯。
+
 PF07当前入口40-implementation/90-pf07-writes-events.md，来源87号pin，分支codex/framework-pf07-mutations叠加PF06。客户service票验签/限定scope、配发原字节HMAC/Redis inbox/seq/tenant/租约/恢复/ACK、有界对账、计量report outbox及收据后失效确认；员工grant/revoke/transfer+events、产品policy/Owner/step-up/audit前置和提交收据、CSRF/412/428/unknown与无自动重试客户端已实现。164源测试、36真实隔离Redis+签名mock接口集成及10功能Chromium首轮通过，六源码变异通过；最终packed/browser/八证据反例及完整CI待验。没有新视觉组件/Figma变更，纯协议fixture不是产品界面。写接口无环境scope，beta产品正式写失败关闭。ACK detail.seq平台不原子约束、生产step-up和产品业务事务/持久性/真实授权未验，不能宣称解决。无task grants/paid dispatch/gauge/governance。private0.0.0/planned不变，未改vxtpl/Karda。
 
 PF06最终9987df26fd4a93f3794a326b9035e68d4a7f6f2b / CI46604155118全部成功，PR9 ready待人审；output/pf06/final-verification.json及ci-46604155118已核对三截图/两tarball和摘要。下述旧记录中的“最终待验”已由这次精确head结果补足；第三次local offline browser标准命令仍install240秒超时，未作本地通过。独立CI tarball生产预览4116成功，仅样本展示。

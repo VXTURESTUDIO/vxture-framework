@@ -49,3 +49,4 @@
 - [PF06实际验证](../60-operations/80-pf06-verification.md)：CI实际结果、artifact哈希、失败安装记录与真实平台未验边界。
 - [PF07写入与事件](../40-implementation/90-pf07-writes-events.md)：员工命令/step-up/审计与客户配发/计量持久化恢复，DS/产品/平台边界。
 - [PF07接口来源](../30-design/87-pf07-source-pin.json)：五条现行平台接口、stable写保护、ACK与step-up未验限制。
+- [PF07验证与退出](../60-operations/90-pf07-verification.md)：本地实际结果、安装超时、最终PR同SHA检查及artifact核验程序。
