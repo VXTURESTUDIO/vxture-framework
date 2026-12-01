@@ -33,3 +33,5 @@
 - [PF01实际验证记录](../60-operations/30-pf01-verification.md)：81回归、真实消费者、六项证据篡改反例与发布拒绝。
 - [PF02受控门禁](../40-implementation/30-pf02-gates.md)：单卡片、多状态、DS17消费、恢复层与真实打包/浏览器验收。
 - [PF02验证与阻断](../60-operations/40-pf02-verification.md)：DS私有包401、Next兼容发现、真实已验与未验范围。
+- [PF02 Figma快照](../30-design/80-pf02-figma-snapshot.json)：共享卡片及31个状态实例的实际回读。
+- [PF03开工前核查](../60-operations/50-pf03-readiness.md)：DS读取已解除，真实授权环境、平台wire与发布保护的剩余阻断。

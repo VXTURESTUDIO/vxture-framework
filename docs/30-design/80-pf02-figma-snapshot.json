@@ -1,0 +1,675 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-01",
+  "fileKey": "2dlR42seWXdkTOrbqOJqNj",
+  "componentId": "148:1607",
+  "boardId": "151:6836",
+  "scope": "Desktop Chinese card presets. Responsive, English, preferences and recovery behavior verified by the packed browser fixture, not Figma.",
+  "passed": true,
+  "states": [
+    {
+      "id": "152:5814",
+      "name": "customer / checking",
+      "width": 400,
+      "height": 562,
+      "title": "正在确认访问权限",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": []
+    },
+    {
+      "id": "152:5877",
+      "name": "customer / signin",
+      "width": 400,
+      "height": 562,
+      "title": "登录",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "继续登录",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:5934",
+      "name": "customer / recover",
+      "width": 400,
+      "height": 562,
+      "title": "等待恢复登录",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新登录",
+          "width": 318,
+          "height": 48
+        },
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:5991",
+      "name": "customer / unavailable",
+      "width": 400,
+      "height": 562,
+      "title": "权限暂不可用",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6049",
+      "name": "customer / connection",
+      "width": 400,
+      "height": 562,
+      "title": "连接失败",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6106",
+      "name": "customer / offline",
+      "width": 400,
+      "height": 562,
+      "title": "当前离线",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6163",
+      "name": "customer / limited",
+      "width": 400,
+      "height": 562,
+      "title": "请求过于频繁",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6220",
+      "name": "customer / inactive",
+      "width": 400,
+      "height": 562,
+      "title": "账号不可用",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6278",
+      "name": "customer / workspace",
+      "width": 400,
+      "height": 562,
+      "title": "没有可用工作空间",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "选择工作空间",
+          "width": 318,
+          "height": 48
+        },
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6335",
+      "name": "customer / seat-required",
+      "width": 400,
+      "height": 562,
+      "title": "需要产品使用权限",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6392",
+      "name": "customer / subscription",
+      "width": 400,
+      "height": 562,
+      "title": "尚未开通",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "前往开通",
+          "width": 318,
+          "height": 48
+        },
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6449",
+      "name": "customer / renew",
+      "width": 400,
+      "height": 562,
+      "title": "订阅需要处理",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "处理订阅",
+          "width": 318,
+          "height": 48
+        },
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6507",
+      "name": "customer / subscription-member",
+      "width": 400,
+      "height": 562,
+      "title": "尚未开通",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6564",
+      "name": "customer / renew-member",
+      "width": 400,
+      "height": 562,
+      "title": "订阅需要处理",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6621",
+      "name": "customer / unconfigured",
+      "width": 400,
+      "height": 562,
+      "title": "产品暂不可用",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6678",
+      "name": "customer / cancelled",
+      "width": 400,
+      "height": 562,
+      "title": "已取消登录",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "继续登录",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6736",
+      "name": "customer / callback",
+      "width": 400,
+      "height": 562,
+      "title": "未能完成登录",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "继续登录",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "152:6793",
+      "name": "customer / changed",
+      "width": 400,
+      "height": 562,
+      "title": "工作空间或账号已变更",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新开始",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "153:6686",
+      "name": "workforce / checking",
+      "width": 400,
+      "height": 562,
+      "title": "正在确认访问权限",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": []
+    },
+    {
+      "id": "153:6747",
+      "name": "workforce / signin",
+      "width": 400,
+      "height": 562,
+      "title": "工作人员登录",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "继续登录",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "153:6804",
+      "name": "workforce / recover",
+      "width": 400,
+      "height": 562,
+      "title": "等待恢复登录",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新登录",
+          "width": 318,
+          "height": 48
+        },
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "153:6861",
+      "name": "workforce / unavailable",
+      "width": 400,
+      "height": 562,
+      "title": "权限暂不可用",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "153:6919",
+      "name": "workforce / connection",
+      "width": 400,
+      "height": 562,
+      "title": "连接失败",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "153:6976",
+      "name": "workforce / offline",
+      "width": 400,
+      "height": 562,
+      "title": "当前离线",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "153:7033",
+      "name": "workforce / limited",
+      "width": 400,
+      "height": 562,
+      "title": "请求过于频繁",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "153:7090",
+      "name": "workforce / inactive",
+      "width": 400,
+      "height": 562,
+      "title": "账号不可用",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "153:7148",
+      "name": "workforce / unconfigured",
+      "width": 400,
+      "height": 562,
+      "title": "产品暂不可用",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "153:7205",
+      "name": "workforce / cancelled",
+      "width": 400,
+      "height": 562,
+      "title": "已取消登录",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "继续登录",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "153:7262",
+      "name": "workforce / callback",
+      "width": 400,
+      "height": 562,
+      "title": "未能完成登录",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "继续登录",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "153:7319",
+      "name": "workforce / changed",
+      "width": 400,
+      "height": 562,
+      "title": "工作人员会话已变更",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新开始",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "153:7377",
+      "name": "workforce / permission-required",
+      "width": 400,
+      "height": 562,
+      "title": "需要工作人员权限",
+      "titleSize": 24,
+      "welcomeSize": 12,
+      "hintSize": 12,
+      "fonts": [
+        "Inter",
+        "Funnel Display"
+      ],
+      "buttons": [
+        {
+          "label": "重新检查",
+          "width": 318,
+          "height": 48
+        }
+      ]
+    }
+  ]
+}
