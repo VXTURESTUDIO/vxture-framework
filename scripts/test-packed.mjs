@@ -30,13 +30,15 @@ await assert.rejects(access(resolve(pure, 'node_modules/react')), 'Pure server/c
 await write(pure, 'pure.mjs', `
 import assert from 'node:assert/strict';
 import {CONTRACT_VERSION} from '@vxturestudio/product-framework/contracts';
-import {createFrameworkRuntime,parseCommercialEnvelope,CustomerProtocolError,createRedisCommercialCache,createCustomerProtocolRuntime} from '@vxturestudio/product-framework-server';
+import {createFrameworkRuntime,parseCommercialEnvelope,CustomerProtocolError,createRedisCommercialCache,createCustomerProtocolRuntime,createCustomerApp,createRedisRpStore,basicClientAuthorization} from '@vxturestudio/product-framework-server';
 assert.equal(CONTRACT_VERSION,1);
 const runtime=createFrameworkRuntime({productCode:'fixturea',issuer:'https://accounts.example',clientId:'a',plane:'workforce',environment:'stable',configGeneration:1});
 assert.match(runtime.displayScope({plane:'workforce',subject:'fixture-person'}),/^[a-f0-9]{64}$/);
 runtime.dispose();
 assert.equal(typeof createRedisCommercialCache,'function');
 assert.equal(typeof createCustomerProtocolRuntime,'function');
+assert.equal(typeof createCustomerApp,'function');assert.equal(typeof createRedisRpStore,'function');
+assert.equal(typeof basicClientAuthorization,'function');
 assert.throws(()=>parseCommercialEnvelope({workspace_id:'fixture',product:'fixturea'},'fixture','fixturea'),CustomerProtocolError);
 `);
 run(process.execPath, ['pure.mjs'], pure);

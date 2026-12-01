@@ -54,6 +54,7 @@ export function parseCommercialEnvelope(raw: unknown, workspaceId: string, produ
 export interface ServerSession {
   readonly subject: string; readonly accessToken: string; readonly idToken: string;
   readonly refreshToken: string | null; readonly accessExpiresAt: number;
+  readonly sid?: string;
 }
 export interface SessionPort {
   read(namespace: string, sessionId: string): Promise<ServerSession | null>;
@@ -112,7 +113,9 @@ export function createCustomerProtocolRuntime(identity: RuntimeIdentity, deploym
   const session = (value: ServerSession | null): ServerSession | null => {
     if (value === null) return null;
     if (!text(value.subject) || !text(value.accessToken) || !text(value.idToken) || !nullableText(value.refreshToken) || !finite(value.accessExpiresAt)) throw new CustomerProtocolError("invalid_response");
-    return Object.freeze({ subject: value.subject, accessToken: value.accessToken, idToken: value.idToken, refreshToken: value.refreshToken, accessExpiresAt: value.accessExpiresAt });
+    if (value.sid !== undefined && !text(value.sid)) throw new CustomerProtocolError("invalid_response");
+    return Object.freeze({ subject: value.subject, accessToken: value.accessToken, idToken: value.idToken, refreshToken: value.refreshToken, accessExpiresAt: value.accessExpiresAt,
+      ...(value.sid === undefined ? {} : { sid: value.sid }) });
   };
   const nearExpiry = (s: ServerSession) => s.refreshToken !== null && s.accessExpiresAt - Date.now() / 1000 <= 60;
   async function refreshUnderLease(id: string): Promise<ServerSession | null> {

@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime]
   push:
     branches: [main]
 permissions:
@@ -35,8 +35,12 @@ jobs:
         run: pnpm test
       - name: PF03 isolated Redis cache integration
         run: pnpm test:pf03:redis
+      - name: PF03 signed IdP and real Redis integration
+        run: pnpm test:pf03:integration
       - name: Packed consumers
         run: pnpm test:packed
+      - name: PF03 packed signed IdP integration
+        run: node scripts/pf03/test-integration.mjs --packed
       - name: Browser boundary
         run: pnpm test:browser-boundary
       - name: Next App Router positive and negative consumers
@@ -47,6 +51,10 @@ jobs:
         run: pnpm test:pf01:evidence-negative
       - name: Gate browser setup
         run: pnpm exec playwright install --with-deps chromium
+      - name: PF03 packed browser session acceptance
+        run: node scripts/pf03/test-browser.mjs --packed
+      - name: PF03 packed evidence freshness and tampering controls
+        run: node scripts/pf03/check-evidence.mjs
       - name: Packed gate design acceptance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
@@ -63,6 +71,10 @@ jobs:
             output/pf01/tarballs-*/*.tgz
             output/pf01/gates/*.png
             output/pf03/redis.json
+            output/pf03/integration.json
+            output/pf03/packed-integration.json
+            output/pf03/browser.json
+            output/pf03/browser.png
           if-no-files-found: warn
       - name: Whitespace
         run: git diff --check

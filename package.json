@@ -25,7 +25,9 @@
     "test:pf01:evidence-negative": "node scripts/test-pf01-evidence-negative.mjs",
     "test:gates": "node scripts/check-gate-design.mjs && node scripts/test-gates.mjs && node scripts/check-gate-evidence.mjs",
     "check:gates:evidence": "node scripts/check-gate-evidence.mjs",
-    "test:pf03:redis": "pnpm build && node scripts/pf03/test-redis.mjs"
+    "test:pf03:redis": "pnpm build && node scripts/pf03/test-redis.mjs",
+    "test:pf03:integration": "pnpm build && node scripts/pf03/test-integration.mjs",
+    "test:pf03:browser": "pnpm build && node scripts/pf03/test-browser.mjs"
   },
   "frameworkPhase": "PF02",
   "devDependencies": {
