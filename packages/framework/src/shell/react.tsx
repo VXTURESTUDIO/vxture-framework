@@ -76,7 +76,7 @@ export function ProductShell(props: ProductShellProps) {
   const routeLinks = (props.account.links ?? []).map(link => { const u = new URL(link.href, 'https://product.invalid'); if (!['https:', 'http:'].includes(u.protocol) || u.username || u.password) throw new Error('Invalid account destination'); return { ...link }; });
   const tier = plane === 'workforce' ? 'ADMIN' : props.brand.tier ? tiers[props.brand.tier] ?? '\u2014' : '\u2014';
   const region = mode.region ? <div data-shell-region data-overflow={mode.region.overflow} data-expanded={regionExpanded} hidden={searchOpen}>
-    {mode.region.overflow === 'collapse' && <div data-region-toggle><ShellIconButton icon="sliders" label="Page tools" active={regionExpanded} onClick={() => setRegionExpanded(v => !v)} /></div>}
+    {mode.region.overflow === 'collapse' && <div data-region-toggle><ShellIconButton icon="settings" label="Page tools" active={regionExpanded} onClick={() => setRegionExpanded(v => !v)} /></div>}
     <div data-region-wide>{props.region}</div>{mode.region.overflow === 'compact-variant' && <div data-region-compact>{props.regionCompact}</div>}
   </div> : null;
   return <div className="vx-product-shell" data-plane={plane} data-width={width} data-mode={mode.id} lang={locale}>
