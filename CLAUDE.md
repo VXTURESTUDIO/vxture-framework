@@ -12,3 +12,4 @@
 - Run pnpm check and pnpm test. Package readiness intentionally fails until implementation, packed consumers, isolation checks, Figma and vxtpl evidence are complete.
 - Keep source/config/root metadata ASCII. Number docs under the platform decade taxonomy; Chinese documentation is permitted in docs/.
 - The user explicitly authorized PF01 on 2026-12-01 despite the recorded PF00 external blockers. Scope: package boundaries, pure contracts, local fixtures and packed consumers only. No live authentication, platform credentials, UI screens or publication. PF01 uses a stacked PR against the unmerged PF00 branch; do not merge either without the required human review.
+- The user subsequently authorized continuous PF02-PF09 implementation until an actual blocker. This supersedes the per-batch confirmation requirement. Keep separate reviewable changes and all security, evidence, human-review and release gates; authorization to implement does not waive them.

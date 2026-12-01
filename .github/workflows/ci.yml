@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries]
   push:
     branches: [main]
 permissions:
@@ -11,16 +11,21 @@ concurrency:
   cancel-in-progress: true
 jobs:
   quality-gate:
-    runs-on: ubuntu-latest
+    # Playwright 1.58.2 supports Ubuntu 24.04; latest has moved to 26.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
       - uses: pnpm/action-setup@v4
         with:
           version: 10.30.3
       - name: Frozen workspace dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Repository contracts
         run: node scripts/check-repository.mjs
@@ -38,6 +43,12 @@ jobs:
         run: pnpm check:pf01:evidence
       - name: Evidence tampering negative controls
         run: pnpm test:pf01:evidence-negative
+      - name: Gate browser setup
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Packed gate design acceptance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm test:gates
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -48,6 +59,7 @@ jobs:
             output/pf01/*.js
             output/pf01/next-validated/**
             output/pf01/tarballs-*/*.tgz
+            output/pf01/gates/*.png
           if-no-files-found: warn
       - name: Whitespace
         run: git diff --check

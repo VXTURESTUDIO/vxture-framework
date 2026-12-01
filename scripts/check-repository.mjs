@@ -8,7 +8,7 @@ const json = async file => JSON.parse(await readFile(file, 'utf8'));
 const root = await json('package.json');
 assert.equal(root.private, true);
 assert.equal(root.packageManager, 'pnpm@10.30.3');
-assert.equal(root.frameworkPhase, 'PF01');
+assert.equal(root.frameworkPhase, 'PF02');
 const policy = await json('release-policy.json');
 assert.equal(policy.visibility, 'private');
 assert.equal(policy.repository, 'VXTURESTUDIO/vxture-framework');

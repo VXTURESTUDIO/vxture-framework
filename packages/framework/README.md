@@ -1,4 +1,4 @@
-# Product framework - PF01 boundary foundation
+# Product framework - boundary and controlled gate foundation
 
 Private, local-only package at 0.0.0. It is not approved for registry publication or production adoption.
 
@@ -8,8 +8,12 @@ import { createScopeCoordinator } from '@vxturestudio/product-framework/client';
 import { FrameworkProvider, useFrameworkSnapshot } from '@vxturestudio/product-framework/react';
 ```
 
-The root and contracts entry are pure ESM with no React, Node or DS dependency at runtime. React19 is an optional peer needed only by /react. Next App Router consumers use moduleResolution: bundler; /react preserves its use-client directive in the packed JavaScript. No CSS, DS control, gate, Header or network adapter is implemented in this batch.
+The root, contracts and gates entries are pure ESM with no React, Node or DS dependency at runtime. React19 is an optional peer needed by /react and /gates/react; only /gates/react needs the optional DS17 peer. Next App Router consumers use moduleResolution: bundler. Client entry points retain their use-client directives. Header and network adapters are not implemented.
 
 Snapshots are strict version1 presentation DTOs. Parse failures do not echo input. Customer/workforce are distinct branches; unknown resource values stay null. These DTOs and opaque scope keys never grant API authority. The host supplies controlled state, owns authorization and decides when to enter/clear/dispose a scope coordinator. A lease is valid only in its creating coordinator and generation; late responses must be discarded. No write is replayed automatically.
 
 See the workspace PF01 implementation guide for real tarball, browser, SSR, RSC and Next consumer checks.
+
+PF02 exports GateCard, GatePage and GateRecovery from /gates/react. Import /styles/gates.css alongside the published DS styles and Tailwind source scanning. One card serves standalone, landing and recovery modes. Product configuration supplies branding, locale, verified presentation identity, copy, action labels, same-origin host routes and recheck callbacks. The gates entry resolves 18 customer states and a separate staff subset; rendering never grants API access. Default routes are host conventions, not newly invented platform endpoints. Member presets expose no billing action. All recovery destinations open a new tab, keeping the mounted draft intact; Escape cannot dismiss a blocking recovery gate. Native dialog handles top-layer focus and inert content, while DS provides buttons, avatar, locale control, brand and legal footer.
+
+The validated Next15 fixture pins react-resizable-panels 4.12.3, matching vxtpl. Newer 4.27.0 imports React Activity, absent from Next15.5.29's bundled React canary despite React19.2.7 being installed. This is a host compatibility constraint, not permission to remove DS or skip its build. DS package read credentials are independently required for clean CI; never place them in source or package payloads.
