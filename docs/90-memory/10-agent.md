@@ -1,5 +1,7 @@
 # Agent工作入口
 
+最新PF03核查入口：60-operations/60-pf03-source-audit.md和61号JSON。25来源锁定平台7cd31f6（不是另一个旧平台工作树），产品82回归通过；7探针确认refresh runtime、S2S配置缓存、上游正文脱敏、C2缓存schema共4项抽取缺口；配额unknown另归PF06。探针真实执行产品TS但仅mock依赖；无真实平台授权、真实Redis、部署验收。CI只检归档证据及8项篡改拒绝。50号原先把缺环境作为整体停工理由过宽：A-D离线契约/工程可继续，E真实验收才依赖专用环境。保护和人审继续阻断合并发布，不能改readiness。当前分支codex/framework-pf03-audit叠加PF02，未改产品源码和发布状态。
+
 先读根CLAUDE和docs地图。用户授权建立私有框架仓和发布review审批，未授权跳过human approval或公开仓。
 
 当前仓库VXTURESTUDIO/vxture-framework，实际scope是@vxturestudio；design仍在vxture组织。框架是两个嵌入产品的库，不创建中心BFF/容器，不持有跨产品共享凭证。

@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-01T02:21:46.165Z",
+  "scope": "PF03 reference-source review; not framework extraction or live acceptance",
+  "sources": [
+    {
+      "repository": "product",
+      "path": "portals/app/app/auth/lib/session.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "4181a6e7f88411be8aec29710bdd6aa93404c280063ee3b7cda1c563bbc91f84",
+      "lfSha256": "4181a6e7f88411be8aec29710bdd6aa93404c280063ee3b7cda1c563bbc91f84",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/auth/lib/session-store.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "6ba39bd689d6d47220dbc223b4a31c3f7364df651a1967c056b3dfd85da11c00",
+      "lfSha256": "6ba39bd689d6d47220dbc223b4a31c3f7364df651a1967c056b3dfd85da11c00",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/auth/lib/oidc.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "c44b0d64bb51ca5564f060ca08b9a2f31d07efba9302734b4843b1ef28fb9973",
+      "lfSha256": "c44b0d64bb51ca5564f060ca08b9a2f31d07efba9302734b4843b1ef28fb9973",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/auth/login/route.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "c946e827ed4dc0b4ec3fbfcfce0b86036e1313764019c0a494035569e1ef9b99",
+      "lfSha256": "81ae0630d199a6cc555ac41868e15349ef207457fa3eb923f497370bdbfba034",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/auth/callback/route.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "f4542defe591b3bda7a9f0b29a3b694b4e77117ed29a64c24c94031a630fd82d",
+      "lfSha256": "f4542defe591b3bda7a9f0b29a3b694b4e77117ed29a64c24c94031a630fd82d",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/auth/backchannel-logout/route.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "6de3279ac56c5291b438be8264186ba15ca9703b3e8edc189b595ac3cb5bfacb",
+      "lfSha256": "6de3279ac56c5291b438be8264186ba15ca9703b3e8edc189b595ac3cb5bfacb",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/auth/events/route.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "5b06269cc3b7d092a53a837b79a4c034dea5345209751df54e9e7810d15a4ace",
+      "lfSha256": "5b06269cc3b7d092a53a837b79a4c034dea5345209751df54e9e7810d15a4ace",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/auth/session-events-client.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "e1705b161084ba0fb6aea11792ff2399a30a6d38a4ee885d484fef0758bc3ecf",
+      "lfSha256": "e1705b161084ba0fb6aea11792ff2399a30a6d38a4ee885d484fef0758bc3ecf",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/auth/lib/workspace-session.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "cd8f9e95be84a77c4572f04010105bc60a1072bcd3875be2b4663531a945150d",
+      "lfSha256": "cd8f9e95be84a77c4572f04010105bc60a1072bcd3875be2b4663531a945150d",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/lib/s2s-token.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "cef311d4383690f4345ff7112a1a927ddf8c13505c86c89ad54b018262c4b2f4",
+      "lfSha256": "cef311d4383690f4345ff7112a1a927ddf8c13505c86c89ad54b018262c4b2f4",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/entitlement/product-authority.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "feb8428885f209283e59b5103fe62623a126055eb9e3cb6632c8625c57e384d3",
+      "lfSha256": "feb8428885f209283e59b5103fe62623a126055eb9e3cb6632c8625c57e384d3",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/entitlement/platform-client.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "c677649c872d575dd30c9d280a8abc83a31acd34a243da0fb241356cfc2675d9",
+      "lfSha256": "c677649c872d575dd30c9d280a8abc83a31acd34a243da0fb241356cfc2675d9",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/entitlement/platform-resolver.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "bba88a3a9ba1a49d450e30369aac81e358a8b109947b05072d6fc424eea2e1cb",
+      "lfSha256": "bba88a3a9ba1a49d450e30369aac81e358a8b109947b05072d6fc424eea2e1cb",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/entitlement/types.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "66dfbab7b90f014f0f428d7bade59c24c11efa3bd55295a9cc6e6c8719500f1b",
+      "lfSha256": "66dfbab7b90f014f0f428d7bade59c24c11efa3bd55295a9cc6e6c8719500f1b",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/entitlement/workspace-authority.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "4404822a209c1ffb73560d9b06c54503bfea0f8af8c57046346a554b5c3b8828",
+      "lfSha256": "4404822a209c1ffb73560d9b06c54503bfea0f8af8c57046346a554b5c3b8828",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/api/access/route.ts",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "5aa811bbf0b27634456d47ec79516a00ed8167e71decd30c0e25b83422874bb3",
+      "lfSha256": "5aa811bbf0b27634456d47ec79516a00ed8167e71decd30c0e25b83422874bb3",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "product",
+      "path": "portals/app/app/access/product-gate.tsx",
+      "head": "200279a4d740b76b77e96d3603950ae2f110fe96",
+      "workingTreeSha256": "61bea7de408ab566c1bc1265815938e9a6fb4fcb49206cdd8f7fd23f8ad27c1c",
+      "lfSha256": "dcad0ddf83e0e50af56b7ee204638ffb6ebd47baade8d292e80dbad51bc14722",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/routers/platform-entitlements.router.ts",
+      "head": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+      "workingTreeSha256": "0fa3cbc3bedc93ff1bbc6b01304e092963c89eeede143a4abee8c235294ef058",
+      "lfSha256": "0fa3cbc3bedc93ff1bbc6b01304e092963c89eeede143a4abee8c235294ef058",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/routers/platform-product-access.router.ts",
+      "head": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+      "workingTreeSha256": "ba3fb8dadd682b3c10e36edc200c30ff610b15f5a6c0a2e7141f6ef1bf12a4cf",
+      "lfSha256": "ba3fb8dadd682b3c10e36edc200c30ff610b15f5a6c0a2e7141f6ef1bf12a4cf",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/routers/platform-product-roster.router.ts",
+      "head": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+      "workingTreeSha256": "c376a035f0899a97d337a5afaf517bf5e94ca8a892a93a305a2d88717eefb471",
+      "lfSha256": "c376a035f0899a97d337a5afaf517bf5e94ca8a892a93a305a2d88717eefb471",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/authn/platform-auth.guard.ts",
+      "head": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+      "workingTreeSha256": "86049dca15126bec58ff91292523ef9bea8f5d5e77a1e080cb25c5b6a1bee65e",
+      "lfSha256": "86049dca15126bec58ff91292523ef9bea8f5d5e77a1e080cb25c5b6a1bee65e",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/authn/s2s-scope.ts",
+      "head": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+      "workingTreeSha256": "9a97e5419611e577430fcecd01e941ba4add59cf14d4713455cbf34bb37f03c6",
+      "lfSha256": "9a97e5419611e577430fcecd01e941ba4add59cf14d4713455cbf34bb37f03c6",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/platform/entitlement-view.ts",
+      "head": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+      "workingTreeSha256": "75a9e39b3d1da42cdc8e20152f033947405ea0024773dd44e6975f3599fa03c9",
+      "lfSha256": "75a9e39b3d1da42cdc8e20152f033947405ea0024773dd44e6975f3599fa03c9",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "platform",
+      "path": "docs/30-design/product_200_integration.md",
+      "head": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+      "workingTreeSha256": "48f079b52458706ca0b972d1eedcb607cd5f70163de7d46f38a4a09aba8c8216",
+      "lfSha256": "48f079b52458706ca0b972d1eedcb607cd5f70163de7d46f38a4a09aba8c8216",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "platform",
+      "path": "docs/30-design/identity/080-rp-integration.md",
+      "head": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+      "workingTreeSha256": "318e6a48c8e9f0495066917547e1bbd04ee89ce6abe30fb28beee2a2d0a021a9",
+      "lfSha256": "318e6a48c8e9f0495066917547e1bbd04ee89ce6abe30fb28beee2a2d0a021a9",
+      "evidence": "source-only-not-deployment"
+    }
+  ],
+  "probeResults": [
+    {
+      "id": "refresh-runtime-namespace",
+      "boundaryPassed": false,
+      "observation": {
+        "refreshCallsA": 1,
+        "refreshCallsB": 0,
+        "secondReceivedFirstRuntime": true
+      },
+      "classification": "Generalization boundary: the single-product module cannot be copied into a multi-runtime library unchanged. Not evidence of a deployed cross-product exploit.",
+      "blocksPF03": true
+    },
+    {
+      "id": "s2s-runtime-namespace",
+      "boundaryPassed": false,
+      "observation": {
+        "exchangeCalls": 1,
+        "secondReceivedFirstClientTicket": true
+      },
+      "classification": "Generalization boundary: process-global token cache lacks issuer/client/config-generation partition. No real ticket was used.",
+      "blocksPF03": true
+    },
+    {
+      "id": "s2s-error-redaction",
+      "boundaryPassed": false,
+      "observation": {
+        "upstreamBodyEnteredErrorMessage": true
+      },
+      "classification": "Library error contract gap: retain status/code internally but do not expose arbitrary upstream body through errors or logs.",
+      "blocksPF03": true
+    },
+    {
+      "id": "c2-cache-schema",
+      "boundaryPassed": false,
+      "observation": {
+        "malformedSameScopeCacheReturned": true
+      },
+      "classification": "Extraction hardening: the cache currently validates only workspace/product, not the complete required C2 envelope. Cache is server controlled, not public input.",
+      "blocksPF03": true
+    },
+    {
+      "id": "c2-invalidation-fence",
+      "boundaryPassed": true,
+      "observation": {
+        "loads": 2,
+        "staleReplyDiscarded": true
+      },
+      "classification": "Positive simulated storage result only; real Redis Lua atomicity requires separate integration execution.",
+      "blocksPF03": false
+    },
+    {
+      "id": "subscription-seat-separation",
+      "boundaryPassed": true,
+      "observation": {
+        "bundledWithoutTierAllowsUI": false,
+        "bundledWithoutTierAllowsData": true
+      },
+      "classification": "Commercial axes stay separate. Product-assignment checks remain an additional server-side condition.",
+      "blocksPF03": false
+    },
+    {
+      "id": "resource-unknown-values",
+      "boundaryPassed": false,
+      "observation": {
+        "missingQuotaNumericFieldsBecomeZero": true
+      },
+      "classification": "Compatibility finding: legacy commercial parser defaults missing numeric pool values to zero; PF06 ResourceSnapshot requires explicit unknown. Decide at adapter boundary, not by silently changing commercial gates.",
+      "blocksPF03": false
+    }
+  ],
+  "regressions": {
+    "tests": 82,
+    "pass": 82,
+    "fail": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "passed": true
+  },
+  "extractionReady": false,
+  "live": "not-run",
+  "blockers": [
+    "refresh-runtime-namespace",
+    "s2s-runtime-namespace",
+    "s2s-error-redaction",
+    "c2-cache-schema",
+    "authenticated-product-environment-unverified",
+    "platform-deployment-unverified"
+  ],
+  "harnessSha256": "9f9b0583b074640e4f0acc313f851ac4372208c5137ab1d197a919eacfa545f7",
+  "runnerSha256": "b7c4ec11541a5ec7463a1be7f1c3b20e4eaffb5f9905a3dc447d73cf2f5c8324"
+}
