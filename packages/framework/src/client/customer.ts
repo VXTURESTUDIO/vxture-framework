@@ -11,7 +11,14 @@ export interface CustomerSessionClientOptions {
 export interface AccessPresentation { readonly status: "open" | "closed"; readonly reason: string | null; readonly dataAccess: boolean }
 /** Same-origin presentation coordinator. Its snapshots are never authorization. */
 export function createCustomerSessionClient(options: CustomerSessionClientOptions = {}) {
-  const paths = { session: options.sessionPath ?? "/auth/session", access: options.accessPath ?? "/api/access", events: options.eventsPath ?? "/auth/events" };
+  return createPlaneSessionClient("customer", options);
+}
+export function createWorkforceSessionClient(options: CustomerSessionClientOptions = {}) {
+  return createPlaneSessionClient("workforce", options);
+}
+function createPlaneSessionClient(plane: "customer" | "workforce", options: CustomerSessionClientOptions) {
+  const prefix = plane === "workforce" ? "/operations/auth" : "/auth";
+  const paths = { session: options.sessionPath ?? prefix + "/session", access: options.accessPath ?? (plane === "workforce" ? "/api/operations/access" : "/api/access"), events: options.eventsPath ?? prefix + "/events" };
   for (const path of Object.values(paths)) if (!/^\/(?!\/)[A-Za-z0-9/_-]+$/.test(path)) throw new SessionClientError("invalid_response");
   const request = options.transport ?? globalThis.fetch.bind(globalThis);
   const open = options.openEvents ?? (typeof EventSource === "undefined" ? undefined : (path: string) => new EventSource(path));
@@ -31,7 +38,7 @@ export function createCustomerSessionClient(options: CustomerSessionClientOption
     source.addEventListener("revoked", () => {
       if (stream !== source || disposed) return;
       cancel(); drafts.clear();
-      snapshot = parseSessionSnapshot({ schemaVersion: 1, plane: "customer", status: "anonymous", scopeKey: null, person: null, workspace: null });
+      snapshot = parseSessionSnapshot({ schemaVersion: 1, plane, status: "anonymous", scopeKey: null, person: null, ...(plane === "customer" ? { workspace: null } : {}) });
       for (const listener of listeners) listener();
     });
   };
@@ -72,7 +79,7 @@ export function createCustomerSessionClient(options: CustomerSessionClientOption
         const raw = await readJson(paths.session, generation);
         let next: SessionSnapshot;
         try { next = parseSessionSnapshot(raw); } catch { throw new SessionClientError("invalid_response"); }
-        if (next.plane !== "customer") throw new SessionClientError("invalid_response");
+        if (next.plane !== plane) throw new SessionClientError("invalid_response");
         if (snapshot?.scopeKey !== next.scopeKey) cancel();
         snapshot = next; connect(); return next;
       })();
@@ -85,7 +92,8 @@ export function createCustomerSessionClient(options: CustomerSessionClientOption
       const generation = epoch;
       const promise = (async () => {
         const raw = await readJson(paths.access, generation, [401, 403]) as Record<string, unknown> | null;
-        if (!raw || !["open", "closed"].includes(String(raw.status)) || ![null, "sign-in", "workspace", "seat", "subscription"].includes(raw.reason as string | null) || typeof raw.dataAccess !== "boolean") throw new SessionClientError("invalid_response");
+        const reasons = plane === "customer" ? [null, "sign-in", "workspace", "seat", "subscription"] : [null, "sign-in", "staff-unassigned"];
+        if (!raw || !["open", "closed"].includes(String(raw.status)) || !reasons.includes(raw.reason as string | null) || typeof raw.dataAccess !== "boolean") throw new SessionClientError("invalid_response");
         return Object.freeze({ status: raw.status as "open" | "closed", reason: raw.reason as string | null, dataAccess: raw.dataAccess });
       })();
       const entry = { promise, epoch: generation }; pendingAccess = entry;

@@ -89,8 +89,13 @@ export interface CustomerProtocolPorts {
 
 /** Server-only mechanisms, NOT authentication middleware or an authority for browser input. */
 export function createCustomerProtocolRuntime(identity: RuntimeIdentity, deploymentId: string, ports: CustomerProtocolPorts) {
+  if (identity.plane !== "customer") throw new CustomerProtocolError("invalid_input");
+  return createPlaneProtocolRuntime(identity, deploymentId, ports);
+}
+/** Internal shared coordination; callers select a fixed plane at construction. */
+export function createPlaneProtocolRuntime(identity: RuntimeIdentity, deploymentId: string, ports: CustomerProtocolPorts) {
   const base = createFrameworkRuntime(identity);
-  if (base.identity.plane !== "customer" || !text(deploymentId) || deploymentId.length > 256) {
+  if (!text(deploymentId) || deploymentId.length > 256) {
     base.dispose(); throw new CustomerProtocolError("invalid_input");
   }
   const cfg = base.identity;

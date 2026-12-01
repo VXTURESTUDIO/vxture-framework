@@ -42,6 +42,13 @@ deploymentId:'next-fixture',appOrigin:${JSON.stringify(productOrigin)},redirectU
 {redis:{eval:async()=>{throw new Error('fixture-storage-offline')}},authorization:async()=>{throw new Error('fixture-credentials-unconfigured')}});
 export const GET=(request:Request)=>app.handleMounted(request); export const POST=GET;
 `);
+await write(consumer, 'app/operations/auth/[action]/route.ts', `import {createWorkforceApp} from '@vxturestudio/product-framework-server';
+export const runtime='nodejs'; export const dynamic='force-dynamic';
+const app=createWorkforceApp({productCode:'fixturea',productId:'00000000-0000-0000-0000-000000000001',issuer:'https://accounts.example',clientId:'fixture-ops',plane:'workforce',environment:'stable',configGeneration:1,
+deploymentId:'next-staff-fixture',appOrigin:${JSON.stringify(productOrigin)},redirectUri:${JSON.stringify(productOrigin + '/operations/auth/callback')},postLogoutRedirectUri:${JSON.stringify(productOrigin + '/operations')}},
+{redis:{eval:async()=>{throw new Error('fixture-storage-offline')}},authorization:async()=>{throw new Error('fixture-credentials-unconfigured')},policy:{permits:async()=>false,audit:async()=>{}}});
+export const GET=(request:Request)=>app.handleMounted(request); export const POST=GET;
+`);
 run(process.execPath, [next, 'build'], consumer);
 const chunks = [];
 async function scan(directory) {
@@ -83,6 +90,9 @@ try {
   const unavailable = await fetch(productOrigin + '/auth/session', { headers: { cookie: 'vx_fixturea_session=' + 'a'.repeat(43) } });
   assert.equal(unavailable.status, 503);
   assert.doesNotMatch(await unavailable.text(), /fixture-storage-offline|credential|token/i);
+  const staffAnonymous = await fetch(productOrigin + '/operations/auth/session');
+  assert.equal(staffAnonymous.status, 200); const staffBody = await staffAnonymous.json();
+  assert.equal(staffBody.plane, 'workforce'); assert.equal(staffBody.workspace, undefined);
 } finally {
   if (server.exitCode === null) {
     server.kill();

@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete]
   push:
     branches: [main]
 permissions:
@@ -37,10 +37,14 @@ jobs:
         run: pnpm test:pf03:redis
       - name: PF03 signed IdP and real Redis integration
         run: pnpm test:pf03:integration
+      - name: PF04 workforce authority and real Redis integration
+        run: pnpm test:pf04:integration
       - name: Packed consumers
         run: pnpm test:packed
       - name: PF03 packed signed IdP integration
         run: node scripts/pf03/test-integration.mjs --packed
+      - name: PF04 packed workforce authority integration
+        run: node scripts/pf04/test-integration.mjs --packed
       - name: Browser boundary
         run: pnpm test:browser-boundary
       - name: Next App Router positive and negative consumers
@@ -53,6 +57,10 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: PF03 packed browser session acceptance
         run: node scripts/pf03/test-browser.mjs --packed
+      - name: PF04 packed workforce browser acceptance
+        run: node scripts/pf04/test-browser.mjs --packed
+      - name: PF04 packed evidence freshness and negative controls
+        run: node scripts/pf04/check-evidence.mjs
       - name: PF03 packed evidence freshness and tampering controls
         run: node scripts/pf03/check-evidence.mjs
       - name: Packed gate design acceptance
@@ -75,6 +83,8 @@ jobs:
             output/pf03/packed-integration.json
             output/pf03/browser.json
             output/pf03/browser.png
+            output/pf04/*.json
+            output/pf04/browser.png
           if-no-files-found: warn
       - name: Whitespace
         run: git diff --check

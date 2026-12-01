@@ -2,7 +2,15 @@ import { createRemoteJWKSet, jwtVerify, errors, type JWTPayload } from "jose";
 import { CustomerProtocolError, type ServerSession, type OboRequest, type VerifiedTicket } from "./customer.js";
 const noStore = { cache: "no-store" as const };
 
-export interface OidcClientConfig { readonly issuer: string; readonly clientId: string; readonly productCode: string; readonly redirectUri: string }
+export interface OidcClientConfig { readonly issuer: string; readonly clientId: string; readonly productCode: string; readonly redirectUri: string; readonly plane?: "customer" | "workforce" }
+export function validateWorkforceClaims(claims: JWTPayload, clientId: string): void {
+  if (typeof claims.sub !== "string" || !/^opr_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(claims.sub) || claims.userType !== "operator" ||
+    claims.realm !== undefined && claims.realm !== "workforce" || claims.aud !== clientId ||
+    typeof claims.scope !== "string" || !claims.scope.split(" ").includes("openid") || !Array.isArray(claims.roles) || claims.roles.some(r => typeof r !== "string") ||
+    typeof claims.sid !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(claims.sid) || typeof claims.jti !== "string" || !claims.jti ||
+    !Number.isSafeInteger(claims.exp) || Number(claims.exp) <= Date.now() / 1000 ||
+    ["active_org", "active_workspace", "org_id", "workspace_id", "tenant_id", "act", "mode"].some(k => claims[k] !== undefined)) throw new CustomerProtocolError("invalid_response");
+}
 function safeUrl(raw: string, issuer: string): string {
   let url: URL;
   try { url = new URL(raw); } catch { throw new CustomerProtocolError("invalid_response"); }
@@ -86,13 +94,14 @@ export function createOidcClient(config: OidcClientConfig, authorization: () => 
     const accessToken = String(raw.access_token), idToken = raw.id_token === undefined ? previous?.idToken : raw.id_token;
     if (typeof idToken !== "string" || typeof raw.refresh_token !== "undefined" && (typeof raw.refresh_token !== "string" || !raw.refresh_token)) throw new CustomerProtocolError("invalid_response");
     const access = await verify(accessToken);
+    if (cfg.plane === "workforce") validateWorkforceClaims(access, cfg.clientId);
     // The old ID token is not revalidated after expiry on refresh; it is only a stored hint.
     const id = previous && raw.id_token === undefined ? null : await verify(idToken);
     const subject = previous?.subject ?? id?.sub;
     const sid = previous?.sid ?? id?.sid;
     if (typeof subject !== "string" || !subject || typeof sid !== "string" || !sid || sid.length > 512 || access.sub !== subject ||
       (id && (id.sub !== subject || id.sid !== sid || id.aud !== cfg.clientId)) || (nonce !== undefined && id?.nonce !== nonce) ||
-      (access.sid !== undefined && access.sid !== sid) || (access.realm !== undefined && access.realm !== "tenant") || typeof access.exp !== "number" || access.exp <= Date.now() / 1000) throw new CustomerProtocolError("invalid_response");
+      (access.sid !== undefined && access.sid !== sid) || (cfg.plane !== "workforce" && access.realm !== undefined && access.realm !== "tenant") || typeof access.exp !== "number" || access.exp <= Date.now() / 1000) throw new CustomerProtocolError("invalid_response");
     return Object.freeze({ subject, accessToken, idToken, refreshToken: raw.refresh_token as string | undefined ?? previous?.refreshToken ?? null, accessExpiresAt: access.exp, sid });
   }
   return Object.freeze({

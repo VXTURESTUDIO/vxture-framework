@@ -17,7 +17,9 @@ export async function createIntegrationFixture(library, options = {}) {
   const command = async (...args) => JSON.parse(await docker('exec', container, 'redis-cli', '--json', ...args));
   const redis = { eval: (script, keys, args) => command('EVAL', script, String(keys.length), ...keys, ...args) };
   const counters = { exchanges: 0, refreshes: 0, seats: 0, commercial: 0, jwks: 0 };
-  const state = { key: 0, hideKeys: false, allowed: true, tier: 'pro', bundled: false, tokenFault: '', profileWrong: false, outage: false, refreshWait: null };
+  const state = { key: 0, hideKeys: false, allowed: true, tier: 'pro', bundled: false, tokenFault: '', profileWrong: false, outage: false, refreshWait: null,
+    staffAuthorized: true, staffRole: 'owner', staffRevision: '1', centralValid: true, staffFault: '', policyAllowed: true, policyChangesRevision: false, auditFault: false, directoryFault: '' };
+  const audit = [];
   const clients = new Map(), codes = new Map(), refreshes = new Map(), access = new Map(), apps = [];
   const keys = await Promise.all([generateKeyPair('RS256'), generateKeyPair('RS256')]);
   const jwks = await Promise.all(keys.map(async (pair, i) => ({ ...await exportJWK(pair.publicKey), kid: 'fixture-key-' + i, alg: 'RS256', use: 'sig' })));
@@ -28,7 +30,15 @@ export async function createIntegrationFixture(library, options = {}) {
     return new SignJWT(payload).setProtectedHeader({ alg: 'RS256', kid: 'fixture-key-' + state.key }).sign(keys[state.key].privateKey);
   }
   async function bundle(clientId, sid, nonce, fault = state.tokenFault) {
-    const claims = { sub: 'usr_00000000-0000-0000-0000-000000000001', sid, active_org: 'fixture-org', active_workspace: 'fixture-workspace', realm: fault === 'realm' ? 'workforce' : 'tenant' };
+    const workforce = clients.get(clientId)?.plane === 'workforce';
+    const claims = workforce ? { sub: 'opr_00000000-0000-0000-0000-000000000001', sid, userType: 'operator', realm: 'workforce', scope: 'openid profile', roles: [], jti: randomUUID() }
+      : { sub: 'usr_00000000-0000-0000-0000-000000000001', sid, active_org: 'fixture-org', active_workspace: 'fixture-workspace', realm: fault === 'realm' ? 'workforce' : 'tenant' };
+    if (workforce && fault === 'customer') Object.assign(claims, { sub: 'usr_00000000-0000-0000-0000-000000000001', realm: 'tenant', userType: 'tenant_user' });
+    if (workforce && fault === 'mixed') claims.active_org = null;
+    if (workforce && fault === 'management') claims.mode = 'obo';
+    if (workforce && fault === 'scope') claims.scope = 'profile';
+    if (workforce && fault === 'roles') delete claims.roles;
+    if (workforce && fault === 'jti') delete claims.jti;
     const changes = fault === 'issuer' ? { iss: 'https://wrong.example' } : fault === 'audience' ? { aud: 'wrong-client' } : fault === 'expired' ? { exp: Math.floor(Date.now() / 1000) - 120 } : fault === 'missing-exp' ? { exp: undefined } : {};
     let accessToken = await sign(claims, clientId, changes);
     if (fault === 'unsigned') accessToken = Buffer.from('{"alg":"none"}').toString('base64url') + '.' + Buffer.from(JSON.stringify({ ...claims, exp: 9999999999 })).toString('base64url') + '.';
@@ -51,6 +61,38 @@ export async function createIntegrationFixture(library, options = {}) {
       if (url.pathname === '/oidc/userinfo') {
         const claims = access.get(req.headers.authorization?.replace('Bearer ', ''));
         return send(claims ? 200 : 401, { sub: state.profileWrong ? 'wrong-subject' : claims?.sub, name: 'Fixture Member' });
+      }
+      if (url.pathname === '/oidc/session/status' || url.pathname.startsWith('/oidc/operations/')) {
+        const raw = Buffer.from((req.headers.authorization ?? '').slice(6), 'base64').toString('utf8');
+        const split = raw.indexOf(':'), clientId = decodeURIComponent(raw.slice(0, split)), credential = decodeURIComponent(raw.slice(split + 1));
+        const client = clients.get(clientId);
+        if (!client || client.plane !== 'workforce' || client.credential !== credential) return send(401, { error: 'INVALID_CLIENT' });
+        let body = ''; for await (const chunk of req) body += chunk;
+        const q = JSON.parse(body);
+        if (state.staffFault === 'outage') return send(503, { detail: 'PRIVATE_CANARY' });
+        if (url.pathname === '/oidc/session/status') {
+          assert.deepEqual(Object.keys(q).sort(), ['active', 'sid']); assert.equal(q.active, false);
+          return send(200, state.centralValid ? { valid: true, next_check_at: Math.floor(Date.now() / 1000) + 30 } : { valid: false });
+        }
+        const claims = access.get(q.subject_token);
+        if (!claims || claims.userType !== 'operator') return send(401, {});
+        assert.ok(Object.keys(q).every(key => ['subject_token', 'limit', 'cursor'].includes(key)));
+        if (url.pathname === '/oidc/operations/access') {
+          counters.staffAccess = (counters.staffAccess ?? 0) + 1;
+          return send(200, { product_id: state.staffFault === 'product' ? 'wrong' : client.productId, subject: state.staffFault === 'subject' ? 'wrong' : claims.sub,
+            authorized: state.staffAuthorized, role: state.staffAuthorized ? state.staffRole : null,
+            revision: state.staffFault === 'revision' ? '1.5' : state.staffRevision, owner_missing: false });
+        }
+        if (url.pathname === '/oidc/operations/members') {
+          if (!state.staffAuthorized || state.staffRole !== 'owner') return send(403, {});
+          if (state.directoryFault === 'http-conflict') return send(409, {});
+          const owner = { subject: claims.sub, display_name: 'Fixture Operator', role: 'owner', effective: true };
+          const member = { subject: 'opr_00000000-0000-0000-0000-000000000002', display_name: 'Fixture Staff', role: 'member', effective: true };
+          return send(200, { product_id: client.productId, revision: state.directoryFault === 'revision' ? '2' : state.staffRevision, enabled: true, owner_missing: false,
+            owner_count: 1, recommended_owner_count: 2, items: q.cursor ? [state.directoryFault === 'duplicate' ? owner : member] : [owner],
+            nextCursor: state.directoryFault === 'loop' ? 'page-2' : q.cursor ? null : 'page-2' });
+        }
+        return send(404, {});
       }
       if (url.pathname === '/oidc/token') {
         const raw = Buffer.from((req.headers.authorization ?? '').slice(6), 'base64').toString('utf8');
@@ -98,14 +140,14 @@ export async function createIntegrationFixture(library, options = {}) {
     } catch { if (!res.headersSent) res.writeHead(403); res.end(); }
   });
   const hosts = [];
-  async function host(product, clientId, credential) {
+  async function host(product, clientId, credential, plane = 'customer', productId = undefined) {
     let app;
     const server = createServer(async (req, res) => {
       try {
         const controller = new AbortController(); res.on('close', () => controller.abort());
         let bytes = ''; for await (const chunk of req) { bytes += chunk; if (bytes.length > 20000) { res.writeHead(413); return res.end(); } }
         const request = new Request(base + req.url, { method: req.method, headers: req.headers, ...(bytes ? { body: bytes } : {}), signal: controller.signal });
-        if (options.page && req.url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(options.page); }
+        if (options.page && (req.url === '/' || req.url === '/operations')) { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(options.page); }
         if (options.browserCode && req.url === '/client.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(options.browserCode); }
         const response = await app.handle(request);
         for (const value of response.headers.getSetCookie()) res.appendHeader('set-cookie', value);
@@ -118,25 +160,34 @@ export async function createIntegrationFixture(library, options = {}) {
       } catch { if (!res.headersSent) res.writeHead(503); res.end(); }
     });
     const base = await listen(server); hosts.push(server);
-    clients.set(clientId, { credential, redirect: base + '/auth/callback', product });
-    const config = { productCode: product, issuer, clientId, plane: 'customer', environment: 'stable', configGeneration: 1,
-      deploymentId: 'fixture-deployment', appOrigin: base, redirectUri: base + '/auth/callback', postLogoutRedirectUri: base + '/', platformBaseUrl: platformOrigin, sessionTtlSeconds: 3600 };
-    app = library.createCustomerApp(config, { redis, authorization: async () => library.basicClientAuthorization(clientId, credential) }); apps.push(app);
-    return { app, config, base, cookieName: app.cookieName, createWorker() { const worker = library.createCustomerApp(config, { redis, authorization: async () => library.basicClientAuthorization(clientId, credential) }); apps.push(worker); return worker; } };
+    const authPrefix = plane === 'workforce' ? '/operations/auth' : '/auth';
+    clients.set(clientId, { credential, redirect: base + authPrefix + '/callback', product, plane, productId });
+    const config = { productCode: product, issuer, clientId, plane, environment: 'stable', configGeneration: 1,
+      deploymentId: 'fixture-deployment', appOrigin: base, redirectUri: base + authPrefix + '/callback', postLogoutRedirectUri: base + (plane === 'workforce' ? '/operations' : '/'),
+      ...(plane === 'workforce' ? { productId } : { platformBaseUrl: platformOrigin }), sessionTtlSeconds: 3600 };
+    const ports = { redis, authorization: async () => library.basicClientAuthorization(clientId, credential), ...(plane === 'workforce' ? { policy: {
+      permits: async (_association, action, resource) => { if (state.policyChangesRevision) state.staffRevision = '2'; return state.policyAllowed && action === 'content.read' && resource === 'fixture-resource'; },
+      audit: async event => { if (state.auditFault) throw Error('PRIVATE_CANARY'); audit.push(event); },
+    } } : {}) };
+    const factory = plane === 'workforce' ? library.createWorkforceApp : library.createCustomerApp;
+    app = factory(config, ports); apps.push(app);
+    return { app, config, base, authPrefix, cookieName: app.cookieName, createWorker() { const worker = factory(config, ports); apps.push(worker); return worker; } };
   }
   try {
     await docker('run', '--detach', '--name', container, '--network', 'none', '--read-only', '--cap-drop', 'ALL', '--user', '999:999', '--entrypoint', 'redis-server', redisImage, '--save', '', '--appendonly', 'no');
     assert.equal(await command('PING'), 'PONG');
     issuer = await listen(idp); platformOrigin = await listen(platform);
     const first = await host('fixturea', 'fixture:a', 'fixture:credential:a'), second = await host('fixtureb', 'fixture:b', 'fixture:credential:b');
-    return { first, second, state, counters, redis, command, sign, issuer, keys, jwks, container,
+    const staff = options.workforce ? await host('fixturea', 'fixture:a-ops', 'fixture:credential:a-ops', 'workforce', '00000000-0000-0000-0000-00000000000a') : null;
+    const otherStaff = options.workforce ? await host('fixtureb', 'fixture:b-ops', 'fixture:credential:b-ops', 'workforce', '00000000-0000-0000-0000-00000000000b') : null;
+    return { first, second, staff, otherStaff, state, counters, audit, redis, command, sign, issuer, keys, jwks, container,
       version: async () => (await docker('exec', container, 'redis-server', '--version')).match(/v=([^ ]+)/)?.[1],
       async close() { for (const app of apps) app.dispose(); await Promise.all([...hosts, idp, platform].map(stopServer)); await docker('rm', '--force', container); },
     };
   } catch (error) { for (const app of apps) app.dispose(); await Promise.all([...hosts, idp, platform].filter(s => s.listening).map(stopServer)); await docker('rm', '--force', container).catch(() => {}); throw error; }
 }
 export async function beginLogin(host) {
-  const start = await host.app.handle(new Request(host.base + '/auth/login?returnTo=/'));
+  const start = await host.app.handle(new Request(host.base + (host.authPrefix ?? '/auth') + '/login?returnTo=' + (host.config.plane === 'workforce' ? '/operations' : '/')));
   assert.equal(start.status, 303);
   const binding = start.headers.getSetCookie()[0].split(';')[0];
   const authorized = await fetch(start.headers.get('location'), { redirect: 'manual' });

@@ -39,3 +39,5 @@
 - [PF03机器证据](../60-operations/61-pf03-source-audit.json)：源码哈希与离线观测；CI验证一致性及篡改拒绝，不能冒充线上验收。
 - [PF03协议机制](../40-implementation/40-pf03-protocols.md)：独立runtime、OBO缓存、固定错误、严格C2与真实Redis缓存验证；未交付完整RP。
 - [PF03客户RP与验收](../40-implementation/50-pf03-rp.md)：登录/刷新/撤销/准入/同源协调及真实Redis、跨进程、packed/浏览器测试；live与vxtpl迁移边界独立记录。
+- [PF04工作人员接入](../40-implementation/60-pf04-workforce.md)：独立RP/实时中央关联/产品权限端口/审计/Owner目录、真实Redis及双平面浏览器验收。
+- [PF04来源快照](../30-design/83-pf04-source-pin.json)：9份来源、三条只读中央协议，非部署证明。
