@@ -9,7 +9,7 @@ export const integrationCases = ['pkce-code-nonce-signed-jwt-opaque-cookie', 're
   'jwks-kid-rotation', 'wrong-issuer-audience-exp-nonce-subject-algorithm-rejected', 'backchannel-replay-revocation-barrier-sse-no-resurrection',
   'logout-token-validation-and-cross-product-rejection', 'logout-origin-check-local-delete-before-cookie-clear', 'upstream-failure-redaction-no-false-signin', 'return-path-validation'];
 export const browserCases = ['top-level-pkce-login', 'http-only-cookie-no-token-storage', 'session-display', 'same-origin-access', 'scope-draft',
-  'two-tab-revocation-sse', 'new-login-cleared-draft', 'second-product-isolation', 'event-query-denial'];
+  'two-tab-revocation-sse', 'new-login-cleared-draft', 'second-product-isolation', 'top-level-post-logout-product-isolation', 'event-query-denial'];
 export function assertEvidence(integration, browser, packed, sources, now = Date.now()) {
   for (const report of [integration, browser]) {
     assert.equal(report.schemaVersion, 1); assert.equal(report.packed, true);

@@ -15,10 +15,9 @@ const code = await build({ stdin: { contents: `import {createCustomerSessionClie
 const client=createCustomerSessionClient();window.fixtureClient=client;client.subscribe(()=>{document.querySelector('#status').textContent=client.current()?.status??'unknown';});
 document.querySelector('#refresh').onclick=async()=>{const state=await client.read();document.querySelector('#status').textContent=state.status;document.querySelector('#name').textContent=state.person?.displayName??'';};
 document.querySelector('#save').onclick=()=>client.saveDraft('conversation',document.querySelector('#draft').value);
-document.querySelector('#logout').onclick=()=>fetch('/auth/logout',{method:'POST',headers:{origin:location.origin}}).then(()=>client.read()).then(state=>document.querySelector('#status').textContent=state.status);
 document.querySelector('#refresh').click();`, resolveDir }, bundle: true, platform: 'browser', format: 'esm', write: false, metafile: true });
 assert.ok(Object.keys(code.metafile.inputs).every(path => !path.includes('framework-server') && !path.includes('jose')));
-const page = '<!doctype html><meta charset="utf-8"><title>PF03 functional fixture</title><a href="/auth/login?returnTo=/" id="login">Sign in</a><button id="refresh">Refresh session</button><button id="logout">Sign out</button><div id="status"></div><div id="name"></div><label>Draft<input id="draft"></label><button id="save">Save draft</button><script type="module" src="/client.js"></script>';
+const page = '<!doctype html><meta charset="utf-8"><title>PF03 functional fixture</title><a href="/auth/login?returnTo=/" id="login">Sign in</a><button id="refresh">Refresh session</button><form action="/auth/logout" method="post"><button>Sign out</button></form><div id="status"></div><div id="name"></div><label>Draft<input id="draft"></label><button id="save">Save draft</button><script type="module" src="/client.js"></script>';
 const fixture = await createIntegrationFixture(library, { page, browserCode: code.outputFiles[0].text });
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext();
@@ -46,12 +45,15 @@ try {
   const otherProduct = await context.newPage(); await otherProduct.goto(fixture.second.base);
   await otherProduct.locator('#status').filter({ hasText: 'anonymous' }).waitFor();
   await otherProduct.getByRole('link', { name: 'Sign in', exact: true }).click(); await otherProduct.locator('#status').filter({ hasText: 'authenticated' }).waitFor();
+  await otherProduct.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await otherProduct.locator('#status').filter({ hasText: 'anonymous' }).waitFor();
+  assert.equal(await first.locator('#status').textContent(), 'authenticated');
   const hostile = await first.evaluate(async () => (await fetch('/auth/events?scope=other')).status); assert.equal(hostile, 403);
   await mkdir(new URL('../../output/pf03/', import.meta.url), { recursive: true });
   await first.screenshot({ path: fileURLToPath(new URL('../../output/pf03/browser.png', import.meta.url)) });
   await writeFile(new URL('../../output/pf03/browser.json', import.meta.url), JSON.stringify({ schemaVersion: 1, checkedAt: new Date().toISOString(), packed: Boolean(packed),
     ...(packed ? { inputDigest: packed.inputDigest, buildDigest: packed.buildDigest } : {}), browser: browser.version(),
     scope: 'Functional browser fixture, signed mock IdP and real Redis; not vxtpl visual parity or live platform acceptance',
-    passed: ['top-level-pkce-login', 'http-only-cookie-no-token-storage', 'session-display', 'same-origin-access', 'scope-draft', 'two-tab-revocation-sse', 'new-login-cleared-draft', 'second-product-isolation', 'event-query-denial'] }, null, 2) + '\n');
+    passed: ['top-level-pkce-login', 'http-only-cookie-no-token-storage', 'session-display', 'same-origin-access', 'scope-draft', 'two-tab-revocation-sse', 'new-login-cleared-draft', 'second-product-isolation', 'top-level-post-logout-product-isolation', 'event-query-denial'] }, null, 2) + '\n');
   console.log('PF03 actual Chromium passed: top-level login, opaque cookie, access, drafts, two-tab revocation and product isolation.');
 } finally { await context.close(); await browser.close(); await fixture.close(); }
