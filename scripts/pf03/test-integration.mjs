@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { getConsumer } from '../pf01/helpers.mjs';
+import { resolvePackedServer } from './packed-entry.mjs';
 import { createIntegrationFixture, loginRoundTrip, beginLogin, redisImage } from './integration-fixture.mjs';
 const packed = process.argv.includes('--packed') ? await getConsumer() : null;
-const entrypoint = packed ? createRequire(packed.pureConsumer + '/package.json').resolve('@vxturestudio/product-framework-server') : fileURLToPath(new URL('../../packages/framework-server/dist/index.js', import.meta.url));
+const entrypoint = packed ? resolvePackedServer(packed) : fileURLToPath(new URL('../../packages/framework-server/dist/index.js', import.meta.url));
 const library = await import(pathToFileURL(entrypoint).href);
 
 const fixture = await createIntegrationFixture(library);

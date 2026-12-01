@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
 import { getConsumer } from '../pf01/helpers.mjs';
+import { resolvePackedServer } from './packed-entry.mjs';
 import { createIntegrationFixture } from './integration-fixture.mjs';
 const packed = process.argv.includes('--packed') ? await getConsumer() : null;
-const entrypoint = packed ? createRequire(packed.pureConsumer + '/package.json').resolve('@vxturestudio/product-framework-server') : fileURLToPath(new URL('../../packages/framework-server/dist/index.js', import.meta.url));
+const entrypoint = packed ? resolvePackedServer(packed) : fileURLToPath(new URL('../../packages/framework-server/dist/index.js', import.meta.url));
 const library = await import(pathToFileURL(entrypoint).href);
 const resolveDir = packed?.pureConsumer ?? fileURLToPath(new URL('../../', import.meta.url));
 const importPath = packed ? '@vxturestudio/product-framework/client' : './packages/framework/dist/client/index.js';
