@@ -56,6 +56,7 @@ export async function inputDigest() {
   await walk(resolve(root, 'scripts/pf02'));
   await walk(resolve(root, 'scripts/pf03'));
   await walk(resolve(root, 'scripts/pf04'));
+  await walk(resolve(root, 'scripts/pf05'));
   await walk(resolve(root, 'tests'));
   for (const file of ['package.json', 'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.base.json',
     'scripts/test-packed.mjs', 'scripts/test-browser-boundary.mjs', 'scripts/test-next-consumer.mjs',

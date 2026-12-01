@@ -12,14 +12,14 @@ const artifacts = [];
 for (const file of await readdir(packDirectory)) {
   const path = resolve(packDirectory, file);
   const entries = run('tar', ['-tf', path]).stdout.trim().split(/\r?\n/);
-  assert.ok(entries.every(entry => /^package\/(?:dist\/|styles\/(?:gates\.css|entry-motif\.svg)$|README\.md$|package\.json$)/.test(entry) && !entry.includes('..')), 'Unexpected package content');
+  assert.ok(entries.every(entry => /^package\/(?:dist\/|styles\/(?:gates\.css|shell\.css|entry-motif\.svg)$|README\.md$|package\.json$)/.test(entry) && !entry.includes('..')), 'Unexpected package content');
   const manifest = JSON.parse(run('tar', ['-xOf', path, 'package/package.json']).stdout);
   assert.equal(manifest.private, true, 'Local verification must not enable publishing');
   assert.ok(!JSON.stringify(manifest).includes('workspace:'), 'Packed dependencies must resolve outside workspace');
   const sourceEntries = entries.filter(entry => /\.(?:js|ts|css|svg)$/.test(entry));
   const source = run('tar', ['-xOf', path, ...sourceEntries]).stdout;
   assertPackageSafety(manifest.name, source);
-  for (const entry of entries.filter(entry => entry.endsWith('react/index.js') || entry.endsWith('gates/react.js'))) {
+  for (const entry of entries.filter(entry => entry.endsWith('react/index.js') || entry.endsWith('gates/react.js') || entry.endsWith('shell/react.js'))) {
     assert.match(run('tar', ['-xOf', path, entry]).stdout, /^"use client";/);
   }
   artifacts.push({ name: manifest.name, path, sha256: digest(await readFile(path)) });
