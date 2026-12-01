@@ -1,6 +1,6 @@
 # Agent工作入口
 
-2026-12-02用户批准AF05整体实施。分支codex/framework-af05-ai-server叠加AF04最终28cbd2b。新Node-only包CAS/SQLite/原子命令/claim围栏/有界事件/确认取消/对账墓碑/HTTP+SSE，35专项源测试已通过；实际tarball/变异/浏览器与最终CI必须完整复验。文档40-implementation/92、70-workplan/36、60-operations/96。4119计划为HTTP+SQLite样本，Next新增/ai-server。AF03发布暂缓，不自动AF06，不改产品。AF04最终28cbd2b/CI46691290294及下载产物已核验，PR17 ready待人审；下文早期待验是历史。
+2026-12-02用户批准AF05整体实施。分支codex/framework-af05-ai-server叠加AF04最终28cbd2b。新Node-only包CAS/SQLite/原子命令/claim围栏/有界事件/确认取消/对账墓碑/HTTP+SSE，36专项源测试已通过；实际tarball/变异/浏览器与最终CI必须完整复验。文档40-implementation/92、70-workplan/36、60-operations/96。4119计划为HTTP+SQLite样本，Next新增/ai-server。AF03发布暂缓，不自动AF06，不改产品。AF04最终28cbd2b/CI46691290294及下载产物已核验，PR17 ready待人审；下文早期待验是历史。
 
 
 AF04实现8ae3d14/CI46688699231两job全过，PR17；产物ID15508734875/15509862522下载核验14报告/21截图/tarball与精确Git输入。220源测试、8控制器、11交互组81组合、3源码变异7篡改通过。首次CI缺AI TS paths失败已补，并新增/ai生产用例；本地Next build240秒超时未当通过。最后文档head仍需同SHA CI及产物，不借实现旧head。工程退出后剩5批AF03/AF05/AF06/PF08/PF09，AF03发布暂缓，不自动AF05。

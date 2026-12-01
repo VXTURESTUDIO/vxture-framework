@@ -93,7 +93,9 @@ export function createAiServer(config:AiRuntimeConfig,ports:AiRuntimePorts){
  async function reconcileSubmission(a:AiActor,c:unknown){const result=await reconcileCommand(a,'submit',c);return {...result,receipt:result.receipt as SubmissionReceipt};}
  async function executeNext(rawActor:AiActor,signal:AbortSignal=new AbortController().signal){
   const a=actor(rawActor);let selected:StoredAction|null=null;
-  const nextAction=(d:ScopeDocument)=>d.actions.find(x=>x.state==='queued'&&!d.actions.some(y=>y.runId===x.runId&&['claimed','unknown'].includes(y.state)));
+  // Cancellation must reach a product's abort port while the original executor is awaiting work.
+  // Other work never overtakes a claimed/unknown action; cancellation itself is still claimed once.
+  const nextAction=(d:ScopeDocument)=>d.actions.find(x=>x.state==='queued'&&!d.actions.some(y=>y.runId===x.runId&&(y.state==='unknown'||y.state==='claimed'&&(x.kind!=='cancel'||y.kind==='cancel'))));
   await mutate(a,'execute',null,d=>{
    const action=nextAction(d);
    if(!action)return;const r=find(d,action.runId);if(terminal(r.snapshot.status)){action.state='done';return;}

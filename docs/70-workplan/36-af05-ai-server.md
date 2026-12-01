@@ -11,6 +11,6 @@
 | S5 版本/过期/并发确认 | 已实现，待最终同SHA CI核验 |
 | S6 取消、未知结果对账、执行围栏 | 已实现，待最终同SHA CI核验 |
 | S7 HTTP/BFF及AF04端到端样本 | 已实现，待最终同SHA CI核验 |
-| S8 SQLite/packed/HTTP/browser/反例/完整CI及产物 | 本地255源测试/35packed专项、strict/浏览器拒绝、5源码变异9篡改、三呈现三窗口端到端通过；完整CI待验 |
+| S8 SQLite/packed/HTTP/browser/反例/完整CI及产物 | 本地256源测试/36packed专项、strict/浏览器拒绝、5源码变异9篡改、三呈现三窗口端到端通过；完整CI待验 |
 
 不自动AF06，不发布DS或框架，不改yucer/vxtpl。
