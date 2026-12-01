@@ -86,6 +86,10 @@ try {
   state.key = 1;
   const rotatedKeyLogin = await loginRoundTrip(first); assert.equal(rotatedKeyLogin.finish.status, 303); assert.ok(counters.jwks >= 2);
   passed.push('jwks-kid-rotation');
+  state.key = 0; state.hideKeys = true;
+  const unavailableKey = await loginRoundTrip(first); assert.equal(unavailableKey.finish.status, 503); assert.equal(unavailableKey.cookie, undefined);
+  state.key = 1; state.hideKeys = false;
+  passed.push('temporary-missing-jwks-key-unavailable-not-anonymous');
   for (const fault of ['issuer', 'audience', 'expired', 'missing-exp', 'nonce', 'subject', 'unsigned', 'realm', 'sid']) {
     state.tokenFault = fault; const result = await loginRoundTrip(first); assert.equal(result.finish.status, 400, fault); assert.equal(result.cookie, undefined);
   }

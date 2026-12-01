@@ -60,7 +60,8 @@ export function createOidcClient(config: OidcClientConfig, authorization: () => 
       return Object.freeze(payload);
     } catch (error) {
       if (error instanceof CustomerProtocolError) throw error;
-      if (error instanceof errors.JOSEError && !["ERR_JWKS_TIMEOUT", "ERR_JOSE_GENERIC"].includes(error.code)) throw new CustomerProtocolError("invalid_response");
+      if (error instanceof errors.JOSEError && ["ERR_JWT_EXPIRED", "ERR_JWT_INVALID", "ERR_JWT_CLAIM_VALIDATION_FAILED", "ERR_JWS_INVALID",
+        "ERR_JWS_SIGNATURE_VERIFICATION_FAILED", "ERR_JOSE_ALG_NOT_ALLOWED"].includes(error.code)) throw new CustomerProtocolError("invalid_response");
       throw new CustomerProtocolError("unavailable");
     }
   }

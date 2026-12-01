@@ -36,3 +36,11 @@ test('session transport never exposes credentials/cross-plane DTOs; bad paths ar
   }
   for (const path of ['//evil.example', 'https://evil.example', '/auth/events?token=x', '/\\evil']) assert.throws(() => createCustomerSessionClient({ eventsPath: path }));
 });
+test('access client preserves explicit 401/403 gate denials and treats 503 as unavailable', async () => {
+  for (const status of [401, 403]) {
+    const client = createCustomerSessionClient({ transport: async () => Response.json({ status: 'closed', reason: status === 401 ? 'sign-in' : 'workspace', dataAccess: false }, { status }) });
+    assert.equal((await client.readAccess()).status, 'closed'); client.dispose();
+  }
+  const unavailable = createCustomerSessionClient({ transport: async () => Response.json({ error: 'unavailable' }, { status: 503 }) });
+  await assert.rejects(unavailable.readAccess(), error => error.code === 'unavailable'); unavailable.dispose();
+});

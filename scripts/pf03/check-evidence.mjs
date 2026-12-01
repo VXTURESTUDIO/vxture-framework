@@ -6,7 +6,7 @@ import { redisImage } from './integration-fixture.mjs';
 export const integrationCases = ['pkce-code-nonce-signed-jwt-opaque-cookie', 'replay-browser-binding-duplicate-state-rejection',
   'display-allowlist-userinfo-subject-fallback', 'two-product-credential-cookie-storage-isolation', 'verified-obo-c2-ui-data-seat-independent-no-seat-cache',
   'actual-redis-cross-runtime-refresh-lease-rotation', 'actual-two-node-process-refresh-contention', 'revocation-during-inflight-refresh-no-resurrection',
-  'jwks-kid-rotation', 'wrong-issuer-audience-exp-nonce-subject-algorithm-rejected', 'backchannel-replay-revocation-barrier-sse-no-resurrection',
+  'jwks-kid-rotation', 'temporary-missing-jwks-key-unavailable-not-anonymous', 'wrong-issuer-audience-exp-nonce-subject-algorithm-rejected', 'backchannel-replay-revocation-barrier-sse-no-resurrection',
   'logout-token-validation-and-cross-product-rejection', 'logout-origin-check-local-delete-before-cookie-clear', 'upstream-failure-redaction-no-false-signin', 'return-path-validation'];
 export const browserCases = ['top-level-pkce-login', 'http-only-cookie-no-token-storage', 'session-display', 'same-origin-access', 'scope-draft',
   'two-tab-revocation-sse', 'new-login-cleared-draft', 'second-product-isolation', 'top-level-post-logout-product-isolation', 'event-query-denial'];

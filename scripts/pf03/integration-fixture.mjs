@@ -17,7 +17,7 @@ export async function createIntegrationFixture(library, options = {}) {
   const command = async (...args) => JSON.parse(await docker('exec', container, 'redis-cli', '--json', ...args));
   const redis = { eval: (script, keys, args) => command('EVAL', script, String(keys.length), ...keys, ...args) };
   const counters = { exchanges: 0, refreshes: 0, seats: 0, commercial: 0, jwks: 0 };
-  const state = { key: 0, allowed: true, tier: 'pro', bundled: false, tokenFault: '', profileWrong: false, outage: false, refreshWait: null };
+  const state = { key: 0, hideKeys: false, allowed: true, tier: 'pro', bundled: false, tokenFault: '', profileWrong: false, outage: false, refreshWait: null };
   const clients = new Map(), codes = new Map(), refreshes = new Map(), access = new Map(), apps = [];
   const keys = await Promise.all([generateKeyPair('RS256'), generateKeyPair('RS256')]);
   const jwks = await Promise.all(keys.map(async (pair, i) => ({ ...await exportJWK(pair.publicKey), kid: 'fixture-key-' + i, alg: 'RS256', use: 'sig' })));
@@ -40,7 +40,7 @@ export async function createIntegrationFixture(library, options = {}) {
     try {
       const url = new URL(req.url, issuer), send = (status, body) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
       if (url.pathname === '/.well-known/openid-configuration') return send(200, { issuer, authorization_endpoint: issuer + '/oidc/authorize', token_endpoint: issuer + '/oidc/token', jwks_uri: issuer + '/oidc/jwks', userinfo_endpoint: issuer + '/oidc/userinfo', end_session_endpoint: issuer + '/oidc/end_session', id_token_signing_alg_values_supported: ['RS256'] });
-      if (url.pathname === '/oidc/jwks') { counters.jwks++; return send(200, { keys: [jwks[state.key]] }); }
+      if (url.pathname === '/oidc/jwks') { counters.jwks++; return send(200, { keys: state.hideKeys ? [] : [jwks[state.key]] }); }
       if (url.pathname === '/oidc/authorize') {
         const q = url.searchParams, client = clients.get(q.get('client_id'));
         if (!client || q.get('redirect_uri') !== client.redirect || q.get('code_challenge_method') !== 'S256') return send(400, {});

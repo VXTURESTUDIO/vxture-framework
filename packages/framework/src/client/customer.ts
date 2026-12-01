@@ -34,12 +34,12 @@ export function createCustomerSessionClient(options: CustomerSessionClientOption
     });
   };
   const target = typeof window === "undefined" ? null : window;
-  async function readJson(path: string, generation: number): Promise<unknown> {
+  async function readJson(path: string, generation: number, acceptedStatuses: readonly number[] = []): Promise<unknown> {
     alive(); const controller = new AbortController(); controllers.add(controller);
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
       const response = await request(path, { credentials: "same-origin", cache: "no-store", redirect: "error", signal: controller.signal });
-      if (!response.ok) throw new SessionClientError("unavailable");
+      if (!response.ok && !acceptedStatuses.includes(response.status)) throw new SessionClientError("unavailable");
       const result = await response.json();
       if (disposed || epoch !== generation) throw new SessionClientError(disposed ? "disposed" : "stale");
       return result;
@@ -70,9 +70,9 @@ export function createCustomerSessionClient(options: CustomerSessionClientOption
       return promise;
     },
     async readAccess(): Promise<AccessPresentation> {
-      const raw = await readJson(paths.access, epoch) as Record<string, unknown> | null;
-      if (!raw || !["open", "closed"].includes(String(raw.status)) || !(raw.reason === null || typeof raw.reason === "string") || typeof raw.dataAccess !== "boolean") throw new SessionClientError("invalid_response");
-      return Object.freeze({ status: raw.status as "open" | "closed", reason: raw.reason, dataAccess: raw.dataAccess });
+      const raw = await readJson(paths.access, epoch, [401, 403]) as Record<string, unknown> | null;
+      if (!raw || !["open", "closed"].includes(String(raw.status)) || ![null, "sign-in", "workspace", "seat", "subscription"].includes(raw.reason as string | null) || typeof raw.dataAccess !== "boolean") throw new SessionClientError("invalid_response");
+      return Object.freeze({ status: raw.status as "open" | "closed", reason: raw.reason as string | null, dataAccess: raw.dataAccess });
     },
     current(): SessionSnapshot | null { alive(); return snapshot; },
     reset(): void { alive(); cancel(); snapshot = null; },
