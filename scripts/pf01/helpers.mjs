@@ -45,7 +45,7 @@ export async function inputDigest() {
   const entries = [];
   async function walk(directory) {
     for (const item of (await readdir(directory, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
-      if (['node_modules', 'dist'].includes(item.name) || item.name.endsWith('.tsbuildinfo')) continue;
+      if (['node_modules', 'dist', '.next'].includes(item.name) || item.name.endsWith('.tsbuildinfo')) continue;
       const path = resolve(directory, item.name);
       if (item.isDirectory()) await walk(path);
       else entries.push([relative(root, path).replaceAll('\\', '/'), digest(await readFile(path))]);
@@ -59,6 +59,9 @@ export async function inputDigest() {
   await walk(resolve(root, 'scripts/pf05'));
   await walk(resolve(root, 'scripts/pf06'));
   await walk(resolve(root, 'scripts/pf07'));
+  await walk(resolve(root, 'scripts/showcase'));
+  await walk(resolve(root, 'examples/developer-site/app'));
+  for(const name of ['next.config.mjs','postcss.config.mjs','public/logo.svg'])entries.push(['showcase/'+name,digest(await readFile(resolve(root,'examples/developer-site',name)))]);
   await walk(resolve(root, 'tests'));
   for (const file of ['package.json', 'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.base.json',
     'scripts/test-packed.mjs', 'scripts/test-browser-boundary.mjs', 'scripts/test-next-consumer.mjs',

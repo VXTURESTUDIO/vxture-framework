@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations]
   push:
     branches: [main]
 permissions:
@@ -71,6 +71,8 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
         run: pnpm test:resources
+      - name: Developer showcase production browser acceptance
+        run: pnpm test:showcase
       - name: PF07 packed functional command browser acceptance
         run: pnpm test:pf07:browser
       - name: PF03 packed browser session acceptance
@@ -111,6 +113,8 @@ jobs:
             output/pf06/*.html
             output/pf07/*.json
             output/pf07/*.png
+            output/showcase/*.json
+            output/showcase/*.png
           if-no-files-found: warn
       - name: Whitespace
         run: git diff --check

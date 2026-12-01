@@ -34,7 +34,11 @@
     "test:pf06:integration": "pnpm build && node scripts/pf06/test-integration.mjs",
     "test:resources": "node scripts/pf06/check-design.mjs && node scripts/pf06/test-browser.mjs && node scripts/pf06/check-evidence.mjs",
     "test:pf07:integration": "pnpm build && node scripts/pf07/check-source.mjs && node scripts/pf07/test-integration.mjs",
-    "test:pf07:browser": "node scripts/pf07/test-browser.mjs --packed && node scripts/pf07/check-evidence.mjs"
+    "test:pf07:browser": "node scripts/pf07/test-browser.mjs --packed && node scripts/pf07/check-evidence.mjs",
+    "dev:showcase": "pnpm build && node scripts/showcase/run.mjs dev",
+    "build:showcase": "pnpm build && node scripts/showcase/run.mjs build",
+    "start:showcase": "node scripts/showcase/run.mjs start",
+    "test:showcase": "pnpm build && node scripts/showcase/test.mjs && node scripts/showcase/check-evidence.mjs"
   },
   "frameworkPhase": "PF02",
   "devDependencies": {

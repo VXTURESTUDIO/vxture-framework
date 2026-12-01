@@ -13,3 +13,8 @@ coverage/
 !.env.*.example
 .DS_Store
 Thumbs.db
+
+**/.next/
+examples/developer-site/next-env.d.ts
+examples/developer-site/public/agent.gif
+examples/developer-site/public/agent.png
