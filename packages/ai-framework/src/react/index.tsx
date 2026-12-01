@@ -62,7 +62,7 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
   const finishScroll=()=>{end.current?.scrollIntoView({block:'nearest'});following.current=true;setBottom(true);};
   return <section className="vx-ai-panel" aria-label={l.title} data-ai-plane={state.scope.plane} data-sample={props.sample||undefined}>
     <header className="vx-ai-header">
-      <div className="vx-ai-identity"><AgentAvatar size="xl" running={snapshot?.status==='running'}/><h2 className="text-label-medium">{props.agentName}</h2>{props.sample&&<StatusBadge icon={false}>{l.sample}</StatusBadge>}</div>
+      <div className="vx-ai-identity"><AgentAvatar size="xl" running={snapshot?.status==='running'}/><h2 className="text-label">{props.agentName}</h2>{props.sample&&<StatusBadge icon={false}>{l.sample}</StatusBadge>}</div>
       <div className="vx-ai-controls">
         <Button variant="ghost" size="icon-default" aria-label={l.newConversation} disabled={!ready||locked||unresolved} onClick={()=>{if(canSwitch()){if(props.onNewConversation)props.onNewConversation();else controller.selectConversation(null);}}}><Icon name="plus" size="sm"/></Button>
         <Popover open={historyOpen} onOpenChange={v=>{setHistoryOpen(v);if(v)props.onHistory?.();}}>
@@ -92,7 +92,7 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
         {snapshot&&<div className="vx-ai-run" role="status"><StatusBadge icon={false} tone={snapshot.status==='failed'?'danger':snapshot.status==='succeeded'?'success':'neutral'}>{l.statuses[snapshot.status]}</StatusBadge>
           {props.onCancel&&!terminal(snapshot.status)&&snapshot.status!=='outcome-unknown'&&<Button variant="outline" disabled={run?.sync!=='current'||run.cancelRequest!=='none'||snapshot.cancellation!=='none'||run.confirmationRequest!=='none'} onClick={()=>dispatch('cancel',()=>controller.beginCancel(props.createIntent()),props.onCancel!)}>{run?.cancelRequest==='requested'?l.cancelling:l.cancel}</Button>}
         </div>}
-        {confirmation?.state==='pending'&&<Card><div className="vx-ai-confirmation"><h3 className="text-label-medium">{l.confirmation}</h3><p className="text-body">{confirmation.summary}</p>{props.confirmationDetails}<p className="text-body-small text-muted-foreground">{expired?l.expired:run?.confirmationRequest==='submitting'?l.confirming:''}</p><div className="vx-ai-controls">
+        {confirmation?.state==='pending'&&<Card><div className="vx-ai-confirmation"><h3 className="text-label">{l.confirmation}</h3><p className="text-body">{confirmation.summary}</p>{props.confirmationDetails}<p className="text-body-small text-muted-foreground">{expired?l.expired:run?.confirmationRequest==='submitting'?l.confirming:''}</p><div className="vx-ai-controls">
           <Button disabled={confirmationDisabled||!props.onConfirm} onClick={()=>dispatch('confirmation',()=>controller.beginConfirmation('approve',props.now),props.onConfirm!)}>{l.approve}</Button>
           <Button variant="outline" disabled={confirmationDisabled||!props.onConfirm} onClick={()=>dispatch('confirmation',()=>controller.beginConfirmation('reject',props.now),props.onConfirm!)}>{l.reject}</Button>
         </div></div></Card>}

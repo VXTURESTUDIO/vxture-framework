@@ -13,7 +13,7 @@
         "name": "next"
       }
     ],
-    "paths": {
+    "paths": {"@vxturestudio/ai-framework-server": ["../../packages/ai-framework-server/dist/index.d.ts"],"@vxturestudio/ai-framework-server/*": ["../../packages/ai-framework-server/dist/*"],
       "@vxturestudio/ai-framework/*": [
         "../../packages/ai-framework/dist/*"
       ],
