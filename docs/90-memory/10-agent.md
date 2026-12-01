@@ -1,5 +1,8 @@
 # Agent工作入口
 
+AF06用户批准实施。分支codex/framework-af06-vxtpl叠加AF05 e3de069；产品源树203dirty保持，remote main449e171/源200279a4已快照output/af06。独立工作区C:/Users/Stone Smoker/.codex/worktrees/vxtpl-af06-integration/vx-agent-vxtpl，codex/vxtpl-af06-integration从origin/main。框架examples/vxtpl-integration有产品CAS/双平面/App-AI绑定候选，真实PG5组与注入绑定6组通过；不是完整迁移。实际保护403/环境空/PR18无review阻断正式发包，禁止本机包代正式依赖，AF03暂缓。37任务表明确M01-M10剩余，计数仍4；继续核验候选CI/产品设计基线并如实部分交付，不宣称完成。
+
+
 AF05实现c1530d2/CI46710297904两job成功，PR18。下载产物15523841802/15522171245核验15报告24截图、4框架tarball与Git/build摘要，256源测试/36packed/5变异9篡改/字体反例/三呈现三窗口和Next生产22场景通过。本次最终文档head仍必须完整CI+下载再ready；不可借旧head。计划工程收口剩4批AF03/AF06/PF08/PF09，AF03发布暂缓，不自动AF06。4119为本地HTTP/SQLite样本，未接平台/模型/产品。
 
 

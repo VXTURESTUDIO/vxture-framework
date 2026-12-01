@@ -64,6 +64,8 @@ export async function inputDigest() {
   await walk(resolve(root, 'scripts/af02'));
   await walk(resolve(root, 'scripts/af04'));
   await walk(resolve(root, 'scripts/af05'));
+  await walk(resolve(root, 'scripts/af06'));
+  await walk(resolve(root, 'examples/vxtpl-integration'));
   await walk(resolve(root, 'examples/developer-site/app'));
   for(const name of ['next.config.mjs','postcss.config.mjs','tsconfig.json','public/logo.svg'])entries.push(['showcase/'+name,digest(await readFile(resolve(root,'examples/developer-site',name)))]);
   await walk(resolve(root, 'tests'));

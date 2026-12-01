@@ -1,0 +1,9 @@
+import {readFile,readdir,writeFile,mkdir} from 'node:fs/promises';import {resolve,relative} from 'node:path';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';
+const product=resolve(process.argv[2]??'D:/MyWebSite/vxtureagents/vx-agent-vxtpl'),out=resolve('output/af06');await mkdir(out,{recursive:true});
+const git=(...args)=>execFileSync('git',['-C',product,...args],{encoding:'utf8'}).trim();
+const files=[];const hash=b=>createHash('sha256').update(b).digest('hex');
+async function walk(dir){for(const e of(await readdir(resolve(product,dir),{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){if(['node_modules','.next','output'].includes(e.name))continue;const path=dir+'/'+e.name;if(e.isDirectory())await walk(path);else if(/\.(?:ts|tsx|css|json|mjs|sql|md|html)$/.test(e.name)&&!e.name.startsWith('.env'))files.push({path,sha256:hash(await readFile(resolve(product,path)))});}}
+for(const p of ['portals/app/app','portals/app/prisma','portals/packages/shared/src','scripts/design','deploy/database/ddl'])await walk(p);
+for(const path of ['AGENTS.md','CLAUDE.md','package.json','pnpm-lock.yaml','portals/app/package.json','portals/app/Dockerfile','.github/workflows/ci.yml'])files.push({path,sha256:hash(await readFile(resolve(product,path)))});
+const report={schemaVersion:1,checkedAt:new Date().toISOString(),head:git('rev-parse','HEAD'),branch:git('branch','--show-current'),remoteMain:git('rev-parse','origin/main'),status:git('status','--porcelain=v1').split('\n'),files,sourceDigest:hash(JSON.stringify(files)),scope:'Read-only vxtpl working-tree baseline; not migrated or accepted'};
+await writeFile(resolve(out,'product-baseline.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({head:report.head,remoteMain:report.remoteMain,changes:report.status.length,files:files.length,digest:report.sourceDigest}));

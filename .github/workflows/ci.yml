@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts, codex/framework-af03-ds-consumption, codex/framework-af03-candidate, codex/framework-af04-ai-ui]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts, codex/framework-af03-ds-consumption, codex/framework-af03-candidate, codex/framework-af04-ai-ui, codex/framework-af05-ai-server]
   push:
     branches: [main]
 permissions:
@@ -71,6 +71,8 @@ jobs:
         run: pnpm test:ai-ui
       - name: AF05 packed AI server and SQLite HTTP integration
         run: pnpm test:ai-server
+      - name: AF06 product adapter candidate with PostgreSQL
+        run: pnpm test:vxtpl-candidate
       - name: PF05 packed product shell acceptance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
@@ -124,6 +126,7 @@ jobs:
             output/showcase/*.json
             output/showcase/*.png
             output/af01/*.json
+            output/af06/*.json
             output/af05/*.json
             output/af05/*.png
             output/af05/*.tap
