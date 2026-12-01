@@ -29,3 +29,5 @@ AF04+AF05组合样本通过实际本地HTTP、事件流和SQLite走提交收据�
 首轮远端46706172235的AF03候选出现焦点断言失败：实现使用requestAnimationFrame返回焦点，测试在按钮可见后立即读取activeElement，与下一帧竞争。保留原焦点断言并增加实际焦点状态等待，无force focus/弱化条件；后续head须完整重验。
 
 CI46707591848在Next生产样本等待确认超时。实际Next本地HTTP复现submit403：Next把request.url归一成localhost，与浏览器127.0.0.1 Origin不一致。仅本地样本按严格白名单loopback Host确定origin，库的Origin/CSRF规则不放宽；复验HTTP200并继续完整生产CI。
+
+实现c1530d2/CI46710297904两job全过，质量产物15523841802/候选15522171245下载核验15报告24截图、实际tarball哈希、精确Git输入与build摘要；本地256源/36packed及端到端通过。Next本地dev22场景通过，正式生产22场景在上述CI通过。output/af05/final-verification.json记录；后续纯文档head仍须独立同SHA CI和产物。不把SQLite实验API或样本视作生产平台授权/负载验收。
