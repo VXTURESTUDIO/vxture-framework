@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Icon, Input, Popover, PopoverTrigger, ShellPanelContent, ShellPanelHeader, ShellPanelSection, ShellPanelRow,
+import { Icon, Input, Popover, PopoverTrigger, ShellPanelContent, ShellPanelHeader, ShellPanelSection, ShellPanelRow,
   ShellScopeButton, ShellBrand, ShellIconButton, ShellIconGroup, ShellUserMenu, ShellPreferencePanel, ShellLegalFooter,
   ShellSidebarFrame, ShellSidebarNav, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser } from "@vxture/design-system";
 import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
@@ -62,7 +62,7 @@ export function ProductShell(props: ProductShellProps) {
     if (!searchOpen || !query.trim()) { setResults([]); setSearchState('idle'); return; }
     const controller = new AbortController(), current = ++generation.current;
     setSearchState('loading');
-    const task = props.search ? props.search(query, { signal: controller.signal, plane, scopeKey: snapshot.scopeKey }) : Promise.resolve(catalog.filter(d => d.label.toLowerCase().includes(query.toLowerCase())));
+    const task = Promise.resolve().then(() => props.search ? props.search(query, { signal: controller.signal, plane, scopeKey: snapshot.scopeKey }) : catalog.filter(d => d.label.toLowerCase().includes(query.toLowerCase())));
     void task.then(items => { if (!controller.signal.aborted && current === generation.current) { validateShellDestinations(items, plane); setResults(items.slice(0, 20)); setSearchState('ready'); } }).catch(() => { if (!controller.signal.aborted && current === generation.current) { setResults([]); setSearchState('unavailable'); } });
     return () => { controller.abort(); generation.current++; };
   }, [query, searchOpen, snapshot.scopeKey, plane, props.search, catalog]);

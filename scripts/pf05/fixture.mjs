@@ -29,10 +29,10 @@ const title=empty?'Details pending':plane==='customer'?'Fixture Organization Ful
 return <><ProductShell key={plane} productCode="fixturea" plane={plane} snapshot={snapshot} mode={modes[mode]} activePath={path} onNavigate={setPath} onAction={setAction}
 brand={{label:long?'Long product identity '.repeat(8):'Ruyin Agent',logoSrc:'/logo.svg',home:catalog[0].href,tier:empty?null:'pro'}}
 scope={{plane,label:empty?'':plane==='customer'?'Ruyin':'Product',detail:empty?'':plane==='customer'?'Workspace':'Production',title,rows:[{id:'ai',label:plane==='customer'?'AI credits':'Environment',value:plane==='customer'?'Unknown':'Production',description:'Source pending'},{id:'storage',label:'Storage',value:'Unknown'}],links:[{id:'scope-settings',label:'Manage scope',href:base+'/settings',plane}]}}
-catalog={catalog} buttons={{'header.help':{label:'Help',icon:'help-circle'},'header.save':{label:'Save',icon:'save'}}}
+catalog={catalog} buttons={{'header.help':{label:'Help',icon:'help'},'header.save':{label:'Save',icon:'check'}}}
 assistant={{href:plane==='customer'?'/chat':undefined,animatedSrc:'/agent.gif',staticSrc:'/agent.png'}}
 account={{onSwitchUser:()=>setAction('switch-'+plane),onSignOut:()=>setAction('logout-'+plane),links:[{key:'account',label:'Account center',href:base+'/account'}]}}
-region={<Input aria-label="Document name" value={draft} onChange={e=>setDraft(e.target.value)}/>}
+region={<Input aria-label="Document name" value={draft} onChange={e=>setDraft(e.target.value)}/>} regionCompact={<Input aria-label="Compact document name" value={draft} onChange={e=>setDraft(e.target.value)}/>}
 search={async(q,{signal})=>{await new Promise(r=>setTimeout(r,q==='slow'?300:30));if(signal.aborted)return[];return catalog.filter(d=>d.label.toLowerCase().includes(q.toLowerCase()));}}
 {...(sidebar?{sidebar:{sections,collapsed,onToggle:()=>setCollapsed(v=>!v)}}:{})}
 copyright="Framework fixture" legalLinks={[{label:'Privacy',href:'/privacy'}]}>
