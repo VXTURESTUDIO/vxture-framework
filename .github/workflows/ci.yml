@@ -11,7 +11,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   quality-gate:
-    runs-on: ubuntu-latest
+    # Playwright 1.58.2 supports Ubuntu 24.04; latest has moved to 26.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
