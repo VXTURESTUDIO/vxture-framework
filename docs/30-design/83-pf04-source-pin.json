@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-01T04:10:12.977Z",
+  "scope": "Workforce RP and read-only product association; no live or mutation acceptance",
+  "live": "not-run",
+  "sources": [
+    {
+      "repository": "platform",
+      "path": "bff/auth-bff/src/routers/product-operations.router.ts",
+      "head": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+      "lfSha256": "480f4f22f21e7e9a0f1063362b1f2654eceb27b5d1ec94066867d1f6f59ceebd",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/auth-bff/src/oidc/session-status.ts",
+      "head": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+      "lfSha256": "14b2217e673c3167b7203f425642c62d04f9153182505e20021a5f2ffc5be999",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/auth-bff/src/oidc/workforce-identity-claims.spec.ts",
+      "head": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+      "lfSha256": "996cb5d6297d9263d1d30af1b9449077ebf7d441ea20632670f805db2505df95",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/identity.ts",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b",
+      "lfSha256": "9e24c50d1bff804e2685012603d62ca45ff7f76c273605c060182f4264f81a46",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/config.ts",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b",
+      "lfSha256": "febecf7699f339e08726a586829ca9708831462316dab1d6af3e40377e46a638",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/platform-contract.ts",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b",
+      "lfSha256": "73efa2585175ed71d9c358a6242e66bce75e2d8fa783d3443f485feffc9e4941",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/authority.ts",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b",
+      "lfSha256": "af0a8657cbb81c1f58912c6b4c91070a68d74e5cdc672b884e39d9a9fefe691a",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/session.ts",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b",
+      "lfSha256": "6ed7b7a4de14f6b701d7126037c26e29cb8dcae30a64a4c60ff2e6410496e076",
+      "evidence": "source-only-not-deployment"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/auth/lib/central-session.ts",
+      "head": "bd8800b580a16243bc434cb4580fbc226e15cd1b",
+      "lfSha256": "209e1efaa52862330873b19be040c3f64f1c7edaaa76c645bbfe0bf821681e29",
+      "evidence": "source-only-not-deployment"
+    }
+  ],
+  "contracts": [
+    {
+      "path": "/oidc/session/status",
+      "method": "POST",
+      "body": [
+        "sid",
+        "active=false"
+      ],
+      "auth": "independent workforce Basic client",
+      "cache": "no-store"
+    },
+    {
+      "path": "/oidc/operations/access",
+      "method": "POST",
+      "body": [
+        "subject_token"
+      ],
+      "auth": "independent workforce Basic client plus verified operator access token",
+      "cache": "no-store"
+    },
+    {
+      "path": "/oidc/operations/members",
+      "method": "POST",
+      "body": [
+        "subject_token",
+        "limit",
+        "cursor?"
+      ],
+      "auth": "current product owner",
+      "cache": "no-store"
+    }
+  ],
+  "businessPermissions": "product-owned; central owner/member association is not a universal grant",
+  "writes": "PF07; no platform mutator exposed"
+}

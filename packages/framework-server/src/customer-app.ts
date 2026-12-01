@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
-import { CustomerProtocolError, createCustomerProtocolRuntime } from "./customer.js";
+import { CustomerProtocolError, createPlaneProtocolRuntime } from "./customer.js";
 import { createRedisCommercialCache, type RedisEvalPort } from "./commercial-cache.js";
 import { createRedisRpStore } from "./rp-store.js";
-import { createOidcClient } from "./oidc.js";
+import { createOidcClient, validateWorkforceClaims } from "./oidc.js";
+import { createWorkforceAuthority, WorkforceError, type WorkforcePolicy } from "./workforce-authority.js";
 import type { RuntimeIdentity } from "./runtime.js";
 
 export interface CustomerAppConfig extends RuntimeIdentity {
@@ -11,6 +12,8 @@ export interface CustomerAppConfig extends RuntimeIdentity {
   readonly cookieName?: string; readonly sessionTtlSeconds?: number;
 }
 export interface CustomerAppPorts { readonly redis: RedisEvalPort; readonly authorization: () => Promise<string> }
+export interface WorkforceAppConfig extends Omit<CustomerAppConfig, "plane" | "platformBaseUrl"> { readonly plane: "workforce"; readonly productId: string }
+export interface WorkforceAppPorts extends CustomerAppPorts { readonly policy: WorkforcePolicy }
 const random = () => randomBytes(32).toString("base64url");
 const opaque = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9_-]{43}$/.test(v);
 export function safeProductReturnTo(raw: string | null | undefined): string {
@@ -26,18 +29,34 @@ function originUrl(raw: string): URL {
 }
 /** Standard Web handlers. Products mount routes and own the supplied configuration/credentials. */
 export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPorts) {
+  if (input.plane !== "customer") throw new CustomerProtocolError("invalid_input");
+  return createPlaneApp(input, ports);
+}
+export function createWorkforceApp(input: WorkforceAppConfig, ports: WorkforceAppPorts) {
+  if (input.plane !== "workforce" || !ports.policy || typeof ports.policy.permits !== "function" || typeof ports.policy.audit !== "function") throw new CustomerProtocolError("invalid_input");
+  return createPlaneApp(input, ports);
+}
+function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: CustomerAppPorts | WorkforceAppPorts) {
   const cfg = Object.freeze({ ...input });
+  const workforce = cfg.plane === "workforce";
+  const authPrefix = workforce ? "/operations/auth" : "/auth";
+  const accessPath = workforce ? "/api/operations/access" : "/api/access";
+  const returnTo = (value: string | null) => { const safe = safeProductReturnTo(value), path = new URL(safe, "https://product.invalid").pathname;
+    return workforce ? path === "/operations" || path.startsWith("/operations/") ? safe : "/operations" : safe; };
   const origin = originUrl(cfg.appOrigin);
-  const redirect = originUrl(cfg.redirectUri), afterLogout = originUrl(cfg.postLogoutRedirectUri), platform = originUrl(cfg.platformBaseUrl);
-  if (origin.href !== origin.origin + "/" || redirect.origin !== origin.origin || redirect.pathname !== "/auth/callback" || redirect.search ||
-    afterLogout.origin !== origin.origin || platform.search) throw new CustomerProtocolError("invalid_input");
+  const redirect = originUrl(cfg.redirectUri), afterLogout = originUrl(cfg.postLogoutRedirectUri);
+  const platform = cfg.plane === "customer" ? originUrl(cfg.platformBaseUrl) : null;
+  if (origin.href !== origin.origin + "/" || redirect.origin !== origin.origin || redirect.pathname !== authPrefix + "/callback" || redirect.search ||
+    afterLogout.origin !== origin.origin || platform?.search || workforce && returnTo(afterLogout.pathname) !== afterLogout.pathname) throw new CustomerProtocolError("invalid_input");
   const secure = origin.protocol === "https:";
-  const cookieName = cfg.cookieName ?? (secure ? "__Host-" : "") + `vx_${cfg.productCode}_session`;
+  const cookieName = cfg.cookieName ?? (secure ? "__Host-" : "") + `vx_${cfg.productCode}_${workforce ? "workforce" : "session"}`;
   if (!/^(?:__Host-)?[A-Za-z0-9_-]{1,64}$/.test(cookieName) || secure !== cookieName.startsWith("__Host-")) throw new CustomerProtocolError("invalid_input");
   const ttl = cfg.sessionTtlSeconds ?? 2592000;
   const store = createRedisRpStore(ports.redis, ttl);
   const oidc = createOidcClient(cfg, ports.authorization);
-  const protocols = createCustomerProtocolRuntime({ productCode: cfg.productCode, issuer: cfg.issuer, clientId: cfg.clientId, plane: cfg.plane,
+  const authority = cfg.plane === "workforce" ? createWorkforceAuthority(cfg.issuer, cfg.clientId, cfg.productId, ports.authorization) : null;
+  const policy = "policy" in ports ? Object.freeze({ permits: ports.policy.permits.bind(ports.policy), audit: ports.policy.audit.bind(ports.policy) }) : null;
+  const protocols = createPlaneProtocolRuntime({ productCode: cfg.productCode, issuer: cfg.issuer, clientId: cfg.clientId, plane: cfg.plane,
     environment: cfg.environment, configGeneration: cfg.configGeneration }, cfg.deploymentId, {
     sessions: store, refresh: oidc.refresh, exchangeObo: oidc.exchangeObo, commercialCache: createRedisCommercialCache(ports.redis),
   });
@@ -75,7 +94,12 @@ export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPo
       throw error;
     }
     guard();
-    if (claims.sub !== session.subject || claims.sid !== session.sid || claims.realm !== undefined && claims.realm !== "tenant") return null;
+    if (claims.sub !== session.subject || claims.sid !== session.sid || !workforce && claims.realm !== undefined && claims.realm !== "tenant") return null;
+    if (workforce) {
+      validateWorkforceClaims(claims, cfg.clientId);
+      if (!authority || !await authority.central(session)) { if (session.sid) await store.revoke(namespace, session.sid, "central-" + session.sid); return null; }
+      if (!await store.read(namespace, id)) return null;
+    }
     return { id, session, claims };
   }
   async function login(req: Request): Promise<Response> {
@@ -83,9 +107,9 @@ export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPo
     const state = random(), binding = random(), verifier = random(), nonce = random();
     const silent = params.get("silent") === "1" && params.get("switch") !== "1";
     const metadata = await oidc.discovery(); guard();
-    await store.putHandshake(namespace, state, { verifier, binding, nonce, silent, returnTo: safeProductReturnTo(params.get("returnTo")) }); guard();
+    await store.putHandshake(namespace, state, { verifier, binding, nonce, silent, returnTo: returnTo(params.get("returnTo")) }); guard();
     const url = new URL(String(metadata.authorization_endpoint));
-    url.search = new URLSearchParams({ client_id: cfg.clientId, response_type: "code", redirect_uri: cfg.redirectUri, scope: "openid profile email phone",
+    url.search = new URLSearchParams({ client_id: cfg.clientId, response_type: "code", redirect_uri: cfg.redirectUri, scope: workforce ? "openid profile email" : "openid profile email phone",
       state, nonce, code_challenge: createHash("sha256").update(verifier).digest("base64url"), code_challenge_method: "S256",
       ...(silent ? { prompt: "none" } : params.get("switch") === "1" ? { prompt: "login" } : {}) }).toString();
     const res = move(url.href); res.headers.append("set-cookie", cookie(`${cookieName}_oidc_${state}`, binding, 600)); return res;
@@ -105,6 +129,7 @@ export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPo
     if (!code || code.length > 8192) return finish(reply(400, { error: "invalid_callback" }));
     try {
       const session = await oidc.exchangeCode(code, handshake.verifier, handshake.nonce); guard();
+      if (authority && !await authority.central(session)) return finish(reply(400, { error: "session_revoked" }));
       const id = random();
       if (!await store.put(namespace, id, session)) return finish(reply(400, { error: "session_revoked" }));
       guard();
@@ -115,10 +140,16 @@ export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPo
     const context = await serverContext(req);
     if (!context) return { context: null, httpStatus: 401, presentation: { status: "closed" as const, reason: "sign-in", dataAccess: false } };
     const { session, claims } = context;
+    if (authority) {
+      const association = await authority.access(session); guard();
+      return { context, association, httpStatus: 200, presentation: { status: association.authorized ? "open" as const : "closed" as const,
+        reason: association.authorized ? null : "staff-unassigned", dataAccess: association.authorized } };
+    }
     const organizationId = claims.active_org, workspaceId = claims.active_workspace;
     if (typeof organizationId !== "string" || !organizationId || typeof workspaceId !== "string" || !workspaceId) return { context, httpStatus: 403, presentation: { status: "closed" as const, reason: "workspace", dataAccess: false } };
     const ticket = await protocols.exchangeObo({ subject: session.subject, subjectToken: session.accessToken, organizationId, workspaceId });
     async function read(path: string, organization: boolean) {
+      if (cfg.plane !== "customer") throw new CustomerProtocolError("invalid_input");
       const response = await fetch(cfg.platformBaseUrl.replace(/\/$/, "") + path, { headers: { authorization: `Bearer ${ticket.token}`, accept: "application/json" },
         ...{ cache: "no-store" as const }, redirect: "error", signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new CustomerProtocolError("unavailable");
@@ -162,7 +193,8 @@ export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPo
       const check = async () => {
         if (polling || closed) return; polling = true;
         try {
-          const live = await store.read(namespace, id);
+          let live = await store.read(namespace, id);
+          if (live && authority && !await authority.central(live)) { if (live.sid) await store.revoke(namespace, live.sid, "central-" + live.sid); live = null; }
           if (closed) return;
           if (!live) { controller.enqueue(encoder.encode("event: revoked\ndata: {}\n\n")); close(); }
           else controller.enqueue(encoder.encode(": heartbeat\n\n"));
@@ -178,8 +210,35 @@ export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPo
     namespace, cookieName,
     /** Server-only context; never serialize the session or claims wholesale. */
     serverContext,
+    async requirePermission(req: Request, action: string, resource: string | null = null) {
+      if (!authority || !policy || !/^[a-z][a-z0-9_.:-]{0,127}$/.test(action) || resource !== null && (typeof resource !== "string" || !resource || resource.length > 512 || /[\u0000-\u001f\u007f]/.test(resource))) throw new WorkforceError("denied");
+      if (!["GET", "HEAD"].includes(req.method) && !sameOrigin(req)) throw new WorkforceError("denied");
+      try {
+        const context = await serverContext(req); if (!context) return null;
+        const association = await authority.access(context.session);
+        let permitted = association.authorized && await policy.permits(association, action, resource) === true;
+        guard();
+        if (permitted) {
+          const after = await authority.access(context.session);
+          if (!after.authorized || after.revision !== association.revision || after.role !== association.role) throw new WorkforceError("conflict");
+          const latest = await store.read(namespace, context.id);
+          if (!latest) permitted = false;
+          else if (latest.accessToken !== context.session.accessToken) throw new WorkforceError("conflict");
+        }
+        await policy.audit(Object.freeze({ plane: "workforce", productId: association.productId, subject: association.subject, action, resource, result: permitted ? "allowed" : "denied", revision: association.revision }));
+        if (!permitted) return null;
+        guard(); return Object.freeze({ ...context, association });
+      } catch (error) { throw error instanceof WorkforceError ? new WorkforceError(error.code) : new WorkforceError("unavailable"); }
+    },
+    async members(req: Request) {
+      if (!authority || !policy || cfg.plane !== "workforce") throw new WorkforceError("denied");
+      try { const context = await serverContext(req); if (!context) throw new WorkforceError("denied"); const result = await authority.members(context.session); guard();
+        await policy.audit(Object.freeze({ plane: "workforce", productId: cfg.productId, subject: context.session.subject, action: "members.read", resource: null, result: "allowed", revision: result.revision })); guard(); return result; }
+      catch (error) { throw error instanceof WorkforceError ? new WorkforceError(error.code) : new WorkforceError("unavailable"); }
+    },
     /** Rechecks server facts for every business request. Browser snapshots never satisfy this gate. */
     async requireAccess(req: Request, surface: "ui" | "data") {
+      if (workforce) throw new WorkforceError("denied");
       if (surface !== "ui" && surface !== "data") throw new CustomerProtocolError("invalid_input");
       try {
         const result = await resolveAccess(req);
@@ -197,20 +256,20 @@ export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPo
         guard(); const url = new URL(req.url);
         if (url.origin !== origin.origin) return reply(400);
         const route = url.pathname;
-        if (req.method === "GET" && route === "/auth/login") return await login(req);
-        if (req.method === "GET" && route === "/auth/callback") return await callback(req);
-        if (req.method === "POST" && route === "/auth/backchannel-logout") return await backchannel(req);
-        if (req.method === "GET" && route === "/auth/events") return await events(req);
-        if (req.method === "GET" && route === "/api/access") { const result = await resolveAccess(req); return reply(result.httpStatus, result.presentation); }
-        if (req.method === "GET" && route === "/auth/session") {
+        if (req.method === "GET" && route === authPrefix + "/login") return await login(req);
+        if (req.method === "GET" && route === authPrefix + "/callback") return await callback(req);
+        if (req.method === "POST" && route === authPrefix + "/backchannel-logout") return await backchannel(req);
+        if (req.method === "GET" && route === authPrefix + "/events") return await events(req);
+        if (req.method === "GET" && route === accessPath) { const result = await resolveAccess(req); return reply(result.httpStatus, result.presentation); }
+        if (req.method === "GET" && route === authPrefix + "/session") {
           const ctx = await serverContext(req);
-          if (!ctx) return reply(200, { schemaVersion: 1, plane: "customer", status: "anonymous", scopeKey: null, person: null, workspace: null });
+          if (!ctx) return reply(200, { schemaVersion: 1, plane: cfg.plane, status: "anonymous", scopeKey: null, person: null, ...(workforce ? {} : { workspace: null }) });
           const profile = await oidc.profile(ctx.session.accessToken, ctx.session.subject); guard();
           const name = typeof profile?.name === "string" ? profile.name.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 256) || "Member" : "Member";
           const scopeKey = createHash("sha256").update(JSON.stringify([namespace, ctx.session.subject, ctx.claims.active_org ?? null, ctx.claims.active_workspace ?? null])).digest("hex");
-          return reply(200, { schemaVersion: 1, plane: "customer", status: "authenticated", scopeKey, person: { displayName: name }, workspace: null });
+          return reply(200, { schemaVersion: 1, plane: cfg.plane, status: "authenticated", scopeKey, person: { displayName: name }, ...(workforce ? {} : { workspace: null }) });
         }
-        if (req.method === "POST" && route === "/auth/logout") {
+        if (req.method === "POST" && route === authPrefix + "/logout") {
           if (!sameOrigin(req)) return reply(403);
           const id = readCookie(req, cookieName);
           if (opaque(id)) await store.destroy(namespace, id);
@@ -219,7 +278,7 @@ export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPo
           const res = move(target.href); res.headers.append("set-cookie", cookie(cookieName, "", 0)); return res;
         }
         return reply(404);
-      } catch (error) { return reply(error instanceof CustomerProtocolError && ["invalid_response", "invalid_grant", "invalid_input"].includes(error.code) ? 400 : 503, { error: error instanceof CustomerProtocolError ? error.code : "unavailable" }); }
+      } catch (error) { return reply(error instanceof WorkforceError ? error.code === "denied" ? 403 : error.code === "conflict" ? 409 : error.code === "invalid_response" ? 400 : 503 : error instanceof CustomerProtocolError && ["invalid_response", "invalid_grant", "invalid_input"].includes(error.code) ? 400 : 503, { error: error instanceof CustomerProtocolError || error instanceof WorkforceError ? error.code : "unavailable" }); }
     },
     dispose() { disposed = true; for (const close of [...streams]) close(); protocols.dispose(); },
   });
