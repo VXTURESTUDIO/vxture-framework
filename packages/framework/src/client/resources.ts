@@ -27,6 +27,7 @@ export function createResourceClient(plane: Plane, transport: typeof fetch = glo
         const work = (async () => {
             await Promise.resolve();
             try {
+                if(disposed || scope !== key || generation !== epoch)throw new ResourceClientError('stale');
                 const response = await transport(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal: controller.signal });
                 if (disposed || scope !== key || generation !== epoch)
                     throw new ResourceClientError('stale');

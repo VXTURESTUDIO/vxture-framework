@@ -41,7 +41,7 @@ export function parseResourceReport(raw: unknown, plane: Plane, scopeKey: string
     if (!raw || typeof raw !== 'object' || Array.isArray(raw))
         return fail();
     const r = raw as Record<string, unknown>;
-    if (Object.keys(r).sort().join() !== 'plane,readings,receivedAt,schemaVersion,scopeKey' || r.schemaVersion !== 1 || r.plane !== plane || r.scopeKey !== scopeKey ||
+    if (!['customer', 'workforce'].includes(plane) || Object.keys(r).sort().join() !== 'plane,readings,receivedAt,schemaVersion,scopeKey' || r.schemaVersion !== 1 || r.plane !== plane || r.scopeKey !== scopeKey ||
         typeof r.scopeKey !== 'string' || !r.scopeKey || r.scopeKey.length > 256 || typeof r.receivedAt !== 'string' || !Number.isFinite(Date.parse(r.receivedAt)) || !Array.isArray(r.readings) || r.readings.length > 100)
         return fail();
     const readings = r.readings.map(rawItem => {
@@ -54,7 +54,8 @@ export function parseResourceReport(raw: unknown, plane: Plane, scopeKey: string
         if (!['loading', 'ready', 'unknown', 'unavailable', 'unsupported'].includes(m.state) || typeof m.unlimited !== 'boolean' || typeof m.source !== 'string' || !m.source || m.source.length > 256 || /[\u0000-\u001f\u007f]/.test(m.source) ||
             !(m.observedAt === null || typeof m.observedAt === 'string' && Number.isFinite(Date.parse(m.observedAt))) ||
             ![m.value, m.limit, m.used, m.remaining, m.reserved].every(v => v === null || isExactDecimal(v)) || m.state !== 'ready' && [m.value, m.limit, m.used, m.remaining, m.reserved].some(v => v !== null) ||
-            m.state === 'ready' && m.value === null && !m.unlimited || m.unlimited && (m.limit !== null || m.state !== 'ready' || m.kind !== 'limit' || m.value !== null))
+            m.state === 'ready' && m.value === null && !m.unlimited || m.limit !== null && m.limit.startsWith('-') ||
+            m.unlimited && (m.limit !== null || m.state !== 'ready' || m.kind !== 'limit' || m.value !== null))
             return fail();
         return Object.freeze({ ...m });
     });
@@ -137,7 +138,7 @@ export function parseHistoryPage(raw: unknown, scopeKey: string, kind: HistoryKi
     const nullableDecimal = (v: unknown) => v === null || isExactDecimal(v);
     const r = rec(raw);
     keys(r, 'schemaVersion,plane,scopeKey,kind,source,items,nextCursor');
-    if (r.schemaVersion !== 1 || r.plane !== 'workforce' || r.scopeKey !== scopeKey || !str(scopeKey) || r.kind !== kind || r.source !== 'accounts:operations-history' || !(r.nextCursor === null || str(r.nextCursor)) || !Array.isArray(r.items) || r.items.length > 100)
+    if (!['usage', 'costs'].includes(kind) || r.schemaVersion !== 1 || r.plane !== 'workforce' || r.scopeKey !== scopeKey || !str(scopeKey) || r.kind !== kind || r.source !== 'accounts:operations-history' || !(r.nextCursor === null || str(r.nextCursor)) || !Array.isArray(r.items) || r.items.length > 100)
         return fail();
     const items = r.items.map(v => {
         const i = rec(v);

@@ -56,3 +56,7 @@ test('browser transport rejects oversized and malformed bodies without reflectin
 test('customer small scientific notation uses an exact decimal representation',()=>{
  const r=customerResourceReport({...raw,quota_pools:[{metric:'credits',remaining:1e-7,limit:1}]},'w','p','scope',[metric]);assert.equal(r.readings[0].value,'0.0000001');
 });
+
+test('scope cleared before deferred transport does not send a request',async()=>{
+ let calls=0;const c=createResourceClient('customer',async()=>{calls++;return Response.json(report());});c.enter('scope');const pending=c.resources();c.clear();await assert.rejects(pending,e=>e.code==='stale');assert.equal(calls,0);c.dispose();
+});
