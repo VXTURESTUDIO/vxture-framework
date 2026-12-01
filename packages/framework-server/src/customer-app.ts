@@ -174,7 +174,7 @@ export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPo
     }, cancel() { cancelStream(); } });
     return new Response(stream, { headers: { "content-type": "text/event-stream", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" } });
   }
-  return Object.freeze({
+  const app = Object.freeze({
     namespace, cookieName,
     /** Server-only context; never serialize the session or claims wholesale. */
     serverContext,
@@ -187,6 +187,11 @@ export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPo
       } catch (error) { throw new CustomerProtocolError(error instanceof CustomerProtocolError ? error.code : "unavailable"); }
     },
     invalidateCommercial: protocols.invalidateCommercial,
+    /** For a route already mounted by the product BFF. Never derive the public origin from Host/Forwarded. */
+    handleMounted(req: Request): Promise<Response> {
+      const internal = new URL(req.url);
+      return app.handle(new Request(new URL(internal.pathname + internal.search, origin.origin), req));
+    },
     async handle(req: Request): Promise<Response> {
       try {
         guard(); const url = new URL(req.url);
@@ -218,4 +223,5 @@ export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPo
     },
     dispose() { disposed = true; for (const close of [...streams]) close(); protocols.dispose(); },
   });
+  return app;
 }

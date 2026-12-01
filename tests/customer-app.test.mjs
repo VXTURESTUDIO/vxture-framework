@@ -24,6 +24,8 @@ test('cross-origin mutations/events and oversized logout requests are rejected',
   assert.equal((await app.handle(new Request(config.appOrigin + '/auth/events?scope=x', { headers: { origin: config.appOrigin } }))).status, 403);
   assert.equal((await app.handle(new Request(config.appOrigin + '/auth/backchannel-logout', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'x'.repeat(13000) }))).status, 400);
   assert.equal((await app.handle(new Request('https://evil.example/auth/session'))).status, 400);
+  assert.equal((await app.handleMounted(new Request('http://internal-proxy/auth/session'))).status, 200);
+  assert.equal((await app.handleMounted(new Request('http://internal-proxy/auth/logout', { method: 'POST', headers: { origin: 'https://evil.example' } }))).status, 403);
   app.dispose();
 });
 test('Basic client credentials encode each field separately, and returnTo remains relative', () => {

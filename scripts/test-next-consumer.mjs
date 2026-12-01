@@ -40,7 +40,7 @@ export const runtime='nodejs'; export const dynamic='force-dynamic';
 const app=createCustomerApp({productCode:'fixturea',issuer:'https://accounts.example',clientId:'fixture-a',plane:'customer',environment:'stable',configGeneration:1,
 deploymentId:'next-fixture',appOrigin:${JSON.stringify(productOrigin)},redirectUri:${JSON.stringify(productOrigin + '/auth/callback')},postLogoutRedirectUri:${JSON.stringify(productOrigin + '/')},platformBaseUrl:'https://platform.example'},
 {redis:{eval:async()=>{throw new Error('fixture-storage-offline')}},authorization:async()=>{throw new Error('fixture-credentials-unconfigured')}});
-export const GET=(request:Request)=>app.handle(request); export const POST=GET;
+export const GET=(request:Request)=>app.handleMounted(request); export const POST=GET;
 `);
 run(process.execPath, [next, 'build'], consumer);
 const chunks = [];
