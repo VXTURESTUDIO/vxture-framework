@@ -1,5 +1,8 @@
 # Agent工作入口
 
+AF04实现8ae3d14/CI46688699231两job全过，PR17；产物ID15508734875/15509862522下载核验14报告/21截图/tarball与精确Git输入。220源测试、8控制器、11交互组81组合、3源码变异7篡改通过。首次CI缺AI TS paths失败已补，并新增/ai生产用例；本地Next build240秒超时未当通过。最后文档head仍需同SHA CI及产物，不借实现旧head。工程退出后剩5批AF03/AF05/AF06/PF08/PF09，AF03发布暂缓，不自动AF05。
+
+
 用户要求AF03的DS发布暂缓、批准AF04参照yucer，产品仓库可拉取只读。分支codex/framework-af04-ai-ui叠加PR16 aa24ac0；98设计/99来源/35执行清单。yucer旧检出80f5114，最新main67404d5c，已fetch不checkout，13关键文件Git blob/SHA核对，线上只读看侧栏/整页/历史后恢复；不把旧CopilotChat问题冒充线上缺陷。AI新增纯controller与DS17 React内容/App独立auxiliary宿主，220源测试/check已过；packed浏览器曾404/安装timeout/TAP格式/动画测量/坏样式min-height问题，均未当通过，仍需最终完整复验。Figma原生3状态189:7622/192:7688/192:7707，临时捕获194:2已删除，仅保留原生实例。4118为本批source样本非产品/packed，进程保持。必须完成packed/strict/browser/变异/证据、最终同SHA CI+下载核验再ready，不自动AF05，不发布DS。
 
 用户要求每次完成汇报完成进展和剩余任务。最新总表70-workplan/34-progress-and-reporting.md，CLAUDE已列六项强制字段：状态/完成项/验证/本批剩余/后续数量/阻断与下一步。当前后续执行6批：AF03进行中，AF04/05/06、PF08/09未完成；不省略早期人审/live未闭项，不将AF06实现和PF08验收混为重复批次。PR16候选代码9ccc7ba/CI46667144506 attempt2两job全过，13回归报告/三tarball/候选58用例与6截图已核验，final在output/af03-candidate/final-verification.json；首次apt镜像超时失败保留。下文“最终CI待验”已由此记录补足，后续文档提交需分别说明验证范围，不能冒借旧head。

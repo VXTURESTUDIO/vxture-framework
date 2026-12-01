@@ -23,4 +23,7 @@ Figma 三个原生 DS 状态为 review、empty、unknown，快照 99-af04-figma.
 模型/工具/上传/语音/持久化/真实授权与业务事务未实现；本批仅提供安全的受控端口和组合。yucer 仅 fetch/read，vxtpl 未迁移。AF05 server、AF06 产品迁移、PF08 全面验收、PF09 发布仍待执行；AF03 发布继续暂缓。所有包保持 private0.0.0、release planned，不自审、合并或发布。
 
 最终同 SHA CI、产物摘要、截图与 tarball 核验归档到 output/af04/final-verification.json；该文件不存在或不通过时不能关闭 U6。
-`n首个完整CI46686426562中AF04专项通过，但开发者站Next类型检查失败：只配置webpack alias，遗漏AI包的TS paths。此次是本批集成遗漏；补齐paths和指纹范围，新增/ai生产浏览器场景，不能以UI专项通过替代全CI。
+
+首个完整CI46686426562中AF04专项通过，但开发者站Next类型检查失败：只配置webpack alias，遗漏AI包的TS paths。此次是本批集成遗漏；补齐paths和指纹范围，新增/ai生产浏览器场景，不能以UI专项通过替代全CI。
+
+本地展示站生产build另一次240秒超时，未当本地通过。远端8ae3d14/CI46688699231两个job成功；14报告、21截图、AI/App/server与正式DS重打包产物摘要和精确Git输入已核对，产物ID15508734875/15509862522。/ai生产类型与确认样本由展示站第21用例验证。归档output/af04/final-verification.json。最终文档提交仍需精确head CI，未人审、合并或发布。
