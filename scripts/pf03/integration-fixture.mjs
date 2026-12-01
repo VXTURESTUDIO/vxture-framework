@@ -20,6 +20,7 @@ export async function createIntegrationFixture(library, options = {}) {
   const state = { key: 0, hideKeys: false, allowed: true, tier: 'pro', bundled: false, tokenFault: '', profileWrong: false, outage: false, refreshWait: null,
     staffAuthorized: true, staffRole: 'owner', staffRevision: '1', centralValid: true, staffFault: '', policyAllowed: true, policyChangesRevision: false, policyEffect: null, auditFault: false, directoryFault: '' };
   const audit = [];
+  state.resourceQuotas=[]; state.customerLimits={}; state.customerPools=[]; state.resourceFault=''; state.historyItems=[];
   const clients = new Map(), codes = new Map(), refreshes = new Map(), access = new Map(), apps = [];
   const keys = await Promise.all([generateKeyPair('RS256'), generateKeyPair('RS256')]);
   const jwks = await Promise.all(keys.map(async (pair, i) => ({ ...await exportJWK(pair.publicKey), kid: 'fixture-key-' + i, alg: 'RS256', use: 'sig' })));
@@ -76,6 +77,14 @@ export async function createIntegrationFixture(library, options = {}) {
         }
         const claims = access.get(q.subject_token);
         if (!claims || claims.userType !== 'operator') return send(401, {});
+        if(options.resources && ['/oidc/operations/context','/oidc/operations/usage/query','/oidc/operations/costs/query'].includes(url.pathname)) {
+          counters.resourceReads=(counters.resourceReads??0)+1;
+          if(state.resourceFault==='outage')return send(503,{secret:'PRIVATE_CANARY'});
+          if(state.resourceEffect)await state.resourceEffect();
+          if(url.pathname.endsWith('/context'))return send(200,{product_id:state.resourceFault==='product'?'wrong':client.productId,environment:state.resourceFault==='environment'?'beta':'stable',enabled:false,ready:false,execution_available:false,quotas:{items:state.resourceQuotas,nextCursor:state.resourceFault==='partial'?'page-2':null},resource_availability:[]});
+          assert.ok(Object.keys(q).every(k=>['subject_token','from','to','limit','cursor','task_id','provider','metric','group_by'].includes(k)));
+          return send(200,{items:state.historyItems.map(i=>({...i,product_id:state.resourceFault==='product'?'wrong':client.productId,environment:state.resourceFault==='environment'?'beta':'stable'})),nextCursor:state.resourceFault==='loop'?q.cursor??'page-2':state.resourceFault==='page'?'page-2':null});
+        }
         assert.ok(Object.keys(q).every(key => ['subject_token', 'limit', 'cursor'].includes(key)));
         if (url.pathname === '/oidc/operations/access') {
           counters.staffAccess = (counters.staffAccess ?? 0) + 1;
@@ -134,7 +143,7 @@ export async function createIntegrationFixture(library, options = {}) {
       const base = { product, workspace_id: payload.workspace_id, org_id: payload.org_id };
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       if (url.pathname === '/platform/entitlements') { counters.commercial++; assert.equal(url.searchParams.get('workspace_id'), payload.workspace_id); assert.equal(url.searchParams.get('product'), product);
-        return res.end(JSON.stringify({ ...base, status: null, tier: state.tier, bundled: state.bundled, trial_ends_at: null, current_period_end: null, cancel_at_period_end: false, data_retention_until: null, limits: {}, quota_pools: [] })); }
+        return res.end(JSON.stringify({ ...base, status: null, tier: state.tier, bundled: state.bundled, trial_ends_at: null, current_period_end: null, cancel_at_period_end: false, data_retention_until: null, limits: state.customerLimits, quota_pools: state.customerPools })); }
       if (url.pathname === '/platform/product-access') { counters.seats++; assert.equal(url.search, ''); return res.end(JSON.stringify({ ...base, subject: payload.sub, allowed: state.allowed })); }
       res.end('{}');
     } catch { if (!res.headersSent) res.writeHead(403); res.end(); }
@@ -162,11 +171,11 @@ export async function createIntegrationFixture(library, options = {}) {
     const base = await listen(server); hosts.push(server);
     const authPrefix = plane === 'workforce' ? '/operations/auth' : '/auth';
     clients.set(clientId, { credential, redirect: base + authPrefix + '/callback', product, plane, productId });
-    const config = { productCode: product, issuer, clientId, plane, environment: 'stable', configGeneration: 1,
+    const config = { ...(options.resources?{resourceMetrics:options.resources}:{}), productCode: product, issuer, clientId, plane, environment: 'stable', configGeneration: 1,
       deploymentId: 'fixture-deployment', appOrigin: base, redirectUri: base + authPrefix + '/callback', postLogoutRedirectUri: base + (plane === 'workforce' ? '/operations' : '/'),
       ...(plane === 'workforce' ? { productId } : { platformBaseUrl: platformOrigin }), sessionTtlSeconds: 3600 };
     const ports = { redis, authorization: async () => library.basicClientAuthorization(clientId, credential), ...(plane === 'workforce' ? { policy: {
-      permits: async (_association, action, resource) => { if (state.policyChangesRevision) state.staffRevision = '2'; if (state.policyEffect) await state.policyEffect(); return state.policyAllowed && action === 'content.read' && resource === 'fixture-resource'; },
+      permits: async (_association, action, resource) => { if (state.policyChangesRevision) state.staffRevision = '2'; if (state.policyEffect) await state.policyEffect(); return state.policyAllowed && (action === 'content.read' && resource === 'fixture-resource' || Boolean(options.resources) && ['resources.read','usage.read','costs.read'].includes(action) && resource===null); },
       audit: async event => { if (state.auditFault) throw Error('PRIVATE_CANARY'); audit.push(event); },
     } } : {}) };
     const factory = plane === 'workforce' ? library.createWorkforceApp : library.createCustomerApp;

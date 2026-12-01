@@ -28,3 +28,5 @@ export function createScopeCoordinator() {
     dispose(): void { cancel(); current = null; disposed = true; },
   });
 }
+
+export { createResourceClient, ResourceClientError } from "./resources.js";

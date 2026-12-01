@@ -19,7 +19,7 @@ for (const file of await readdir(packDirectory)) {
   const sourceEntries = entries.filter(entry => /\.(?:js|ts|css|svg)$/.test(entry));
   const source = run('tar', ['-xOf', path, ...sourceEntries]).stdout;
   assertPackageSafety(manifest.name, source);
-  for (const entry of entries.filter(entry => entry.endsWith('react/index.js') || entry.endsWith('gates/react.js') || entry.endsWith('shell/react.js'))) {
+  for (const entry of entries.filter(entry => entry.endsWith('react/index.js') || entry.endsWith('gates/react.js') || entry.endsWith('shell/react.js') || entry.endsWith('resources/react.js'))) {
     assert.match(run('tar', ['-xOf', path, entry]).stdout, /^"use client";/);
   }
   artifacts.push({ name: manifest.name, path, sha256: digest(await readFile(path)) });
@@ -30,6 +30,8 @@ await assert.rejects(access(resolve(pure, 'node_modules/react')), 'Pure server/c
 await write(pure, 'pure.mjs', `
 import assert from 'node:assert/strict';
 import {CONTRACT_VERSION} from '@vxturestudio/product-framework/contracts';
+import {isExactDecimal,validateHistoryQuery} from '@vxturestudio/product-framework/resources';
+assert.ok(isExactDecimal('9999999999999999999.1'));assert.equal(typeof validateHistoryQuery,'function');
 import {createFrameworkRuntime,parseCommercialEnvelope,CustomerProtocolError,createRedisCommercialCache,createCustomerProtocolRuntime,createCustomerApp,createRedisRpStore,basicClientAuthorization} from '@vxturestudio/product-framework-server';
 assert.equal(CONTRACT_VERSION,1);
 const runtime=createFrameworkRuntime({productCode:'fixturea',issuer:'https://accounts.example',clientId:'a',plane:'workforce',environment:'stable',configGeneration:1});
