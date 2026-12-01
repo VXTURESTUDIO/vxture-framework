@@ -4,6 +4,8 @@
 @import "@vxture/design-system/styles/brand.css";
 @import "../../../packages/framework/styles/shell.css";
 @import "../../../packages/framework/styles/gates.css";
+@import "../../../packages/ai-framework/styles/panel.css";
+@import "../../../packages/framework/styles/auxiliary.css";
 @source "../../../node_modules/@vxture/design-system/dist";
 @source "../../../packages/framework/dist";
 @source "./";
@@ -21,3 +23,6 @@
 .showcase-standalone-tools {position:fixed;z-index:100;bottom:24px;left:24px;display:flex;gap:8px;}
 @media(max-width:900px){.showcase-grid{grid-template-columns:minmax(0,1fr);}.showcase{padding:24px;}}
 @media(max-width:480px){.showcase{padding:16px;gap:24px;}.showcase-gate{padding:8px;}.showcase-standalone-tools{bottom:8px;left:8px;}}
+
+@source "../../../packages/ai-framework/dist";
+@source "../../../scripts/af04/fixture.tsx";

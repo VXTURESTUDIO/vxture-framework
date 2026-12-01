@@ -18,7 +18,7 @@ export const boundaryPolicy = JSON.parse(await readFile(resolve(root, 'framework
 const inside = (parent, child) => { const path = relative(parent, child); return path === '' || (!path.startsWith('..') && !isAbsolute(path)); };
 
 export function assertImport(owner, specifier, file = resolve(root, owner.directory, 'src/index.ts')) {
-  if (owner.maturity === 'contracts-only') assert.ok(specifier.startsWith('.') || specifier === owner.name || specifier === owner.name + '/contracts', 'Pure contracts cannot import UI, transport or infrastructure dependencies');
+  if (owner.maturity === 'contracts-only' || owner.name === '@vxturestudio/ai-framework' && !/[\\/]src[\\/]react[\\/]/.test(file)) assert.ok(specifier.startsWith('.') || specifier === owner.name || specifier === owner.name + '/contracts', 'Pure contracts cannot import UI, transport or infrastructure dependencies');
   assert.ok(!specifier.startsWith(legacy), 'Legacy package name is forbidden in active code');
   if (specifier.startsWith('@vxturestudio/')) {
     const self = specifier === owner.name || specifier.startsWith(owner.name + '/');
@@ -61,7 +61,7 @@ export async function assertWorkspace() {
       for (const name of Object.keys(manifest[group] ?? {})) {
         // The server dependency declares the package; source imports still require an allowlisted pure entry.
         if (owner.allowedInternal.some(entry => entry.startsWith(name + '/'))) continue;
-        assertImport(owner, name);
+        assertImport(owner, name, owner.maturity === 'controlled-ui' ? resolve(root, owner.directory, 'src/react/index.tsx') : undefined);
       }
     }
     async function walk(directory) {

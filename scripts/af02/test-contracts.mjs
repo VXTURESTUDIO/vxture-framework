@@ -23,10 +23,10 @@ try {
   pnpm(['pack', '--pack-destination', pack], resolve(root, 'packages/ai-framework'));
   const tarball = resolve(pack, 'vxturestudio-ai-framework-0.0.0.tgz');
   const contents = run('tar', ['-tf', tarball]).stdout.trim().split(/\r?\n/);
-  assert.ok(contents.every(entry => /^package\/(?:dist\/contracts\/[a-z]+\.(?:js|d\.ts)|README\.md|package\.json)$/.test(entry)), 'Only built public contracts ship');
+  assert.ok(contents.every(entry => /^package\/(?:dist\/(?:contracts|controller|react)\/[a-z]+\.(?:js|d\.ts)|styles\/panel\.css|README\.md|package\.json)$/.test(entry)), 'Only built public entries and declared styles ship');
   const manifest = JSON.parse(run('tar', ['-xOf', tarball, 'package/package.json']).stdout);
   assert.equal(manifest.name, '@vxturestudio/ai-framework'); assert.equal(manifest.private, true); assert.equal(manifest.version, '0.0.0');
-  assert.ok(!manifest.dependencies && !manifest.peerDependencies); assert.deepEqual(Object.keys(manifest.exports), ['.', './contracts']);
+  assert.ok(!manifest.dependencies); assert.deepEqual(Object.keys(manifest.exports), ['.', './contracts','./controller','./react','./styles/panel.css']); assert.ok(Object.values(manifest.peerDependenciesMeta).every(p=>p.optional));
   report.artifact = { file: relative(output, tarball).replaceAll('\\', '/'), sha256: digest(await readFile(tarball)), name: manifest.name };
   const consumer = await mkdtemp(resolve(output, 'consumer-'));
   await write(consumer, 'package.json', JSON.stringify({ private: true, type: 'module', dependencies: { '@vxturestudio/ai-framework': 'file:' + tarball.replaceAll('\\', '/') } }));
@@ -42,8 +42,8 @@ const scope:AiScope=parseScope({productId:'p',deploymentId:'d',plane:'workforce'
 const draft=createDraft(scope);const command:SubmitCommand=prepareSubmission(draft,'i').command;void command;
 // @ts-expect-error scopes have no authority-bearing workspace selector
 scope.workspaceId='other';
-// @ts-expect-error only the pure contracts entry exists in AF02
-import '@vxturestudio/ai-framework/react';
+// @ts-expect-error no server implementation is exposed from the browser package
+import '@vxturestudio/ai-framework/server';
 `);
   // Use an explicit empty types file to avoid resolving the workspace's React ambient types.
   await write(consumer, 'no-types.d.ts', 'export {};\n');

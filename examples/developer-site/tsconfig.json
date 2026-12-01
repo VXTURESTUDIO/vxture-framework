@@ -14,6 +14,9 @@
       }
     ],
     "paths": {
+      "@vxturestudio/ai-framework/*": [
+        "../../packages/ai-framework/dist/*"
+      ],
       "@vxturestudio/app-framework/*": [
         "../../packages/framework/dist/*"
       ]

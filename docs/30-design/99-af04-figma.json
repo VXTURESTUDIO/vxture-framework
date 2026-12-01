@@ -1,0 +1,632 @@
+{
+  "fileKey": "2dlR42seWXdkTOrbqOJqNj",
+  "frames": [
+    {
+      "id": "189:7622",
+      "name": "AF04 / AI content / Review confirmation",
+      "width": 448,
+      "height": 800,
+      "boundVariables": {
+        "width": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:eddbc4af330dee42b4ef96c1e13aeefa6ab8db82/3171:0"
+        },
+        "fills": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:dcb9bfc9158614e47af64e60d188df68f6ce27e4/3338:32"
+          }
+        ],
+        "strokes": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:307e45fd3ca6bc056fd6fe90498cd6d534f766d0/1137:30"
+          }
+        ]
+      },
+      "components": [
+        {
+          "nodeId": "190:7624",
+          "name": "Button",
+          "key": "d6a04c59ec8aad73b552da13afcfec65881ca50d",
+          "width": 62,
+          "height": 32,
+          "properties": {
+            "icon#1182:141": {
+              "type": "INSTANCE_SWAP",
+              "value": "33:234",
+              "preferredValues": []
+            },
+            "showLeadingIcon#1388:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "label#1182:0": {
+              "type": "TEXT",
+              "value": "新对话"
+            },
+            "appearance": {
+              "value": "ghost",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "state": {
+              "value": "enabled",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        },
+        {
+          "nodeId": "190:7629",
+          "name": "Button",
+          "key": "d6a04c59ec8aad73b552da13afcfec65881ca50d",
+          "width": 48,
+          "height": 32,
+          "properties": {
+            "icon#1182:141": {
+              "type": "INSTANCE_SWAP",
+              "value": "33:234",
+              "preferredValues": []
+            },
+            "showLeadingIcon#1388:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "label#1182:0": {
+              "type": "TEXT",
+              "value": "历史"
+            },
+            "appearance": {
+              "value": "ghost",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "state": {
+              "value": "enabled",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        },
+        {
+          "nodeId": "191:7631",
+          "name": "Button",
+          "key": "ce0b76bd9c17116b03d74bf42a6e2c59f1d53d00",
+          "width": 76,
+          "height": 32,
+          "properties": {
+            "icon#1182:141": {
+              "type": "INSTANCE_SWAP",
+              "value": "33:234",
+              "preferredValues": []
+            },
+            "showLeadingIcon#1388:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "label#1182:0": {
+              "type": "TEXT",
+              "value": "确认操作"
+            },
+            "appearance": {
+              "value": "primary",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "state": {
+              "value": "enabled",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        },
+        {
+          "nodeId": "191:7636",
+          "name": "Button",
+          "key": "87a54bb800745ac2a748999b709239dc4488e7c4",
+          "width": 50,
+          "height": 32,
+          "properties": {
+            "icon#1182:141": {
+              "type": "INSTANCE_SWAP",
+              "value": "33:234",
+              "preferredValues": []
+            },
+            "showLeadingIcon#1388:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "label#1182:0": {
+              "type": "TEXT",
+              "value": "拒绝"
+            },
+            "appearance": {
+              "value": "outline",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "state": {
+              "value": "enabled",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        },
+        {
+          "nodeId": "192:7674",
+          "name": "ShellPanelRow",
+          "key": "ccf366dc507d2a0e2bd343c22844e2eb6045507e",
+          "width": 414,
+          "height": 32,
+          "properties": {
+            "Icon#1888:7": {
+              "type": "INSTANCE_SWAP",
+              "value": "1:82",
+              "preferredValues": []
+            },
+            "Unit#2786:13": {
+              "type": "TEXT",
+              "value": "MB"
+            },
+            "Show Unit#2786:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "Show Value#1888:35": {
+              "type": "BOOLEAN",
+              "value": true
+            },
+            "Value#1888:42": {
+              "type": "TEXT",
+              "value": "已就绪"
+            },
+            "Label#1888:14": {
+              "type": "TEXT",
+              "value": "复核后的草稿"
+            },
+            "Description#1888:28": {
+              "type": "TEXT",
+              "value": "Secondary description"
+            },
+            "Trailing Icon#1888:56": {
+              "type": "INSTANCE_SWAP",
+              "value": "37:250",
+              "preferredValues": []
+            },
+            "Show Trailing#1888:49": {
+              "type": "BOOLEAN",
+              "value": true
+            },
+            "Show Icon#1888:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "state": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "tone": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "valueTone": {
+              "value": "muted",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "description": {
+              "value": "false",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        },
+        {
+          "nodeId": "192:7667",
+          "name": "Textarea",
+          "key": "9a6452c422a3db0c6b120a16e2835c901695dc41",
+          "width": 426,
+          "height": 80,
+          "properties": {
+            "Value / Placeholder#1329:0": {
+              "type": "TEXT",
+              "value": "和小影说说，接下来想做什么…"
+            },
+            "state": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        },
+        {
+          "nodeId": "192:7669",
+          "name": "Button",
+          "key": "ce0b76bd9c17116b03d74bf42a6e2c59f1d53d00",
+          "width": 76,
+          "height": 32,
+          "properties": {
+            "icon#1182:141": {
+              "type": "INSTANCE_SWAP",
+              "value": "33:234",
+              "preferredValues": []
+            },
+            "showLeadingIcon#1388:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "label#1182:0": {
+              "type": "TEXT",
+              "value": "发送消息"
+            },
+            "appearance": {
+              "value": "primary",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "state": {
+              "value": "enabled",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "192:7688",
+      "name": "AF04 / AI content / Empty",
+      "width": 448,
+      "height": 800,
+      "boundVariables": {
+        "width": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:eddbc4af330dee42b4ef96c1e13aeefa6ab8db82/3171:0"
+        },
+        "fills": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:dcb9bfc9158614e47af64e60d188df68f6ce27e4/3338:32"
+          }
+        ],
+        "strokes": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:307e45fd3ca6bc056fd6fe90498cd6d534f766d0/1137:30"
+          }
+        ]
+      },
+      "components": [
+        {
+          "nodeId": "192:7691",
+          "name": "Button",
+          "key": "d6a04c59ec8aad73b552da13afcfec65881ca50d",
+          "width": 62,
+          "height": 32,
+          "properties": {
+            "icon#1182:141": {
+              "type": "INSTANCE_SWAP",
+              "value": "33:234",
+              "preferredValues": []
+            },
+            "showLeadingIcon#1388:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "label#1182:0": {
+              "type": "TEXT",
+              "value": "新对话"
+            },
+            "appearance": {
+              "value": "ghost",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "state": {
+              "value": "enabled",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        },
+        {
+          "nodeId": "192:7692",
+          "name": "Button",
+          "key": "d6a04c59ec8aad73b552da13afcfec65881ca50d",
+          "width": 48,
+          "height": 32,
+          "properties": {
+            "icon#1182:141": {
+              "type": "INSTANCE_SWAP",
+              "value": "33:234",
+              "preferredValues": []
+            },
+            "showLeadingIcon#1388:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "label#1182:0": {
+              "type": "TEXT",
+              "value": "历史"
+            },
+            "appearance": {
+              "value": "ghost",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "state": {
+              "value": "enabled",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        },
+        {
+          "nodeId": "192:7705",
+          "name": "Textarea",
+          "key": "9a6452c422a3db0c6b120a16e2835c901695dc41",
+          "width": 426,
+          "height": 80,
+          "properties": {
+            "Value / Placeholder#1329:0": {
+              "type": "TEXT",
+              "value": "和小影说说，接下来想做什么…"
+            },
+            "state": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        },
+        {
+          "nodeId": "192:7706",
+          "name": "Button",
+          "key": "a68f7a1283c9b98fefc0e63d96512e4af8b11dc2",
+          "width": 76,
+          "height": 32,
+          "properties": {
+            "icon#1182:141": {
+              "type": "INSTANCE_SWAP",
+              "value": "33:234",
+              "preferredValues": []
+            },
+            "showLeadingIcon#1388:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "label#1182:0": {
+              "type": "TEXT",
+              "value": "发送消息"
+            },
+            "appearance": {
+              "value": "primary",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "state": {
+              "value": "disabled",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "192:7707",
+      "name": "AF04 / AI content / Unknown submission",
+      "width": 448,
+      "height": 800,
+      "boundVariables": {
+        "width": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:eddbc4af330dee42b4ef96c1e13aeefa6ab8db82/3171:0"
+        },
+        "fills": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:dcb9bfc9158614e47af64e60d188df68f6ce27e4/3338:32"
+          }
+        ],
+        "strokes": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:307e45fd3ca6bc056fd6fe90498cd6d534f766d0/1137:30"
+          }
+        ]
+      },
+      "components": [
+        {
+          "nodeId": "192:7710",
+          "name": "Button",
+          "key": "d6a04c59ec8aad73b552da13afcfec65881ca50d",
+          "width": 62,
+          "height": 32,
+          "properties": {
+            "icon#1182:141": {
+              "type": "INSTANCE_SWAP",
+              "value": "33:234",
+              "preferredValues": []
+            },
+            "showLeadingIcon#1388:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "label#1182:0": {
+              "type": "TEXT",
+              "value": "新对话"
+            },
+            "appearance": {
+              "value": "ghost",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "state": {
+              "value": "enabled",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        },
+        {
+          "nodeId": "192:7711",
+          "name": "Button",
+          "key": "d6a04c59ec8aad73b552da13afcfec65881ca50d",
+          "width": 48,
+          "height": 32,
+          "properties": {
+            "icon#1182:141": {
+              "type": "INSTANCE_SWAP",
+              "value": "33:234",
+              "preferredValues": []
+            },
+            "showLeadingIcon#1388:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "label#1182:0": {
+              "type": "TEXT",
+              "value": "历史"
+            },
+            "appearance": {
+              "value": "ghost",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "state": {
+              "value": "enabled",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        },
+        {
+          "nodeId": "192:7724",
+          "name": "Textarea",
+          "key": "c977d9f62925b5b344e6fff617c25fbcfb836405",
+          "width": 426,
+          "height": 80,
+          "properties": {
+            "Value / Placeholder#1329:0": {
+              "type": "TEXT",
+              "value": "请核对这份草稿后保存。"
+            },
+            "state": {
+              "value": "disabled",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        },
+        {
+          "nodeId": "192:7725",
+          "name": "Button",
+          "key": "a68f7a1283c9b98fefc0e63d96512e4af8b11dc2",
+          "width": 76,
+          "height": 32,
+          "properties": {
+            "icon#1182:141": {
+              "type": "INSTANCE_SWAP",
+              "value": "33:234",
+              "preferredValues": []
+            },
+            "showLeadingIcon#1388:0": {
+              "type": "BOOLEAN",
+              "value": false
+            },
+            "label#1182:0": {
+              "type": "TEXT",
+              "value": "发送消息"
+            },
+            "appearance": {
+              "value": "primary",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "size": {
+              "value": "default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "state": {
+              "value": "disabled",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "temporaryCaptureRemoved": true,
+  "imageTransferred": true
+}
