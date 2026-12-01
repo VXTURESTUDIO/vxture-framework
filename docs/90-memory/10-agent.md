@@ -1,5 +1,7 @@
 # Agent工作入口
 
+用户批准AF02，分支codex/framework-af02-ai-contracts叠加AF01。新增packages/ai-framework private0.0.0仅/contracts，纯解析/状态机，无React/DS/App/Node/transport/工具。入口30-design/95-af02-ai-contracts.md、70-workplan/32-af02-ai-contracts.md、60-operations/93-af02-verification.md。scope双平面opaque+generation，事件seq/revision/16窗口/恢复屏障，model完成不代表成功；取消与确认本地请求独立于服务端快照，未知须原intent对账不重试，草稿scope隔离。25专项、离线tarball/TS/7Chromium/六变异八篡改有本地首轮结果，后续改动需全量重跑。完整同SHA CI与artifact核验并写output/af02/final-verification.json后才ready；AI server/UI/真实平台/vxtpl未实现不宣称通过，不自动下一批。release仍只App候选，AI完全private不发包。
+
 用户明确批准 AF01，当前分支 codex/framework-af01-ownership 叠加AF00。入口30-design/92-af01-ownership.md、93机器台账、94 Figma快照、70-workplan/31-af01-ownership.md、60-operations/92-af01-verification.md。17来源（DS17/UI14/tokens6与App）、18模式唯一owner、12差异和AF03兼容次序已写；11个DS文件与干净DS提交29254ef一致。两Figma文件已实读，Legacy/旧md24说明有实例证据。pnpm check和181源测试通过，13专项含反例；最终PR同SHA CI及artifact须核验并写output/af01/final-verification.json，不借AF00绿灯。本批不改DS/runtime/CSS/Figma组件、不发布、不自动AF02；12迁移项仍planned，严禁称已修复。O02-05状态/ready/存储、O08-09穿透/重复视觉尤其需AF03落实。
 
 AF00 本地 check 与168源测试通过，展示站20场景/三窗口/六反例通过且截图已看；4117已重启生产预览。packed第二消费者安装240秒超时，完整打包未验，必须记录失败并依最终同SHA CI，不借旧证据。验证入口60-operations/91-app-ai-verification.md；AF01仅完成DS17公共API首轮盘点，DS源码/Figma未审。

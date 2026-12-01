@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership]
   push:
     branches: [main]
 permissions:
@@ -65,6 +65,8 @@ jobs:
         run: pnpm test:pf01:evidence-negative
       - name: Gate browser setup
         run: pnpm exec playwright install --with-deps chromium
+      - name: AF02 pure AI packed browser and mutation acceptance
+        run: pnpm test:ai-contracts
       - name: PF05 packed product shell acceptance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
@@ -118,6 +120,9 @@ jobs:
             output/showcase/*.json
             output/showcase/*.png
             output/af01/*.json
+            output/af02/*.json
+            output/af02/*.js
+            output/af02/tarball-*/*.tgz
           if-no-files-found: warn
       - name: Whitespace
         run: git diff --check

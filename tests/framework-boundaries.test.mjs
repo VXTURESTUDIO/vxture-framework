@@ -5,7 +5,7 @@ const [app, server, ai, aiServer] = boundaryPolicy.packages;
 test('implemented packages satisfy actual source and manifest boundaries', assertWorkspace);
 test('App and AI remain independently composable', () => {
   for (const [owner, target] of [[app, ai.name], [ai, app.name], [server, aiServer.name], [aiServer, server.name]]) assert.throws(() => assertImport(owner, target));
-  assertImport(app, '@vxture/design-system'); assertImport(ai, '@vxture/design-system');
+  assertImport(app, '@vxture/design-system'); assert.throws(() => assertImport(ai, '@vxture/design-system'));
   assertImport(server, app.name + '/contracts'); assertImport(aiServer, ai.name + '/contracts');
   assert.throws(() => assertImport(server, app.name + '/react'));
 });

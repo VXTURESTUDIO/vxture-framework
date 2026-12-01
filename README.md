@@ -1,16 +1,17 @@
 # Vxture Framework
 
-Private source repository for App Framework and an independently planned AI domain framework. App packages implement PF01-PF07 mechanisms and an interactive developer showcase. No framework package has been released.
+Private source repository for App Framework and an independent AI domain framework. App packages implement PF01-PF07 mechanisms and an interactive developer showcase; AI currently provides AF02 pure contracts. No framework package has been released.
 
 The product owns its deployment, credentials, authorization and business data. The framework shares mechanisms, not product authority. The design system remains a separate dependency.
 
 ## Status
 
-The two implemented App packages remain private at 0.0.0 and cannot be released. AI packages are planned, not implemented. Libraries are embedded in each product; there is no shared credential store or central BFF.
+The two App packages and AI contracts package remain private at 0.0.0 and cannot be released. AI server, transport and UI remain planned. Libraries are embedded in each product; there is no shared credential store or central BFF.
 
 - Frontend: `@vxturestudio/app-framework`
 - BFF library: `@vxturestudio/app-framework-server`
-- Planned AI packages: `@vxturestudio/ai-framework` and `@vxturestudio/ai-framework-server`
+- AI pure contracts (AF02, private): `@vxturestudio/ai-framework/contracts`
+- Planned AI server: `@vxturestudio/ai-framework-server`
 - Source and package registry owner: `VXTURESTUDIO` (private)
 - Design dependency: `@vxture/design-system` (different registry organization; explicit read access will be required)
 

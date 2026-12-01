@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | AF00 | 平台职责修订、四包目标、两包更名、边界门禁、展示站身份 | 源测试、packed、Next/browser、展示站、同 SHA CI 和人工 review | PR12 工程验证通过，人工 review 待办 |
 | AF01 | DS/App 现有面板/导航/偏好/Header/Footer 逐项归属清单；API/兼容方案 | 每项唯一 owner/公开扩展点/迁移依赖，无复制或 CSS 内部覆盖 | 18 模式/12 差异、源码/Figma 回读、机器门禁已完成；以最终同 SHA CI/产物核验退出 |
-| AF02 | AI 纯契约、双平面 scope、状态机、事件、确认/取消/恢复 | schema/状态转换/威胁正反例，产品适配协议 review | 待开始 |
+| AF02 | AI 纯契约、双平面 scope、状态机、事件、确认/取消/恢复 | schema/状态转换/威胁正反例，产品适配协议 review | 已获批准；contracts-only实现与25专项/实际packed/browser/变异，最终同SHA验证后退出 |
 | AF03 | 经 AF01/02 确认的 DS 通用视觉缺口，Figma/HTML/代码 | DS 组件全状态、键盘/偏好/响应式，不带平台/AI 业务 | 按缺口开展 |
 | AF04 | AI 受控 UI、显式 sample、停靠/抽屉/整页一致内容 | scope/草稿/焦点/关闭恢复/流状态浏览器正反例 | 待契约通过 |
 | AF05 | AI server 运行/订阅/取消/恢复端口及产品安全适配 | packed/no-React/browser拒绝；真实隔离、幂等、未知结果无重试 | 待契约通过 |

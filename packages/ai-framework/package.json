@@ -1,0 +1,16 @@
+{
+  "name": "@vxturestudio/ai-framework",
+  "version": "0.0.0",
+  "private": true,
+  "description": "AF02 pure AI contracts only; no UI, transport, model or tool execution",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist", "README.md"],
+  "repository": { "type": "git", "url": "https://github.com/VXTURESTUDIO/vxture-framework.git", "directory": "packages/ai-framework" },
+  "publishConfig": { "registry": "https://npm.pkg.github.com" },
+  "types": "./dist/contracts/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/contracts/index.d.ts", "import": "./dist/contracts/index.js" },
+    "./contracts": { "types": "./dist/contracts/index.d.ts", "import": "./dist/contracts/index.js" }
+  }
+}
