@@ -72,7 +72,7 @@ export function createWorkforceAuthority(issuer: string, clientId: string, produ
         for(const raw of r.items){const m=record(raw);if(!isOperator(m.subject)||seen.has(m.subject)||!['owner','member'].includes(String(m.role))||typeof m.effective!=='boolean'||!(m.display_name===null||typeof m.display_name==='string'&&m.display_name.length<=255))throw new WriteError('unknown_outcome');seen.add(m.subject);if(m.role==='owner'&&m.effective)owners++;}
         if(owners!==r.owner_count)throw new WriteError('unknown_outcome');
         return r.revision;
-      }catch(error){throw error instanceof WriteError?error:new WriteError(dispatched?'unknown_outcome':'unavailable');}
+      }catch(error){if(dispatched&&error instanceof WriteError&&error.code==='unavailable')throw new WriteError('unknown_outcome');throw error instanceof WriteError?error:new WriteError(dispatched?'unknown_outcome':'unavailable');}
     },
     events(session: ServerSession, after: string, limit: number) { return post('/oidc/operations/events',{subject_token:session.accessToken,after,limit}); },
     context(session: ServerSession) { return post("/oidc/operations/context", {subject_token:session.accessToken}); },

@@ -111,7 +111,7 @@ export async function createIntegrationFixture(library, options = {}) {
           const items=q.action==='revoke'?[owner]:q.action==='transfer'&&q.command.previous_owner_role==='revoked'?[target]:[owner,target];
           const body={product_id:client.productId,enabled:true,revision:state.staffRevision,owner_count:items.filter(m=>m.role==='owner').length,owner_missing:false,recommended_owner_count:2,items};
           mutationReceipts.set(identity,{fingerprint,body});staffEvents.push({product_id:client.productId,event_id:randomUUID(),revision:state.staffRevision,action:'operations.'+q.action,occurred_at:new Date().toISOString(),subject:q.command.subject});
-          if(state.writeFault==='drop'){res.destroy();return;}
+          if(state.writeFault==='drop'){res.destroy();return;}if(state.writeFault==='malformed-json'){res.writeHead(200,{'content-type':'application/json'});return res.end('{broken');}
           if(state.writeFault==='product')body.product_id='wrong';
           return send(200,body);
         }
