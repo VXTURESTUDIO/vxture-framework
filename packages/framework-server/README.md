@@ -47,3 +47,21 @@ Secure app origins require a __Host- cookie (Secure, HttpOnly, SameSite=Lax, Pat
 The mandatory product-owned policy provides `permits(association, action, resource)` and `audit(event)`. Call `requirePermission(request, action, resource)` for business requests; it rechecks association/version and product policy and fails closed on audit failures. Central owner/member is not a universal business permission. `requireAccess(ui/data)` is disabled on workforce instances. Returned contexts contain server tokens, never serialize them. Check each task step and transaction commit again; this API does not implement a business transaction or step-up. Platform mutating operations belong to PF07.
 
 `members(request)` reads the current owner's entire revision-consistent central directory with bounded pagination and pre/post owner checks, then emits a minimal read audit. Partial/repeated/conflicting pages are rejected. Use `createWorkforceSessionClient` from frontend `/client`; it rejects customer snapshots and subscription/seat denial reasons. No live workforce registration/deployed-version acceptance or product migration is claimed by offline tests.
+# PF07 writes and delivery
+
+`createWorkforceApp` optionally accepts mandatory write-specific step-up/audit
+ports; absent ports deny all mutations. Grant/revoke/transfer require live Owner,
+product policy, explicit version/key, same-origin POST and recent authentication.
+Platform governance commands are excluded. Post-dispatch uncertainty is explicit.
+
+`createCustomerDeliveryClient`, `createProvisioningReceiver`,
+`createRedisProvisioningInbox`, `createRedisUsageOutbox` and `flushUsageOutbox`
+provide internal provisioning/report mechanisms. Products own credential ports,
+durable storage configuration, business transactions, effect deduplication and
+scheduling. No internal worker route or background timer is mounted. Product-wide
+platform writes are stable-only until the platform supplies environment scoping.
+ACK's current detail.seq does not atomically fence the platform version.
+
+See `docs/40-implementation/90-pf07-writes-events.md` for production obligations,
+recovery semantics and exact evidence boundaries. These additions do not authorize
+publication or claim live deployment acceptance.

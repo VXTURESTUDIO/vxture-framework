@@ -1,3 +1,5 @@
+import { WriteError, boundedJson } from "./write-core.js";
+import { isRevision, isOperator, type StaffCommand, type MutationPreconditions } from "@vxturestudio/product-framework/mutations";
 import { CustomerProtocolError, type ServerSession } from "./customer.js";
 export class WorkforceError extends Error {
   readonly code: "denied" | "conflict" | "unavailable" | "invalid_response";
@@ -49,6 +51,30 @@ export function createWorkforceAuthority(issuer: string, clientId: string, produ
       if (body.valid !== true || !Number.isSafeInteger(body.next_check_at) || Number(body.next_check_at) <= Date.now() / 1000) throw new WorkforceError("invalid_response");
       return true;
     }, access,
+    async mutate(session: ServerSession, command: StaffCommand, preconditions: MutationPreconditions) {
+      const {action,...fields}=command;
+      let dispatched=false;
+      try{
+        const auth=await authorization();if(!/^Basic [A-Za-z0-9+/]+=*$/.test(auth))throw new WriteError('unavailable');
+        const body=JSON.stringify({subject_token:session.accessToken,action,command:fields});
+        dispatched=true;
+        const response=await fetch(new URL('/oidc/operations/mutate',issuer),{method:'POST',headers:{authorization:auth,'content-type':'application/json',accept:'application/json','if-match':'"'+preconditions.revision+'"','idempotency-key':preconditions.idempotencyKey},body,redirect:'error',...{cache:'no-store' as const},signal:AbortSignal.timeout(8000)});
+        if(response.status!==200){
+          if(response.status===412)throw new WriteError('revision_conflict');
+          if(response.status===428)throw new WriteError('precondition');
+          if(response.status===409)throw new WriteError('conflict');
+          if([400,401,403,404].includes(response.status))throw new WriteError('denied');
+          throw new WriteError('unknown_outcome');
+        }
+        const r=await boundedJson(response);
+        if(r.product_id!==productId||typeof r.enabled!=='boolean'||!isRevision(r.revision)||BigInt(r.revision)<=BigInt(preconditions.revision)||!Number.isSafeInteger(r.owner_count)||Number(r.owner_count)<1||r.owner_missing!==false||r.recommended_owner_count!==2||!Array.isArray(r.items)||r.items.length>10000)throw new WriteError('unknown_outcome');
+        const seen=new Set<string>();let owners=0;
+        for(const raw of r.items){const m=record(raw);if(!isOperator(m.subject)||seen.has(m.subject)||!['owner','member'].includes(String(m.role))||typeof m.effective!=='boolean'||!(m.display_name===null||typeof m.display_name==='string'&&m.display_name.length<=255))throw new WriteError('unknown_outcome');seen.add(m.subject);if(m.role==='owner'&&m.effective)owners++;}
+        if(owners!==r.owner_count)throw new WriteError('unknown_outcome');
+        return r.revision;
+      }catch(error){throw error instanceof WriteError?error:new WriteError(dispatched?'unknown_outcome':'unavailable');}
+    },
+    events(session: ServerSession, after: string, limit: number) { return post('/oidc/operations/events',{subject_token:session.accessToken,after,limit}); },
     context(session: ServerSession) { return post("/oidc/operations/context", {subject_token:session.accessToken}); },
     history(session: ServerSession, kind: "usage" | "costs", query: import("@vxturestudio/product-framework/resources").HistoryQuery) {
       if(kind!=="usage"&&kind!=="costs")throw new WorkforceError("denied");

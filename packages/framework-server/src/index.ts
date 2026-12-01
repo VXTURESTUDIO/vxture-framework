@@ -14,3 +14,11 @@ export { WorkforceError, parseWorkforceAssociation } from "./workforce-authority
 export type { WorkforceAssociation, WorkforceMember, WorkforcePolicy, WorkforceAudit } from "./workforce-authority.js";
 
 export { customerResourceReport, workforceResourceReport } from "./resources.js";
+
+export { WriteError } from "./write-core.js";
+export { createCustomerDeliveryClient, flushUsageOutbox, parseUsageFact } from "./customer-delivery.js";
+export type { CustomerDeliveryConfig, UsageFact, UsageReceipt, UsageOutbox } from "./customer-delivery.js";
+export { createRedisUsageOutbox, createRedisProvisioningInbox } from "./delivery-stores.js";
+export { createProvisioningReceiver, parseProvisioningEvent, verifyProvisioningSignature, eventFingerprint } from "./provisioning.js";
+export type { ProvisioningInbox, ProvisioningEvent, ProvisioningEffects } from "./provisioning.js";
+export type { WorkforceWritePorts, WorkforceWriteAudit } from "./staff-writes.js";

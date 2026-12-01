@@ -30,3 +30,5 @@ export function createScopeCoordinator() {
 }
 
 export { createResourceClient, ResourceClientError } from "./resources.js";
+
+export { createStaffMutationClient, MutationClientError } from "./mutations.js";

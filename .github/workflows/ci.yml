@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources]
   push:
     branches: [main]
 permissions:
@@ -41,6 +41,8 @@ jobs:
         run: pnpm test:pf04:integration
       - name: PF06 resources signed authority and Redis integration
         run: pnpm test:pf06:integration
+      - name: PF07 source mutation and event delivery integration
+        run: pnpm test:pf07:integration
       - name: Packed consumers
         run: pnpm test:packed
       - name: PF03 packed signed IdP integration
@@ -49,6 +51,8 @@ jobs:
         run: node scripts/pf04/test-integration.mjs --packed
       - name: PF06 packed resource authority integration
         run: node scripts/pf06/test-integration.mjs --packed
+      - name: PF07 packed mutation and event delivery integration
+        run: node scripts/pf07/test-integration.mjs --packed
       - name: Browser boundary
         run: pnpm test:browser-boundary
       - name: Next App Router positive and negative consumers
@@ -67,6 +71,8 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
         run: pnpm test:resources
+      - name: PF07 packed functional command browser acceptance
+        run: pnpm test:pf07:browser
       - name: PF03 packed browser session acceptance
         run: node scripts/pf03/test-browser.mjs --packed
       - name: PF04 packed workforce browser acceptance
@@ -103,6 +109,8 @@ jobs:
             output/pf06/*.json
             output/pf06/*.png
             output/pf06/*.html
+            output/pf07/*.json
+            output/pf07/*.png
           if-no-files-found: warn
       - name: Whitespace
         run: git diff --check

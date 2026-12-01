@@ -66,6 +66,10 @@
     "./resources/react": {
       "types": "./dist/resources/react.d.ts",
       "import": "./dist/resources/react.js"
+    },
+    "./mutations": {
+      "types": "./dist/mutations/index.d.ts",
+      "import": "./dist/mutations/index.js"
     }
   },
   "peerDependencies": {

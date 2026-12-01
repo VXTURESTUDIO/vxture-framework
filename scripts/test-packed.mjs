@@ -31,6 +31,8 @@ await write(pure, 'pure.mjs', `
 import assert from 'node:assert/strict';
 import {CONTRACT_VERSION} from '@vxturestudio/product-framework/contracts';
 import {isExactDecimal,validateHistoryQuery} from '@vxturestudio/product-framework/resources';
+import {parseStaffCommand} from '@vxturestudio/product-framework/mutations';
+assert.equal(typeof parseStaffCommand,'function');
 assert.ok(isExactDecimal('9999999999999999999.1'));assert.equal(typeof validateHistoryQuery,'function');
 import {createFrameworkRuntime,parseCommercialEnvelope,CustomerProtocolError,createRedisCommercialCache,createCustomerProtocolRuntime,createCustomerApp,createRedisRpStore,basicClientAuthorization} from '@vxturestudio/product-framework-server';
 assert.equal(CONTRACT_VERSION,1);

@@ -19,7 +19,9 @@ export async function createIntegrationFixture(library, options = {}) {
   const counters = { exchanges: 0, refreshes: 0, seats: 0, commercial: 0, jwks: 0 };
   const state = { key: 0, hideKeys: false, allowed: true, tier: 'pro', bundled: false, tokenFault: '', profileWrong: false, outage: false, refreshWait: null,
     staffAuthorized: true, staffRole: 'owner', staffRevision: '1', centralValid: true, staffFault: '', policyAllowed: true, policyChangesRevision: false, policyEffect: null, auditFault: false, directoryFault: '' };
-  const audit = [];
+  const audit = [], writeAudit=[];
+  const mutationReceipts=new Map(), usageReceipts=new Map(), ackReceipts=new Map(), staffEvents=[];
+  state.stepUp=true;state.writeFault='';state.writeAuditFault=false;state.serviceFault='';state.usageFault='';state.ackFault='';state.provisioningItems=[];state.provisioningCursor=null;
   state.resourceQuotas=[]; state.customerLimits={}; state.customerPools=[]; state.resourceFault=''; state.historyItems=[];
   const clients = new Map(), codes = new Map(), refreshes = new Map(), access = new Map(), apps = [];
   const keys = await Promise.all([generateKeyPair('RS256'), generateKeyPair('RS256')]);
@@ -85,6 +87,34 @@ export async function createIntegrationFixture(library, options = {}) {
           assert.ok(Object.keys(q).every(k=>['subject_token','from','to','limit','cursor','task_id','provider','metric','group_by'].includes(k)));
           return send(200,{items:state.historyItems.map(i=>({...i,product_id:state.resourceFault==='product'?'wrong':client.productId,environment:state.resourceFault==='environment'?'beta':'stable'})),nextCursor:state.resourceFault==='loop'?q.cursor??'page-2':state.resourceFault==='page'?'page-2':null});
         }
+        if(options.writes&&url.pathname==='/oidc/operations/events'){
+          assert.ok(Object.keys(q).every(k=>['subject_token','after','limit'].includes(k)));
+          if(!state.staffAuthorized||state.staffRole!=='owner')return send(403,{});
+          const rows=staffEvents.filter(e=>e.product_id===client.productId&&BigInt(e.revision)>BigInt(q.after));const items=rows.slice(0,q.limit??100);
+          return send(200,{items:items.map(({product_id,...e})=>e),nextCursor:rows.length>items.length?items.at(-1).revision:null});
+        }
+        if(options.writes&&url.pathname==='/oidc/operations/mutate'){
+          counters.mutations=(counters.mutations??0)+1;
+          assert.deepEqual(Object.keys(q).sort(),['action','command','subject_token']);
+          const revision=req.headers['if-match'],key=req.headers['idempotency-key'];assert.match(revision,/^"[0-9]+"$/);assert.ok(key);
+          if(state.writeFault==='denied')return send(403,{secret:'PRIVATE_CANARY'});
+          if(state.writeFault==='precondition')return send(428,{});if(state.writeFault==='revision')return send(412,{});
+          const fingerprint=JSON.stringify([q.action,q.command,revision]),identity=JSON.stringify([client.productId,claims.sub,key]);
+          const old=mutationReceipts.get(identity);if(old){if(old.fingerprint!==fingerprint)return send(409,{});return send(200,old.body);}
+          if(!state.staffAuthorized||state.staffRole!=='owner')return send(403,{});
+          if(revision!=='"'+state.staffRevision+'"')return send(412,{});
+          if(!['grant','revoke','transfer'].includes(q.action)||q.command.subject==='opr_00000000-0000-0000-0000-000000000099')return send(409,{});
+          state.staffRevision=String(BigInt(state.staffRevision)+1n);
+          const owner={subject:claims.sub,display_name:'Owner',role:'owner',effective:true};
+          const target={subject:q.command.subject,display_name:'Target',role:q.action==='grant'?q.command.role:'owner',effective:true};
+          if(q.action==='transfer'){state.staffRole=q.command.previous_owner_role==='member'?'member':null;state.staffAuthorized=state.staffRole!==null;owner.role='member';}
+          const items=q.action==='revoke'?[owner]:q.action==='transfer'&&q.command.previous_owner_role==='revoked'?[target]:[owner,target];
+          const body={product_id:client.productId,enabled:true,revision:state.staffRevision,owner_count:items.filter(m=>m.role==='owner').length,owner_missing:false,recommended_owner_count:2,items};
+          mutationReceipts.set(identity,{fingerprint,body});staffEvents.push({product_id:client.productId,event_id:randomUUID(),revision:state.staffRevision,action:'operations.'+q.action,occurred_at:new Date().toISOString(),subject:q.command.subject});
+          if(state.writeFault==='drop'){res.destroy();return;}
+          if(state.writeFault==='product')body.product_id='wrong';
+          return send(200,body);
+        }
         assert.ok(Object.keys(q).every(key => ['subject_token', 'limit', 'cursor'].includes(key)));
         if (url.pathname === '/oidc/operations/access') {
           counters.staffAccess = (counters.staffAccess ?? 0) + 1;
@@ -124,6 +154,16 @@ export async function createIntegrationFixture(library, options = {}) {
         }
         if (q.get('grant_type') === 'urn:ietf:params:oauth:grant-type:token-exchange') {
           counters.exchanges++;
+          if(options.writes&&!q.has('subject_token')){
+            counters.services=(counters.services??0)+1;
+            if(clients.get(clientId).plane!=='customer')return send(403,{});
+            const product=clients.get(clientId).product,scope=q.get('scope'),workspace=q.get('workspace_id');
+            assert.equal(q.get('audience'),'vxture');assert.ok(scope==='provisioning:read'||scope==='tool:vxture');assert.equal(scope==='provisioning:read',workspace===null);
+            const fields={act:{sub:state.serviceFault==='product'?'wrong':product},mode:state.serviceFault==='mode'?'obo':'service',scope:state.serviceFault==='scope'?'wrong':scope,...(workspace?{workspace_id:state.serviceFault==='workspace'?'wrong':workspace,org_id:'fixture-org',tenant_id:'00000000-0000-0000-0000-000000000088'}:{})};
+            if(state.serviceFault==='subject')fields.sub='usr_foreign';
+            if(state.serviceFault==='read-workspace')fields.workspace_id='foreign';
+            return send(200,{token_type:'Bearer',access_token:await sign(fields,'vxture',state.serviceFault==='expired'?{exp:1}:{}),expires_in:300});
+          }
           const claims = access.get(q.get('subject_token'));
           if (!claims || q.get('audience') !== 'vxture' || q.get('scope') !== 'tool:vxture') return send(400, { error: 'invalid_grant' });
           return send(200, { token_type: 'Bearer', access_token: await sign({ sub: claims.sub, org_id: claims.active_org, workspace_id: claims.active_workspace, act: { sub: clients.get(clientId).product }, mode: 'obo', scope: 'tool:vxture' }, 'vxture') });
@@ -139,7 +179,20 @@ export async function createIntegrationFixture(library, options = {}) {
       const token = (req.headers.authorization ?? '').replace('Bearer ', '');
       const { payload } = await jwtVerify(token, createLocalJWKSet({ keys: jwks }), { issuer, audience: 'vxture', algorithms: ['RS256'] });
       const url = new URL(req.url, platformOrigin), product = payload.act.sub;
-      if (payload.mode !== 'obo' || !payload.sub || !payload.org_id || !payload.workspace_id || payload.scope !== 'tool:vxture') throw Error();
+      if(options.writes&&['/usage/consume','/provisioning/ack','/platform/provisioning'].includes(url.pathname)){
+        const send=(status,body)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(body));};
+        assert.equal(payload.mode,'service');assert.equal(payload.sub,undefined);
+        if(url.pathname==='/platform/provisioning'){assert.equal(payload.scope,'provisioning:read');assert.equal(payload.workspace_id,undefined);return send(200,{items:state.provisioningItems,nextCursor:state.provisioningCursor});}
+        assert.equal(payload.scope,'tool:vxture');let text='';for await(const chunk of req)text+=chunk;const body=JSON.parse(text);assert.equal(body.product,product);assert.equal(body.workspace_id,payload.workspace_id);
+        if(url.pathname==='/usage/consume'){
+          counters.consumes=(counters.consumes??0)+1;assert.equal(body.intent,'report');assert.equal(typeof body.amount,'string');const key=JSON.stringify([product,body.workspace_id,body.idempotency_key]);const fingerprint=JSON.stringify(body);let receipt=usageReceipts.get(key);if(receipt&&receipt.fingerprint!==fingerprint)return send(409,{});const replayed=Boolean(receipt);
+          if(!receipt){receipt={fingerprint,body:{event_id:randomUUID(),gated:state.usageFault==='gated',consumed:Number(body.amount),remaining_total:1,per_pool_breakdown:[]}};usageReceipts.set(key,receipt);counters.usageFacts=(counters.usageFacts??0)+1;}
+          if(state.usageFault==='drop'){res.destroy();return;}if(state.usageFault==='malformed')return send(200,{secret:'PRIVATE_CANARY'});return send(200,{...receipt.body,replayed});
+        }
+        counters.acks=(counters.acks??0)+1;assert.equal(body.status,'ready');assert.ok(body.detail.seq>=1);const key=JSON.stringify([product,body.workspace_id,body.delivery_id]);const replayed=ackReceipts.has(key);const ack=ackReceipts.get(key)??{workspace_id:body.workspace_id,product,acked_at:new Date().toISOString()};ackReceipts.set(key,ack);
+        if(state.ackFault==='drop'){res.destroy();return;}if(state.ackFault==='product')return send(200,{...ack,product:'wrong',replayed});return send(200,{...ack,replayed});
+      }
+      if (payload.mode !== 'obo'  || !payload.sub || !payload.org_id || !payload.workspace_id || payload.scope !== 'tool:vxture') throw Error();
       const base = { product, workspace_id: payload.workspace_id, org_id: payload.org_id };
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       if (url.pathname === '/platform/entitlements') { counters.commercial++; assert.equal(url.searchParams.get('workspace_id'), payload.workspace_id); assert.equal(url.searchParams.get('product'), product);
@@ -174,8 +227,8 @@ export async function createIntegrationFixture(library, options = {}) {
     const config = { ...(options.resources?{resourceMetrics:options.resources}:{}), productCode: product, issuer, clientId, plane, environment: 'stable', configGeneration: 1,
       deploymentId: 'fixture-deployment', appOrigin: base, redirectUri: base + authPrefix + '/callback', postLogoutRedirectUri: base + (plane === 'workforce' ? '/operations' : '/'),
       ...(plane === 'workforce' ? { productId } : { platformBaseUrl: platformOrigin }), sessionTtlSeconds: 3600 };
-    const ports = { redis, authorization: async () => library.basicClientAuthorization(clientId, credential), ...(plane === 'workforce' ? { policy: {
-      permits: async (_association, action, resource) => { if (state.policyChangesRevision) state.staffRevision = '2'; if (state.policyEffect) await state.policyEffect(); return state.policyAllowed && (action === 'content.read' && resource === 'fixture-resource' || Boolean(options.resources) && ['resources.read','usage.read','costs.read'].includes(action) && resource===null); },
+    const ports = { redis, authorization: async () => library.basicClientAuthorization(clientId, credential), ...(plane === 'workforce' ? { ...(options.writes?{writes:{verifyStepUp:async()=>{if(state.stepUpEffect)await state.stepUpEffect();return state.stepUp;},audit:async event=>{if(state.writeAuditFault||state.writeAuditAfter&&event.result==='committed')throw Error('PRIVATE_CANARY');writeAudit.push(event);}}}:{}), policy: {
+      permits: async (_association, action, resource) => { if (state.policyChangesRevision) state.staffRevision = '2'; if (state.policyEffect) await state.policyEffect(); return state.policyAllowed && (action === 'content.read' && resource === 'fixture-resource' || Boolean(options.resources) && ['resources.read','usage.read','costs.read'].includes(action) && resource===null || Boolean(options.writes)&&(['members.grant','members.revoke','members.transfer'].includes(action)&&resource==='opr_00000000-0000-0000-0000-000000000002'||action==='members.events'&&resource===null)); },
       audit: async event => { if (state.auditFault) throw Error('PRIVATE_CANARY'); audit.push(event); },
     } } : {}) };
     const factory = plane === 'workforce' ? library.createWorkforceApp : library.createCustomerApp;
@@ -189,7 +242,7 @@ export async function createIntegrationFixture(library, options = {}) {
     const first = await host('fixturea', 'fixture:a', 'fixture:credential:a'), second = await host('fixtureb', 'fixture:b', 'fixture:credential:b');
     const staff = options.workforce ? await host('fixturea', 'fixture:a-ops', 'fixture:credential:a-ops', 'workforce', '00000000-0000-0000-0000-00000000000a') : null;
     const otherStaff = options.workforce ? await host('fixtureb', 'fixture:b-ops', 'fixture:credential:b-ops', 'workforce', '00000000-0000-0000-0000-00000000000b') : null;
-    return { first, second, staff, otherStaff, state, counters, audit, redis, command, sign, issuer, keys, jwks, container,
+    return { first, second, staff, otherStaff, state, counters, audit, writeAudit, redis, command, sign, issuer, keys, jwks, container,
       version: async () => (await docker('exec', container, 'redis-server', '--version')).match(/v=([^ ]+)/)?.[1],
       async close() { for (const app of apps) app.dispose(); await Promise.all([...hosts, idp, platform].map(stopServer)); await docker('rm', '--force', container); },
     };

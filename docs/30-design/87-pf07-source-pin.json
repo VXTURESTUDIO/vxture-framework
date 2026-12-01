@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "live": "not-run",
+  "platformHead": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+  "scope": "PF07 product-delegated staff writes/events and customer provisioning/reporting only. Source audit is not live write acceptance.",
+  "sources": [
+    {
+      "path": "bff/auth-bff/src/routers/product-operations.router.ts",
+      "lfSha256": "480f4f22f21e7e9a0f1063362b1f2654eceb27b5d1ec94066867d1f6f59ceebd"
+    },
+    {
+      "path": "services/identity/iam/src/operations/product-operations.types.ts",
+      "lfSha256": "fe27a347023eba51accd976ce6c728d41befe0bbb7ef3626443556c97aea19a2"
+    },
+    {
+      "path": "services/identity/iam/src/operations/product-operations.service.ts",
+      "lfSha256": "d264031331a4aea0ff4998841067931f891c10432bc2c593bfe08058e4d9388c"
+    },
+    {
+      "path": "services/commerce/provisioning/src/types/provisioning.types.ts",
+      "lfSha256": "2ff919930df2a9e840489ec03d41393ea26011bc37d6b5dcbf408f6081e694e4"
+    },
+    {
+      "path": "bff/platform-api/src/routers/platform-provisioning.router.ts",
+      "lfSha256": "9b11a3f5c4bca6b7cc39a4fd8f52f79cd8b70171e902a6bfb28a03393c30aa2b"
+    },
+    {
+      "path": "bff/platform-api/src/routers/platform-provisioning-read.router.ts",
+      "lfSha256": "dc9bfe9a3ef8ffa82ed0eec9bd947c4e9f3688d4e535c0e991cd0955d574c080"
+    },
+    {
+      "path": "bff/platform-api/src/types/provisioning-read.types.ts",
+      "lfSha256": "7368f75a91d21de941382505254b12d96a1b16f9e82870938db010fff051f950"
+    },
+    {
+      "path": "bff/platform-api/src/routers/platform-usage.router.ts",
+      "lfSha256": "5acad3b6214ca1281c7540db6ef30266c1d9576fc4b7e9ffb1b4811bd05b74e6"
+    },
+    {
+      "path": "bff/platform-api/src/platform/usage-view.ts",
+      "lfSha256": "d7ab817b8214d03134f37783e2b0e293d5ee29f56d8c399e333090ec7f0d2126"
+    }
+  ],
+  "paths": [
+    "/oidc/operations/mutate",
+    "/oidc/operations/events",
+    "/platform/provisioning",
+    "/provisioning/ack",
+    "/usage/consume"
+  ],
+  "staffActions": [
+    "grant",
+    "revoke",
+    "transfer"
+  ],
+  "usageIntent": "report",
+  "betaProductWideWrites": "denied",
+  "limitations": [
+    "ACK detail.seq is evidence only; upstream does not atomically enforce lifecycle version",
+    "No confirmed workforce step-up exchange endpoint; product verifies recent authentication through mandatory server port",
+    "Product owns business transactions, durable storage configuration and effect outbox",
+    "No task grants, paid dispatch, gauge reports or platform governance commands in this batch"
+  ]
+}

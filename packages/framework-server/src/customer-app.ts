@@ -1,3 +1,6 @@
+import { parseStaffCommand, parseMutationPreconditions, parseStaffEventPage, isRevision, type StaffCommand, type MutationPreconditions, type StaffEventPage } from "@vxturestudio/product-framework/mutations";
+import { WriteError, boundedBytes } from "./write-core.js";
+import type { WorkforceWritePorts } from "./staff-writes.js";
 import { validateResourceMetrics, validateHistoryQuery, type ResourceMetric, type HistoryKind, type HistoryQuery } from "@vxturestudio/product-framework/resources";
 import { ResourceAccessError, customerResourceReport, workforceResourceReport, projectHistoryPage, resourceScopeKey } from "./resources.js";
 import { createHash, randomBytes } from "node:crypto";
@@ -16,7 +19,7 @@ export interface CustomerAppConfig extends RuntimeIdentity {
 }
 export interface CustomerAppPorts { readonly redis: RedisEvalPort; readonly authorization: () => Promise<string> }
 export interface WorkforceAppConfig extends Omit<CustomerAppConfig, "plane" | "platformBaseUrl"> { readonly plane: "workforce"; readonly productId: string }
-export interface WorkforceAppPorts extends CustomerAppPorts { readonly policy: WorkforcePolicy }
+export interface WorkforceAppPorts extends CustomerAppPorts { readonly policy: WorkforcePolicy; readonly writes?: WorkforceWritePorts }
 const random = () => randomBytes(32).toString("base64url");
 const opaque = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9_-]{43}$/.test(v);
 export function safeProductReturnTo(raw: string | null | undefined): string {
@@ -60,6 +63,8 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
   const store = createRedisRpStore(ports.redis, ttl);
   const oidc = createOidcClient(cfg, ports.authorization);
   const authority = cfg.plane === "workforce" ? createWorkforceAuthority(cfg.issuer, cfg.clientId, cfg.productId, ports.authorization) : null;
+  if('writes' in ports&&ports.writes&&(typeof ports.writes.verifyStepUp!=='function'||typeof ports.writes.audit!=='function'))throw new WriteError('invalid_input');
+  const writes = 'writes' in ports && ports.writes ? Object.freeze({verifyStepUp:ports.writes.verifyStepUp.bind(ports.writes),audit:ports.writes.audit.bind(ports.writes)}) : null;
   const policy = "policy" in ports ? Object.freeze({ permits: ports.policy.permits.bind(ports.policy), audit: ports.policy.audit.bind(ports.policy) }) : null;
   const protocols = createPlaneProtocolRuntime({ productCode: cfg.productCode, issuer: cfg.issuer, clientId: cfg.clientId, plane: cfg.plane,
     environment: cfg.environment, configGeneration: cfg.configGeneration }, cfg.deploymentId, {
@@ -222,6 +227,42 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
   }
   const app = Object.freeze({
     namespace, cookieName,
+    async mutateStaff(req: Request, rawCommand: StaffCommand, rawPreconditions: MutationPreconditions) {
+      if(!authority||!writes||cfg.plane!=='workforce'||cfg.environment!=='stable'||req.method!=='POST'||!sameOrigin(req))throw new WriteError('denied');
+      let command:StaffCommand,preconditions:MutationPreconditions;
+      try{command=parseStaffCommand(rawCommand);}catch{throw new WriteError('invalid_input');}
+      try{preconditions=parseMutationPreconditions(rawPreconditions);}catch{throw new WriteError('precondition');}
+      const action='members.'+command.action;
+      const context=await app.requirePermission(req,action,command.subject);
+      if(!context||context.association.role!=='owner')throw new WriteError('denied');
+      if(context.association.revision!==preconditions.revision)throw new WriteError('revision_conflict');
+      const event={productId:cfg.productId,subject:context.session.subject,action,target:command.subject,operationId:createHash('sha256').update(JSON.stringify([namespace,context.session.subject,preconditions.idempotencyKey])).digest('hex'),revision:preconditions.revision};
+      try{
+        if(await writes.verifyStepUp({subject:context.session.subject,sessionId:context.session.sid!,action,target:command.subject,revision:preconditions.revision})!==true){await writes.audit({...event,result:'denied'});throw new WriteError('denied');}
+        await writes.audit({...event,result:'attempt'});
+        const latest=await app.requirePermission(req,action,command.subject);
+        if(!latest||latest.id!==context.id||latest.session.accessToken!==context.session.accessToken||latest.association.role!=='owner'||latest.association.revision!==preconditions.revision)throw new WriteError('conflict');
+      }catch(error){throw error instanceof WriteError?error:new WriteError('unavailable');}
+      let revision:string;
+      try{revision=await authority.mutate(context.session,command,preconditions);}
+      catch(error){const failure=error instanceof WriteError?error:new WriteError('unknown_outcome');try{await writes.audit({...event,result:failure.code==='unknown_outcome'?'unknown':'denied'});}catch{throw new WriteError('unknown_outcome');}throw failure;}
+      try{
+        const current=await serverContext(req);
+        if(!current||current.id!==context.id||current.session.accessToken!==context.session.accessToken)throw new WriteError('unknown_outcome');
+        await writes.audit({...event,revision,result:'committed'});guard();
+        return Object.freeze({schemaVersion:1 as const,plane:'workforce' as const,scopeKey:scopeOf(context),status:'committed' as const,revision,idempotencyKey:preconditions.idempotencyKey});
+      }catch{throw new WriteError('unknown_outcome');}
+    },
+    async staffEvents(req: Request, after: string, limit=100): Promise<StaffEventPage> {
+      if(!authority||cfg.plane!=='workforce'||!isRevision(after)||!Number.isSafeInteger(limit)||limit<1||limit>100)throw new WriteError('invalid_input');
+      const context=await app.requirePermission(req,'members.events');
+      if(!context||context.association.role!=='owner')throw new WriteError('denied');
+      const raw=await authority.events(context.session,after,limit);
+      if(!Array.isArray(raw.items))throw new WriteError('unavailable');
+      let page:StaffEventPage;try{page=parseStaffEventPage({schemaVersion:1,plane:'workforce',scopeKey:scopeOf(context),items:raw.items.map((r:Record<string,unknown>)=>({eventId:r.event_id,revision:r.revision,action:r.action,occurredAt:r.occurred_at,subject:r.subject})),nextCursor:raw.nextCursor},scopeOf(context),after,limit);}catch{throw new WriteError('unavailable');}
+      const latest=await app.requirePermission(req,'members.events');
+      if(!latest||latest.id!==context.id||latest.session.accessToken!==context.session.accessToken||latest.association.role!=='owner'||latest.association.revision!==context.association.revision)throw new WriteError('conflict');guard();return page;
+    },
     async resources(req: Request) {
       if(workforce&&cfg.plane==='workforce'&&authority) return staffRead(req,'resources.read',async(session,scope)=>workforceResourceReport(await authority.context(session),cfg.productId,cfg.environment,scope,metrics));
       const before=await resolveAccess(req);
@@ -289,6 +330,19 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
         if (req.method === "GET" && route === authPrefix + "/callback") return await callback(req);
         if (req.method === "POST" && route === authPrefix + "/backchannel-logout") return await backchannel(req);
         if (req.method === "GET" && route === authPrefix + "/events") return await events(req);
+        if(workforce&&route==='/api/operations/members/mutate'&&req.method==='POST'){
+          if(url.search||!sameOrigin(req))throw new WriteError('denied');
+          if(req.headers.get('content-type')?.split(';')[0]?.trim()!=='application/json')return reply(415);
+          let body:Record<string,unknown>;try{body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await boundedBytes(req.body,8192)));if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join()!=='command')throw Error();}catch{throw new WriteError('invalid_input');}
+          const revision=req.headers.get('if-match'),key=req.headers.get('idempotency-key');
+          if(!revision||!/^"(0|[1-9][0-9]*)"$/.test(revision))throw new WriteError('precondition');
+          return reply(200,await app.mutateStaff(req,body.command as StaffCommand,{revision:revision.slice(1,-1),idempotencyKey:key as string}));
+        }
+        if(workforce&&route==='/api/operations/members/events'&&req.method==='GET'){
+          if([...url.searchParams.keys()].some(k=>!['after','limit'].includes(k))||url.searchParams.getAll('after').length!==1||url.searchParams.getAll('limit').length>1)throw new WriteError('invalid_input');
+          const size=url.searchParams.get('limit');if(size!==null&&!/^[1-9][0-9]{0,2}$/.test(size))throw new WriteError('invalid_input');
+          return reply(200,await app.staffEvents(req,url.searchParams.get('after')!,size===null?100:Number(size)));
+        }
         if(req.method==='GET'&&route===(workforce?'/api/operations/resources':'/api/resources')) {
           if(url.search)throw new CustomerProtocolError('invalid_input');
           return reply(200,await app.resources(req));
@@ -315,7 +369,7 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
           const res = move(target.href); res.headers.append("set-cookie", cookie(cookieName, "", 0)); return res;
         }
         return reply(404);
-      } catch (error) { return reply(error instanceof ResourceAccessError ? error.status : error instanceof WorkforceError ? error.code === "denied" ? 403 : error.code === "conflict" ? 409 : error.code === "invalid_response" ? 400 : 503 : error instanceof CustomerProtocolError && ["invalid_response", "invalid_grant", "invalid_input"].includes(error.code) ? 400 : 503, { error: error instanceof ResourceAccessError ? "denied" : error instanceof CustomerProtocolError || error instanceof WorkforceError ? error.code : "unavailable" }); }
+      } catch (error) { return reply(error instanceof WriteError ? ({invalid_input:400,denied:403,conflict:409,precondition:428,revision_conflict:412,unavailable:503,unknown_outcome:503,disposed:503}[error.code]) : error instanceof ResourceAccessError ? error.status : error instanceof WorkforceError ? error.code === "denied" ? 403 : error.code === "conflict" ? 409 : error.code === "invalid_response" ? 400 : 503 : error instanceof CustomerProtocolError && ["invalid_response", "invalid_grant", "invalid_input"].includes(error.code) ? 400 : 503, { error: error instanceof WriteError ? error.code : error instanceof ResourceAccessError ? "denied" : error instanceof CustomerProtocolError || error instanceof WorkforceError ? error.code : "unavailable" }); }
     },
     dispose() { disposed = true; for (const close of [...streams]) close(); protocols.dispose(); },
   });

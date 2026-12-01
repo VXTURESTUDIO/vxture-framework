@@ -47,3 +47,5 @@
 - [PF06来源锁定](../30-design/85-pf06-source-pin.json)：实际平台只读接口来源，不代表部署验收。
 - [PF06 Figma读数参考](../30-design/86-pf06-figma-snapshot.json)：DS实例状态与独立费用读数参考，完整运行验收以浏览器为准。
 - [PF06实际验证](../60-operations/80-pf06-verification.md)：CI实际结果、artifact哈希、失败安装记录与真实平台未验边界。
+- [PF07写入与事件](../40-implementation/90-pf07-writes-events.md)：员工命令/step-up/审计与客户配发/计量持久化恢复，DS/产品/平台边界。
+- [PF07接口来源](../30-design/87-pf07-source-pin.json)：五条现行平台接口、stable写保护、ACK与step-up未验限制。
