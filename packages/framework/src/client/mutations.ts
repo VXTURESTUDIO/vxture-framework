@@ -60,6 +60,7 @@ export function createStaffMutationClient(transport: typeof fetch = globalThis.f
                 let receipt: MutationReceipt;
                 try {
                     receipt = parseMutationReceipt(await json(response), key, preconditions.idempotencyKey);
+                    if(BigInt(receipt.revision)<=BigInt(preconditions.revision))throw new MutationClientError('unknown_outcome');
                 }
                 catch {
                     throw new MutationClientError('unknown_outcome');

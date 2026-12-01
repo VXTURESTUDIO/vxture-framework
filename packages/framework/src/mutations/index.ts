@@ -63,12 +63,12 @@ export function parseMutationReceipt(raw: unknown, scopeKey: string, key: string
     if (!raw || typeof raw !== 'object' || Array.isArray(raw))
         throw Error('Invalid mutation receipt');
     const r = raw as Record<string, unknown>;
-    if (Object.keys(r).sort().join() !== 'idempotencyKey,plane,revision,schemaVersion,scopeKey,status' || r.schemaVersion !== 1 || r.plane !== 'workforce' || r.scopeKey !== scopeKey || r.idempotencyKey !== key || r.status !== 'committed' || !isRevision(r.revision))
+    if (typeof scopeKey !== 'string' || !scopeKey || scopeKey.length > 256 || !isIdempotencyKey(key) || Object.keys(r).sort().join() !== 'idempotencyKey,plane,revision,schemaVersion,scopeKey,status' || r.schemaVersion !== 1 || r.plane !== 'workforce' || r.scopeKey !== scopeKey || r.idempotencyKey !== key || r.status !== 'committed' || !isRevision(r.revision))
         throw Error('Invalid mutation receipt');
     return Object.freeze({ ...r }) as unknown as MutationReceipt;
 }
 export function parseStaffEventPage(raw: unknown, scopeKey: string, after: string, limit = 100): StaffEventPage {
-    if (!isRevision(after) || !Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !raw || typeof raw !== 'object' || Array.isArray(raw))
+    if (typeof scopeKey !== 'string' || !scopeKey || scopeKey.length > 256 || !isRevision(after) || !Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !raw || typeof raw !== 'object' || Array.isArray(raw))
         throw Error('Invalid staff events');
     const r = raw as Record<string, unknown>;
     if (Object.keys(r).sort().join() !== 'items,nextCursor,plane,schemaVersion,scopeKey' || r.schemaVersion !== 1 || r.plane !== 'workforce' || r.scopeKey !== scopeKey || !Array.isArray(r.items) || r.items.length > limit || !(r.nextCursor === null || isRevision(r.nextCursor)))
