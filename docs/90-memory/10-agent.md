@@ -1,6 +1,6 @@
 # Agent工作入口
 
-PF06执行入口40-implementation/80-pf06-resources.md，codex/framework-pf06-resources叠加PF05。/resources纯契约、/resources/react DS行/历史面板、createResourceClient及两平面固定只读路由已实现；员工context和usage/costs来源85号pin、Figma184:7523/86号快照。147源测试、16组签名mock authority+真实Redis及PF03 16/PF04 15组本地回归通过；独立packed资源集成首轮16通过，浏览器首次install240秒超时须记录失败，后续以最终head完整CI和新鲜证据判定，不能借旧packed摘要宣称完成。客户gauge unsupported/历史接口未确认不虚构；员工resources.read/usage.read/costs.read产品policy+audit前后复核。真实平台授权/部署not-run，产品迁移PF08，planned/private不变。当前仍在最终packed/浏览器复验和PR准备。
+PF06入口40-implementation/80-pf06-resources.md及60-operations/80-pf06-verification.md，分支codex/framework-pf06-resources叠加PF05，PR #9。/resources纯契约、DS行/历史面板、同源协调器与固定只读路由已实现；员工context和usage/costs来源85号pin、Figma184:7523/86号快照。e2a6edd的CI46602484942全部成功：147源测试、16组源/packed资源集成、双平面三窗口/27偏好、四源码/三运行时/六证据反例及全部PF03/PF04/PF05/gates回归。artifact已下载到output/pf06/ci-46602484942并核对三截图与两tarball哈希、报告摘要，360/1440已人工看图。本地两次browser install240秒超时保留失败，手动offline安装后成功不冒充完整本地浏览器验收。最终文档提交仍需最终head CI，不借旧绿灯。客户gauge unsupported/历史未确认不虚构；员工resources.read/usage.read/costs.read产品policy+audit前后复核。真实平台授权/部署not-run，迁移PF08，private0.0.0/planned、人审与发布保护不变。
 
 PF05当前入口40-implementation/70-pf05-shell.md，分支codex/framework-pf05-shell，PR8叠加PF04。新增/shell配置、/shell/react ProductShell及布局CSS，DS17面板/导航/偏好/Footer原生组合，G1–G9/32-24/18px/16-8-4/长区域/搜索scope隔离/双平面目录已实现。134源测试；首轮CI46592505700专项24模式27偏好5注入通过，追加六源码/六证据负向、IME/focus/compact/collapse/80px/短页/偏好隔离后须重验最终head，不借旧绿灯。Figma板168:7289八桌面模式，84号快照，HTML临时capture173:2已删，AI图像已转移；Figma不覆盖响应式/运行交互。local packed安装超时记录保留，后一次成功。产品工作树未迁移，release不变。
 

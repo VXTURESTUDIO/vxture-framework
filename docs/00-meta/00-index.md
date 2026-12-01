@@ -46,3 +46,4 @@
 - [PF06资源只读](../40-implementation/80-pf06-resources.md)：双平面资源/员工分页历史、精确读数、DS面板与权限前后复核。
 - [PF06来源锁定](../30-design/85-pf06-source-pin.json)：实际平台只读接口来源，不代表部署验收。
 - [PF06 Figma读数参考](../30-design/86-pf06-figma-snapshot.json)：DS实例状态与独立费用读数参考，完整运行验收以浏览器为准。
+- [PF06实际验证](../60-operations/80-pf06-verification.md)：CI实际结果、artifact哈希、失败安装记录与真实平台未验边界。
