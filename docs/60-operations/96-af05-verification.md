@@ -31,3 +31,5 @@ AF04+AF05组合样本通过实际本地HTTP、事件流和SQLite走提交收据�
 CI46707591848在Next生产样本等待确认超时。实际Next本地HTTP复现submit403：Next把request.url归一成localhost，与浏览器127.0.0.1 Origin不一致。仅本地样本按严格白名单loopback Host确定origin，库的Origin/CSRF规则不放宽；复验HTTP200并继续完整生产CI。
 
 实现c1530d2/CI46710297904两job全过，质量产物15523841802/候选15522171245下载核验15报告24截图、实际tarball哈希、精确Git输入与build摘要；本地256源/36packed及端到端通过。Next本地dev22场景通过，正式生产22场景在上述CI通过。output/af05/final-verification.json记录；后续纯文档head仍须独立同SHA CI和产物。不把SQLite实验API或样本视作生产平台授权/负载验收。
+
+最终文档head首轮CI46712891196在AF04 page模式断言失败：setMode通过React调度，脚本未等渲染提交即检查hidden/inert。增加data-presentation已为page的状态等待，保留hidden且inert原断言。失败记录保留，最新head完整复验。
