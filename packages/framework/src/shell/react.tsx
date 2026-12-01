@@ -30,6 +30,10 @@ function asset(raw: string) {
   const u = new URL(raw, "https://product.invalid"); if (!['http:', 'https:', 'data:'].includes(u.protocol) || u.username || u.password || u.protocol === 'data:' && !/^data:image\/(?:svg\+xml|png|gif);/.test(raw)) throw new Error("Invalid shell asset");
   return raw;
 }
+function externalOrLocal(raw: string): string {
+  if (raw.startsWith('/')) return safeShellHref(raw);
+  const url = new URL(raw); if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid shell link'); return url.href;
+}
 const tiers: Record<string, string> = { free: "FREE", starter: "STARTER", pro: "PRO", business: "BIZ", enterprise: "ENT" };
 /** Framework owns composition only; DS owns controls, panels, typography and preference sizing. */
 export function ProductShell(props: ProductShellProps) {
@@ -70,10 +74,12 @@ export function ProductShell(props: ProductShellProps) {
   const navigate = (href: string) => { closeSearch(false); setNavigationOpen(false); setLauncherOpen(false); setScopeOpen(false); onNavigate(safeShellHref(href)); };
   const preferences = <ShellPreferencePanel locale={locale} locales={['zh-CN', 'en-US']} theme={theme.mode} density={theme.density} fontSize={theme.fontSize}
     showDensity showFontSize showContentWidth contentWidth={width} onLocaleChange={v => { if (['zh-CN', 'en-US'].includes(v)) remember(v, width); }} onContentWidthChange={v => remember(locale, v)}
-    onThemeChange={theme.setMode} onDensityChange={theme.setDensity} onFontSizeChange={theme.setFontSize} />;
+    onThemeChange={theme.setMode} onDensityChange={theme.setDensity} onFontSizeChange={theme.setFontSize}
+    labels={zh ? { title:'\u504f\u597d\u8bbe\u7f6e',locale:'\u8bed\u8a00',theme:'\u4e3b\u9898',density:'\u5bc6\u5ea6',fontSize:'\u5b57\u53f7',contentWidth:'\u5185\u5bb9\u5bbd\u5ea6',themeOptions:{system:'\u7cfb\u7edf',light:'\u6d45\u8272',dark:'\u6df1\u8272'},densityOptions:{compact:'\u7d27\u51d1',default:'\u9ed8\u8ba4',comfortable:'\u5bbd\u677e'},fontSizeOptions:{small:'\u8f83\u5c0f',default:'\u9ed8\u8ba4',large:'\u8f83\u5927'},contentWidthOptions:{narrow:'\u7a84\u5c4f',default:'\u9ed8\u8ba4',wide:'\u5bbd\u5c4f'}} : {title:'Preferences',locale:'Language',theme:'Appearance',density:'Density',fontSize:'Font size',contentWidth:'Content width'}} />;
   const navigation = <ShellPanelSection>{catalog.map(d => <ShellPanelRow key={d.id} label={d.label} active={props.activePath === d.href} onClick={() => navigate(d.href)} />)}</ShellPanelSection>;
   const menu = <Popover open={navigationOpen} onOpenChange={open => { if (open) closeSearch(false); setNavigationOpen(open); }}><PopoverTrigger asChild><ShellIconButton icon="list" label={word('Product navigation', '\u4ea7\u54c1\u5bfc\u822a')} /></PopoverTrigger><ShellPanelContent aria-label={word('Navigation destinations', '\u5bfc\u822a\u76ee\u5f55')}>{navigation}</ShellPanelContent></Popover>;
-  const routeLinks = (props.account.links ?? []).map(link => { const u = new URL(link.href, 'https://product.invalid'); if (!['https:', 'http:'].includes(u.protocol) || u.username || u.password) throw new Error('Invalid account destination'); return { ...link }; });
+  const routeLinks = (props.account.links ?? []).map(link => ({ ...link, href: externalOrLocal(link.href) }));
+  const legalLinks = (props.legalLinks ?? []).map(link => ({ ...link, href: externalOrLocal(link.href) }));
   const tier = plane === 'workforce' ? 'ADMIN' : props.brand.tier ? tiers[props.brand.tier] ?? '\u2014' : '\u2014';
   const region = mode.region ? <div data-shell-region data-overflow={mode.region.overflow} data-expanded={regionExpanded} hidden={searchOpen}>
     {mode.region.overflow === 'collapse' && <div data-region-toggle><ShellIconButton icon="settings" label="Page tools" active={regionExpanded} onClick={() => setRegionExpanded(v => !v)} /></div>}
@@ -106,7 +112,7 @@ export function ProductShell(props: ProductShellProps) {
     </header>
     {searchOpen && <div className="vx-shell-search-results" aria-live="polite"><ShellPanelSection title={searchState === 'loading' ? 'Searching' : searchState === 'unavailable' ? 'Search unavailable' : 'Search results'}>{results.map(r => <ShellPanelRow key={r.id} label={r.label} onClick={() => navigate(r.href)} />)}</ShellPanelSection></div>}
     <div className="vx-shell-body">{props.sidebar && <ShellSidebarFrame mode={props.sidebar.collapsed ? 'collapsed' : 'expanded'}><ShellSidebarNav sections={props.sidebar.sections} collapsed={props.sidebar.collapsed} onToggleCollapsed={props.sidebar.onToggle} isActive={href => href === props.activePath} storageKeyPrefix={key} /></ShellSidebarFrame>}
-      <main ref={main} className="vx-shell-main" tabIndex={-1}><div className="vx-shell-content">{props.children}</div><ShellLegalFooter copyright={props.copyright} links={props.legalLinks ? [...props.legalLinks] : []} /></main></div>
+      <main ref={main} className="vx-shell-main" tabIndex={-1}><div className="vx-shell-content">{props.children}</div><ShellLegalFooter copyright={props.copyright} links={legalLinks} /></main></div>
     {canScroll && <div className="vx-shell-scroll-indicator" aria-live="polite">{atBottom ? <><span aria-hidden="true" />{word('End of page', '\u5df2\u5230\u9875\u9762\u5e95\u90e8')}<span aria-hidden="true" /></> : <button type="button" aria-label="Scroll down" onClick={() => main.current?.scrollBy({ top: main.current.clientHeight * .7, behavior: reduced ? 'instant' : 'smooth' })}><Icon name="chevron-down" size="sm" /></button>}</div>}
   </div>;
 }

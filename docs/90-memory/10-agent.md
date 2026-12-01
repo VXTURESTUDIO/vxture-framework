@@ -1,5 +1,7 @@
 # Agent工作入口
 
+PF05当前入口40-implementation/70-pf05-shell.md，分支codex/framework-pf05-shell，PR8叠加PF04。新增/shell配置、/shell/react ProductShell及布局CSS，DS17面板/导航/偏好/Footer原生组合，G1–G9/32-24/18px/16-8-4/长区域/搜索scope隔离/双平面目录已实现。134源测试；首轮CI46592505700专项24模式27偏好5注入通过，追加六源码/六证据负向、IME/focus/compact/collapse/80px/短页/偏好隔离后须重验最终head，不借旧绿灯。Figma板168:7289八桌面模式，84号快照，HTML临时capture173:2已删，AI图像已转移；Figma不覆盖响应式/运行交互。local packed安装超时记录保留，后一次成功。产品工作树未迁移，release不变。
+
 PF04最新入口40-implementation/60-pf04-workforce.md，来源83-pf04-source-pin.json。codex/framework-pf04-workforce叠加PF03-complete。独立createWorkforceApp/SessionClient、opr/operator严格claims、中央session/status实时检查、operations/access关联、产品policy permits+audit强制、requirePermission资源授权及revision前后核对、Owner完整members已实现。127本地回归，15集成与6浏览器（以最终精确head重验）；CI增加packed版本/证据6反例及Next员工HTTP，并必须重跑全部PF03。业务权限不复制Karda，owner/member不自动业务放行，写操作step-up/幂等PF07另做。live未验、产品迁移PF08、private/planned不变；主vxtpl/Karda未改。
 
 PF03最新实现入口为40-implementation/50-pf03-rp.md，分支codex/framework-pf03-complete叠加PF03-runtime。客户Web Request/Response处理器、Discovery/JWKS/RS256/PKCE、Redis会话/租约/撤销/jti屏障、OBO+C2/席位、同源协调和草稿已实现。122本地测试、16组真实HTTP mock-IdP+Redis集成、10项Chromium功能通过（以最终head再验为准）；CI须重跑tarball版本+Next并校验证据/6反例。仍未真实平台授权/部署验收，vxtpl主工作树未安装未发布0.0.0，正式迁移PF08；不把fixture冒充产品迁移。release继续planned/private，原源码审计失败快照保持历史。缺真实环境只阻断E，不阻断离线功能和测试。

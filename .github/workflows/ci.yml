@@ -91,6 +91,7 @@ jobs:
             output/pf04/browser.png
             output/pf05/*.json
             output/pf05/*.png
+            output/pf05/*.html
           if-no-files-found: warn
       - name: Whitespace
         run: git diff --check
