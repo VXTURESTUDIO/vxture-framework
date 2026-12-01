@@ -27,3 +27,5 @@ AF04+AF05组合样本通过实际本地HTTP、事件流和SQLite走提交收据�
 样本在已知终态/unknown后关闭事件连接，避免流的正常到期被误呈现为任务断连；手动重连不重发命令。36packed测试与字体/布局端到端通过后，最终实现提交仍需独立CI。
 
 首轮远端46706172235的AF03候选出现焦点断言失败：实现使用requestAnimationFrame返回焦点，测试在按钮可见后立即读取activeElement，与下一帧竞争。保留原焦点断言并增加实际焦点状态等待，无force focus/弱化条件；后续head须完整重验。
+
+CI46707591848在Next生产样本等待确认超时。实际Next本地HTTP复现submit403：Next把request.url归一成localhost，与浏览器127.0.0.1 Origin不一致。仅本地样本按严格白名单loopback Host确定origin，库的Origin/CSRF规则不放宽；复验HTTP200并继续完整生产CI。
