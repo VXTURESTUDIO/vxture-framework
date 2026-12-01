@@ -29,12 +29,12 @@ const pure = await installConsumer(artifacts);
 await assert.rejects(access(resolve(pure, 'node_modules/react')), 'Pure server/contracts consumer must not install React');
 await write(pure, 'pure.mjs', `
 import assert from 'node:assert/strict';
-import {CONTRACT_VERSION} from '@vxturestudio/product-framework/contracts';
-import {isExactDecimal,validateHistoryQuery} from '@vxturestudio/product-framework/resources';
-import {parseStaffCommand} from '@vxturestudio/product-framework/mutations';
+import {CONTRACT_VERSION} from '@vxturestudio/app-framework/contracts';
+import {isExactDecimal,validateHistoryQuery} from '@vxturestudio/app-framework/resources';
+import {parseStaffCommand} from '@vxturestudio/app-framework/mutations';
 assert.equal(typeof parseStaffCommand,'function');
 assert.ok(isExactDecimal('9999999999999999999.1'));assert.equal(typeof validateHistoryQuery,'function');
-import {createFrameworkRuntime,parseCommercialEnvelope,CustomerProtocolError,createRedisCommercialCache,createCustomerProtocolRuntime,createCustomerApp,createRedisRpStore,basicClientAuthorization} from '@vxturestudio/product-framework-server';
+import {createFrameworkRuntime,parseCommercialEnvelope,CustomerProtocolError,createRedisCommercialCache,createCustomerProtocolRuntime,createCustomerApp,createRedisRpStore,basicClientAuthorization} from '@vxturestudio/app-framework-server';
 assert.equal(CONTRACT_VERSION,1);
 const runtime=createFrameworkRuntime({productCode:'fixturea',issuer:'https://accounts.example',clientId:'a',plane:'workforce',environment:'stable',configGeneration:1});
 assert.match(runtime.displayScope({plane:'workforce',subject:'fixture-person'}),/^[a-f0-9]{64}$/);
@@ -58,7 +58,7 @@ await write(consumer, 'ssr.mjs', `
 import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToString} from 'react-dom/server';
-import {FrameworkProvider,useFrameworkSnapshot} from '@vxturestudio/product-framework/react';
+import {FrameworkProvider,useFrameworkSnapshot} from '@vxturestudio/app-framework/react';
 const snapshot={schemaVersion:1,plane:'workforce',status:'authenticated',scopeKey:'fixture-scope',person:{displayName:'Packed fixture'}};
 function Child(){return React.createElement('span',null,useFrameworkSnapshot().person.displayName);}
 assert.match(renderToString(React.createElement(FrameworkProvider,{snapshot},React.createElement(Child))),/Packed fixture/);
@@ -66,9 +66,9 @@ assert.throws(()=>renderToString(React.createElement(Child)),/FrameworkProvider/
 `);
 run(process.execPath, ['ssr.mjs'], consumer);
 await write(consumer, 'type-check.ts', `
-import {parseSessionSnapshot,type SessionSnapshot} from '@vxturestudio/product-framework/contracts';
-import {createFrameworkRuntime} from '@vxturestudio/product-framework-server';
-import {FrameworkProvider} from '@vxturestudio/product-framework/react';
+import {parseSessionSnapshot,type SessionSnapshot} from '@vxturestudio/app-framework/contracts';
+import {createFrameworkRuntime} from '@vxturestudio/app-framework-server';
+import {FrameworkProvider} from '@vxturestudio/app-framework/react';
 const snapshot:SessionSnapshot={schemaVersion:1,plane:'workforce',status:'anonymous',scopeKey:null,person:null};
 parseSessionSnapshot(snapshot); void FrameworkProvider;
 // @ts-expect-error Workforce snapshots cannot carry tenant context.

@@ -1,6 +1,6 @@
 /**
  * Entry status text shared by the gate and workspace recovery.
- * @package @vxturestudio/product-framework
+ * @package @vxturestudio/app-framework
  * @layer Presentation
  * @category Content
  * @author AI-Generated

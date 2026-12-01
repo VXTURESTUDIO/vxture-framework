@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
-import type { DeploymentChannel, Plane } from "@vxturestudio/product-framework/contracts";
+import type { DeploymentChannel, Plane } from "@vxturestudio/app-framework/contracts";
 
 export interface RuntimeIdentity {
   readonly productCode: string;

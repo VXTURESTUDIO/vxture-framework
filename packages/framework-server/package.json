@@ -1,5 +1,5 @@
 {
-  "name": "@vxturestudio/product-framework-server",
+  "name": "@vxturestudio/app-framework-server",
   "version": "0.0.0",
   "private": true,
   "description": "PF01 boundary foundation; private and not approved for release",
@@ -31,7 +31,7 @@
     }
   },
   "dependencies": {
-    "@vxturestudio/product-framework": "workspace:*",
+    "@vxturestudio/app-framework": "workspace:*",
     "jose": "5.10.0"
   }
 }

@@ -7,8 +7,8 @@
   "reviewerIds": [163819449],
   "requiredChecks": ["quality-gate"],
   "packages": [
-    { "directory": "packages/framework", "name": "@vxturestudio/product-framework" },
-    { "directory": "packages/framework-server", "name": "@vxturestudio/product-framework-server" }
+    { "directory": "packages/framework", "name": "@vxturestudio/app-framework" },
+    { "directory": "packages/framework-server", "name": "@vxturestudio/app-framework-server" }
   ],
   "readiness": {
     "frameworkImplementation": false,

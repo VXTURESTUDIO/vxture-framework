@@ -23,11 +23,11 @@ await write(consumer, 'tsconfig.json', JSON.stringify({ compilerOptions: {
 await write(consumer, 'app/layout.tsx', `import type {ReactNode} from 'react';
 export default function Layout({children}:{children:ReactNode}){return <html lang="en"><body>{children}</body></html>}`);
 await write(consumer, 'app/child.tsx', `"use client";
-import {useFrameworkSnapshot} from '@vxturestudio/product-framework/react';
+import {useFrameworkSnapshot} from '@vxturestudio/app-framework/react';
 export default function Child(){return <p>{useFrameworkSnapshot().person?.displayName}</p>}`);
-await write(consumer, 'app/page.tsx', `import {FrameworkProvider} from '@vxturestudio/product-framework/react';
-import {parseSessionSnapshot} from '@vxturestudio/product-framework/contracts';
-import {createFrameworkRuntime} from '@vxturestudio/product-framework-server';
+await write(consumer, 'app/page.tsx', `import {FrameworkProvider} from '@vxturestudio/app-framework/react';
+import {parseSessionSnapshot} from '@vxturestudio/app-framework/contracts';
+import {createFrameworkRuntime} from '@vxturestudio/app-framework-server';
 import Child from './child';
 export default function Page(){
 const runtime=createFrameworkRuntime({productCode:'fixturea',issuer:'https://accounts.example',clientId:'a',plane:'workforce',environment:'stable',configGeneration:1});
@@ -35,14 +35,14 @@ const scopeKey=runtime.displayScope({plane:'workforce',subject:'PF01_SECRET_CANA
 const snapshot=parseSessionSnapshot({schemaVersion:1,plane:'workforce',status:'authenticated',scopeKey,person:{displayName:'Packed Next fixture'}});
 return <FrameworkProvider snapshot={snapshot}><Child/></FrameworkProvider>;
 }`);
-await write(consumer, 'app/auth/[action]/route.ts', `import {createCustomerApp} from '@vxturestudio/product-framework-server';
+await write(consumer, 'app/auth/[action]/route.ts', `import {createCustomerApp} from '@vxturestudio/app-framework-server';
 export const runtime='nodejs'; export const dynamic='force-dynamic';
 const app=createCustomerApp({productCode:'fixturea',issuer:'https://accounts.example',clientId:'fixture-a',plane:'customer',environment:'stable',configGeneration:1,
 deploymentId:'next-fixture',appOrigin:${JSON.stringify(productOrigin)},redirectUri:${JSON.stringify(productOrigin + '/auth/callback')},postLogoutRedirectUri:${JSON.stringify(productOrigin + '/')},platformBaseUrl:'https://platform.example'},
 {redis:{eval:async()=>{throw new Error('fixture-storage-offline')}},authorization:async()=>{throw new Error('fixture-credentials-unconfigured')}});
 export const GET=(request:Request)=>app.handleMounted(request); export const POST=GET;
 `);
-await write(consumer, 'app/operations/auth/[action]/route.ts', `import {createWorkforceApp} from '@vxturestudio/product-framework-server';
+await write(consumer, 'app/operations/auth/[action]/route.ts', `import {createWorkforceApp} from '@vxturestudio/app-framework-server';
 export const runtime='nodejs'; export const dynamic='force-dynamic';
 const app=createWorkforceApp({productCode:'fixturea',productId:'00000000-0000-0000-0000-000000000001',issuer:'https://accounts.example',clientId:'fixture-ops',plane:'workforce',environment:'stable',configGeneration:1,
 deploymentId:'next-staff-fixture',appOrigin:${JSON.stringify(productOrigin)},redirectUri:${JSON.stringify(productOrigin + '/operations/auth/callback')},postLogoutRedirectUri:${JSON.stringify(productOrigin + '/operations')}},
@@ -100,11 +100,11 @@ try {
   }
 }
 await write(consumer, 'app/forbidden/page.tsx', `"use client";
-import {createFrameworkRuntime} from '@vxturestudio/product-framework-server';
+import {createFrameworkRuntime} from '@vxturestudio/app-framework-server';
 export default function Forbidden(){return <button onClick={()=>createFrameworkRuntime({productCode:'fixturea',issuer:'https://accounts.example',clientId:'a',plane:'workforce',environment:'stable',configGeneration:1})}>Forbidden import</button>}`);
 const rejected = run(process.execPath, [next, 'build'], consumer, 1);
 const log = rejected.stdout + rejected.stderr;
-assert.match(log, /product-framework-server/);
+assert.match(log, /app-framework-server/);
 assert.match(log, /not exported|Module not found|Can't resolve/);
 await writeFile(resolve(output, 'next-fixture.html'), html);
 await writeFile(resolve(output, 'next.json'), JSON.stringify({ passed: true, next: '15.5.29',

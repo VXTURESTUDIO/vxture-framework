@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';import {fileURLToPath,pathToFileURL} fro
 import {getConsumer,inputDigest,buildDigest} from '../pf01/helpers.mjs';import {resolvePackedServer} from '../pf03/packed-entry.mjs';import {createIntegrationFixture} from '../pf03/integration-fixture.mjs';
 const packed=process.argv.includes('--packed')?await getConsumer():null;
 const lib=await import(pathToFileURL(packed?resolvePackedServer(packed):fileURLToPath(new URL('../../packages/framework-server/dist/index.js',import.meta.url))).href);
-const resolveDir=packed?.pureConsumer??fileURLToPath(new URL('../../',import.meta.url));const importPath=packed?'@vxturestudio/product-framework/client':'./packages/framework/dist/client/index.js';
+const resolveDir=packed?.pureConsumer??fileURLToPath(new URL('../../',import.meta.url));const importPath=packed?'@vxturestudio/app-framework/client':'./packages/framework/dist/client/index.js';
 const compiled=await build({stdin:{contents:`import {createWorkforceSessionClient,createStaffMutationClient} from ${JSON.stringify(importPath)};
 const session=createWorkforceSessionClient(),writer=createStaffMutationClient();window.session=session;window.writer=writer;window.revision='1';window.key='browser-command';window.outcome='';window.command={action:'grant',subject:'opr_00000000-0000-0000-0000-000000000002',role:'member',reason:'Explicit browser grant'};
 let scope=null;async function update(){const s=await session.read();document.querySelector('#status').textContent=s.status;if(scope!==s.scopeKey){writer.clear();scope=s.scopeKey;if(scope)writer.enter(scope);}}

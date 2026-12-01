@@ -10,7 +10,7 @@ const packed = process.argv.includes('--packed') ? await getConsumer() : null;
 const entrypoint = packed ? resolvePackedServer(packed) : fileURLToPath(new URL('../../packages/framework-server/dist/index.js', import.meta.url));
 const library = await import(pathToFileURL(entrypoint).href);
 const resolveDir = packed?.pureConsumer ?? fileURLToPath(new URL('../../', import.meta.url));
-const importPath = packed ? '@vxturestudio/product-framework/client' : './packages/framework/dist/client/index.js';
+const importPath = packed ? '@vxturestudio/app-framework/client' : './packages/framework/dist/client/index.js';
 const code = await build({ stdin: { contents: `import {createCustomerSessionClient} from ${JSON.stringify(importPath)};
 const client=createCustomerSessionClient();window.fixtureClient=client;client.subscribe(()=>{document.querySelector('#status').textContent=client.current()?.status??'unknown';});
 document.querySelector('#refresh').onclick=async()=>{const state=await client.read();document.querySelector('#status').textContent=state.status;document.querySelector('#name').textContent=state.person?.displayName??'';};

@@ -3,9 +3,11 @@ import { readFile, readdir } from 'node:fs/promises';
 import { assertContractLedger, ledgerPath } from './check-contract-ledger.mjs';
 import { assertHeaderContract } from './header-contract.mjs';
 import { assertContextPin } from './context-reference.mjs';
+import { assertWorkspace } from './check-framework-boundaries.mjs';
 
 const json = async file => JSON.parse(await readFile(file, 'utf8'));
 const root = await json('package.json');
+await assertWorkspace();
 assert.equal(root.private, true);
 assert.equal(root.packageManager, 'pnpm@10.30.3');
 assert.equal(root.frameworkPhase, 'PF02');
@@ -14,7 +16,7 @@ assert.equal(policy.visibility, 'private');
 assert.equal(policy.repository, 'VXTURESTUDIO/vxture-framework');
 assert.equal(policy.environment, 'package-release');
 assert.ok(policy.reviewerIds.length > 0);
-assert.deepEqual(policy.packages.map(item => item.name), ['@vxturestudio/product-framework', '@vxturestudio/product-framework-server']);
+assert.deepEqual(policy.packages.map(item => item.name), ['@vxturestudio/app-framework', '@vxturestudio/app-framework-server']);
 for (const item of policy.packages) {
   const pkg = await json(`${item.directory}/package.json`);
   assert.equal(pkg.name, item.name);

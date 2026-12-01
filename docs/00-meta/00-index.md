@@ -1,5 +1,9 @@
 # 文档地图
 
+- [DS/App/AI/产品职责与依赖](../30-design/90-app-ai-boundaries.md)：当前命名与架构决策。
+- [AF00-AF06 推进清单](../70-workplan/30-app-ai-batches.md)：现有包更名、DS 拆分、AI 契约及产品验证。
+- [DS/App 组件归属盘点](../30-design/91-ds-owner-inventory.md)：DS17 实际公共 API 与消费者首轮审查，待源码/Figma 深审。
+
 本仓是私有产品通用框架源码仓，不是产品运行服务。PF01提供本地构建与tarball边界消费者，尚无正式发布的框架包。
 
 | 文档 | 内容 |

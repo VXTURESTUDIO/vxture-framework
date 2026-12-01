@@ -1,5 +1,9 @@
 # Agent工作入口
 
+AF00 本地 check 与168源测试通过，展示站20场景/三窗口/六反例通过且截图已看；4117已重启生产预览。packed第二消费者安装240秒超时，完整打包未验，必须记录失败并依最终同SHA CI，不借旧证据。验证入口60-operations/91-app-ai-verification.md；AF01仅完成DS17公共API首轮盘点，DS源码/Figma未审。
+
+当前入口 30-design/90-app-ai-boundaries.md、70-workplan/30-app-ai-batches.md。用户同意独立 AI 领域框架与 app-framework 命名并授权推进。分支 codex/framework-app-ai-boundaries 叠加展示站；平台规范提案在独立 framework-app-ai-authority 工作区。两包实际更名，保留目录/ProductShell/CSS；AI 两包规划未创建。framework-boundaries.json + AST 检查和负向测试禁止跨域反向依赖/server 视觉依赖/相对逃逸。历史 pin/审计不改写；当前更名后的最终完整验证未完成，不能借旧 CI。
+
 当前展示站入口40-implementation/91-developer-showcase.md，源码examples/developer-site，分支codex/framework-developer-showcase，叠加PF07的PR11。用户明确要求面向开发者的统一可交互展示，不能再交单一资源夹具。4117为统一入口，customer/operations各六页；复用ProductShell/DS导航面板/门禁/资源和真实前端写协调器，本地sample transport不连接平台。pnpm dev:showcase/build:showcase/start:showcase/test:showcase；root依赖+built dist别名，非packed验收替代。生产构建、20浏览器场景（12直达/面板/草稿/门禁/分页/写结果/三尺寸）、坏标题样式反例和五证据篡改已本地通过，164源测试通过；最终PR同SHA CI及artifact待核验。站点不进库tarball、无新DS组件/Figma页面、不改产品。截图output/showcase，4117生产进程保留方便用户预览；旧4116仅PF06资源页。
 
 PF07最终ef4574c32c93b14ccf4801965525ed3ec687d074的CI46624385375全部成功，PR10 ready待人审；output/pf07/final-verification.json及ci-46624385375已核对两tarball、截图与source/packed/browser摘要，36源/packed集成、10packed Chromium、六源码八证据反例和全部既有回归通过。本地packed install超时保留失败，真实平台/step-up/ACK原子版本仍未验，下文待验是过程记录。

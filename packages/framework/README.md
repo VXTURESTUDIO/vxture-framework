@@ -3,9 +3,9 @@
 Private, local-only package at 0.0.0. It is not approved for registry publication or production adoption.
 
 ```ts
-import { parseSessionSnapshot } from '@vxturestudio/product-framework/contracts';
-import { createScopeCoordinator } from '@vxturestudio/product-framework/client';
-import { FrameworkProvider, useFrameworkSnapshot } from '@vxturestudio/product-framework/react';
+import { parseSessionSnapshot } from '@vxturestudio/app-framework/contracts';
+import { createScopeCoordinator } from '@vxturestudio/app-framework/client';
+import { FrameworkProvider, useFrameworkSnapshot } from '@vxturestudio/app-framework/react';
 ```
 
 The root, contracts and gates entries are pure ESM with no React, Node or DS dependency at runtime. React19 is an optional peer needed by /react and /gates/react; only /gates/react needs the optional DS17 peer. Next App Router consumers use moduleResolution: bundler. Client entry points retain their use-client directives. Header and network adapters are not implemented.

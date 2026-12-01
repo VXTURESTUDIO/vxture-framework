@@ -11,19 +11,19 @@ export async function writeGateFixture(directory) {
   await write(directory, 'app/globals.css', `@import "tailwindcss";
 @import "@vxture/design-system/styles/globals.css";
 @import "@vxture/design-system/styles/fonts.css";
-@import "@vxturestudio/product-framework/styles/gates.css";
+@import "@vxturestudio/app-framework/styles/gates.css";
 @source "../node_modules/@vxture/design-system/dist";
-@source "../node_modules/@vxturestudio/product-framework/dist";
+@source "../node_modules/@vxturestudio/app-framework/dist";
 `);
   await write(directory, 'app/layout.tsx', `import './globals.css';
 export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><body>{children}</body></html>}`);
   await write(directory, 'app/page.tsx', `"use client";
 import {useState} from 'react';
 import {Button,Input,NativeSelect} from '@vxture/design-system';
-import {GatePage,GateRecovery} from '@vxturestudio/product-framework/gates/react';
-import {CUSTOMER_GATE_STATES,WORKFORCE_GATE_STATES} from '@vxturestudio/product-framework/gates';
-import type {GateSelection,GateLocale} from '@vxturestudio/product-framework/gates';
-import type {SessionSnapshot} from '@vxturestudio/product-framework/contracts';
+import {GatePage,GateRecovery} from '@vxturestudio/app-framework/gates/react';
+import {CUSTOMER_GATE_STATES,WORKFORCE_GATE_STATES} from '@vxturestudio/app-framework/gates';
+import type {GateSelection,GateLocale} from '@vxturestudio/app-framework/gates';
+import type {SessionSnapshot} from '@vxturestudio/app-framework/contracts';
 export default function Page(){
 const [selection,setSelection]=useState<GateSelection>({plane:'customer',state:'signin'});
 const [locale,setLocale]=useState<GateLocale>('en-US');
