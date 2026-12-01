@@ -1,0 +1,3 @@
+import {build} from 'esbuild';import {mkdir} from 'node:fs/promises';import {resolve} from 'node:path';import {root} from '../pf01/helpers.mjs';
+await mkdir(resolve(root,'output/af06/compiled'),{recursive:true});
+await build({entryPoints:['planes','ai-binding','ai-store'].map(n=>resolve(root,'examples/vxtpl-integration/src/'+n+'.ts')),outdir:resolve(root,'output/af06/compiled'),bundle:true,format:'esm',platform:'node',alias:{'@vxturestudio/app-framework-server':resolve(root,'packages/framework-server/dist/index.js'),'@vxturestudio/app-framework':resolve(root,'packages/framework/dist'),'@vxturestudio/ai-framework-server':resolve(root,'packages/ai-framework-server/dist/index.js'),'@vxturestudio/ai-framework':resolve(root,'packages/ai-framework/dist')}});

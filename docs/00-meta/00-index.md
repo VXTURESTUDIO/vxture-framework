@@ -72,3 +72,4 @@
 - [AF04验证与限制](../60-operations/95-af04-verification.md)：实际tarball、浏览器、反例、精确head CI和未交付能力。
 - [AF05 AI服务端机制](../40-implementation/92-af05-ai-server.md)：原子命令/执行围栏/事件/确认取消/对账与产品端口。
 - [AF05验证](../60-operations/96-af05-verification.md)：真实SQLite/进程退出/HTTP/SSE、packed、浏览器、反例与最终head退出。
+- [AF06产品迁移](../70-workplan/37-af06-vxtpl-migration.md)：基线、PostgreSQL/双平面候选与未完成迁移及发布阻断。

@@ -41,6 +41,7 @@
     "test:showcase": "pnpm build && node scripts/showcase/test.mjs && node scripts/showcase/check-evidence.mjs",
     "test:ai-contracts": "node scripts/af02/test-contracts.mjs && node scripts/af02/check-evidence.mjs",
     "test:af03:candidate": "node scripts/af03/test-candidate.mjs",
+    "test:vxtpl-candidate": "node scripts/af06/test-integration.mjs && node scripts/af06/check-evidence.mjs",
     "test:ai-server": "node scripts/af05/test-server.mjs && node scripts/af05/check-evidence.mjs",
     "test:ai-ui": "node scripts/af04/test-ui.mjs && node scripts/af04/check-evidence.mjs"
   },
