@@ -1,5 +1,7 @@
 # AF01 首轮职责盘点
 
+后续 AF01 已完成源码与 Figma 审计，正式结论见 [92-af01-ownership.md](92-af01-ownership.md)；本页保留首轮过程记录。尤其 ThemeProvider/偏好同步/固定工具配方不因“没有业务请求”而自动属于 DS。
+
 读取依据：实际安装 `@vxture/design-system@17.0.0` 的 `dist/index.d.ts` 与本仓 `packages/framework/src/shell/react.tsx`。本表是公共 API 与消费者审查，尚未逐行审计 DS 实现、完成 Figma 对照或执行迁移，不能宣称 DS 拆分已完成。
 
 | 当前能力 | 目标归属 | 本次看到的边界 | 后续处理 |

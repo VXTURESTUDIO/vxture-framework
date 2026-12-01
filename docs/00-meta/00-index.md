@@ -3,6 +3,10 @@
 - [DS/App/AI/产品职责与依赖](../30-design/90-app-ai-boundaries.md)：当前命名与架构决策。
 - [AF00-AF06 推进清单](../70-workplan/30-app-ai-batches.md)：现有包更名、DS 拆分、AI 契约及产品验证。
 - [DS/App 组件归属盘点](../30-design/91-ds-owner-inventory.md)：DS17 实际公共 API 与消费者首轮审查，待源码/Figma 深审。
+- [AF01 完整归属与迁移契约](../30-design/92-af01-ownership.md)：18 类模式、12 项差异及公开 API/兼容设计。
+- [AF01 机器来源与归属台账](../30-design/93-af01-ownership.json)：实际安装源码和消费者的哈希、导入/副作用与唯一 owner。
+- [AF01 Figma 回读](../30-design/94-af01-figma.json)：两个文件的实际节点、实例引用和局部几何。
+- [AF01 执行清单](../70-workplan/31-af01-ownership.md)与[验证记录](../60-operations/92-af01-verification.md)。
 
 本仓是私有产品通用框架源码仓，不是产品运行服务。PF01提供本地构建与tarball边界消费者，尚无正式发布的框架包。
 

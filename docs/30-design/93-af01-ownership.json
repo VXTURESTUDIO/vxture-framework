@@ -1,0 +1,793 @@
+{
+  "schemaVersion": 1,
+  "scope": "AF01 ownership audit; not DS migration or visual parity acceptance",
+  "auditStatus": "complete",
+  "migrationStatus": "planned",
+  "sourceRepository": {
+    "directory": "D:/MyWebSite/vxture/vxture-design-controls",
+    "commit": "29254ef5a342315256b022b3023a1f5ec348e372",
+    "status": "clean",
+    "canonicalMatch": "11 audited design-system sources match installed source maps after CRLF normalization"
+  },
+  "versions": {
+    "@vxture/design-system": "17.0.0",
+    "@vxture/design-ui": "14.0.0",
+    "@vxture/design-tokens": "6.0.0"
+  },
+  "designHash": "1d3425857222993351b718a4f8fda756d93f6419df163706c95799f1b31c7b1c",
+  "sources": [
+    {
+      "id": "@vxture/design-system/src/components/shell/ShellChrome.tsx",
+      "kind": "installed",
+      "sha256": "f2fc8ea16059c409d6fc5e132315ea2a5227936247c78b1231d48150ddf9c9c3",
+      "observed": {
+        "imports": [
+          "react",
+          "react",
+          "./AgentAvatar",
+          "../../theme/theme.types",
+          "../../theme/contentWidth",
+          "@vxture/design-ui",
+          "@vxture/design-ui",
+          "@vxture/design-ui/styles",
+          "../../density",
+          "./ShellPanel"
+        ],
+        "calls": [],
+        "lines": 1319
+      }
+    },
+    {
+      "id": "@vxture/design-system/src/components/shell/ShellPanel.tsx",
+      "kind": "installed",
+      "sha256": "81041c48e39969cc5c5256cec70f73c701a7eecf861120475a85bceed9906a1e",
+      "observed": {
+        "imports": [
+          "react",
+          "react",
+          "@vxture/design-ui",
+          "@vxture/design-ui/styles",
+          "@vxture/design-ui"
+        ],
+        "calls": [],
+        "lines": 1081
+      }
+    },
+    {
+      "id": "@vxture/design-system/src/components/shell/ShellHeaderTools.tsx",
+      "kind": "installed",
+      "sha256": "a6d96e0c0beb823ff2067194304cc3f8af9da8c8999ae103e5632808e475c139",
+      "observed": {
+        "imports": [
+          "react",
+          "react",
+          "@vxture/design-ui",
+          "@vxture/design-ui",
+          "../../theme/theme.types",
+          "./ShellChrome",
+          "./ShellChrome",
+          "./ShellToolbox"
+        ],
+        "calls": [],
+        "lines": 282
+      }
+    },
+    {
+      "id": "@vxture/design-system/src/components/shell/ShellSidebarNav.tsx",
+      "kind": "installed",
+      "sha256": "ed9c126799869b09a24e2daa305b07415cf3d79611e605d3866b47caef93e568",
+      "observed": {
+        "imports": [
+          "react",
+          "react",
+          "@vxture/design-ui",
+          "@vxture/design-ui",
+          "@vxture/design-ui/styles",
+          "./ShellChrome"
+        ],
+        "calls": [
+          {
+            "name": "window.localStorage.getItem",
+            "line": 246
+          },
+          {
+            "name": "window.localStorage.setItem",
+            "line": 256
+          }
+        ],
+        "lines": 726
+      }
+    },
+    {
+      "id": "@vxture/design-system/src/components/shell/ShellSearchBox.tsx",
+      "kind": "installed",
+      "sha256": "281eecfd14b0d930a84492e7b3a44f4b8a3f42e07ed7948e8ff9116b4f5414b5",
+      "observed": {
+        "imports": [
+          "react",
+          "@vxture/design-ui",
+          "@vxture/design-ui"
+        ],
+        "calls": [
+          {
+            "name": "window.addEventListener",
+            "line": 151
+          },
+          {
+            "name": "window.removeEventListener",
+            "line": 152
+          }
+        ],
+        "lines": 290
+      }
+    },
+    {
+      "id": "@vxture/design-system/src/components/shell/ShellLauncher.tsx",
+      "kind": "installed",
+      "sha256": "1d29943f9595bac6c3523ece67e65195b5a543bbe8bad7e4ad052b26b3a170dc",
+      "observed": {
+        "imports": [
+          "react",
+          "@vxture/design-ui",
+          "@vxture/design-ui",
+          "./ShellChrome"
+        ],
+        "calls": [],
+        "lines": 99
+      }
+    },
+    {
+      "id": "@vxture/design-system/src/theme/ThemeProvider.tsx",
+      "kind": "installed",
+      "sha256": "09895fff11092410716c1a5f33dae9a07f08aa4e658c150c2acd4ccdef3ea6ec",
+      "observed": {
+        "imports": [
+          "next-themes",
+          "react",
+          "react",
+          "../density",
+          "../density",
+          "@vxture/design-tokens",
+          "./boot-splash",
+          "./fontSizePreference"
+        ],
+        "calls": [
+          {
+            "name": "markAppReady",
+            "line": 104
+          },
+          {
+            "name": "localStorage.getItem",
+            "line": 105
+          },
+          {
+            "name": "localStorage.setItem",
+            "line": 119
+          },
+          {
+            "name": "readFontSizePreference",
+            "line": 172
+          },
+          {
+            "name": "writeFontSizePreference",
+            "line": 184
+          }
+        ],
+        "lines": 313
+      }
+    },
+    {
+      "id": "@vxture/design-system/src/theme/fontSizePreference.ts",
+      "kind": "installed",
+      "sha256": "feaaf29df1b3bd71d48b60fae2db63e48f661e3f5ff6e8561cd244d9194feea5",
+      "observed": {
+        "imports": [
+          "@vxture/design-tokens"
+        ],
+        "calls": [
+          {
+            "name": "window.localStorage.getItem",
+            "line": 54
+          },
+          {
+            "name": "window.localStorage.setItem",
+            "line": 62
+          },
+          {
+            "name": "cookieDomainAttribute",
+            "line": 67
+          },
+          {
+            "name": "readFontSizePreference",
+            "line": 83
+          },
+          {
+            "name": "window.addEventListener",
+            "line": 86
+          },
+          {
+            "name": "window.removeEventListener",
+            "line": 87
+          }
+        ],
+        "lines": 89
+      }
+    },
+    {
+      "id": "@vxture/design-system/src/theme/contentWidth.tsx",
+      "kind": "installed",
+      "sha256": "c32cf81b3837ab230602d0f7a5a3330ed0d786f183d08dc8973836ec182d7765",
+      "observed": {
+        "imports": [
+          "react"
+        ],
+        "calls": [
+          {
+            "name": "localStorage.getItem",
+            "line": 47
+          },
+          {
+            "name": "window.addEventListener",
+            "line": 62
+          },
+          {
+            "name": "window.addEventListener",
+            "line": 63
+          },
+          {
+            "name": "window.removeEventListener",
+            "line": 65
+          },
+          {
+            "name": "window.removeEventListener",
+            "line": 66
+          },
+          {
+            "name": "localStorage.setItem",
+            "line": 85
+          }
+        ],
+        "lines": 141
+      }
+    },
+    {
+      "id": "@vxture/design-system/src/theme/boot-splash.tsx",
+      "kind": "installed",
+      "sha256": "adbb62d2733b1709916dea43023aa650983861c5b49e806b8fc59ab0146385d3",
+      "observed": {
+        "imports": [],
+        "calls": [],
+        "lines": 45
+      }
+    },
+    {
+      "id": "@vxture/design-system/src/components/shell/ShellToolbox.tsx",
+      "kind": "installed",
+      "sha256": "568f1508a883bf7ea6387ae35c4d543cb5d0b1de70204cc0033de73c70fd0d02",
+      "observed": {
+        "imports": [
+          "react",
+          "react",
+          "@vxture/design-ui",
+          "@vxture/design-ui",
+          "@vxture/design-ui/styles"
+        ],
+        "calls": [],
+        "lines": 230
+      }
+    },
+    {
+      "id": "@vxture/design-tokens/src/persistence.ts",
+      "kind": "installed",
+      "sha256": "77aa0bcf8ba145b24244a5afcbca11381a431387e9718ff7a56439f215565f9c",
+      "observed": {
+        "imports": [],
+        "calls": [],
+        "lines": 75
+      }
+    },
+    {
+      "id": "@vxture/design-ui/src/components/layout/ShellLayout.tsx",
+      "kind": "installed",
+      "sha256": "4d984d0f48a36d74d11a36526dbd9c4457ea579dac9dae62ece899077798a3e2",
+      "observed": {
+        "imports": [
+          "react",
+          "../../utils/cn"
+        ],
+        "calls": [],
+        "lines": 434
+      }
+    },
+    {
+      "id": "packages/framework/src/shell/react.tsx",
+      "kind": "consumer",
+      "sha256": "fb1dc3f9932e53fc1e9d29d1624be40a7f313d8811e7e0e43714ce869a4871eb",
+      "observed": {
+        "imports": [
+          "../resources/react.js",
+          "react",
+          "@vxture/design-system",
+          "../contracts/index.js",
+          "./index.js"
+        ],
+        "calls": [
+          {
+            "name": "localStorage.getItem",
+            "line": 65
+          },
+          {
+            "name": "localStorage.setItem",
+            "line": 66
+          },
+          {
+            "name": "media.addEventListener",
+            "line": 67
+          },
+          {
+            "name": "media.removeEventListener",
+            "line": 67
+          },
+          {
+            "name": "el.addEventListener",
+            "line": 79
+          },
+          {
+            "name": "el.removeEventListener",
+            "line": 79
+          }
+        ],
+        "lines": 126
+      }
+    },
+    {
+      "id": "packages/framework/styles/shell.css",
+      "kind": "consumer",
+      "sha256": "e80aad0b708a3656aceacc3795c0b4093142ff3feb1cd6714aad2f2848aadac6",
+      "observed": {
+        "imports": [],
+        "calls": [],
+        "lines": 52
+      }
+    },
+    {
+      "id": "packages/framework/src/shell/index.ts",
+      "kind": "consumer",
+      "sha256": "3bf2928607d1e7b1e5b40d1bde9485129a4183547a88394233025dc7f70ba5e6",
+      "observed": {
+        "imports": [
+          "../contracts/index.js"
+        ],
+        "calls": [],
+        "lines": 46
+      }
+    },
+    {
+      "id": "packages/framework/src/gates/react.tsx",
+      "kind": "consumer",
+      "sha256": "a4e98ba81e69e3c40b6ca1d2f7c36513c430d82811d002232daa5821b7722a20",
+      "observed": {
+        "imports": [
+          "react",
+          "@vxture/design-system",
+          "../contracts/index.js",
+          "../contracts/index.js",
+          "./index.js",
+          "./index.js"
+        ],
+        "calls": [],
+        "lines": 100
+      }
+    }
+  ],
+  "patterns": [
+    {
+      "id": "panel-primitives",
+      "owner": "ds",
+      "sources": [
+        "@vxture/design-system/src/components/shell/ShellPanel.tsx"
+      ],
+      "publicContract": "ShellPanelContent/Header/Section/Row/MeterRow: controlled presentation and accessibility.",
+      "hostOwns": "App supplies verified display DTOs, resource units, catalog and permitted callbacks.",
+      "compatibility": "Keep existing public primitives; do not copy DOM or override private selectors.",
+      "acceptance": "Component typography/spacing/focus/state checks plus App composition browser regression."
+    },
+    {
+      "id": "scope-view",
+      "owner": "ds",
+      "sources": [
+        "@vxture/design-system/src/components/shell/ShellPanel.tsx"
+      ],
+      "publicContract": "ShellScopeButton/ScopePanel: labels, groups, current selection and callbacks.",
+      "hostOwns": "App owns short/full organization names, scope lifecycle and switching authorization.",
+      "compatibility": "Keep visual API; do not bind DS directly to customer or workforce sessions.",
+      "acceptance": "Stable trigger geometry, short/full labels, keyboard selection and no inferred permission."
+    },
+    {
+      "id": "account-view",
+      "owner": "ds",
+      "sources": [
+        "@vxture/design-system/src/components/shell/ShellChrome.tsx"
+      ],
+      "publicContract": "ShellUserPanel/UserMenu: shared identity/links/actions/preferences visual pattern.",
+      "hostOwns": "App constructs account destinations and switch/logout policies from verified context.",
+      "compatibility": "Keep shared content for flat/popover; portalReturn is generic callback rendering, not evidence of platform I/O.",
+      "acceptance": "Same content and DS rows across presentations; no session/API calls in visual components."
+    },
+    {
+      "id": "preference-view",
+      "owner": "ds",
+      "sources": [
+        "@vxture/design-system/src/components/shell/ShellChrome.tsx"
+      ],
+      "publicContract": "ShellPreferencePanel: controlled locale/theme/density/font/width view.",
+      "hostOwns": "App provides supported locales, persistence adapter and active preference values.",
+      "compatibility": "Retain public props; remove implicit persistence/provider fallback only after controlled replacement.",
+      "acceptance": "All option states and three density/font modes; storage-disabled rendering remains usable."
+    },
+    {
+      "id": "toolbar-controls",
+      "owner": "ds",
+      "sources": [
+        "@vxture/design-system/src/components/shell/ShellToolbox.tsx",
+        "@vxture/design-system/src/components/shell/ShellChrome.tsx"
+      ],
+      "publicContract": "ShellToolbox/Button/Link plus generic popover/drawer/fullscreen controls.",
+      "hostOwns": "App determines which tools, order, routes and notification content are available.",
+      "compatibility": "Reuse public controls; no duplicate low-level interaction implementation.",
+      "acceptance": "Focus, disabled state, external-link rel and semantic toolbar behavior."
+    },
+    {
+      "id": "toolbar-recipe",
+      "owner": "app",
+      "sources": [
+        "@vxture/design-system/src/components/shell/ShellHeaderTools.tsx",
+        "packages/framework/src/shell/react.tsx"
+      ],
+      "publicContract": "An App-owned declarative tool recipe; fixed platform order is a preset, not DS policy.",
+      "hostOwns": "Product maps tool functions and destination catalog without changing G8 group semantics.",
+      "compatibility": "Add App replacement first; deprecate DS ShellHeaderTools only after consumer inventory and migration.",
+      "acceptance": "Equivalent six-tool behavior plus custom G8 actions; no duplicate recipe after compatibility removal."
+    },
+    {
+      "id": "navigation-view",
+      "owner": "ds",
+      "sources": [
+        "@vxture/design-system/src/components/shell/ShellSidebarNav.tsx",
+        "@vxture/design-ui/src/components/layout/ShellLayout.tsx"
+      ],
+      "publicContract": "ShellSidebarFrame/Nav: controlled geometry, collapse, items and focus.",
+      "hostOwns": "App owns plane catalog, safe routes and persistence namespace.",
+      "compatibility": "Add controlled group expansion before deprecating implicit storage; existing exports retained initially.",
+      "acceptance": "SSR hydration, storage denied, scope change, collapsed tooltips and keyboard access."
+    },
+    {
+      "id": "search-view",
+      "owner": "ds",
+      "sources": [
+        "@vxture/design-system/src/components/shell/ShellSearchBox.tsx"
+      ],
+      "publicContract": "ShellSearchBox: controlled query/results and generic keyboard list behavior.",
+      "hostOwns": "App owns transport, request generation, scope, result authorization and global shortcut arbitration.",
+      "compatibility": "Keep cmdk/focus primitive; global shortcut must become explicitly opted into by host.",
+      "acceptance": "IME, arrows, Escape, focus recovery, duplicate labels, no hidden extra filtering."
+    },
+    {
+      "id": "search-orchestration",
+      "owner": "app",
+      "sources": [
+        "packages/framework/src/shell/react.tsx",
+        "packages/framework/src/shell/index.ts"
+      ],
+      "publicContract": "Header search expansion, menu conflict, async cancellation and stale-response rejection.",
+      "hostOwns": "Product supplies an authorized search function and labels/routes.",
+      "compatibility": "Replace hand-rendered results only when DS public search API supports existing Header modes.",
+      "acceptance": "Late replies and scope changes cannot reveal old results; preserve region draft and focus."
+    },
+    {
+      "id": "launcher",
+      "owner": "ds",
+      "sources": [
+        "@vxture/design-system/src/components/shell/ShellLauncher.tsx",
+        "@vxture/design-system/src/components/shell/ShellPanel.tsx",
+        "packages/framework/src/shell/react.tsx"
+      ],
+      "publicContract": "DS owns trigger/list/popover visuals; grouped application catalog is an App recipe.",
+      "hostOwns": "App constructs groups and routes; product supplies permitted entries and feature declarations.",
+      "compatibility": "Reuse DS primitives; generic ShellLauncher is not equivalent to grouped product catalog.",
+      "acceptance": "32/24 trigger, Escape restoration, selection closes and destination authorization independent."
+    },
+    {
+      "id": "brand",
+      "owner": "ds",
+      "sources": [
+        "@vxture/design-system/src/components/shell/ShellChrome.tsx",
+        "packages/framework/src/shell/react.tsx",
+        "packages/framework/styles/shell.css"
+      ],
+      "publicContract": "ShellBrand plus explicit label/logo class props and design tokens.",
+      "hostOwns": "Product owns brand assets/text; App selects G2 geometry and tier mapping.",
+      "compatibility": "Remove private .vx-brand-* overrides using public props or a reviewed DS API gap.",
+      "acceptance": "18px brand, 32px mark, no title underline; long names and narrow width remain reachable."
+    },
+    {
+      "id": "legal-footer",
+      "owner": "ds",
+      "sources": [
+        "@vxture/design-system/src/components/shell/ShellChrome.tsx",
+        "packages/framework/src/shell/react.tsx"
+      ],
+      "publicContract": "ShellLegalFooter owns visual layout and safe external-link presentation.",
+      "hostOwns": "Product/App supplies legal links and copyright; DS must not invent real default destinations.",
+      "compatibility": "Keep primitive; transition default links to explicit opt-in before removing defaults.",
+      "acceptance": "Wrapped links and empty link list supported; target/rel behavior verified."
+    },
+    {
+      "id": "gates",
+      "owner": "app",
+      "sources": [
+        "packages/framework/src/gates/react.tsx",
+        "packages/framework/src/shell/index.ts"
+      ],
+      "publicContract": "GateCard/Page/Recovery owns state presets and 400px composition using DS controls.",
+      "hostOwns": "Product supplies verified gate state, brand, permitted routes and recovery callback.",
+      "compatibility": "Keep 18 customer/13 workforce states; no authentication policy moved into DS.",
+      "acceptance": "All presets, 400px, focus boundary, draft retention and invalid route rejection."
+    },
+    {
+      "id": "dock-surface",
+      "owner": "ds",
+      "sources": [
+        "@vxture/design-system/src/components/shell/ShellChrome.tsx",
+        "@vxture/design-ui/src/components/layout/ShellLayout.tsx"
+      ],
+      "publicContract": "Generic bounded panel surface and layout primitives without AI content semantics.",
+      "hostOwns": "App owns dock/drawer/full-page choice, available region and preservation of primary content.",
+      "compatibility": "Replace rigid ShellDock widths/full positioning with public geometry; keep aliases during migration.",
+      "acceptance": "Token geometry, responsive layout and reduced motion; modal behavior cannot be simulated by CSS alone."
+    },
+    {
+      "id": "auxiliary-host",
+      "owner": "app",
+      "sources": [
+        "packages/framework/src/shell/react.tsx",
+        "packages/framework/src/shell/index.ts"
+      ],
+      "publicContract": "Generic host contract for auxiliary content; current full host is not implemented.",
+      "hostOwns": "Product composes independent AI content; AI owns conversations/runs/confirmations/artifacts.",
+      "compatibility": "G7 needs an explicit host callback before AI integration, without importing AI into App.",
+      "acceptance": "Opening/closing preserves main view and prior panel; close does not imply server cancellation."
+    },
+    {
+      "id": "preferences-runtime",
+      "owner": "app",
+      "sources": [
+        "@vxture/design-system/src/theme/ThemeProvider.tsx",
+        "@vxture/design-system/src/theme/fontSizePreference.ts",
+        "@vxture/design-system/src/theme/contentWidth.tsx",
+        "@vxture/design-tokens/src/persistence.ts",
+        "@vxture/design-system/src/theme/boot-splash.tsx"
+      ],
+      "publicContract": "App persistence/synchronization and readiness lifecycle; DS retains controlled visual mode application.",
+      "hostOwns": "Product selects origin/account/plane scope and any cross-domain synchronization policy.",
+      "compatibility": "Introduce injected/controlled DS provider first, then move keys/cookie domain/ready orchestration; no duplicate runtime.",
+      "acceptance": "Storage denial, key change, hydration and cross-instance isolation; no implicit cross-domain cookie."
+    },
+    {
+      "id": "layout-primitives",
+      "owner": "ds",
+      "sources": [
+        "@vxture/design-ui/src/components/layout/ShellLayout.tsx",
+        "@vxture/design-system/src/theme/contentWidth.tsx"
+      ],
+      "publicContract": "Shell viewport/split/sidebar geometry are generic visual layout capabilities.",
+      "hostOwns": "App owns route/plane modes and product chooses available regions.",
+      "compatibility": "Do not move neutral layout primitives solely because they are large components.",
+      "acceptance": "No route/session dependency; controlled widths, mobile behavior and scroll-region correctness."
+    },
+    {
+      "id": "product-policy",
+      "owner": "product",
+      "sources": [
+        "packages/framework/src/shell/react.tsx",
+        "packages/framework/src/shell/index.ts",
+        "packages/framework/src/gates/react.tsx"
+      ],
+      "publicContract": "Product configuration/ports supply identity, permissions, routing and actions.",
+      "hostOwns": "Product BFF owns credentials, policy, storage, audit, business models and agent definitions.",
+      "compatibility": "App/AI remain independently embedded libraries, not central services or sources of authorization.",
+      "acceptance": "Cross-product/plane negative controls and product business tests; display fallback never grants access."
+    }
+  ],
+  "gaps": [
+    {
+      "id": "O01",
+      "currentOwner": "ds",
+      "targetOwner": "app",
+      "status": "planned",
+      "batch": "AF03",
+      "source": "@vxture/design-system/src/components/shell/ShellHeaderTools.tsx",
+      "anchors": [
+        "{theme ? <ThemeTool",
+        "{settings ? ("
+      ],
+      "finding": "ShellHeaderTools hardcodes a six-tool order and help/new-tab behavior as DS recipe.",
+      "migration": "Provide App preset composed from DS public controls; migrate call sites, then deprecate and eventually remove DS recipe.",
+      "acceptance": "Browser comparison of six tools, custom actions and focus; no code copied across owners."
+    },
+    {
+      "id": "O02",
+      "currentOwner": "ds",
+      "targetOwner": "app",
+      "status": "planned",
+      "batch": "AF03",
+      "source": "@vxture/design-system/src/theme/fontSizePreference.ts",
+      "anchors": [
+        "cookieDomainAttribute",
+        "document.cookie",
+        "PREFERENCE_CONSTANTS.SYNC_STORAGE_KEY"
+      ],
+      "finding": "Font preference runtime writes a parent-domain cookie and listens to a platform synchronization key.",
+      "migration": "DS gains controlled mode/persistence port; App owns optional cookie/sync adapter, product chooses domain and scope.",
+      "acceptance": "No cookie without explicit host policy; blocked storage, host-only and multi-origin fixtures are covered."
+    },
+    {
+      "id": "O03",
+      "currentOwner": "ds",
+      "targetOwner": "app",
+      "status": "planned",
+      "batch": "AF03",
+      "source": "@vxture/design-system/src/theme/ThemeProvider.tsx",
+      "anchors": [
+        "markAppReady();",
+        "localStorage.getItem(DENSITY_STORAGE_KEY)"
+      ],
+      "finding": "ThemeProvider marks the whole application ready and assumes fixed shared density storage.",
+      "migration": "Separate visual mode application from application readiness; App invokes ready at its actual mount boundary and injects persistence.",
+      "acceptance": "Controlled provider renders independently, never dismisses unrelated startup state, and survives disabled storage."
+    },
+    {
+      "id": "O04",
+      "currentOwner": "ds",
+      "targetOwner": "app",
+      "status": "planned",
+      "batch": "AF03",
+      "source": "@vxture/design-system/src/theme/contentWidth.tsx",
+      "anchors": [
+        "CONTENT_WIDTH_LIMITS",
+        "storageKey = CONTENT_WIDTH_STORAGE_KEY",
+        "window.addEventListener(\"storage\""
+      ],
+      "finding": "ContentWidthProvider has default width limits/storage and subscribes even for a controlled value.",
+      "migration": "DS retains controlled container/limits; App resolves defaults and persistence; disable implicit effects for controlled mode.",
+      "acceptance": "Controlled mode performs no storage subscription; App width limits and fallback remain explicit and testable."
+    },
+    {
+      "id": "O05",
+      "currentOwner": "ds",
+      "targetOwner": "ds",
+      "status": "planned",
+      "batch": "AF03",
+      "source": "@vxture/design-system/src/components/shell/ShellSidebarNav.tsx",
+      "anchors": [
+        "`${storageKeyPrefix}-groups-closed`",
+        "setClosedGroups(readClosedGroups(groupsStorageKey));",
+        "}, []);"
+      ],
+      "finding": "Sidebar group state loads only on mount; switching storageKeyPrefix can keep previous-context expansion in memory.",
+      "migration": "Add controlled expansion values/events and scope-safe reset; App supplies namespaced state; preserve legacy opt-in until consumers migrate.",
+      "acceptance": "Mount with scope A then scope B on same instance and verify B state; storage failure and SSR must pass."
+    },
+    {
+      "id": "O06",
+      "currentOwner": "ds",
+      "targetOwner": "app",
+      "status": "planned",
+      "batch": "AF03",
+      "source": "@vxture/design-system/src/components/shell/ShellChrome.tsx",
+      "anchors": [
+        "links = DEFAULT_LEGAL_LINKS",
+        "{ href: \"/legal/terms\""
+      ],
+      "finding": "Footer ships default real-looking legal destinations and generic copyright as an application assumption.",
+      "migration": "Require App-provided link catalog, then make DS defaults empty after compatibility window; do not silently remove current consumers links.",
+      "acceptance": "Products supply supported destinations; absent links render no dead navigation, wrapping/target/rel remain correct."
+    },
+    {
+      "id": "O07",
+      "currentOwner": "ds",
+      "targetOwner": "app",
+      "status": "planned",
+      "batch": "AF03",
+      "source": "@vxture/design-system/src/components/shell/ShellChrome.tsx",
+      "anchors": [
+        "mode === \"full\"",
+        "\"w-[26.25rem]\"",
+        "\"fixed inset-0 z-modal"
+      ],
+      "finding": "ShellDock mixes fixed 420px/wide geometry with CSS full-screen takeover without modal semantics.",
+      "migration": "DS keeps configurable surface/split geometry; App auxiliary host owns available area, modality, focus and restoration.",
+      "acceptance": "Drawer/full-page/docked presentations keep main content lifecycle correct and restore focus/panel without canceling runs."
+    },
+    {
+      "id": "O08",
+      "currentOwner": "app",
+      "targetOwner": "ds",
+      "status": "planned",
+      "batch": "AF03",
+      "source": "packages/framework/styles/shell.css",
+      "anchors": [
+        ".vx-product-header .vx-brand-name",
+        ".vx-product-header .vx-brand-mark",
+        ".vx-product-header [data-group=\"G8\"] > [role=\"group\"]"
+      ],
+      "finding": "Framework CSS reaches into DS brand nodes and overrides DS action-group gap instead of explicit public geometry.",
+      "migration": "Use public labelClassName/logoClassName and an explicit DS icon-group gap variant; remove private selectors once native props cover them.",
+      "acceptance": "Consumer audit rejects private selector reintroduction; brand/truncation/group-gap screenshots remain equivalent."
+    },
+    {
+      "id": "O09",
+      "currentOwner": "app",
+      "targetOwner": "ds",
+      "status": "planned",
+      "batch": "AF03",
+      "source": "packages/framework/src/shell/react.tsx",
+      "anchors": [
+        "className=\"vx-shell-ai\"",
+        "<Input ref={input}",
+        "className=\"vx-shell-scroll-indicator\""
+      ],
+      "finding": "Framework hand-renders AI button, search input/results and scroll indicator although generic visual parts belong to DS.",
+      "migration": "Compose DS AgentButton/search/scroll controls through public API; App keeps Header conflict, async scope, bottom detection and callback policy.",
+      "acceptance": "32px AI/focus/reduced motion; IME/stale results; actual viewport bottom and short-page visibility remain verified."
+    },
+    {
+      "id": "O10",
+      "currentOwner": "design",
+      "targetOwner": "app",
+      "status": "planned",
+      "batch": "AF03",
+      "figmaNodes": [
+        "3446:12324",
+        "2806:24",
+        "2810:24",
+        "2811:24",
+        "3501:4818"
+      ],
+      "finding": "Figma includes WorkspaceHeaderGroup, fixed tenant resource/billing/actions and a stale Product Shell draft among DS assets.",
+      "migration": "Relabel as App recipes or samples with migration links, preserve component keys/references, later relocate only after library consumer review.",
+      "acceptance": "Library search distinguishes DS controls from App templates; Header uses current G1-G9 geometry and no stale 16/24 icon contract."
+    },
+    {
+      "id": "O11",
+      "currentOwner": "design",
+      "targetOwner": "ds",
+      "status": "planned",
+      "batch": "AF03",
+      "figmaNodes": [
+        "1913:8769",
+        "3452:2255",
+        "190:604"
+      ],
+      "finding": "Figma preference description still says md=24px; UserPanelTemplate retains Legacy identity/actions instances while code uses shared ShellPanelHeader/Row.",
+      "migration": "Audit each template and replace Legacy internals with current DS instances; update descriptions to current 32px default only after actual geometry verification.",
+      "acceptance": "Native instances and bound tokens verified per control; no acceptance based only on description edits or legacy asset renaming."
+    },
+    {
+      "id": "O12",
+      "currentOwner": "app",
+      "targetOwner": "app",
+      "status": "planned",
+      "batch": "AF03",
+      "source": "packages/framework/src/shell/react.tsx",
+      "anchors": [
+        "locales={['zh-CN', 'en-US']}",
+        "disabled={!props.assistant.href}",
+        "onClick={() => { if (props.assistant.href)"
+      ],
+      "finding": "App hardcodes supported locales and G7 only navigates to a route; no explicit auxiliary-host callback is exposed.",
+      "migration": "Add product-declared locale catalog/labels and a controlled G7 open callback; retain route adapter during migration without importing AI.",
+      "acceptance": "Third locale renders without patching App code; host callback has no auto-send and no dependency on AI or private session state."
+    }
+  ]
+}
