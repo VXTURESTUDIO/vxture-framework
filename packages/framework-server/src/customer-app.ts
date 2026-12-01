@@ -1,0 +1,221 @@
+import { createHash, randomBytes } from "node:crypto";
+import { CustomerProtocolError, createCustomerProtocolRuntime } from "./customer.js";
+import { createRedisCommercialCache, type RedisEvalPort } from "./commercial-cache.js";
+import { createRedisRpStore } from "./rp-store.js";
+import { createOidcClient } from "./oidc.js";
+import type { RuntimeIdentity } from "./runtime.js";
+
+export interface CustomerAppConfig extends RuntimeIdentity {
+  readonly plane: "customer"; readonly deploymentId: string; readonly appOrigin: string;
+  readonly redirectUri: string; readonly postLogoutRedirectUri: string; readonly platformBaseUrl: string;
+  readonly cookieName?: string; readonly sessionTtlSeconds?: number;
+}
+export interface CustomerAppPorts { readonly redis: RedisEvalPort; readonly authorization: () => Promise<string> }
+const random = () => randomBytes(32).toString("base64url");
+const opaque = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9_-]{43}$/.test(v);
+export function safeProductReturnTo(raw: string | null | undefined): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(raw) || /%(?:2f|5c|0[0-9a-f]|1[0-9a-f]|7f)/i.test(raw)) return "/";
+  try { return new URL(raw, "https://product.invalid").origin === "https://product.invalid" ? raw : "/"; } catch { return "/"; }
+}
+function originUrl(raw: string): URL {
+  let url: URL;
+  try { url = new URL(raw); } catch { throw new CustomerProtocolError("invalid_input"); }
+  if (url.username || url.password || url.hash || !["https:", "http:"].includes(url.protocol) ||
+    url.protocol === "http:" && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) throw new CustomerProtocolError("invalid_input");
+  return url;
+}
+/** Standard Web handlers. Products mount routes and own the supplied configuration/credentials. */
+export function createCustomerApp(input: CustomerAppConfig, ports: CustomerAppPorts) {
+  const cfg = Object.freeze({ ...input });
+  const origin = originUrl(cfg.appOrigin);
+  const redirect = originUrl(cfg.redirectUri), afterLogout = originUrl(cfg.postLogoutRedirectUri), platform = originUrl(cfg.platformBaseUrl);
+  if (origin.href !== origin.origin + "/" || redirect.origin !== origin.origin || redirect.pathname !== "/auth/callback" || redirect.search ||
+    afterLogout.origin !== origin.origin || platform.search) throw new CustomerProtocolError("invalid_input");
+  const secure = origin.protocol === "https:";
+  const cookieName = cfg.cookieName ?? (secure ? "__Host-" : "") + `vx_${cfg.productCode}_session`;
+  if (!/^(?:__Host-)?[A-Za-z0-9_-]{1,64}$/.test(cookieName) || secure !== cookieName.startsWith("__Host-")) throw new CustomerProtocolError("invalid_input");
+  const ttl = cfg.sessionTtlSeconds ?? 2592000;
+  const store = createRedisRpStore(ports.redis, ttl);
+  const oidc = createOidcClient(cfg, ports.authorization);
+  const protocols = createCustomerProtocolRuntime({ productCode: cfg.productCode, issuer: cfg.issuer, clientId: cfg.clientId, plane: cfg.plane,
+    environment: cfg.environment, configGeneration: cfg.configGeneration }, cfg.deploymentId, {
+    sessions: store, refresh: oidc.refresh, exchangeObo: oidc.exchangeObo, commercialCache: createRedisCommercialCache(ports.redis),
+  });
+  const namespace = protocols.namespace;
+  let disposed = false;
+  const streams = new Set<() => void>();
+  const guard = () => { if (disposed) throw new CustomerProtocolError("disposed"); };
+  const cookie = (name: string, value: string, maxAge: number) => `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
+  function readCookie(req: Request, name: string): string | null {
+    const matches = (req.headers.get("cookie") ?? "").split(";").map(v => v.trim()).filter(v => v.startsWith(name + "="));
+    return matches.length === 1 ? matches[0]!.slice(name.length + 1) : null;
+  }
+  const reply = (status: number, body: unknown = null, extra: Record<string, string> = {}) => new Response(body === null ? null : JSON.stringify(body), { status,
+    headers: { "cache-control": "no-store", "referrer-policy": "no-referrer", ...(body === null ? {} : { "content-type": "application/json" }), ...extra } });
+  const move = (location: string) => reply(303, null, { location });
+  const sameOrigin = (req: Request) => req.headers.get("origin") === origin.origin || !req.headers.get("origin") && ["same-origin", "none"].includes(req.headers.get("sec-fetch-site") ?? "");
+  async function boundedBody(req: Request, maximum: number): Promise<string> {
+    if (Number(req.headers.get("content-length")) > maximum) throw new CustomerProtocolError("invalid_input");
+    const reader = req.body?.getReader(); if (!reader) return "";
+    const decoder = new TextDecoder(); let body = "", bytes = 0;
+    try { while (true) { const result = await reader.read(); if (result.done) break; bytes += result.value.byteLength;
+      if (bytes > maximum) throw new CustomerProtocolError("invalid_input"); body += decoder.decode(result.value, { stream: true }); }
+      return body + decoder.decode();
+    } finally { await reader.cancel().catch(() => {}); }
+  }
+  async function serverContext(req: Request) {
+    guard();
+    const id = readCookie(req, cookieName);
+    if (!opaque(id)) return null;
+    const session = await protocols.freshSession(id);
+    if (!session) return null;
+    let claims;
+    try { claims = await oidc.verify(session.accessToken); } catch (error) {
+      if (error instanceof CustomerProtocolError && error.code === "invalid_response") return null;
+      throw error;
+    }
+    guard();
+    if (claims.sub !== session.subject || claims.sid !== session.sid || claims.realm !== undefined && claims.realm !== "tenant") return null;
+    return { id, session, claims };
+  }
+  async function login(req: Request): Promise<Response> {
+    const params = new URL(req.url).searchParams;
+    const state = random(), binding = random(), verifier = random(), nonce = random();
+    const silent = params.get("silent") === "1" && params.get("switch") !== "1";
+    const metadata = await oidc.discovery(); guard();
+    await store.putHandshake(namespace, state, { verifier, binding, nonce, silent, returnTo: safeProductReturnTo(params.get("returnTo")) }); guard();
+    const url = new URL(String(metadata.authorization_endpoint));
+    url.search = new URLSearchParams({ client_id: cfg.clientId, response_type: "code", redirect_uri: cfg.redirectUri, scope: "openid profile email phone",
+      state, nonce, code_challenge: createHash("sha256").update(verifier).digest("base64url"), code_challenge_method: "S256",
+      ...(silent ? { prompt: "none" } : params.get("switch") === "1" ? { prompt: "login" } : {}) }).toString();
+    const res = move(url.href); res.headers.append("set-cookie", cookie(`${cookieName}_oidc_${state}`, binding, 600)); return res;
+  }
+  async function callback(req: Request): Promise<Response> {
+    const query = new URL(req.url).searchParams, state = query.get("state");
+    if (!opaque(state) || query.getAll("state").length !== 1) return reply(400, { error: "invalid_callback" });
+    const bindingName = `${cookieName}_oidc_${state}`, binding = readCookie(req, bindingName);
+    if (!opaque(binding)) return reply(400, { error: "invalid_callback" });
+    const handshake = await store.takeHandshake(namespace, state, binding); guard();
+    const finish = (response: Response) => { response.headers.append("set-cookie", cookie(bindingName, "", 0)); return response; };
+    if (!handshake || query.getAll("code").length > 1 || query.getAll("error").length > 1 || query.has("code") && query.has("error")) return finish(reply(400, { error: "invalid_callback" }));
+    const error = query.get("error");
+    if (error) return finish(handshake.silent && ["login_required", "interaction_required", "consent_required", "account_selection_required"].includes(error)
+      ? move(handshake.returnTo) : reply(400, { error: error === "access_denied" ? "cancelled" : "invalid_callback" }));
+    const code = query.get("code");
+    if (!code || code.length > 8192) return finish(reply(400, { error: "invalid_callback" }));
+    try {
+      const session = await oidc.exchangeCode(code, handshake.verifier, handshake.nonce); guard();
+      const id = random();
+      if (!await store.put(namespace, id, session)) return finish(reply(400, { error: "session_revoked" }));
+      guard();
+      const response = move(handshake.returnTo); response.headers.append("set-cookie", cookie(cookieName, id, ttl)); return finish(response);
+    } catch (error) { return finish(reply(error instanceof CustomerProtocolError && error.retryable ? 503 : 400, { error: "authentication_failed" })); }
+  }
+  async function resolveAccess(req: Request) {
+    const context = await serverContext(req);
+    if (!context) return { context: null, httpStatus: 401, presentation: { status: "closed" as const, reason: "sign-in", dataAccess: false } };
+    const { session, claims } = context;
+    const organizationId = claims.active_org, workspaceId = claims.active_workspace;
+    if (typeof organizationId !== "string" || !organizationId || typeof workspaceId !== "string" || !workspaceId) return { context, httpStatus: 403, presentation: { status: "closed" as const, reason: "workspace", dataAccess: false } };
+    const ticket = await protocols.exchangeObo({ subject: session.subject, subjectToken: session.accessToken, organizationId, workspaceId });
+    async function read(path: string, organization: boolean) {
+      const response = await fetch(cfg.platformBaseUrl.replace(/\/$/, "") + path, { headers: { authorization: `Bearer ${ticket.token}`, accept: "application/json" },
+        ...{ cache: "no-store" as const }, redirect: "error", signal: AbortSignal.timeout(8000) });
+      if (!response.ok) throw new CustomerProtocolError("unavailable");
+      const body = await response.json() as Record<string, unknown>;
+      if (!body || body.workspace_id !== workspaceId || body.product !== cfg.productCode || organization && body.org_id !== organizationId) throw new CustomerProtocolError("invalid_response");
+      return body;
+    }
+    const query = new URLSearchParams({ workspace_id: workspaceId, product: cfg.productCode });
+    const commercial = await protocols.readCommercial(workspaceId, () => read("/platform/entitlements?" + query.toString(), false));
+    const seat = await read("/platform/product-access", true);
+    if (seat.subject !== session.subject || typeof seat.allowed !== "boolean") throw new CustomerProtocolError("invalid_response");
+    guard();
+    // No tier/catalog decisions are re-derived: platform facts, independent UI/data axes.
+    return { context, httpStatus: 200, presentation: { status: seat.allowed && commercial.tier !== null ? "open" as const : "closed" as const, reason: !seat.allowed ? "seat" : commercial.tier === null ? "subscription" : null,
+      dataAccess: seat.allowed && (commercial.tier !== null || commercial.bundled) } };
+  }
+  async function backchannel(req: Request): Promise<Response> {
+    if (req.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/x-www-form-urlencoded") return reply(415);
+    const raw = await boundedBody(req, 12288);
+    const form = new URLSearchParams(raw), token = form.get("logout_token");
+    if (!token || token.length > 8192 || form.getAll("logout_token").length !== 1) return reply(400);
+    const claims = await oidc.verify(token), now = Date.now() / 1000;
+    const event = (claims.events as Record<string, unknown> | undefined)?.["http://schemas.openid.net/event/backchannel-logout"];
+    if (claims.aud !== cfg.clientId || claims.nonce !== undefined || !event || typeof event !== "object" || Array.isArray(event) ||
+      typeof claims.iat !== "number" || claims.iat > now + 60 || typeof claims.exp !== "number" || claims.exp <= claims.iat || claims.exp - claims.iat > 300 ||
+      typeof claims.jti !== "string" || !claims.jti || claims.jti.length > 512 || typeof claims.sid !== "string" || !claims.sid || claims.sid.length > 512) return reply(400);
+    await store.revoke(namespace, claims.sid, claims.jti); return reply(204);
+  }
+  async function events(req: Request): Promise<Response> {
+    if (!sameOrigin(req) || new URL(req.url).search) return reply(403);
+    const id = readCookie(req, cookieName);
+    if (!opaque(id)) return reply(204);
+    const initial = await store.read(namespace, id);
+    if (!initial) return new Response("event: revoked\ndata: {}\n\n", { headers: { "content-type": "text/event-stream", "cache-control": "no-store" } });
+    guard(); if (streams.size >= 256) return reply(503);
+    const encoder = new TextEncoder();
+    let cancelStream = () => {};
+    const stream = new ReadableStream<Uint8Array>({ start(controller) {
+      let closed = false, polling = false, cancelled = false;
+      const close = () => { if (closed) return; closed = true; clearInterval(timer); streams.delete(close); req.signal.removeEventListener("abort", close); if (!cancelled) controller.close(); };
+      const check = async () => {
+        if (polling || closed) return; polling = true;
+        try {
+          const live = await store.read(namespace, id);
+          if (closed) return;
+          if (!live) { controller.enqueue(encoder.encode("event: revoked\ndata: {}\n\n")); close(); }
+          else controller.enqueue(encoder.encode(": heartbeat\n\n"));
+        } catch { if (!closed) close(); } finally { polling = false; }
+      };
+      const timer = setInterval(() => { void check(); }, 1000);
+      cancelStream = () => { cancelled = true; close(); }; streams.add(close); req.signal.addEventListener("abort", close, { once: true });
+      if (req.signal.aborted) close(); else void check();
+    }, cancel() { cancelStream(); } });
+    return new Response(stream, { headers: { "content-type": "text/event-stream", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" } });
+  }
+  return Object.freeze({
+    namespace, cookieName,
+    /** Server-only context; never serialize the session or claims wholesale. */
+    serverContext,
+    /** Rechecks server facts for every business request. Browser snapshots never satisfy this gate. */
+    async requireAccess(req: Request, surface: "ui" | "data") {
+      if (surface !== "ui" && surface !== "data") throw new CustomerProtocolError("invalid_input");
+      try {
+        const result = await resolveAccess(req);
+        return result.context && (surface === "ui" ? result.presentation.status === "open" : result.presentation.dataAccess) ? result.context : null;
+      } catch (error) { throw new CustomerProtocolError(error instanceof CustomerProtocolError ? error.code : "unavailable"); }
+    },
+    invalidateCommercial: protocols.invalidateCommercial,
+    async handle(req: Request): Promise<Response> {
+      try {
+        guard(); const url = new URL(req.url);
+        if (url.origin !== origin.origin) return reply(400);
+        const route = url.pathname;
+        if (req.method === "GET" && route === "/auth/login") return await login(req);
+        if (req.method === "GET" && route === "/auth/callback") return await callback(req);
+        if (req.method === "POST" && route === "/auth/backchannel-logout") return await backchannel(req);
+        if (req.method === "GET" && route === "/auth/events") return await events(req);
+        if (req.method === "GET" && route === "/api/access") { const result = await resolveAccess(req); return reply(result.httpStatus, result.presentation); }
+        if (req.method === "GET" && route === "/auth/session") {
+          const ctx = await serverContext(req);
+          if (!ctx) return reply(200, { schemaVersion: 1, plane: "customer", status: "anonymous", scopeKey: null, person: null, workspace: null });
+          const profile = await oidc.profile(ctx.session.accessToken, ctx.session.subject); guard();
+          const name = typeof profile?.name === "string" ? profile.name.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 256) || "Member" : "Member";
+          const scopeKey = createHash("sha256").update(JSON.stringify([namespace, ctx.session.subject, ctx.claims.active_org ?? null, ctx.claims.active_workspace ?? null])).digest("hex");
+          return reply(200, { schemaVersion: 1, plane: "customer", status: "authenticated", scopeKey, person: { displayName: name }, workspace: null });
+        }
+        if (req.method === "POST" && route === "/auth/logout") {
+          if (!sameOrigin(req)) return reply(403);
+          const id = readCookie(req, cookieName);
+          if (opaque(id)) await store.destroy(namespace, id);
+          const metadata = await oidc.discovery(); guard(); const target = new URL(String(metadata.end_session_endpoint));
+          target.search = new URLSearchParams({ client_id: cfg.clientId, post_logout_redirect_uri: cfg.postLogoutRedirectUri, state: random() }).toString();
+          const res = move(target.href); res.headers.append("set-cookie", cookie(cookieName, "", 0)); return res;
+        }
+        return reply(404);
+      } catch (error) { return reply(error instanceof CustomerProtocolError && ["invalid_response", "invalid_grant", "invalid_input"].includes(error.code) ? 400 : 503, { error: error instanceof CustomerProtocolError ? error.code : "unavailable" }); }
+    },
+    dispose() { disposed = true; for (const close of [...streams]) close(); protocols.dispose(); },
+  });
+}

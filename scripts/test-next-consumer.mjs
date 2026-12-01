@@ -8,6 +8,11 @@ import { getConsumer, output, run, write, digest } from './pf01/helpers.mjs';
 
 const packed = await getConsumer();
 const { consumer } = packed;
+const reservation = createServer();
+await new Promise((accept, reject) => { reservation.once('error', reject); reservation.listen(0, '127.0.0.1', accept); });
+const port = reservation.address().port;
+await new Promise(accept => reservation.close(accept));
+const productOrigin = `http://127.0.0.1:${port}`;
 const next = resolve(consumer, 'node_modules/next/dist/bin/next');
 await write(consumer, 'next.config.mjs', `export default {experimental:{cpus:1},outputFileTracingRoot:process.cwd()};\n`);
 await write(consumer, 'tsconfig.json', JSON.stringify({ compilerOptions: {
@@ -30,6 +35,13 @@ const scopeKey=runtime.displayScope({plane:'workforce',subject:'PF01_SECRET_CANA
 const snapshot=parseSessionSnapshot({schemaVersion:1,plane:'workforce',status:'authenticated',scopeKey,person:{displayName:'Packed Next fixture'}});
 return <FrameworkProvider snapshot={snapshot}><Child/></FrameworkProvider>;
 }`);
+await write(consumer, 'app/auth/[action]/route.ts', `import {createCustomerApp} from '@vxturestudio/product-framework-server';
+export const runtime='nodejs'; export const dynamic='force-dynamic';
+const app=createCustomerApp({productCode:'fixturea',issuer:'https://accounts.example',clientId:'fixture-a',plane:'customer',environment:'stable',configGeneration:1,
+deploymentId:'next-fixture',appOrigin:${JSON.stringify(productOrigin)},redirectUri:${JSON.stringify(productOrigin + '/auth/callback')},postLogoutRedirectUri:${JSON.stringify(productOrigin + '/')},platformBaseUrl:'https://platform.example'},
+{redis:{eval:async()=>{throw new Error('fixture-storage-offline')}},authorization:async()=>{throw new Error('fixture-credentials-unconfigured')}});
+export const GET=(request:Request)=>app.handle(request); export const POST=GET;
+`);
 run(process.execPath, [next, 'build'], consumer);
 const chunks = [];
 async function scan(directory) {
@@ -47,10 +59,6 @@ async function scan(directory) {
 }
 await scan(resolve(consumer, '.next/static/chunks'));
 assert.ok(chunks.length > 0);
-const reservation = createServer();
-await new Promise((accept, reject) => { reservation.once('error', reject); reservation.listen(0, '127.0.0.1', accept); });
-const port = reservation.address().port;
-await new Promise(accept => reservation.close(accept));
 const server = spawn(process.execPath, [next, 'start', '--hostname', '127.0.0.1', '--port', String(port)], {
   cwd: consumer, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
 });
@@ -70,6 +78,11 @@ try {
   assert.ok(html, `Next consumer did not serve a successful page: ${logs}`);
   assert.ok(html.includes('Packed Next fixture'));
   assert.ok(!html.includes('PF01_SECRET_CANARY'));
+  const anonymous = await fetch(productOrigin + '/auth/session');
+  assert.equal(anonymous.status, 200); assert.equal((await anonymous.json()).status, 'anonymous');
+  const unavailable = await fetch(productOrigin + '/auth/session', { headers: { cookie: 'vx_fixturea_session=' + 'a'.repeat(43) } });
+  assert.equal(unavailable.status, 503);
+  assert.doesNotMatch(await unavailable.text(), /fixture-storage-offline|credential|token/i);
 } finally {
   if (server.exitCode === null) {
     server.kill();

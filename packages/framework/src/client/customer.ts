@@ -1,0 +1,93 @@
+import { parseSessionSnapshot, type SessionSnapshot } from "../contracts/index.js";
+
+export class SessionClientError extends Error {
+  constructor(readonly code: "unavailable" | "stale" | "invalid_response" | "disposed") { super(`Session client: ${code}`); }
+}
+interface EventStream { readonly readyState: number; addEventListener(type: string, listener: () => void): void; close(): void }
+export interface CustomerSessionClientOptions {
+  readonly sessionPath?: string; readonly accessPath?: string; readonly eventsPath?: string;
+  readonly transport?: typeof fetch; readonly openEvents?: (path: string) => EventStream;
+}
+export interface AccessPresentation { readonly status: "open" | "closed"; readonly reason: string | null; readonly dataAccess: boolean }
+/** Same-origin presentation coordinator. Its snapshots are never authorization. */
+export function createCustomerSessionClient(options: CustomerSessionClientOptions = {}) {
+  const paths = { session: options.sessionPath ?? "/auth/session", access: options.accessPath ?? "/api/access", events: options.eventsPath ?? "/auth/events" };
+  for (const path of Object.values(paths)) if (!/^\/(?!\/)[A-Za-z0-9/_-]+$/.test(path)) throw new SessionClientError("invalid_response");
+  const request = options.transport ?? globalThis.fetch.bind(globalThis);
+  const open = options.openEvents ?? (typeof EventSource === "undefined" ? undefined : (path: string) => new EventSource(path));
+  let epoch = 0, disposed = false;
+  let snapshot: SessionSnapshot | null = null;
+  let pending: { promise: Promise<SessionSnapshot>; epoch: number } | null = null;
+  let stream: EventStream | null = null;
+  const controllers = new Set<AbortController>(), listeners = new Set<() => void>(), drafts = new Map<string, string>();
+  const alive = () => { if (disposed) throw new SessionClientError("disposed"); };
+  const closeStream = () => { stream?.close(); stream = null; };
+  const cancel = () => { epoch++; pending = null; for (const c of controllers) c.abort(); controllers.clear(); closeStream(); };
+  const connect = () => {
+    if (disposed || !listeners.size || snapshot?.status !== "authenticated" || !open || stream && stream.readyState !== 2) return;
+    const source = open(paths.events); stream = source;
+    source.addEventListener("revoked", () => {
+      if (stream !== source || disposed) return;
+      cancel(); drafts.clear();
+      snapshot = parseSessionSnapshot({ schemaVersion: 1, plane: "customer", status: "anonymous", scopeKey: null, person: null, workspace: null });
+      for (const listener of listeners) listener();
+    });
+  };
+  const target = typeof window === "undefined" ? null : window;
+  async function readJson(path: string, generation: number): Promise<unknown> {
+    alive(); const controller = new AbortController(); controllers.add(controller);
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await request(path, { credentials: "same-origin", cache: "no-store", redirect: "error", signal: controller.signal });
+      if (!response.ok) throw new SessionClientError("unavailable");
+      const result = await response.json();
+      if (disposed || epoch !== generation) throw new SessionClientError(disposed ? "disposed" : "stale");
+      return result;
+    } catch (error) {
+      if (disposed || epoch !== generation) throw new SessionClientError(disposed ? "disposed" : "stale");
+      throw error instanceof SessionClientError ? error : new SessionClientError("unavailable");
+    } finally { clearTimeout(timeout); controllers.delete(controller); }
+  }
+  const draftKey = (conversation: string) => {
+    alive();
+    if (snapshot?.status !== "authenticated" || !snapshot.scopeKey || !conversation || conversation.length > 256) throw new SessionClientError("invalid_response");
+    return JSON.stringify([snapshot.scopeKey, conversation]);
+  };
+  return Object.freeze({
+    read(): Promise<SessionSnapshot> {
+      alive(); if (pending?.epoch === epoch) return pending.promise;
+      const generation = epoch;
+      const promise = (async () => {
+        const raw = await readJson(paths.session, generation);
+        let next: SessionSnapshot;
+        try { next = parseSessionSnapshot(raw); } catch { throw new SessionClientError("invalid_response"); }
+        if (next.plane !== "customer") throw new SessionClientError("invalid_response");
+        if (snapshot?.scopeKey !== next.scopeKey) cancel();
+        snapshot = next; connect(); return next;
+      })();
+      const entry = { promise, epoch: generation }; pending = entry;
+      void promise.finally(() => { if (pending === entry) pending = null; }).catch(() => {});
+      return promise;
+    },
+    async readAccess(): Promise<AccessPresentation> {
+      const raw = await readJson(paths.access, epoch) as Record<string, unknown> | null;
+      if (!raw || !["open", "closed"].includes(String(raw.status)) || !(raw.reason === null || typeof raw.reason === "string") || typeof raw.dataAccess !== "boolean") throw new SessionClientError("invalid_response");
+      return Object.freeze({ status: raw.status as "open" | "closed", reason: raw.reason, dataAccess: raw.dataAccess });
+    },
+    current(): SessionSnapshot | null { alive(); return snapshot; },
+    reset(): void { alive(); cancel(); snapshot = null; },
+    subscribe(listener: () => void): () => void {
+      alive(); const first = listeners.size === 0; listeners.add(listener);
+      if (first) { target?.addEventListener("online", connect); target?.addEventListener("focus", connect); }
+      connect();
+      return () => { listeners.delete(listener); if (!listeners.size) { closeStream(); target?.removeEventListener("online", connect); target?.removeEventListener("focus", connect); } };
+    },
+    saveDraft(conversation: string, text: string): void {
+      if (typeof text !== "string" || text.length > 100000) throw new SessionClientError("invalid_response");
+      if (drafts.size >= 100 && !drafts.has(draftKey(conversation))) throw new SessionClientError("unavailable");
+      drafts.set(draftKey(conversation), text);
+    },
+    readDraft(conversation: string): string { return drafts.get(draftKey(conversation)) ?? ""; },
+    dispose(): void { cancel(); snapshot = null; drafts.clear(); listeners.clear(); disposed = true; target?.removeEventListener("online", connect); target?.removeEventListener("focus", connect); },
+  });
+}
