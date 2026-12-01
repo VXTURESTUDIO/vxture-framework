@@ -30,7 +30,7 @@
     {
       "name": "@vxturestudio/ai-framework-server",
       "directory": "packages/ai-framework-server",
-      "state": "planned",
+      "state": "implemented-private",
       "kind": "server",
       "allowedInternal": [
         "@vxturestudio/ai-framework/contracts"

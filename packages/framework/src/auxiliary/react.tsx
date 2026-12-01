@@ -19,7 +19,7 @@ export function AuxiliaryHost(props:AuxiliaryHostProps) {
     previous.current=props.open;
   },[props.open,props.returnFocus]);
   const close=<Button variant="ghost" size="icon-default" aria-label={props.closeLabel} onClick={()=>props.onOpenChange(false)}><Icon name="x" size="sm"/></Button>;
-  const region=<>{props.showHeading!==false&&<div className="vx-auxiliary-heading"><span className="text-label-medium">{props.title}</span>{close}</div>}<div className="vx-auxiliary-content">{props.content}</div></>;
+  const region=<>{props.showHeading!==false&&<div className="vx-auxiliary-heading"><span className="text-label">{props.title}</span>{close}</div>}<div className="vx-auxiliary-content">{props.content}</div></>;
   return <div ref={fallback} tabIndex={-1} className="vx-auxiliary-host" data-presentation={props.presentation} data-width={props.width??'narrow'} data-open={props.open}>
     <div className="vx-auxiliary-primary" hidden={props.open&&props.presentation==='page'} inert={props.open&&props.presentation==='page'}>{props.children}</div>
     {props.presentation==='drawer'?<Dialog open={props.open} onOpenChange={props.onOpenChange}><DialogContent width={props.width==='wide'?'lg':'sm'}>

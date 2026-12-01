@@ -17,6 +17,15 @@ assert.deepEqual(Object.keys(ai.exports), ['.', './contracts', './controller', '
 assert.ok(!ai.dependencies, 'AI core has no runtime dependency');
 assert.deepEqual(ai.peerDependencies, {react:'^19.0.0','@vxture/design-system':'17.0.0'});
 assert.ok(Object.values(ai.peerDependenciesMeta).every(p=>p.optional), 'Pure entry consumers require no UI installation');
+const aiServer = await json('packages/ai-framework-server/package.json');
+assert.equal(aiServer.private, true);
+assert.equal(aiServer.version, '0.0.0');
+assert.deepEqual(aiServer.dependencies, {'@vxturestudio/ai-framework':'workspace:*'});
+assert.deepEqual(Object.keys(aiServer.exports), ['.', './sqlite']);
+for (const entry of Object.values(aiServer.exports)) {
+  assert.equal(entry.browser, null, 'AI server cannot be imported in browsers');
+  assert.ok(entry.node.import && entry.types);
+}
 assert.equal(root.private, true);
 assert.equal(root.packageManager, 'pnpm@10.30.3');
 assert.equal(root.frameworkPhase, 'PF02');

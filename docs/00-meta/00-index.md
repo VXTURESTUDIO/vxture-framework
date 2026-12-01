@@ -70,3 +70,5 @@
 - [AF04 yucer参考与AI面板设计](../30-design/98-af04-yucer-ai-panel.md)：最新远端来源、问题分级、DS/App/AI/产品边界与受控界面。
 - [AF04执行清单](../70-workplan/35-af04-ai-ui.md)：设计/代码/打包/浏览器/Figma/最终评审逐项状态。
 - [AF04验证与限制](../60-operations/95-af04-verification.md)：实际tarball、浏览器、反例、精确head CI和未交付能力。
+- [AF05 AI服务端机制](../40-implementation/92-af05-ai-server.md)：原子命令/执行围栏/事件/确认取消/对账与产品端口。
+- [AF05验证](../60-operations/96-af05-verification.md)：真实SQLite/进程退出/HTTP/SSE、packed、浏览器、反例与最终head退出。

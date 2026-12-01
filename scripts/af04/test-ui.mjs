@@ -56,6 +56,7 @@ try{
  for(let i=0;i<14;i++){await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>!!document.activeElement?.closest('[role=dialog]')),true);}
  await page.keyboard.press('Escape');await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Open assistant');
  await page.getByRole('button',{name:'Open assistant',exact:true}).click();await page.evaluate(()=>window.af04.setMode('page'));
+ await page.waitForFunction(()=>document.querySelector('.vx-auxiliary-host').dataset.presentation==='page');
  assert.equal(await page.locator('.vx-auxiliary-primary').evaluate(el=>el.hidden&&el.inert),true);
  await page.evaluate(()=>window.af04.setMode('dock'));report.cases.push('drawer-focus-trap-return-and-page-inert');
  await page.evaluate(()=>{window.af04.load('running');const c=window.af04.controller,s=c.getSnapshot().run.snapshot;for(let i=0;i<28;i++){const current=c.getSnapshot().run.snapshot;const id='scroll-'+i;c.receive(c.currentToken(),{schemaVersion:1,scope:s.scope,conversationId:s.conversationId,runId:s.runId,eventId:id,seq:current.lastSeq+1,revision:current.revision+1,cursor:id,occurredAt:1000,type:'message.upsert',payload:{id,revision:1,role:'assistant',state:'complete',text:'Long message for scroll verification. '.repeat(12)}});}});
