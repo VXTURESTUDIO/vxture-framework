@@ -65,3 +65,4 @@
 - [开发者统一展示站](../40-implementation/91-developer-showcase.md)：4117统一预览、双平面六模块、交互样本与可执行浏览器验收。
 
 - [AF03隔离迁移候选](../30-design/97-af03-isolated-candidate.md)：发布前可独立完成的接线、证据和正式提升条件。
+- [统一进度与批次汇报](../70-workplan/34-progress-and-reporting.md)：AF/PF剩余批次、已有验证与每次交付的六项强制汇报。

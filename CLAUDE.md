@@ -1,5 +1,7 @@
 # Working agreement
 
+- Every batch delivery or blocked handoff must report: batch ID and status; completed scope; actual validation with exact SHA/CI/artifact references; remaining tasks in this batch; remaining execution batches and their count; blockers and the next step. Use docs/70-workplan/34-progress-and-reporting.md as the current cross-plan ledger. Do not equate implementation, engineering verification, human approval, publication or product adoption. Do not decrement the remaining count for a partial delivery or hide unresolved earlier obligations. Keep failed attempts and unverified items explicit. No invented percentages or implicit authorization for the next AF batch.
+
 - This is a private library workspace, not a deployable product or central BFF.
 - Frontend and server code have distinct package boundaries. The product hosts the BFF and owns its configuration, secrets, storage and authorization.
 - Share protocol mechanisms, never product identity or permission. No secrets in source, logs, tarballs, examples or browser DTOs.
