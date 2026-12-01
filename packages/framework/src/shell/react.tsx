@@ -21,6 +21,8 @@ export interface ProductShellProps {
   readonly account: { readonly user?: ShellUserMenuUser; readonly links?: readonly { readonly key: string; readonly label: string; readonly href: string }[];
     readonly onSwitchUser: () => void; readonly onSignOut: () => void };
   readonly region?: ReactNode; readonly regionCompact?: ReactNode; readonly children?: ReactNode;
+  /** Product translates its own catalog/content; preferences carry no identity or authority. */
+  readonly onPreferencesChange?: (value: { readonly locale: string; readonly contentWidth: "narrow" | "default" | "wide" }) => void;
   readonly legalLinks?: readonly { readonly label: string; readonly href: string }[]; readonly copyright?: string;
   readonly sidebar?: { readonly sections: ShellNavSection[]; readonly collapsed: boolean; readonly onToggle: () => void };
   readonly search?: (query: string, context: { readonly signal: AbortSignal; readonly plane: Plane; readonly scopeKey: string | null }) => Promise<readonly ShellDestination[]>;
@@ -55,6 +57,8 @@ export function ProductShell(props: ProductShellProps) {
   const [regionExpanded, setRegionExpanded] = useState(false);
   const searchTrigger = useRef<HTMLButtonElement>(null), input = useRef<HTMLInputElement>(null), main = useRef<HTMLElement>(null);
   const generation = useRef(0);
+  const preferenceCallback = useRef(props.onPreferencesChange); preferenceCallback.current = props.onPreferencesChange;
+  useEffect(() => { preferenceCallback.current?.(Object.freeze({ locale, contentWidth: width })); }, [locale, width]);
   const zh = locale === "zh-CN", word = (en: string, cn: string) => zh ? cn : en;
   useEffect(() => { setLocale('en-US'); setWidth('default'); try { const saved = JSON.parse(localStorage.getItem(key) ?? '{}'); if (['en-US', 'zh-CN'].includes(saved.locale)) setLocale(saved.locale); if (['narrow', 'default', 'wide'].includes(saved.width)) setWidth(saved.width); } catch {} }, [key]);
   const remember = (nextLocale: string, nextWidth: typeof width) => { setLocale(nextLocale); setWidth(nextWidth); try { localStorage.setItem(key, JSON.stringify({ locale: nextLocale, width: nextWidth })); } catch {} };

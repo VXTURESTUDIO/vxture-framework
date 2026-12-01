@@ -28,6 +28,8 @@ DS17拥有Button/Icon/Input、ScopeButton、ShellPanelContent/Header/Section/Row
 
 DS useTheme管理主题/密度/字号，框架不重造控制或按密度擅自缩放图标。语言、内容宽度由框架持有，持久键包含productCode/plane，客户与员工不混用。语言标记/语言面板使用DS元数据；中文偏好标签由调用组合提供。localStorage不可用时当前标签页仍可使用，不保存身份或令牌。
 
+`onPreferencesChange({locale,contentWidth})`向产品通知初始/恢复/用户更新偏好，产品据此翻译自己的目录、范围数据、正文与法律链接，不让框架硬编码产品词汇。回调不携带身份或授权。
+
 ## 验证
 
 源测试134项（含7项Header模式/目录检查）通过。真正验收来自独立tarball消费者的Next生产构建和Chromium：24组（双平面×四模式×三个窗口）、27组字号/密度/窗口、长品牌/空资料、Launcher交互尺寸、搜索键盘/IME/菜单冲突、dirty区与紧凑编辑恢复、DS面板/侧栏排版对照、账号操作、80px安全区、短页面/固定底部标记、GIF/PNG、深色，以及5个错误样式注入。
