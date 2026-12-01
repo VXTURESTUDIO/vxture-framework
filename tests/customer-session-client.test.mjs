@@ -44,3 +44,18 @@ test('access client preserves explicit 401/403 gate denials and treats 503 as un
   const unavailable = createCustomerSessionClient({ transport: async () => Response.json({ error: 'unavailable' }, { status: 503 }) });
   await assert.rejects(unavailable.readAccess(), error => error.code === 'unavailable'); unavailable.dispose();
 });
+test('access coalescing is instance-local and each explicit recheck is fresh', async () => {
+  let calls = 0;
+  const config = { transport: async () => { calls++; return Response.json({ status: 'open', reason: null, dataAccess: true }); } };
+  const a = createCustomerSessionClient(config), b = createCustomerSessionClient(config);
+  await Promise.all([a.readAccess(), a.readAccess(), b.readAccess()]); assert.equal(calls, 2);
+  await a.readAccess(); assert.equal(calls, 3); a.dispose(); b.dispose();
+});
+test('429 preserves clamped retry-after and suppresses retries without replaying writes', async () => {
+  for (const [header, expected] of [['999', 120], ['0', 1], ['invalid', 5]]) {
+    let calls = 0;
+    const client = createCustomerSessionClient({ transport: async () => { calls++; return new Response(null, { status: 429, headers: { 'retry-after': header } }); } });
+    await assert.rejects(client.readAccess(), error => error.code === 'limited' && error.retryAfterSeconds === expected);
+    await assert.rejects(client.readAccess(), error => error.code === 'limited'); assert.equal(calls, 1); client.dispose();
+  }
+});

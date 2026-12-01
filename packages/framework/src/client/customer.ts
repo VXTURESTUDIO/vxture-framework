@@ -1,7 +1,7 @@
 import { parseSessionSnapshot, type SessionSnapshot } from "../contracts/index.js";
 
 export class SessionClientError extends Error {
-  constructor(readonly code: "unavailable" | "stale" | "invalid_response" | "disposed") { super(`Session client: ${code}`); }
+  constructor(readonly code: "unavailable" | "stale" | "invalid_response" | "disposed" | "limited", readonly retryAfterSeconds: number | null = null) { super(`Session client: ${code}`); }
 }
 interface EventStream { readonly readyState: number; addEventListener(type: string, listener: () => void): void; close(): void }
 export interface CustomerSessionClientOptions {
@@ -18,11 +18,13 @@ export function createCustomerSessionClient(options: CustomerSessionClientOption
   let epoch = 0, disposed = false;
   let snapshot: SessionSnapshot | null = null;
   let pending: { promise: Promise<SessionSnapshot>; epoch: number } | null = null;
+  let pendingAccess: { promise: Promise<AccessPresentation>; epoch: number } | null = null;
+  let limitedUntil = 0;
   let stream: EventStream | null = null;
   const controllers = new Set<AbortController>(), listeners = new Set<() => void>(), drafts = new Map<string, string>();
   const alive = () => { if (disposed) throw new SessionClientError("disposed"); };
   const closeStream = () => { stream?.close(); stream = null; };
-  const cancel = () => { epoch++; pending = null; for (const c of controllers) c.abort(); controllers.clear(); closeStream(); };
+  const cancel = () => { epoch++; pending = null; pendingAccess = null; for (const c of controllers) c.abort(); controllers.clear(); closeStream(); };
   const connect = () => {
     if (disposed || !listeners.size || snapshot?.status !== "authenticated" || !open || stream && stream.readyState !== 2) return;
     const source = open(paths.events); stream = source;
@@ -35,10 +37,19 @@ export function createCustomerSessionClient(options: CustomerSessionClientOption
   };
   const target = typeof window === "undefined" ? null : window;
   async function readJson(path: string, generation: number, acceptedStatuses: readonly number[] = []): Promise<unknown> {
-    alive(); const controller = new AbortController(); controllers.add(controller);
+    alive();
+    if (Date.now() < limitedUntil) throw new SessionClientError("limited", Math.max(1, Math.ceil((limitedUntil - Date.now()) / 1000)));
+    const controller = new AbortController(); controllers.add(controller);
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
       const response = await request(path, { credentials: "same-origin", cache: "no-store", redirect: "error", signal: controller.signal });
+      if (disposed || epoch !== generation) throw new SessionClientError(disposed ? "disposed" : "stale");
+      if (response.status === 429) {
+        const header = response.headers.get("retry-after");
+        const seconds = header !== null && /^\d+$/.test(header) ? Number(header) : 5;
+        const retry = Math.max(1, Math.min(seconds, 120)); limitedUntil = Date.now() + retry * 1000;
+        throw new SessionClientError("limited", retry);
+      }
       if (!response.ok && !acceptedStatuses.includes(response.status)) throw new SessionClientError("unavailable");
       const result = await response.json();
       if (disposed || epoch !== generation) throw new SessionClientError(disposed ? "disposed" : "stale");
@@ -69,10 +80,17 @@ export function createCustomerSessionClient(options: CustomerSessionClientOption
       void promise.finally(() => { if (pending === entry) pending = null; }).catch(() => {});
       return promise;
     },
-    async readAccess(): Promise<AccessPresentation> {
-      const raw = await readJson(paths.access, epoch, [401, 403]) as Record<string, unknown> | null;
-      if (!raw || !["open", "closed"].includes(String(raw.status)) || ![null, "sign-in", "workspace", "seat", "subscription"].includes(raw.reason as string | null) || typeof raw.dataAccess !== "boolean") throw new SessionClientError("invalid_response");
-      return Object.freeze({ status: raw.status as "open" | "closed", reason: raw.reason as string | null, dataAccess: raw.dataAccess });
+    readAccess(): Promise<AccessPresentation> {
+      alive(); if (pendingAccess?.epoch === epoch) return pendingAccess.promise;
+      const generation = epoch;
+      const promise = (async () => {
+        const raw = await readJson(paths.access, generation, [401, 403]) as Record<string, unknown> | null;
+        if (!raw || !["open", "closed"].includes(String(raw.status)) || ![null, "sign-in", "workspace", "seat", "subscription"].includes(raw.reason as string | null) || typeof raw.dataAccess !== "boolean") throw new SessionClientError("invalid_response");
+        return Object.freeze({ status: raw.status as "open" | "closed", reason: raw.reason as string | null, dataAccess: raw.dataAccess });
+      })();
+      const entry = { promise, epoch: generation }; pendingAccess = entry;
+      void promise.finally(() => { if (pendingAccess === entry) pendingAccess = null; }).catch(() => {});
+      return promise;
     },
     current(): SessionSnapshot | null { alive(); return snapshot; },
     reset(): void { alive(); cancel(); snapshot = null; },
