@@ -1,5 +1,7 @@
 # Agent工作入口
 
+PF03继续实现入口：40-implementation/40-pf03-protocols.md。codex/framework-pf03-runtime叠加PR4，server新增CustomerProtocolRuntime、严格CommercialEnvelope、受控错误、Redis C2 Lua。110测试本地通过，真实隔离Redis7.4.11五场景通过，CI增加强制Redis测试。四缺口已在新库机制层覆盖，不改旧源码审计结果；vxtpl未迁移，JWT/JWKS/PKCE/SessionPort真实原子性和同源协调仍待C/D，真实平台E未验。不得把机制端口当认证中间件，产品必须验证JWT和票据/保有凭证，release仍planned/private。
+
 最新PF03核查入口：60-operations/60-pf03-source-audit.md和61号JSON。25来源锁定平台7cd31f6（不是另一个旧平台工作树），产品82回归通过；7探针确认refresh runtime、S2S配置缓存、上游正文脱敏、C2缓存schema共4项抽取缺口；配额unknown另归PF06。探针真实执行产品TS但仅mock依赖；无真实平台授权、真实Redis、部署验收。CI只检归档证据及8项篡改拒绝。50号原先把缺环境作为整体停工理由过宽：A-D离线契约/工程可继续，E真实验收才依赖专用环境。保护和人审继续阻断合并发布，不能改readiness。当前分支codex/framework-pf03-audit叠加PF02，未改产品源码和发布状态。
 
 先读根CLAUDE和docs地图。用户授权建立私有框架仓和发布review审批，未授权跳过human approval或公开仓。

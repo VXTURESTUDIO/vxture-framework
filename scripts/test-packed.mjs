@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir, realpath, mkdir, mkdtemp, writeFile, access } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { root, output, run, pnpm, digest, buildDigest, inputDigest, installConsumer, write } from './pf01/helpers.mjs';
+import { assertPackageSafety } from './pf03/package-policy.mjs';
 
 pnpm(['build']);
 await mkdir(output, { recursive: true });
@@ -17,8 +18,7 @@ for (const file of await readdir(packDirectory)) {
   assert.ok(!JSON.stringify(manifest).includes('workspace:'), 'Packed dependencies must resolve outside workspace');
   const sourceEntries = entries.filter(entry => /\.(?:js|ts|css|svg)$/.test(entry));
   const source = run('tar', ['-xOf', path, ...sourceEntries]).stdout;
-  assert.ok(!/process\.env|clientSecret|refreshToken|PF01_SECRET_CANARY/.test(source), 'Sensitive source leaked into package');
-  if (manifest.name.endsWith('/product-framework')) assert.ok(!/node:|ioredis|\.\.\/.*framework-server/.test(source));
+  assertPackageSafety(manifest.name, source);
   for (const entry of entries.filter(entry => entry.endsWith('react/index.js') || entry.endsWith('gates/react.js'))) {
     assert.match(run('tar', ['-xOf', path, entry]).stdout, /^"use client";/);
   }
@@ -30,11 +30,14 @@ await assert.rejects(access(resolve(pure, 'node_modules/react')), 'Pure server/c
 await write(pure, 'pure.mjs', `
 import assert from 'node:assert/strict';
 import {CONTRACT_VERSION} from '@vxturestudio/product-framework/contracts';
-import {createFrameworkRuntime} from '@vxturestudio/product-framework-server';
+import {createFrameworkRuntime,parseCommercialEnvelope,CustomerProtocolError,createRedisCommercialCache,createCustomerProtocolRuntime} from '@vxturestudio/product-framework-server';
 assert.equal(CONTRACT_VERSION,1);
 const runtime=createFrameworkRuntime({productCode:'fixturea',issuer:'https://accounts.example',clientId:'a',plane:'workforce',environment:'stable',configGeneration:1});
 assert.match(runtime.displayScope({plane:'workforce',subject:'fixture-person'}),/^[a-f0-9]{64}$/);
 runtime.dispose();
+assert.equal(typeof createRedisCommercialCache,'function');
+assert.equal(typeof createCustomerProtocolRuntime,'function');
+assert.throws(()=>parseCommercialEnvelope({workspace_id:'fixture',product:'fixturea'},'fixture','fixturea'),CustomerProtocolError);
 `);
 run(process.execPath, ['pure.mjs'], pure);
 run(process.execPath, ['--conditions=react-server', 'pure.mjs'], pure);

@@ -37,3 +37,4 @@
 - [PF03开工前核查](../60-operations/50-pf03-readiness.md)：DS读取已解除，真实授权环境、平台wire与发布保护的剩余阻断。
 - [PF03源码核查](../60-operations/60-pf03-source-audit.md)：25个来源、82回归、7探针、4项抽取缺口与后续小批次。
 - [PF03机器证据](../60-operations/61-pf03-source-audit.json)：源码哈希与离线观测；CI验证一致性及篡改拒绝，不能冒充线上验收。
+- [PF03协议机制](../40-implementation/40-pf03-protocols.md)：独立runtime、OBO缓存、固定错误、严格C2与真实Redis缓存验证；未交付完整RP。
