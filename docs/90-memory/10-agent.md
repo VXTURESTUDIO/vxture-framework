@@ -1,5 +1,9 @@
 # Agent工作入口
 
+当前展示站入口40-implementation/91-developer-showcase.md，源码examples/developer-site，分支codex/framework-developer-showcase，叠加PF07的PR11。用户明确要求面向开发者的统一可交互展示，不能再交单一资源夹具。4117为统一入口，customer/operations各六页；复用ProductShell/DS导航面板/门禁/资源和真实前端写协调器，本地sample transport不连接平台。pnpm dev:showcase/build:showcase/start:showcase/test:showcase；root依赖+built dist别名，非packed验收替代。生产构建、20浏览器场景（12直达/面板/草稿/门禁/分页/写结果/三尺寸）、坏标题样式反例和五证据篡改已本地通过，164源测试通过；最终PR同SHA CI及artifact待核验。站点不进库tarball、无新DS组件/Figma页面、不改产品。截图output/showcase，4117生产进程保留方便用户预览；旧4116仅PF06资源页。
+
+PF07最终ef4574c32c93b14ccf4801965525ed3ec687d074的CI46624385375全部成功，PR10 ready待人审；output/pf07/final-verification.json及ci-46624385375已核对两tarball、截图与source/packed/browser摘要，36源/packed集成、10packed Chromium、六源码八证据反例和全部既有回归通过。本地packed install超时保留失败，真实平台/step-up/ACK原子版本仍未验，下文待验是过程记录。
+
 PF07最终评审入口PR10；60-operations/90-pf07-verification.md定义精确head退出。164源测试、36source集成与10source Chromium通过；local test:packed第二消费者install240秒超时记录失败。最终head CI必须通过所有既有回归及PF07 packed集成/浏览器/六源码八证据反例，下载artifact核对摘要/截图/两tarball，写output/pf07/final-verification.json并更新PR说明后才ready。以PR最终head检查及该运行记录判定最终工程结果，下面“待验”是过程记录，不能借旧绿灯。
 
 PF07当前入口40-implementation/90-pf07-writes-events.md，来源87号pin，分支codex/framework-pf07-mutations叠加PF06。客户service票验签/限定scope、配发原字节HMAC/Redis inbox/seq/tenant/租约/恢复/ACK、有界对账、计量report outbox及收据后失效确认；员工grant/revoke/transfer+events、产品policy/Owner/step-up/audit前置和提交收据、CSRF/412/428/unknown与无自动重试客户端已实现。164源测试、36真实隔离Redis+签名mock接口集成及10功能Chromium首轮通过，六源码变异通过；最终packed/browser/八证据反例及完整CI待验。没有新视觉组件/Figma变更，纯协议fixture不是产品界面。写接口无环境scope，beta产品正式写失败关闭。ACK detail.seq平台不原子约束、生产step-up和产品业务事务/持久性/真实授权未验，不能宣称解决。无task grants/paid dispatch/gauge/governance。private0.0.0/planned不变，未改vxtpl/Karda。
