@@ -1,6 +1,6 @@
 # Agent工作入口
 
-PF04最新入口40-implementation/60-pf04-workforce.md，来源83-pf04-source-pin.json。codex/framework-pf04-workforce叠加PF03-complete。独立createWorkforceApp/SessionClient、opr/operator严格claims、中央session/status实时检查、operations/access关联、产品policy permits+audit强制、requirePermission资源授权及revision前后核对、Owner完整members已实现。127本地回归，14集成与6浏览器（以最终精确head重验）；CI增加packed版本/证据6反例及Next员工HTTP，并必须重跑全部PF03。业务权限不复制Karda，owner/member不自动业务放行，写操作step-up/幂等PF07另做。live未验、产品迁移PF08、private/planned不变；主vxtpl/Karda未改。
+PF04最新入口40-implementation/60-pf04-workforce.md，来源83-pf04-source-pin.json。codex/framework-pf04-workforce叠加PF03-complete。独立createWorkforceApp/SessionClient、opr/operator严格claims、中央session/status实时检查、operations/access关联、产品policy permits+audit强制、requirePermission资源授权及revision前后核对、Owner完整members已实现。127本地回归，15集成与6浏览器（以最终精确head重验）；CI增加packed版本/证据6反例及Next员工HTTP，并必须重跑全部PF03。业务权限不复制Karda，owner/member不自动业务放行，写操作step-up/幂等PF07另做。live未验、产品迁移PF08、private/planned不变；主vxtpl/Karda未改。
 
 PF03最新实现入口为40-implementation/50-pf03-rp.md，分支codex/framework-pf03-complete叠加PF03-runtime。客户Web Request/Response处理器、Discovery/JWKS/RS256/PKCE、Redis会话/租约/撤销/jti屏障、OBO+C2/席位、同源协调和草稿已实现。122本地测试、16组真实HTTP mock-IdP+Redis集成、10项Chromium功能通过（以最终head再验为准）；CI须重跑tarball版本+Next并校验证据/6反例。仍未真实平台授权/部署验收，vxtpl主工作树未安装未发布0.0.0，正式迁移PF08；不把fixture冒充产品迁移。release继续planned/private，原源码审计失败快照保持历史。缺真实环境只阻断E，不阻断离线功能和测试。
 

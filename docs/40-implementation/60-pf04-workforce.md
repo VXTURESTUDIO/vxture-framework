@@ -42,7 +42,7 @@ ports包含产品自己的Redis eval连接、机密client authorization闭包及
 ## 可执行验证
 
 - `pnpm test`：127项回归，其中工作人员配置/plane/关联schema/前端隔离及9份来源检查；原PF03全部保留。
-- `pnpm test:pf04:integration`：14组签名HTTP模拟IdP/中央授权与真实Redis7.4.11场景；包含客户owner误用、双产品隔离、错误/混合realm和字段、关联撤销、资源越界、审计故障、跨站POST、检查中revision变化、Owner分页/冲突/重复/循环、schema与故障脱敏、并发刷新、中央撤销及迟到复活屏障、back-channel、本地退出。
+- `pnpm test:pf04:integration`：15组签名HTTP模拟IdP/中央授权与真实Redis7.4.11场景；包含客户owner误用、双产品隔离、错误/混合realm和字段、关联撤销、资源越界、审计故障、跨站POST、检查中revision变化、Owner分页/冲突/重复/循环、schema与故障脱敏、并发刷新、中央撤销及迟到复活屏障、back-channel、本地退出。
 - `pnpm test:pf04:browser`：6组Chromium场景，客户员工同时登录、HttpOnly/无令牌持久化、实时关联拒绝、员工双标签页中央撤销不影响客户、员工草稿清理、退出不影响另一产品员工。
 - CI用独立tarball重跑工作人员集成和浏览器；证据绑定源码、input/build和24小时有效期，6项篡改拒绝检查；Next真实生产构建及员工匿名HTTP，服务器浏览器导入拒绝，全部PF03及DS门禁回归仍强制。
 

@@ -5,7 +5,8 @@ import { getConsumer } from '../pf01/helpers.mjs';
 const integrationCases = ['independent-workforce-pkce-rp-strict-display', 'customer-owner-cookie-cross-plane-rejection', 'two-products-workforce-storage-credential-isolation',
   'tenant-management-mixed-context-incomplete-claims-rejected', 'live-product-association-no-commercial-or-cached-fallback', 'product-permission-resource-scope-and-minimal-audit',
   'audit-failure-and-cross-origin-mutation-fail-closed', 'association-revision-change-during-permission-check-rejected', 'owner-only-complete-directory-revision-pagination-bounds', 'wrong-product-subject-revision-and-outage-fail-closed',
-  'workforce-actual-redis-concurrent-refresh', 'central-revocation-barrier-without-customer-logout', 'staff-backchannel-local-revocation', 'workforce-top-level-local-logout'];
+  'workforce-actual-redis-concurrent-refresh', 'central-revocation-barrier-without-customer-logout', 'staff-backchannel-local-revocation', 'workforce-top-level-local-logout',
+  'local-logout-during-permission-check-discards-late-allow'];
 const browserCases = ['customer-and-workforce-independent-top-level-login', 'staff-opaque-http-only-cookie-no-browser-token-storage', 'realtime-staff-association-denial',
   'central-revocation-two-staff-tabs-customer-unaffected', 'revocation-clears-only-staff-drafts', 'staff-post-logout-other-product-and-customer-unaffected'];
 const packed = await getConsumer();

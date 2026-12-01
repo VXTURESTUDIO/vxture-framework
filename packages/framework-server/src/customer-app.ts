@@ -216,11 +216,14 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
       try {
         const context = await serverContext(req); if (!context) return null;
         const association = await authority.access(context.session);
-        const permitted = association.authorized && await policy.permits(association, action, resource) === true;
+        let permitted = association.authorized && await policy.permits(association, action, resource) === true;
         guard();
         if (permitted) {
           const after = await authority.access(context.session);
           if (!after.authorized || after.revision !== association.revision || after.role !== association.role) throw new WorkforceError("conflict");
+          const latest = await store.read(namespace, context.id);
+          if (!latest) permitted = false;
+          else if (latest.accessToken !== context.session.accessToken) throw new WorkforceError("conflict");
         }
         await policy.audit(Object.freeze({ plane: "workforce", productId: association.productId, subject: association.subject, action, resource, result: permitted ? "allowed" : "denied", revision: association.revision }));
         if (!permitted) return null;

@@ -89,6 +89,12 @@ try {
   const localLogout = await call(staff, '/operations/auth/logout', finalLogin.cookie, { method: 'POST', headers: { origin: staff.base } }); assert.equal(localLogout.status, 303);
   assert.equal((await (await call(staff, '/operations/auth/session', finalLogin.cookie)).json()).status, 'anonymous');
   passed.push('workforce-top-level-local-logout');
+  const during = await loginRoundTrip(staff);
+  const duringContext = await staff.app.serverContext(req(staff, '/operations/auth/session', during.cookie));
+  state.policyEffect = () => store.destroy(staff.app.namespace, duringContext.id);
+  assert.equal(await staff.app.requirePermission(req(staff, '/operations/data', during.cookie), 'content.read', 'fixture-resource'), null);
+  state.policyEffect = null; assert.equal(f.audit.at(-1).result, 'denied');
+  passed.push('local-logout-during-permission-check-discards-late-allow');
   const sources = [];
   for (const path of ['customer-app.ts', 'workforce-authority.ts', 'oidc.ts', 'rp-store.ts', 'customer.ts']) sources.push({ path, sha256: createHash('sha256').update((await readFile(new URL('../../packages/framework-server/src/' + path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n')).digest('hex') });
   await mkdir(new URL('../../output/pf04/', import.meta.url), { recursive: true });

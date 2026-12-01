@@ -18,7 +18,7 @@ export async function createIntegrationFixture(library, options = {}) {
   const redis = { eval: (script, keys, args) => command('EVAL', script, String(keys.length), ...keys, ...args) };
   const counters = { exchanges: 0, refreshes: 0, seats: 0, commercial: 0, jwks: 0 };
   const state = { key: 0, hideKeys: false, allowed: true, tier: 'pro', bundled: false, tokenFault: '', profileWrong: false, outage: false, refreshWait: null,
-    staffAuthorized: true, staffRole: 'owner', staffRevision: '1', centralValid: true, staffFault: '', policyAllowed: true, policyChangesRevision: false, auditFault: false, directoryFault: '' };
+    staffAuthorized: true, staffRole: 'owner', staffRevision: '1', centralValid: true, staffFault: '', policyAllowed: true, policyChangesRevision: false, policyEffect: null, auditFault: false, directoryFault: '' };
   const audit = [];
   const clients = new Map(), codes = new Map(), refreshes = new Map(), access = new Map(), apps = [];
   const keys = await Promise.all([generateKeyPair('RS256'), generateKeyPair('RS256')]);
@@ -166,7 +166,7 @@ export async function createIntegrationFixture(library, options = {}) {
       deploymentId: 'fixture-deployment', appOrigin: base, redirectUri: base + authPrefix + '/callback', postLogoutRedirectUri: base + (plane === 'workforce' ? '/operations' : '/'),
       ...(plane === 'workforce' ? { productId } : { platformBaseUrl: platformOrigin }), sessionTtlSeconds: 3600 };
     const ports = { redis, authorization: async () => library.basicClientAuthorization(clientId, credential), ...(plane === 'workforce' ? { policy: {
-      permits: async (_association, action, resource) => { if (state.policyChangesRevision) state.staffRevision = '2'; return state.policyAllowed && action === 'content.read' && resource === 'fixture-resource'; },
+      permits: async (_association, action, resource) => { if (state.policyChangesRevision) state.staffRevision = '2'; if (state.policyEffect) await state.policyEffect(); return state.policyAllowed && action === 'content.read' && resource === 'fixture-resource'; },
       audit: async event => { if (state.auditFault) throw Error('PRIVATE_CANARY'); audit.push(event); },
     } } : {}) };
     const factory = plane === 'workforce' ? library.createWorkforceApp : library.createCustomerApp;
