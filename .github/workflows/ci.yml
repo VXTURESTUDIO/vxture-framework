@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts, codex/framework-af03-ds-consumption]
   push:
     branches: [main]
 permissions:
@@ -126,3 +126,45 @@ jobs:
           if-no-files-found: warn
       - name: Whitespace
         run: git diff --check
+
+  af03-candidate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - name: Install Framework dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/checkout@v6
+        with:
+          repository: vxture/vxture-design
+          ref: 3e3977501bc0f7ff211cc54b992d08af3f7f8b78
+          path: output/af03-ds-source
+          persist-credentials: false
+      - name: Install exact DS source dependencies
+        working-directory: output/af03-ds-source
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build and verify isolated candidate
+        run: pnpm test:af03:candidate output/af03-ds-source
+      - name: Evidence freshness and tampering controls
+        run: node scripts/af03/check-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: af03-candidate-evidence
+          path: |
+            output/af03-candidate/report.json
+            output/af03-candidate/consumer.js
+            output/af03-candidate/consumer.css
+            output/af03-candidate/*.png
+          if-no-files-found: error

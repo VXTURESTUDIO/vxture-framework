@@ -11,3 +11,7 @@
 | C1 | 全消费者兼容清理/旧导出删除 | 待后续独立major与消费者review，不混入候选 |
 
 AF03整体未完成；不能将A阶段候选或测试通过等同于B/C。详见30-design/96-af03-controlled-migration.md及60-operations/94-af03-verification.md。
+
+## 发布前续批
+
+首批Framework PR15 dae2893/CI46659594784与DS PR163 3e39775/CI46660271480最终产物已核验。用户授权遵守DS发布规范继续其他工作，新增B0隔离迁移候选，见30-design/97-af03-isolated-candidate.md；B1正式安装仍等待发布，B0候选可独立推进。O08/O09及O12回调部分不代表其余接线已完成。
