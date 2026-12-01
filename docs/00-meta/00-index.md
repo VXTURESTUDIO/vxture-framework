@@ -41,3 +41,5 @@
 - [PF03客户RP与验收](../40-implementation/50-pf03-rp.md)：登录/刷新/撤销/准入/同源协调及真实Redis、跨进程、packed/浏览器测试；live与vxtpl迁移边界独立记录。
 - [PF04工作人员接入](../40-implementation/60-pf04-workforce.md)：独立RP/实时中央关联/产品权限端口/审计/Owner目录、真实Redis及双平面浏览器验收。
 - [PF04来源快照](../30-design/83-pf04-source-pin.json)：9份来源、三条只读中央协议，非部署证明。
+- [PF05产品外壳](../40-implementation/70-pf05-shell.md)：G1–G9、DS面板/导航/偏好/Footer、产品区域与打包浏览器验收。
+- [PF05 Figma模式快照](../30-design/84-pf05-figma-snapshot.json)：桌面双平面四模式，运行交互由浏览器验证。

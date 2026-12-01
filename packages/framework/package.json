@@ -44,6 +44,9 @@
       "import": "./dist/gates/react.js"
     },
     "./styles/gates.css": "./styles/gates.css",
+    "./shell": { "types": "./dist/shell/index.d.ts", "import": "./dist/shell/index.js" },
+    "./shell/react": { "types": "./dist/shell/react.d.ts", "import": "./dist/shell/react.js" },
+    "./styles/shell.css": "./styles/shell.css",
     "./react": {
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.js"

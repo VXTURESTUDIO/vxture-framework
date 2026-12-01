@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce]
   push:
     branches: [main]
 permissions:
@@ -55,6 +55,10 @@ jobs:
         run: pnpm test:pf01:evidence-negative
       - name: Gate browser setup
         run: pnpm exec playwright install --with-deps chromium
+      - name: PF05 packed product shell acceptance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm test:shell
       - name: PF03 packed browser session acceptance
         run: node scripts/pf03/test-browser.mjs --packed
       - name: PF04 packed workforce browser acceptance
@@ -85,6 +89,9 @@ jobs:
             output/pf03/browser.png
             output/pf04/*.json
             output/pf04/browser.png
+            output/pf05/*.json
+            output/pf05/*.png
+            output/pf05/*.html
           if-no-files-found: warn
       - name: Whitespace
         run: git diff --check

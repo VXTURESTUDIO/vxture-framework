@@ -29,7 +29,8 @@
     "test:pf03:integration": "pnpm build && node scripts/pf03/test-integration.mjs",
     "test:pf03:browser": "pnpm build && node scripts/pf03/test-browser.mjs",
     "test:pf04:integration": "pnpm build && node scripts/pf04/test-integration.mjs",
-    "test:pf04:browser": "pnpm build && node scripts/pf04/test-browser.mjs"
+    "test:pf04:browser": "pnpm build && node scripts/pf04/test-browser.mjs",
+    "test:shell": "node scripts/pf05/check-design.mjs && node scripts/pf05/test-shell.mjs && node scripts/pf05/check-evidence.mjs"
   },
   "frameworkPhase": "PF02",
   "devDependencies": {
