@@ -120,7 +120,10 @@ return <ControlledThemeProvider value={{theme:mode==='dark'?'dark':'light',mode,
   await search.click(); const input = page.getByRole('textbox', { name: 'Product search', exact: true });
   await input.fill('work'); await page.getByRole('button', { name: 'My work', exact: true }).waitFor();
   await input.dispatchEvent('keydown', { key: 'Enter', isComposing: true }); assert.equal(await input.count(), 1);
-  await input.press('Escape'); await search.waitFor(); assert.equal(await input.count(), 0); await assert.doesNotReject(() => search.evaluate(el => { if (document.activeElement !== el) throw Error('Focus not restored'); }));
+  await input.press('Escape'); await search.waitFor(); assert.equal(await input.count(), 0);
+  // The shell restores focus on requestAnimationFrame. Observe the result rather than racing that frame.
+  await page.waitForFunction(el => document.activeElement === el, await search.elementHandle());
+  await assert.doesNotReject(() => search.evaluate(el => { if (document.activeElement !== el) throw Error('Focus not restored'); }));
   await search.click(); await input.fill('slow'); await page.evaluate(() => window.pf05.setScope('next')); await page.waitForTimeout(400);
   assert.equal(await input.count(), 0); assert.equal(await page.locator('.vx-shell-search-results').count(), 0);
   report.cases.push({ interaction: 'search-ime-escape-focus-scope-late-result' });
