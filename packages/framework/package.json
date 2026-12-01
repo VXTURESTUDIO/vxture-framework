@@ -25,6 +25,14 @@
     "./styles/*.css"
   ],
   "exports": {
+    "./shell/tools": {
+      "types": "./dist/shell/tools.d.ts",
+      "import": "./dist/shell/tools.js"
+    },
+    "./shell/preferences": {
+      "types": "./dist/shell/preferences.d.ts",
+      "import": "./dist/shell/preferences.js"
+    },
     ".": {
       "types": "./dist/contracts/index.d.ts",
       "import": "./dist/contracts/index.js"

@@ -1,5 +1,7 @@
 # 文档地图
 
+- [AF03受控迁移](../30-design/96-af03-controlled-migration.md)、[执行清单](../70-workplan/33-af03-controlled-shell.md)、[验证与发布阻断](../60-operations/94-af03-verification.md)：候选实现与正式消费分开记录。
+
 - [AF02 AI契约与状态机](../30-design/95-af02-ai-contracts.md)、[执行清单](../70-workplan/32-af02-ai-contracts.md)、[验证范围](../60-operations/93-af02-verification.md)：纯契约实现，不是AI完整功能。
 
 - [DS/App/AI/产品职责与依赖](../30-design/90-app-ai-boundaries.md)：当前命名与架构决策。
