@@ -5,6 +5,7 @@ import {AiPanel} from '@vxturestudio/ai-framework/react';
 import {createAiController} from '@vxturestudio/ai-framework/controller';
 import {AuxiliaryHost,type AuxiliaryPresentation} from '@vxturestudio/app-framework/auxiliary/react';
 import type {AiCommandLease} from '@vxturestudio/ai-framework/controller';
+import {terminal} from '@vxturestudio/ai-framework/contracts';
 import type {SubmitCommand,CancelCommand,ConfirmationCommand,RunSnapshot} from '@vxturestudio/ai-framework/contracts';
 const scope={productId:'developer-sample',deploymentId:'local',plane:'customer' as const,key:'sample',generation:1};
 export default function AiServerDeveloperPage(){return <ThemeProvider defaultMode="light"><Content/></ThemeProvider>;}
@@ -15,9 +16,9 @@ function Content(){
  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);stopped.current=false;return()=>{stopped.current=true;clearInterval(timer);source.current?.close();};},[]);
  async function call(operation:string,command:unknown){const response=await fetch(base+operation,{method:'POST',headers:{'content-type':'application/json','x-sample-csrf':'developer-sample'},body:JSON.stringify(command)});if(!response.ok)throw Error('Request failed ('+response.status+')');return response.json();}
  function follow(snapshot:RunSnapshot){
-  source.current?.close();currentRun.current=snapshot.runId;const token=controller.currentToken(),url=base+'events?runId='+encodeURIComponent(snapshot.runId)+(snapshot.cursor?'&cursor='+encodeURIComponent(snapshot.cursor):'');
+  source.current?.close();currentRun.current=snapshot.runId;if(terminal(snapshot.status)||snapshot.status==='outcome-unknown')return;const token=controller.currentToken(),url=base+'events?runId='+encodeURIComponent(snapshot.runId)+(snapshot.cursor?'&cursor='+encodeURIComponent(snapshot.cursor):'');
   const next=new EventSource(url);source.current=next;setConnection(v=>v+1);
-  next.addEventListener('ai',event=>{if(stopped.current||controller.currentToken()!==token)return;try{controller.receive(token,JSON.parse((event as MessageEvent).data));}catch{controller.disconnect();next.close();}});
+  next.addEventListener('ai',event=>{if(stopped.current||controller.currentToken()!==token)return;try{controller.receive(token,JSON.parse((event as MessageEvent).data));const status=controller.getSnapshot().run?.snapshot.status;if(status&&(terminal(status)||status==='outcome-unknown'))next.close();}catch{controller.disconnect();next.close();}});
   next.addEventListener('reset',event=>{if(stopped.current||controller.currentToken()!==token)return;const data=JSON.parse((event as MessageEvent).data);recoverSnapshot(data.snapshot);});
   next.addEventListener('unavailable',()=>{if(controller.currentToken()===token)controller.disconnect();next.close();});
   next.onerror=()=>{if(controller.currentToken()===token)controller.disconnect();next.close();};
