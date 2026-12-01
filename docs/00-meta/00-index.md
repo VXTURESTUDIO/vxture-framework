@@ -1,5 +1,7 @@
 # 文档地图
 
+- [AF02 AI契约与状态机](../30-design/95-af02-ai-contracts.md)、[执行清单](../70-workplan/32-af02-ai-contracts.md)、[验证范围](../60-operations/93-af02-verification.md)：纯契约实现，不是AI完整功能。
+
 - [DS/App/AI/产品职责与依赖](../30-design/90-app-ai-boundaries.md)：当前命名与架构决策。
 - [AF00-AF06 推进清单](../70-workplan/30-app-ai-batches.md)：现有包更名、DS 拆分、AI 契约及产品验证。
 - [DS/App 组件归属盘点](../30-design/91-ds-owner-inventory.md)：DS17 实际公共 API 与消费者首轮审查，待源码/Figma 深审。

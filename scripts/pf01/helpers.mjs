@@ -33,7 +33,7 @@ export async function buildDigest() {
       else entries.push([relative(root, path).replaceAll('\\', '/'), digest(await readFile(path))]);
     }
   }
-  for (const name of ['framework', 'framework-server']) {
+  for (const name of ['framework', 'framework-server', 'ai-framework']) {
     await walk(resolve(root, 'packages', name, 'dist'));
     if (name === 'framework') await walk(resolve(root, 'packages', name, 'styles'));
     entries.push([name, digest(await readFile(resolve(root, 'packages', name, 'package.json')))]);
@@ -61,6 +61,7 @@ export async function inputDigest() {
   await walk(resolve(root, 'scripts/pf07'));
   await walk(resolve(root, 'scripts/showcase'));
   await walk(resolve(root, 'scripts/af01'));
+  await walk(resolve(root, 'scripts/af02'));
   await walk(resolve(root, 'examples/developer-site/app'));
   for(const name of ['next.config.mjs','postcss.config.mjs','public/logo.svg'])entries.push(['showcase/'+name,digest(await readFile(resolve(root,'examples/developer-site',name)))]);
   await walk(resolve(root, 'tests'));

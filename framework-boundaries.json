@@ -3,7 +3,7 @@
   "packages": [
     { "name": "@vxturestudio/app-framework", "directory": "packages/framework", "state": "implemented-private", "kind": "browser", "allowedInternal": [] },
     { "name": "@vxturestudio/app-framework-server", "directory": "packages/framework-server", "state": "implemented-private", "kind": "server", "allowedInternal": ["@vxturestudio/app-framework/contracts", "@vxturestudio/app-framework/resources", "@vxturestudio/app-framework/mutations"] },
-    { "name": "@vxturestudio/ai-framework", "directory": "packages/ai-framework", "state": "planned", "kind": "browser", "allowedInternal": [] },
+    { "name": "@vxturestudio/ai-framework", "directory": "packages/ai-framework", "state": "implemented-private", "maturity": "contracts-only", "kind": "browser", "allowedInternal": [] },
     { "name": "@vxturestudio/ai-framework-server", "directory": "packages/ai-framework-server", "state": "planned", "kind": "server", "allowedInternal": ["@vxturestudio/ai-framework/contracts"] }
   ]
 }

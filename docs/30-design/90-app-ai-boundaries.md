@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `@vxturestudio/app-framework` | 应用外壳、门禁、会话协调、资源展示 | 原 product-framework 更名，private 0.0.0 |
 | `@vxturestudio/app-framework-server` | 产品 BFF 中的身份/平台协议机制与端口 | 原 server 更名，private 0.0.0 |
-| `@vxturestudio/ai-framework` | 对话、运行、确认、产物的受控模型与 UI | 规划，未创建包 |
+| `@vxturestudio/ai-framework` | 对话、运行、确认、产物的受控模型与 UI | AF02纯contracts已实现，UI/transport未实现 |
 | `@vxturestudio/ai-framework-server` | 运行/事件/取消/恢复/工具协调端口 | 规划，未创建包 |
 
 产品前端组合 App + AI，两者各自消费 DS，不相互导入。产品 BFF 组合两个 server，固定产品身份、凭证端口、授权策略与存储。两种 server 都不依赖 React/DS；仅引用所属领域的纯入口。依赖与状态由根 `framework-boundaries.json` 机器检查，不用文档宣告四包已经实现。

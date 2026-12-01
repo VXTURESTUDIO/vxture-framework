@@ -18,6 +18,7 @@ export const boundaryPolicy = JSON.parse(await readFile(resolve(root, 'framework
 const inside = (parent, child) => { const path = relative(parent, child); return path === '' || (!path.startsWith('..') && !isAbsolute(path)); };
 
 export function assertImport(owner, specifier, file = resolve(root, owner.directory, 'src/index.ts')) {
+  if (owner.maturity === 'contracts-only') assert.ok(specifier.startsWith('.') || specifier === owner.name || specifier === owner.name + '/contracts', 'Pure contracts cannot import UI, transport or infrastructure dependencies');
   assert.ok(!specifier.startsWith(legacy), 'Legacy package name is forbidden in active code');
   if (specifier.startsWith('@vxturestudio/')) {
     const self = specifier === owner.name || specifier.startsWith(owner.name + '/');

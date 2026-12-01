@@ -1,4 +1,5 @@
 packages:
   - packages/framework
   - packages/framework-server
+  - packages/ai-framework
 onlyBuiltDependencies: []
