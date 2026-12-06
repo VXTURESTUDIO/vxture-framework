@@ -7,6 +7,7 @@
  * @date 2026-12-01
  */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { readFile, readdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -70,7 +71,8 @@ export async function sourceText(entry, installed) {
   }
   assert.equal(entry.kind, 'consumer');
   assert.ok(/^packages\/framework\/(?:src\/|styles\/)/.test(entry.id) && !entry.id.includes('..'), 'Consumer source must be in the audited package');
-  return canonical(await readFile(resolve(root, entry.id), 'utf8'));
+  // AF01 is immutable historical evidence. BM validates the current source separately.
+  return canonical(execFileSync('git',['show',`994137e078e20c99ff5fa2acf5d8d92291b03de3:${entry.id}`],{cwd:root,encoding:'utf8'}));
 }
 
 export async function assertOwnership(ledger, figma, installed) {

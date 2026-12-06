@@ -11,12 +11,12 @@
     "check": "node scripts/check-repository.mjs",
     "check:contracts": "node scripts/check-contract-ledger.mjs",
     "verify:pf00": "node scripts/verify-pf00.mjs",
-    "test": "pnpm build && node --test tests/*.test.mjs",
+    "test": "node scripts/test.mjs",
     "release:preflight": "node scripts/release/preflight.mjs",
     "release:prepare": "node scripts/release/prepare.mjs",
     "release:publish": "node scripts/release/publish.mjs",
-    "build": "tsc -b",
-    "type-check": "tsc -b --pretty false",
+    "build": "node scripts/build.mjs",
+    "type-check": "node scripts/build.mjs",
     "test:packed": "node scripts/test-packed.mjs",
     "test:isolation": "pnpm build && node --test tests/runtime-isolation.test.mjs tests/scope-coordinator.test.mjs",
     "test:browser-boundary": "node scripts/test-browser-boundary.mjs",
@@ -43,7 +43,9 @@
     "test:af03:candidate": "node scripts/af03/test-candidate.mjs",
     "test:vxtpl-candidate": "node scripts/af06/test-integration.mjs && node scripts/af06/check-evidence.mjs",
     "test:ai-server": "node scripts/af05/test-server.mjs && node scripts/af05/check-evidence.mjs",
-    "test:ai-ui": "node scripts/af04/test-ui.mjs && node scripts/af04/check-evidence.mjs"
+    "test:ai-ui": "node scripts/af04/test-ui.mjs && node scripts/af04/check-evidence.mjs",
+    "test:react": "node scripts/base-convergence/bundle.mjs && vitest run --maxWorkers=1",
+    "test:base:candidate": "node scripts/base-convergence/stage.mjs"
   },
   "frameworkPhase": "PF02",
   "devDependencies": {
@@ -62,7 +64,13 @@
     "react-dom": "19.2.7",
     "tailwindcss": "4.3.3",
     "tailwindcss-animate": "1.0.7",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.6",
+    "@testing-library/jest-dom": "7.0.1",
+    "@vitejs/plugin-react": "6.1.0",
+    "vitest": "4.1.11",
+    "jsdom": "30.0.1"
   },
   "pnpm": {
     "overrides": {

@@ -1,0 +1,26 @@
+# DS Base UI 与 App 配方收敛
+
+日期：2026-12-06。用户授权全局迁移，不再逐子批次请求实施许可；发布与review门禁保留。
+
+平台提案：framework-app-ai-authority/docs/30-design/product_260_product-framework.md 的2026-12-06补充。DS计划：vxture-design-controls/docs/085-base-ui-framework-migration.md。本分支codex/ds-framework-convergence叠加AF06实现；未改历史AF01来源pin，未接真实平台。
+
+唯一owner：通用面板/行/选择视觉/身份/布局仍在DS。List/Detail/Form/Dashboard/Result页面配方从DS迁至App的/pages/react，只从公开DS入口组合；不能以整件复制ShellPanel当作迁移。固定账号/租户资源与导航配方在App，数据/鉴权/凭证由产品与BFF负责，双平面独立。
+
+当前：已建立5个页面配方与/pages/react导出；本地Framework四包build通过，2项SSR测试覆盖五配方的顺序和可选槽。测试仍消费已安装DS17，不代表Base候选跨包验收；待DS候选完成后用实际打包候选在隔离消费者验证，禁止改正式依赖为file路径或冒称已发布新DS。
+
+剩余：DS移出模板、Framework开发站增加展示、完整页面行为与视觉覆盖、Shell固定配方迁移、App/AI消费Base API、check/test/packed/浏览器与同SHA CI、人审和发布。按DS BM01–BM06六个子批次执行，当前6个均未正式收口；既有AF03/AF06/PF08/PF09四主批次不因此减少。
+
+## 当前实现与验收（2026-12-06）
+
+BM01–05主体实现已落入两仓工作树：Base UI、官方组合API、页面/工具/偏好/侧栏归属迁移，以及正式App/AI render消费。App正式Header已纳入AF03公开搜索/AI/滚动/品牌/G8接口，删除重复CSS；可配置语言目录、内容宽度统一DS。没有跨产品凭证或客户/员工授权合并。
+
+DS本地UI709测试、策略迁移后DS363测试、type/lint/guardrails、生产Next均通过。Framework pnpm check与候选pnpm test258测试通过；React工具/偏好/侧栏13项已通过，新增ProductShell通用接线测试继续核验。七个真实tarball置于output/base-convergence，manifest仍正式DS17，候选通过隔离路径解析；这是未发布major的测试机制，不是产品file依赖。
+
+AF01/AF03是历史来源证据，源码来源固定到994137e；原JSON pin不改。新增当前候选脚本负责本次构建/实际tarball/测试。此前来源守卫错误地要求后续产品源永远等于AF01字节，现改为核对对应历史Git对象，未删除负例。当前源码仍须候选构建与新测试验证，不能借历史通过。
+
+首次跨仓React测试因两份React失败，候选夹具改为仅external React的构建后通过。首次Next tarball消费者图标编译工作集2.6GB、耗时异常，人工停止记失败；增加按需图标优化与240秒超时后重验。没有把被停止构建记为通过。
+
+本轮尚未工程收口：最新Next打包消费者、浏览器三档/交互、最终SHA CI/PR仍需完成；不发布、不自审、不合并。既有AF03/AF06/PF08/PF09四主批次与平台真实环境/保护未闭项不因BM实现减少。
+
+
+本地最终补充：Framework候选pnpm test258项与React14项均通过；实际七tarball的Next生产构建最终通过，浏览器桌面/390px下五配方可见、输入可编辑、无页面异常（仅favicon404）。Next首次两次图标/扫描根膨胀已停止，随后修正source(none)、显式扫描根、React peer解析与CJS预打包桥后通过。该预打包只在隔离验收夹具，不进入产品/库源码。DS主仓同时纳入origin/main握手图标17.1发布，原正式FW依赖仍DS17，不篡改历史审计版本。
