@@ -31,3 +31,12 @@ AF01/AF03是历史来源证据，源码来源固定到994137e；原JSON pin不�
 31d6d04的候选CI 47664835581已通过，包含完整源测试、React测试、七tarball与Next生产消费。DS b1f052a的CI 47664683347的quality-gate和preview-build通过，Sonar仍有阻断；DS已续修为7acfbe43f80289af0113a5d9d90bff22a5ef2796，本分支同步精确pin并重新执行候选CI。未将上一次绿灯当本次最终head通过。
 
 DS本机内核非分页池约24GB，仅保留串行专项，指标卡15回归/类型/lint已通过，资源不足下停止的全量测试不计通过。本批最终工程状态以新同SHA CI及下载产物核验为准；既有四主批次及人审发布仍开放。
+
+
+## BM01-06 工程验收完成
+
+当前运行候选DS32515543713e5fe357833ce0ec97b332d36881f9 / Framework6d3495d。DS CI47667850834全过（含Sonar、UI711、DS363、13守卫变异、controls18/foundations36+2反例/Shell27/组合54）；Framework CI47667935487全过（258源测试、14 React、四包类型、七tarball和Next生产）。已下载两仓报告及截图，并逐一核对七tarball SHA256，见output/base-convergence/ci-47667935487/download-verification.json。Vitest4.1.12补丁修复测试工具链两中危，当前pnpm audit零已知漏洞。
+
+DS preview运行同提交CI生产产物，仍在3060，/type、/atom、/pattern、/controls和首页HTTP200。因本机非分页内核池超25GB，本机最终Next编译停止不计通过，最终多窗口/54组合浏览器证据使用同SHA CI；未额外启动本机浏览器。早期真实tarball消费者桌面/390px浏览器已验证，最终本批无产品实时接入或发布验证。
+
+本轮BM剩余工程执行0批，转独立人审；最终纯文档提交仍需同head CI核验。PR20对应DS PR165与平台归属PR771，三者均不自动合并发布。现有AF03/AF06/PF08/PF09仍4主批次，产品迁移/真实授权/发布保护/Figma同步等原有未闭项继续开放；正式DS依赖仍17.0.0，待review和major发布后另行更新并跑完整产品套件。前文尚待验收的描述为实施阶段历史，以本节证据为准。
