@@ -45,3 +45,12 @@ DS preview运行同提交CI生产产物，仍在3060，/type、/atom、/pattern�
 ### 整仓安全续修补充
 
 前述Framework audit零不等于DS整仓audit零。DS扩大审计发现旧preview/工具依赖58公告，包含Windows Next RCE，已停3060；BM06重新开放安全续修，DS固定Next15.5.29等修补依赖，临时只读CI生成锁后移除临时任务，恢复正常frozen/完整audit门禁。c37507b本地锁检查及整仓audit已零，仍待最终全量CI；本Framework pin同步该SHA并重跑候选验证。不得借旧退出文字声称安全续修与预览已经验收。
+
+
+### 当前最终状态（覆盖前述退出结论）
+
+安全续修DS c37507b / Framework10d93dd；CI47669523780（含audit low、全量质量、生产预览浏览器、Sonar）与CI47669646306候选均通过，报告及七tarball SHA256已下载核验。DS整仓与Framework audit均零已知漏洞，不再借Framework零概括DS。
+
+BM01–05通过；BM06仅剩本机预览恢复1项阻断，远端工程/54组合/安全检查已通过。Windows非分页池约25.7GB，可用内存不足0.1GB时已停3060；本机依赖Next尚15.5.23，须重启释放内核内存后按冻结补丁锁安装，再使用已下载的Next15.5.29 CI产物恢复127.0.0.1:3060并复验。不得将旧服务或先前HTTP200当作最终安全预览，不启动额外本地浏览器。详见DS085与preview-runtime-pending.json。
+
+剩余本轮1子批次；AF03/AF06/PF08/PF09仍4主批次。PR20/DS165保留draft并标记实际阻断，等待独立人工review和正式major发布，不自审/合并/发布。最终文档headCI仍需核验；此处不把实现完成等同本机验收完成。

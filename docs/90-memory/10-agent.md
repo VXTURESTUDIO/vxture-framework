@@ -1,5 +1,7 @@
 2026-12-06用户授权全量Base UI破坏性迁移及Framework职责迁出，当前codex/ds-framework-convergence。38号计划，DS PR165，五页面+HeaderTools+AppPreferencesProvider/bootstrap+AppSidebarNav已迁App，正式Header应用公开DS search/AI/scroll/width并移除重复CSS。DS候选通过隔离stage/真实七tarball，不改正式DS17依赖；运行构建须DS_CANDIDATE_ROOT。pnpm check、候选pnpm test258、React14、Next生产及390px浏览器通过；首轮fixture React/CJS/扫描根失败保留，不借旧AF01 pin。待最终CI/PR验证；AF03/AF06/PF08/PF09仍4主批次，人审发布门禁不变。
 
+当前最终：DS整仓安全续修c37507b/FW10d93dd，CI47669523780/47669646306全过、两仓audit零，七tarball hash已验。BM06仅本机预览恢复阻断1项：非分页池25.7GB/可用不足0.1GB，3060已停，不能用本机旧Next15.5.23冒称补丁预览；Windows重启后frozen ignore-scripts安装新锁，再用DS output/base-ui-migration/preview-47669523780产物恢复127.0.0.1:3060及HTTP/浏览器。pending JSON已存。最终文档head需CI复验，PR draft不ready；主AF03/AF06/PF08/PF09仍4，禁止自审合并发布。下文BM剩0为扩大安全复核前历史。
+
 2026-12-06 BM01-06工程验收完成（38计划）；DS3251554/Framework6d3495d，CI47667850834/47667935487全过，报告截图/七tarball SHA256已核验，Vitest4.1.12/audit零。3060用同SHA CI生产产物已恢复；内核池超25GB，本机最终编译停止/无最终本机浏览器，不伪称通过。最终文档head仍需CI。剩余BM0，主AF03/AF06/PF08/PF09仍4，三仓PR待人审发布，不改正式DS17依赖/独立授权。下文为历史。
 
 # Agent工作入口
