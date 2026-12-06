@@ -24,3 +24,10 @@ AF01/AF03是历史来源证据，源码来源固定到994137e；原JSON pin不�
 
 
 本地最终补充：Framework候选pnpm test258项与React14项均通过；实际七tarball的Next生产构建最终通过，浏览器桌面/390px下五配方可见、输入可编辑、无页面异常（仅favicon404）。Next首次两次图标/扫描根膨胀已停止，随后修正source(none)、显式扫描根、React peer解析与CJS预打包桥后通过。该预打包只在隔离验收夹具，不进入产品/库源码。DS主仓同时纳入origin/main握手图标17.1发布，原正式FW依赖仍DS17，不篡改历史审计版本。
+
+
+## 同提交CI续验
+
+31d6d04的候选CI 47664835581已通过，包含完整源测试、React测试、七tarball与Next生产消费。DS b1f052a的CI 47664683347的quality-gate和preview-build通过，Sonar仍有阻断；DS已续修为7acfbe43f80289af0113a5d9d90bff22a5ef2796，本分支同步精确pin并重新执行候选CI。未将上一次绿灯当本次最终head通过。
+
+DS本机内核非分页池约24GB，仅保留串行专项，指标卡15回归/类型/lint已通过，资源不足下停止的全量测试不计通过。本批最终工程状态以新同SHA CI及下载产物核验为准；既有四主批次及人审发布仍开放。
