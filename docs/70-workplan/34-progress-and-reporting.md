@@ -64,3 +64,6 @@ AF04实现提交8ae3d14/CI46688699231两job成功，下载产物ID15508734875/15
 
 
 2026-12-08 RC01定稿审计：前述BM06本机预览恢复阻断已解除；DR01/SR01的DS b8606ac CI48032021438、Framework a3714c2 CI48032113538通过，3060静态预览与13资源已核验。RC01新修Calendar焦点、主内容字号、弱化色对比度、Slider命名、Shell ARIA/进度与图表语义；用户决定删除旧FilterPanel，推荐FilterPopover。DS0113770正在同head全量验收，Framework候选pin同步；本条不借旧CI宣称新代码通过。RC01工程仍进行中，既有四主批次、人工review/发布/产品采用与真实平台/Figma等原有义务继续开放。DS当前运行基线版本仍旧manifest，正式major在发布准备PR另行决定。
+
+
+RC01续验：DS0113770完整工程/原249矩阵通过但新增WCAG组合页未过；随后hydration握手隐藏input选择器失败已修。暗色诊断发现brand文本对卡片低对比，最终d6358d2修正text/link阶型、图表读数与CommandSeparator语义；新增扫描不关闭规则，196明暗截图诊断不计源码CI通过。Framework候选同步最终DS pin，正式依赖不变。最终退出由PR20/165同head证据决定，四主批次与发布门禁不变。
