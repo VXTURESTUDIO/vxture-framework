@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { spawnSync } from 'node:child_process';
 import { COMMON_ACTIONS, resolveCommonActions, getCommonActionGroupLabels } from '@vxturestudio/app-framework/actions';
 import { createCommonActionMenuItems } from '@vxturestudio/app-framework/actions/react';
 test('common vocabulary supplies standard ordering without adding actions or mutating the host input',()=>{
@@ -35,4 +36,11 @@ test('optional group headings come from the same vocabulary and remain immutable
  assert.equal(getCommonActionGroupLabels().access,'Access');
  assert.ok(Object.isFrozen(getCommonActionGroupLabels('zh-CN')));
  assert.throws(()=>getCommonActionGroupLabels('unknown'));
+});
+
+test('the packed pure vocabulary loads with React and DS explicitly blocked',()=>{
+ const entry=import.meta.resolve('@vxturestudio/app-framework/actions');
+ const script="import {registerHooks} from 'node:module'; registerHooks({resolve(s,c,next){if(/^(react(?:-dom)?|@vxture\\/design-)/.test(s))throw Error('UI dependency in pure actions');return next(s,c);}}); const m=await import(process.argv[1]);if(m.resolveCommonActions([{action:'edit'}]).length!==1)throw Error('Invalid pure result');";
+ const result=spawnSync(process.execPath,['--input-type=module','-e',script,entry],{encoding:'utf8',timeout:10000,windowsHide:true});
+ assert.equal(result.status,0,result.stderr);
 });
