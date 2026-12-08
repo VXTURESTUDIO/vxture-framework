@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { ActionMenu } from '@vxture/design-system';
-import { createCommonActionMenuItems } from '@vxturestudio/app-framework/actions/react';
+import { createCommonActionMenuItems } from '../../packages/framework/src/actions/react';
 it('product bindings keep common order and execute only the chosen host action',async()=>{
  const edit=vi.fn(),deleted=vi.fn(),user=userEvent.setup();
  const items=createCommonActionMenuItems([{action:'delete',danger:true,confirm:{verb:'Delete',target:'Example',consequence:'Permanent',onConfirm:deleted}},{action:'edit',onSelect:edit}]);
