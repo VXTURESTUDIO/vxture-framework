@@ -26,3 +26,24 @@ authority from a receipt/event. Products supply stable intent keys and explicitl
 resolve conflicts/unknown outcomes. No new visual component is introduced.
 
 See `docs/40-implementation/90-pf07-writes-events.md` in the repository.
+
+
+### Common actions
+
+`@vxturestudio/app-framework/actions` exposes the immutable action vocabulary and `resolveCommonActions`. It has no React/DS dependency and never grants permission or executes actions. Only actions explicitly supplied by the product are returned. Use `locale: "zh-CN"` for Chinese defaults, a binding `label` to override text, `groupOrder` to override standard groups, or `order: "provided"` to preserve host order.
+
+```tsx
+import { ActionMenu } from '@vxture/design-system';
+import { createCommonActionMenuItems } from '@vxturestudio/app-framework/actions/react';
+const items = createCommonActionMenuItems([
+  { action: 'edit', onSelect: () => openEditor() },
+  { action: 'openNewTab', href: '/details' },
+  { action: 'delete', danger: true, confirm: {
+    verb: 'Delete', target: 'Selected item', consequence: 'This cannot be undone.',
+    onConfirm: () => deleteItem(),
+  } },
+]);
+<ActionMenu items={items} />;
+```
+
+The product implements the callbacks and destinations and performs server authorization. The adapter never supplies a shared platform route or product credential. `delete` requires the DS confirmation/exemption contract; the preset cannot bypass it. `pin` means persistent pinning; `moveToTop` changes ordering. `copy` copies content; `duplicate` creates an independent copy.

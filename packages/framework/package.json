@@ -103,6 +103,14 @@
     "./shell/sidebar/react": {
       "types": "./dist/shell/sidebar-react.d.ts",
       "import": "./dist/shell/sidebar-react.js"
+    },
+    "./actions": {
+      "types": "./dist/actions/index.d.ts",
+      "import": "./dist/actions/index.js"
+    },
+    "./actions/react": {
+      "types": "./dist/actions/react.d.ts",
+      "import": "./dist/actions/react.js"
     }
   },
   "peerDependencies": {
