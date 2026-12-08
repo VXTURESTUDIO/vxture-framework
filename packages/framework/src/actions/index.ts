@@ -57,3 +57,18 @@ export function resolveCommonActions(requests: readonly CommonActionRequest[], o
   }
   return Object.freeze(resolved);
 }
+
+const groupLabels = {
+  access: { en: "Access", "zh-CN": "\u8bbf\u95ee" },
+  modify: { en: "Modify", "zh-CN": "\u4fee\u6539" },
+  share: { en: "Copy and share", "zh-CN": "\u590d\u5236\u4e0e\u5171\u4eab" },
+  order: { en: "Ordering", "zh-CN": "\u6392\u5e8f" },
+  pin: { en: "Pinning", "zh-CN": "\u56fa\u5b9a" },
+  lifecycle: { en: "Lifecycle", "zh-CN": "\u751f\u547d\u5468\u671f" },
+  danger: { en: "Destructive", "zh-CN": "\u5371\u9669\u64cd\u4f5c" }
+} as const;
+/** Optional presentation labels; the default menu still shows separators without headings. */
+export function getCommonActionGroupLabels(locale: ActionLocale = 'en'): Readonly<Record<CommonActionGroup,string>> {
+  if (!['en','zh-CN'].includes(locale)) throw new Error('Invalid action locale');
+  return Object.freeze(Object.fromEntries(COMMON_ACTION_GROUP_ORDER.map(group => [group, groupLabels[group][locale]]))) as Readonly<Record<CommonActionGroup,string>>;
+}

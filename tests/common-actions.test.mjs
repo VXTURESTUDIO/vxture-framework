@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { COMMON_ACTIONS, resolveCommonActions } from '@vxturestudio/app-framework/actions';
+import { COMMON_ACTIONS, resolveCommonActions, getCommonActionGroupLabels } from '@vxturestudio/app-framework/actions';
 import { createCommonActionMenuItems } from '@vxturestudio/app-framework/actions/react';
 test('common vocabulary supplies standard ordering without adding actions or mutating the host input',()=>{
  const input=Object.freeze([Object.freeze({action:'delete'}),Object.freeze({action:'copyLink'}),Object.freeze({action:'edit'})]);
@@ -29,4 +29,10 @@ test('bindings never execute callbacks or weaken delete confirmation',()=>{
  assert.equal(result.find(x=>x.id==='openNewTab').target,'_blank');
  assert.throws(()=>createCommonActionMenuItems([{action:'delete'}]));
  assert.throws(()=>createCommonActionMenuItems([{action:'openNewTab',onSelect:()=>{}}]));
+});
+
+test('optional group headings come from the same vocabulary and remain immutable',()=>{
+ assert.equal(getCommonActionGroupLabels().access,'Access');
+ assert.ok(Object.isFrozen(getCommonActionGroupLabels('zh-CN')));
+ assert.throws(()=>getCommonActionGroupLabels('unknown'));
 });

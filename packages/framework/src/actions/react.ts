@@ -23,6 +23,7 @@ export function createCommonActionMenuItems(bindings: readonly CommonActionMenuB
     if (binding.action === 'delete' && (binding.danger !== true || !(binding.confirm || binding.confirmExempt?.trim()))) throw new Error('Delete requires explicit confirmation or a justified exemption');
     if (binding.action === 'openNewTab' && !('href' in binding && binding.href)) throw new Error('Open in new tab requires an explicit destination');
     const { action: _action, key: _key, label: _label, disabled: _disabled, ...behavior } = binding;
-    return Object.freeze({...behavior, ...(binding.action === 'openNewTab' ? {target:'_blank' as const} : {}), ...item}) as ActionMenuItem;
+    const icon: NonNullable<ActionMenuItem['icon']> = item.icon;
+    return Object.freeze({...behavior, ...(binding.action === 'openNewTab' ? {target:'_blank' as const} : {}), ...item, icon}) as ActionMenuItem;
   }));
 }

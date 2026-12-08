@@ -47,3 +47,5 @@ const items = createCommonActionMenuItems([
 ```
 
 The product implements the callbacks and destinations and performs server authorization. The adapter never supplies a shared platform route or product credential. `delete` requires the DS confirmation/exemption contract; the preset cannot bypass it. `pin` means persistent pinning; `moveToTop` changes ordering. `copy` copies content; `duplicate` creates an independent copy.
+
+Use `getCommonActionGroupLabels(locale)` from `/actions` only when headings are needed, then pass the result to `ActionMenu.groupLabels`. Default menus omit group headings while retaining separators.
