@@ -24,3 +24,6 @@ Framework运行3ffc42a11a8f9003342d2d91363e08660038f145，CI47956403839候选通
 失败尝试保留在output/base-convergence/menu-*-failed.txt及DS output/base-ui-migration/menu-*.log：首轮header示例误用actions已改action；React新入口按现有source harness解析，packed入口由源测试和Next独立验；早期DS类型索引/链接联合修正，测试改等候延迟挂载/关闭动画、inset断言检查交互行而非内部文本，不关闭门禁。宽度初轮真实溢出修为w-max并约束available-width，高度受available-height约束；禁用链接不再保留href。
 
 3060已更新到上述DS CI生产静态产物，HTTP/所有引用脚本样式200。此模式避免受内核非分页池异常影响的本机编译，保留客户端交互与RSC导航。不是正式发包。当前MN01–03工程执行完成、剩0；三仓PR165/20/771待独立人工review，不自审合并发布。其他产品未迁移，原AF03/AF06/PF08/PF09仍4主批次。
+
+
+2026-12-08展示反馈续修：菜单组名去掉图标列缩进、字号/颜色弱化。DS追加donut紧凑图例/当前行transform强调、工具组共享样式、40px紧凑身份和1lh行内点击框、在线点增大、账户标识固定4/5槽及占位。Framework正式ShellScopeButton改传label/contextLabel，去掉自行拼接不同字号的组织/工作区span；层级由DS唯一实现。DS3e95e3c及本Framework提交须新同SHA CI，原退出证据不当作新增视觉验收。
