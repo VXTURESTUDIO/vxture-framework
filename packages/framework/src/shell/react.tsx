@@ -2,15 +2,17 @@
 import { AppSidebarNav } from "./sidebar-react.js";
 import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ContentWidthProvider, ContentWidthContainer, ShellAgentButton, ShellSearchField, ShellSearchResults, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
+import { ContentWidthProvider, ContentWidthContainer, ShellAgentButton, ShellSearchField, ShellSearchResults, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Badge, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
   ShellBrand, ShellIconButton, ShellIconGroup, ShellUserMenu, ShellPreferencePanel, ShellLegalFooter,
-  ShellSidebarFrame, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser } from "@vxture/design-system";
+  ShellSidebarFrame, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps } from "@vxture/design-system";
 import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
 import { safeShellHref, validateHeaderMode, validateShellDestinations, type HeaderMode, type ShellDestination } from "./index.js";
 
 export interface ProductShellScope {
   readonly resources?: ResourcePanelProps;
   readonly logoSrc?: string;
+  readonly kind?: "organization" | "personal";
+  readonly panel?: Omit<ShellResourcePanelProps, "header" | "className">;
   readonly plane: Plane; readonly label: string; readonly detail: string; readonly title: string;
   readonly rows: readonly { readonly id: string; readonly label: string; readonly value: string; readonly description?: string }[];
   readonly links?: readonly ShellDestination[];
@@ -22,7 +24,7 @@ export interface ProductShellProps {
   readonly onNavigate: (href: string) => void; readonly onAction: (functionKey: string) => void;
   readonly buttons: Readonly<Record<string, { readonly label: string; readonly icon: IconName; readonly disabled?: boolean }>>;
   readonly assistant: { readonly onOpen?: () => void; readonly href?: string; readonly animatedSrc: string; readonly staticSrc: string };
-  readonly account: { readonly user?: ShellUserMenuUser; readonly links?: readonly { readonly key: string; readonly label: string; readonly href: string; readonly icon?: IconName }[];
+  readonly account: { readonly user?: ShellUserMenuUser; readonly extras?: ReactNode; readonly links?: readonly { readonly key: string; readonly label: string; readonly href: string; readonly icon?: IconName }[];
     readonly onSwitchUser: () => void; readonly onSignOut: () => void };
   readonly region?: ReactNode; readonly regionCompact?: ReactNode; readonly children?: ReactNode;
   /** Product translates its own catalog/content; preferences carry no identity or authority. */
@@ -105,10 +107,11 @@ export function ProductShell(props: ProductShellProps) {
       {mode.region?.from === 'G4' && region}
       {mode.visible.G4 && <div data-group="G4" onClickCapture={()=>{closeSearch(false);setNavigationOpen(false);}}><ShellResourceMenu
         trigger={{icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{logoSrc:asset(scope.logoSrc)}:{}),ariaLabel:word('Current scope','\u5f53\u524d\u8303\u56f4'),label:scope.label||word('Organization','\u7ec4\u7ec7'),contextLabel:scope.detail||word('Pending','\u5f85\u540c\u6b65')}}
-        header={{title:scope.title||word('Details pending','\u8be6\u60c5\u5f85\u540c\u6b65'),lead:scope.logoSrc?'logo':'icon',icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{avatarSrc:asset(scope.logoSrc)}:{}),metaRows:[{key:'detail',content:scope.detail||word('Pending','\u5f85\u540c\u6b65')}]}}
-        resources={[]}
-        summary={<>{scope.resources && snapshot.status==='authenticated' && scope.resources.report.plane===plane && scope.resources.report.scopeKey===snapshot.scopeKey && <ResourcePanel {...scope.resources} />}{scope.rows.length>0 && <ShellPanelSection>{scope.rows.map(row=><ShellPanelRow key={row.id} label={row.label} value={row.value} description={row.description}/>)}</ShellPanelSection>}</>}
-        actions={scope.links?.length?<>{scope.links.map(link=><ShellPanelRow key={link.id} icon="buildings" label={link.label} onClick={()=>navigate(link.href)}/>)}</>:undefined}
+        header={{title:scope.title||word('Details pending','\u8be6\u60c5\u5f85\u540c\u6b65'),lead:scope.logoSrc?'logo':'icon',icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{avatarSrc:asset(scope.logoSrc)}:{}),titleAside:scope.kind?<Badge>{scope.kind==='organization'?word('Organization','\u7ec4\u7ec7'):word('Personal','\u4e2a\u4eba')}</Badge>:undefined,metaRows:[{key:'detail',content:scope.detail||word('Pending','\u5f85\u540c\u6b65')}]}}
+        resources={scope.panel?.resources??[]}
+        resourcesTitle={scope.panel?.resourcesTitle}
+        summary={scope.panel?scope.panel.summary:<>{scope.resources && snapshot.status==='authenticated' && scope.resources.report.plane===plane && scope.resources.report.scopeKey===snapshot.scopeKey && <ResourcePanel {...scope.resources} />}{scope.rows.length>0 && <ShellPanelSection>{scope.rows.map(row=><ShellPanelRow key={row.id} label={row.label} value={row.value} description={row.description}/>)}</ShellPanelSection>}</>}
+        actions={scope.panel?scope.panel.actions:scope.links?.length?<>{scope.links.map(link=><ShellPanelRow key={link.id} icon="buildings" label={link.label} onClick={()=>navigate(link.href)}/>)}</>:undefined}
       /></div>}
     </>} center={<>
       {mode.region?.from === 'G5' && region}
@@ -121,7 +124,7 @@ export function ProductShell(props: ProductShellProps) {
       {mode.region?.from === 'G7' && region}
       {mode.visible.G7 && <div data-group="G7"><ShellAgentButton label={word('AI assistant', 'AI \u52a9\u624b')} running animatedSrc={asset(props.assistant.animatedSrc)} staticSrc={asset(props.assistant.staticSrc)} disabled={!props.assistant.onOpen && !props.assistant.href} onClick={() => { if (props.assistant.onOpen) props.assistant.onOpen(); else if (props.assistant.href) navigate(props.assistant.href); }} /></div>}
       <div data-group="G8"><ShellIconGroup label="Product actions" spacing="actions">{mode.buttons.map(b => { const view = props.buttons[b.labelKey]; if (!view) throw new Error('Missing Header button label'); return <ShellIconButton key={b.id} icon={view.icon} label={view.label} disabled={view.disabled ?? false} onClick={() => props.onAction(b.functionKey)} />; })}</ShellIconGroup></div>
-      <div data-group="G9" onClickCapture={()=>{closeSearch(false);setNavigationOpen(false);}}><ShellUserMenu user={{ displayName: snapshot.person?.displayName || word('Member', '\u7528\u6237'), ...props.account.user }} openLabel={word('Account menu', '\u8d26\u53f7\u83dc\u5355')} online={false} settings={preferences} links={routeLinks}
+      <div data-group="G9" onClickCapture={()=>{closeSearch(false);setNavigationOpen(false);}}><ShellUserMenu user={{ displayName: snapshot.person?.displayName || word('Member', '\u7528\u6237'), ...props.account.user }} openLabel={word('Account menu', '\u8d26\u53f7\u83dc\u5355')} online={false} extras={props.account.extras} settings={preferences} links={routeLinks}
         actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: props.account.onSwitchUser }, { key: 'logout', icon: 'sign-out', label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: props.account.onSignOut }]} /></div>
     </ShellHeaderActions>} />
     {searchOpen && <div className="vx-shell-search-results"><ShellSearchResults title={searchState === 'loading' ? 'Searching' : searchState === 'unavailable' ? 'Search unavailable' : 'Search results'} items={results} onSelect={id => { const result = results.find(r => r.id === id); if (result) navigate(result.href); }} /></div>}
