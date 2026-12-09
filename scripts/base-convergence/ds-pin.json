@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "repository": "vxture/vxture-design",
-  "commit": "268bcb798cacbf040819443c41714b1e6bb670a4",
+  "commit": "764c3c7144b287b64a3b0f49a564926d1e17f1d7",
   "basis": "Base UI 1.9.0 unpublished major candidate; formal DS17 dependency remains unchanged"
 }
