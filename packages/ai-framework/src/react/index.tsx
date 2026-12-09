@@ -66,7 +66,7 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
       <div className="vx-ai-controls">
         <Button variant="ghost" size="icon-default" aria-label={l.newConversation} disabled={!ready||locked||unresolved} onClick={()=>{if(canSwitch()){if(props.onNewConversation)props.onNewConversation();else controller.selectConversation(null);}}}><Icon name="plus" size="sm"/></Button>
         <Popover open={historyOpen} onOpenChange={v=>{setHistoryOpen(v);if(v)props.onHistory?.();}}>
-          <PopoverTrigger asChild><Button variant="ghost" size="icon-default" aria-label={l.history} disabled={!ready}><Icon name="list" size="sm"/></Button></PopoverTrigger>
+          <PopoverTrigger  render={<Button variant="ghost" size="icon-default" aria-label={l.history} disabled={!ready}><Icon name="list" size="sm"/></Button>} />
           <PopoverContent width="md" align="end" aria-label={l.history}>
             {switchWarning&&<Banner tone="warning" title={l.unsent}/>}
             <Input value={filter} aria-label={l.historySearch} onChange={e=>setFilter(e.target.value)}/>

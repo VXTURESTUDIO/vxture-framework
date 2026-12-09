@@ -4,12 +4,14 @@ import { parseResourceReport, parseHistoryPage, type ResourceReport, type Resour
 export interface ResourcePanelProps {
     readonly report: ResourceReport;
     readonly title: string;
+    readonly descriptions?: Readonly<Record<string, string>>;
+    readonly icons?: Readonly<Record<string, import("@vxture/design-system").IconName>>;
     readonly labels: Readonly<Record<Exclude<ResourceState, "ready"> | "unlimited" | "observationUnknown", string>>;
 }
 /** Read-only DS rows. No fabricated percent or authorization derived from readings. */
-export function ResourcePanel({ report, title, labels }: ResourcePanelProps) {
+export function ResourcePanel({ report, title, labels, descriptions, icons }: ResourcePanelProps) {
     const value = parseResourceReport(report, report.plane, report.scopeKey);
-    return <ShellPanelSection title={title}>{value.readings.map(r => <ShellPanelRow key={r.metric} label={r.label} value={r.state === 'ready' ? (r.unlimited ? labels.unlimited : r.value) : labels[r.state]} unit={r.state === 'ready' && !r.unlimited ? r.unit : undefined} valueTone={r.state === 'ready' ? 'strong' : 'muted'} description={r.source + " \u00b7 " + (r.observedAt ?? labels.observationUnknown)}/>)}</ShellPanelSection>;
+    return <ShellPanelSection title={title}>{value.readings.map(r => <ShellPanelRow key={r.metric} icon={icons?.[r.metric]} label={r.label} value={r.state === 'ready' ? (r.unlimited ? labels.unlimited : r.value) : labels[r.state]} unit={r.state === 'ready' && !r.unlimited ? r.unit : undefined} valueTone={r.state === 'ready' ? 'strong' : 'muted'} description={descriptions?.[r.metric]}/>)}</ShellPanelSection>;
 }
 export interface HistoryPanelProps {
     readonly page: HistoryPage;

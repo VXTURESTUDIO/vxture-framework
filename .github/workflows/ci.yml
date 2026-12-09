@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts, codex/framework-af03-ds-consumption, codex/framework-af03-candidate, codex/framework-af04-ai-ui, codex/framework-af05-ai-server]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts, codex/framework-af03-ds-consumption, codex/framework-af03-candidate, codex/framework-af04-ai-ui, codex/framework-af05-ai-server, codex/framework-af06-vxtpl]
   push:
     branches: [main]
 permissions:
@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   quality-gate:
+    if: github.head_ref != 'codex/ds-framework-convergence'
     # Playwright 1.58.2 supports Ubuntu 24.04; latest has moved to 26.04.
     runs-on: ubuntu-24.04
     steps:
@@ -146,6 +147,7 @@ jobs:
         run: git diff --check
 
   af03-candidate:
+    if: github.head_ref != 'codex/ds-framework-convergence'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -185,4 +187,73 @@ jobs:
             output/af03-candidate/consumer.js
             output/af03-candidate/consumer.css
             output/af03-candidate/*.png
+          if-no-files-found: error
+
+  base-convergence:
+    if: github.head_ref == 'codex/ds-framework-convergence'
+    runs-on: ubuntu-24.04
+    env:
+      DS_CANDIDATE_ROOT: ${{ github.workspace }}/output/base-ds-source
+      NODE_OPTIONS: --max-old-space-size=2048
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - name: Install formal Framework baseline
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Resolve exact reviewed DS candidate
+        id: ds
+        run: node -e "require('fs').appendFileSync(process.env.GITHUB_OUTPUT, 'sha=' + require('./scripts/base-convergence/ds-pin.json').commit + '\n')"
+      - uses: actions/checkout@v6
+        with:
+          repository: vxture/vxture-design
+          ref: ${{ steps.ds.outputs.sha }}
+          path: output/base-ds-source
+          persist-credentials: false
+      - name: Build pinned DS candidate
+        working-directory: output/base-ds-source
+        run: pnpm install --frozen-lockfile --ignore-scripts && pnpm build
+      - name: Contracts and dependency audit
+        run: pnpm check && pnpm audit --audit-level high
+      - name: Candidate types, seven tarballs and all source tests
+        run: pnpm test
+      - name: Migrated React behavior
+        run: pnpm test:react
+      - name: Production Next consumer of unpacked tarballs
+        run: node scripts/base-convergence/next.mjs
+      - name: Build complete candidate showcase
+        run: node scripts/showcase/run.mjs build
+      - name: Check complete showcase and DS composition defaults
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          node scripts/showcase/run.mjs start > output/showcase-server.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4117/overview > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/showcase/test.mjs --url=http://127.0.0.1:4117
+          node scripts/showcase/extended.mjs --url=http://127.0.0.1:4117
+          node scripts/showcase/check-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: base-convergence-evidence
+          path: |
+            output/base-convergence/*.txt
+            output/base-convergence/*.json
+            output/base-convergence/packed-*/*.tgz
+            output/showcase/
+            output/showcase-extended/
+            output/showcase-server.log
+            output/showcase-candidate/input.json
           if-no-files-found: error

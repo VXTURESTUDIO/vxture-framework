@@ -83,7 +83,35 @@
       "types": "./dist/auxiliary/react.d.ts",
       "import": "./dist/auxiliary/react.js"
     },
-    "./styles/auxiliary.css": "./styles/auxiliary.css"
+    "./styles/auxiliary.css": "./styles/auxiliary.css",
+    "./pages/react": {
+      "types": "./dist/pages/react.d.ts",
+      "import": "./dist/pages/react.js"
+    },
+    "./shell/tools/react": {
+      "types": "./dist/shell/tools-react.d.ts",
+      "import": "./dist/shell/tools-react.js"
+    },
+    "./shell/preferences/react": {
+      "types": "./dist/shell/preferences-react.d.ts",
+      "import": "./dist/shell/preferences-react.js"
+    },
+    "./shell/preferences/bootstrap": {
+      "types": "./dist/shell/preference-bootstrap.d.ts",
+      "import": "./dist/shell/preference-bootstrap.js"
+    },
+    "./shell/sidebar/react": {
+      "types": "./dist/shell/sidebar-react.d.ts",
+      "import": "./dist/shell/sidebar-react.js"
+    },
+    "./actions": {
+      "types": "./dist/actions/index.d.ts",
+      "import": "./dist/actions/index.js"
+    },
+    "./actions/react": {
+      "types": "./dist/actions/react.d.ts",
+      "import": "./dist/actions/react.js"
+    }
   },
   "peerDependencies": {
     "react": "^19.0.0",

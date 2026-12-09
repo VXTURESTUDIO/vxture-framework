@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve, relative } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -41,7 +42,7 @@ export async function stage() {
   });
   for (const file of plan.files) {
     assert.ok(['packages/framework/src/shell/react.tsx', 'packages/framework/styles/shell.css'].includes(file.path));
-    const source = await readFile(resolve(root, file.path), 'utf8');
+    const source = execFileSync('git',['show',`994137e078e20c99ff5fa2acf5d8d92291b03de3:${file.path}`],{cwd:root,encoding:'utf8'});
     const result = migrate(source, file);
     if (file.path.endsWith('.tsx')) assertSource(boundaryPolicy.packages[0], result, resolve(root,file.path));
     await writeFile(resolve(directory, file.path), result);

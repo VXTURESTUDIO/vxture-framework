@@ -44,7 +44,7 @@ export function GateCard(props: GateCardProps & { readonly titleId?: string; rea
             const label = props.actionLabels?.[action.key] ?? action.label;
             const variant = index === 0 ? "default" : "outline";
             return action.href
-              ? <Button asChild size="xl" variant={variant} key={action.key}><a href={action.href} target={action.newTab || props.recovery ? "_blank" : undefined} rel={action.newTab || props.recovery ? "noopener noreferrer" : undefined}>{label}</a></Button>
+              ? <Button size="xl" variant={variant} key={action.key} nativeButton={false} render={<a href={action.href} target={action.newTab || props.recovery ? "_blank" : undefined} rel={action.newTab || props.recovery ? "noopener noreferrer" : undefined}/>}>{label}</Button>
               : <Button size="xl" variant={variant} type="button" key={action.key} disabled={pending} onClick={onRecheck}>{label}</Button>;
           })}
         </div>
