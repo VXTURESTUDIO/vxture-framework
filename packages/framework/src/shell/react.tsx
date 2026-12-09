@@ -99,11 +99,11 @@ export function ProductShell(props: ProductShellProps) {
   </div> : null;
   return <ContentWidthProvider value={width}><div className="vx-product-shell" data-plane={plane} data-width={width} data-mode={mode.id} lang={locale}>
     <ShellHeader className="vx-product-header" leading={<>
-      <div data-group="G1"><ShellLauncher buttonLabel={word('Function Launcher', '\u529f\u80fd Launcher')} panelLabel="Launcher catalog" items={catalog.map(d => ({key:d.id,label:d.label,icon:'squares-four',active:d.href===props.activePath}))} onSelect={id => {const target=catalog.find(d=>d.id===id);if(target)navigate(target.href);}} /></div>
+      <div data-group="G1" onClickCapture={()=>{closeSearch(false);setNavigationOpen(false);}}><ShellLauncher buttonLabel={word('Function Launcher', '\u529f\u80fd Launcher')} panelLabel="Launcher catalog" items={catalog.map(d => ({key:d.id,label:d.label,icon:'squares-four',active:d.href===props.activePath}))} onSelect={id => {const target=catalog.find(d=>d.id===id);if(target)navigate(target.href);}} /></div>
       <div data-group="G2" className="vx-shell-brand"><ShellBrand href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} tag={props.brand.tag} truncate /><StatusBadge tone="brand" icon={false}>{tier}</StatusBadge></div>
       <ShellHeaderDivider />
       {mode.region?.from === 'G4' && region}
-      {mode.visible.G4 && <div data-group="G4"><ShellResourceMenu
+      {mode.visible.G4 && <div data-group="G4" onClickCapture={()=>{closeSearch(false);setNavigationOpen(false);}}><ShellResourceMenu
         trigger={{icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{logoSrc:asset(scope.logoSrc)}:{}),ariaLabel:word('Current scope','\u5f53\u524d\u8303\u56f4'),label:scope.label||word('Organization','\u7ec4\u7ec7'),contextLabel:scope.detail||word('Pending','\u5f85\u540c\u6b65')}}
         header={{title:scope.title||word('Details pending','\u8be6\u60c5\u5f85\u540c\u6b65'),lead:scope.logoSrc?'logo':'icon',icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{avatarSrc:asset(scope.logoSrc)}:{}),metaRows:[{key:'detail',content:scope.detail||word('Pending','\u5f85\u540c\u6b65')}]}}
         resources={[]}
@@ -121,7 +121,7 @@ export function ProductShell(props: ProductShellProps) {
       {mode.region?.from === 'G7' && region}
       {mode.visible.G7 && <div data-group="G7"><ShellAgentButton label={word('AI assistant', 'AI \u52a9\u624b')} running animatedSrc={asset(props.assistant.animatedSrc)} staticSrc={asset(props.assistant.staticSrc)} disabled={!props.assistant.onOpen && !props.assistant.href} onClick={() => { if (props.assistant.onOpen) props.assistant.onOpen(); else if (props.assistant.href) navigate(props.assistant.href); }} /></div>}
       <div data-group="G8"><ShellIconGroup label="Product actions" spacing="actions">{mode.buttons.map(b => { const view = props.buttons[b.labelKey]; if (!view) throw new Error('Missing Header button label'); return <ShellIconButton key={b.id} icon={view.icon} label={view.label} disabled={view.disabled ?? false} onClick={() => props.onAction(b.functionKey)} />; })}</ShellIconGroup></div>
-      <div data-group="G9"><ShellUserMenu user={{ displayName: snapshot.person?.displayName || word('Member', '\u7528\u6237'), ...props.account.user }} openLabel={word('Account menu', '\u8d26\u53f7\u83dc\u5355')} online={false} settings={preferences} links={routeLinks}
+      <div data-group="G9" onClickCapture={()=>{closeSearch(false);setNavigationOpen(false);}}><ShellUserMenu user={{ displayName: snapshot.person?.displayName || word('Member', '\u7528\u6237'), ...props.account.user }} openLabel={word('Account menu', '\u8d26\u53f7\u83dc\u5355')} online={false} settings={preferences} links={routeLinks}
         actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: props.account.onSwitchUser }, { key: 'logout', icon: 'sign-out', label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: props.account.onSignOut }]} /></div>
     </ShellHeaderActions>} />
     {searchOpen && <div className="vx-shell-search-results"><ShellSearchResults title={searchState === 'loading' ? 'Searching' : searchState === 'unavailable' ? 'Search unavailable' : 'Search results'} items={results} onSelect={id => { const result = results.find(r => r.id === id); if (result) navigate(result.href); }} /></div>}

@@ -8,7 +8,8 @@ it('shared controls own search/IME close, assistant callbacks and product locale
  const user=userEvent.setup(),props=fixture();render(<ThemeProvider><ProductShell {...props}/></ThemeProvider>);
  await user.click(screen.getByRole('button',{name:'AI assistant'}));expect(props.assistant.onOpen).toHaveBeenCalledOnce();expect(props.onNavigate).not.toHaveBeenCalled();
  await user.click(screen.getByRole('button',{name:'Search'}));const input=screen.getByRole('textbox',{name:'Product search'});await waitFor(()=>expect(input).toHaveFocus());await user.type(input,'query');await user.click(await screen.findByRole('button',{name:'Result'}));expect(props.onNavigate).toHaveBeenCalledWith('/result');expect(screen.queryByRole('textbox',{name:'Product search'})).not.toBeInTheDocument();
- await user.click(screen.getByRole('button',{name:'Account menu'}));await user.click(screen.getByRole('button',{name:'Language'}));expect(await screen.findByRole('radio',{name:/Fran/})).toBeInTheDocument();
+ await user.click(screen.getByRole('button',{name:'Search'}));expect(screen.getByRole('textbox',{name:'Product search'})).toBeInTheDocument();
+ await user.click(screen.getByRole('button',{name:'Account menu'}));expect(screen.queryByRole('textbox',{name:'Product search'})).not.toBeInTheDocument();await user.click(screen.getByRole('button',{name:'Language'}));expect(await screen.findByRole('radio',{name:/Fran/})).toBeInTheDocument();
 });
 
 it('consumes DS header, launcher and scope defaults without a duplicate header skin',async()=>{
