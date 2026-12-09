@@ -17,9 +17,10 @@ try {
  await go('/overview');
  for(const width of [1868,1440,853,390]){
   await page.setViewportSize({width,height:1000});
-  const g=await page.locator('[data-slot=shell-header]').evaluate(e=>{const css=getComputedStyle(e),r=e.getBoundingClientRect();return {width:innerWidth,height:r.height,display:css.display,padding:css.padding,bg:css.backgroundColor,shadow:css.boxShadow,overflow:document.documentElement.scrollWidth>innerWidth,groups:[...e.children].map(n=>{const b=n.getBoundingClientRect();return {x:b.x,right:b.right,width:b.width};}).filter(n=>n.width>0)}});
+  const g=await page.locator('[data-slot=shell-header]').evaluate(e=>{const css=getComputedStyle(e),r=e.getBoundingClientRect();return {width:innerWidth,height:r.height,display:css.display,padding:css.padding,bg:css.backgroundColor,shadow:css.boxShadow,overflow:document.documentElement.scrollWidth>innerWidth,brand:[...e.querySelector('[data-group="G2"]').children].map(n=>{const b=n.getBoundingClientRect();return {x:b.x,right:b.right};}),brandRight:e.querySelector('[data-group="G2"]').getBoundingClientRect().right,groups:[...e.children].map(n=>{const b=n.getBoundingClientRect();return {x:b.x,right:b.right,width:b.width};}).filter(n=>n.width>0)}});
   assert.equal(g.height,48);assert.equal(g.display,'flex');assert.equal(g.overflow,false);assert.notEqual(g.shadow,'none');
   if(width>=853)for(let i=1;i<g.groups.length;i++)assert.ok(g.groups[i-1].right<=g.groups[i].x+1,'Header slots must not overlap');
+  assert.ok(g.brand.at(-1).right<=g.brandRight+1,'Brand children fit their group');for(let i=1;i<g.brand.length;i++)assert.ok(g.brand[i-1].right<=g.brand[i].x+1,'Brand parts must not overlap');
   report.geometry.push(g);report.cases.push('ds-header-'+width);await shot('header-'+width);
  }
  await page.setViewportSize({width:1868,height:1000});

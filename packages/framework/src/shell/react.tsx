@@ -100,7 +100,7 @@ export function ProductShell(props: ProductShellProps) {
   return <ContentWidthProvider value={width}><div className="vx-product-shell" data-plane={plane} data-width={width} data-mode={mode.id} lang={locale}>
     <ShellHeader className="vx-product-header" leading={<>
       <div data-group="G1" onClickCapture={()=>{closeSearch(false);setNavigationOpen(false);}}><ShellLauncher buttonLabel={word('Function Launcher', '\u529f\u80fd Launcher')} panelLabel="Launcher catalog" items={catalog.map(d => ({key:d.id,label:d.label,icon:'squares-four',active:d.href===props.activePath}))} onSelect={id => {const target=catalog.find(d=>d.id===id);if(target)navigate(target.href);}} /></div>
-      <div data-group="G2" className="vx-shell-brand"><ShellBrand href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} tag={props.brand.tag} truncate /><StatusBadge tone="brand" icon={false}>{tier}</StatusBadge></div>
+      <div data-group="G2" className="vx-shell-brand"><ShellBrand href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} tag={props.brand.tag} truncate className="min-w-0 flex-1 shrink" /><StatusBadge tone="brand" icon={false}>{tier}</StatusBadge></div>
       <ShellHeaderDivider />
       {mode.region?.from === 'G4' && region}
       {mode.visible.G4 && <div data-group="G4" onClickCapture={()=>{closeSearch(false);setNavigationOpen(false);}}><ShellResourceMenu
