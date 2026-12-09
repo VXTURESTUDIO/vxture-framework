@@ -9,7 +9,7 @@ const out=resolve(root,'output/showcase-extended');await mkdir(out,{recursive:tr
 const report={passed:false,inputDigest:await inputDigest(),buildDigest:await buildDigest(),scope:'Local candidate showcase, sample transport only',cases:[],geometry:[],errors:[],screenshots:[]};
 const browser=await chromium.launch();
 try {
- const page=await browser.newPage({viewport:{width:1868,height:1000},reducedMotion:'reduce'});page.setDefaultTimeout(20000);page.on('pageerror',e=>report.errors.push(e.message));
+ const page=await browser.newPage({viewport:{width:1868,height:1000},reducedMotion:'reduce'});page.setDefaultTimeout(20000);await page.addInitScript(()=>{for(const plane of ['customer','workforce'])if(!localStorage.getItem('vx-shell:showcase:'+plane))localStorage.setItem('vx-shell:showcase:'+plane,JSON.stringify({locale:'en-US',width:'default'}));});page.on('pageerror',e=>report.errors.push(e.message));
  const go=async path=>{await page.goto(url+path);await page.locator('[data-showcase-ready=true]').waitFor();};
  const dialog=()=>page.locator('[role=dialog]:not([data-closed])');
  const settle=async()=>page.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})));});
@@ -27,9 +27,9 @@ try {
  await page.locator('[data-group=G1] button').click();await page.getByRole('radiogroup',{name:'Launcher catalog'}).waitFor();await shot('launcher');await page.keyboard.press('Escape');report.cases.push('ds-launcher-radiogroup');
  await page.locator('[data-group=G4] button').click();await dialog().waitFor();await settle();
  const scope=await dialog().evaluate(e=>({width:e.getBoundingClientRect().width,title:parseFloat(getComputedStyle(e.querySelector('[data-slot=identity-name]')).fontSize),support:parseFloat(getComputedStyle(e.querySelector('[data-slot=identity-secondary]')).fontSize),logo:e.querySelector('[data-slot=shell-panel-header] img')?.getBoundingClientRect().width}));
- assert.equal(scope.width,320);assert.equal(scope.title,16);assert.equal(scope.support,14);assert.equal(scope.logo,48);await shot('scope');await page.keyboard.press('Escape');report.cases.push('ds-scope-defaults-320-16-14-48');
+ assert.ok(!/platform:|accounts:|\u89c2\u6d4b\u65f6\u95f4|\u63a5\u5165\u8bf4\u660e/.test(await dialog().innerText()),'Scope panel uses product copy, not diagnostics');assert.equal(scope.width,320);assert.equal(scope.title,16);assert.equal(scope.support,14);assert.equal(scope.logo,48);await shot('scope');await page.keyboard.press('Escape');report.cases.push('ds-scope-defaults-320-16-14-48');
  await page.getByRole('button',{name:'Search',exact:true}).click();await page.getByRole('textbox',{name:'Product search',exact:true}).fill('\u8d44\u6e90');await page.locator('.vx-shell-search-results').getByText('\u8d44\u6e90\u4e0e\u8d39\u7528',{exact:true}).click();await page.waitForURL('**/resources');report.cases.push('search-navigation');
- await page.locator('[data-group=G9] button').click();await dialog().waitFor();await settle();await shot('user');
+ await page.locator('[data-group=G9] button').click();await dialog().waitFor();await settle();assert.ok(!/\u8d26\u53f7\u63a5\u5165\u8bf4\u660e|platform:|accounts:/.test(await dialog().innerText()));await dialog().getByText('+86 18022228888',{exact:true}).waitFor();await dialog().getByText('\u4e2a\u4eba\u8ba4\u8bc1',{exact:true}).waitFor();await shot('user');
  await page.getByRole('radio',{name:'Dark',exact:true}).click();await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));
  await page.getByRole('radio',{name:'Large',exact:true}).click();await page.waitForFunction(()=>document.documentElement.classList.contains('vx-font-large'));
  await page.getByRole('radio',{name:'Compact',exact:true}).click();await page.waitForFunction(()=>document.documentElement.classList.contains('density-compact'));

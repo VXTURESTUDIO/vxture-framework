@@ -22,7 +22,7 @@ export interface ProductShellProps {
   readonly onNavigate: (href: string) => void; readonly onAction: (functionKey: string) => void;
   readonly buttons: Readonly<Record<string, { readonly label: string; readonly icon: IconName; readonly disabled?: boolean }>>;
   readonly assistant: { readonly onOpen?: () => void; readonly href?: string; readonly animatedSrc: string; readonly staticSrc: string };
-  readonly account: { readonly user?: ShellUserMenuUser; readonly links?: readonly { readonly key: string; readonly label: string; readonly href: string }[];
+  readonly account: { readonly user?: ShellUserMenuUser; readonly links?: readonly { readonly key: string; readonly label: string; readonly href: string; readonly icon?: IconName }[];
     readonly onSwitchUser: () => void; readonly onSignOut: () => void };
   readonly region?: ReactNode; readonly regionCompact?: ReactNode; readonly children?: ReactNode;
   /** Product translates its own catalog/content; preferences carry no identity or authority. */
