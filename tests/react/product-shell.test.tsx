@@ -10,3 +10,17 @@ it('shared controls own search/IME close, assistant callbacks and product locale
  await user.click(screen.getByRole('button',{name:'Search'}));const input=screen.getByRole('textbox',{name:'Product search'});await waitFor(()=>expect(input).toHaveFocus());await user.type(input,'query');await user.click(await screen.findByRole('button',{name:'Result'}));expect(props.onNavigate).toHaveBeenCalledWith('/result');expect(screen.queryByRole('textbox',{name:'Product search'})).not.toBeInTheDocument();
  await user.click(screen.getByRole('button',{name:'Account menu'}));await user.click(screen.getByRole('button',{name:'Language'}));expect(await screen.findByRole('radio',{name:/Fran/})).toBeInTheDocument();
 });
+
+it('consumes DS header, launcher and scope defaults without a duplicate header skin',async()=>{
+ const user=userEvent.setup(),props=fixture();const {container}=render(<ThemeProvider><ProductShell {...props}/></ThemeProvider>);
+ const header=container.querySelector('[data-slot="shell-header"]');expect(header).toHaveClass('h-header-md','bg-card','shadow-sticky');
+ expect(container.querySelector('.vx-shell-wordmark')).toBeNull();
+ expect(container.querySelector('.vx-brand-mark')).not.toHaveClass('size-icon-xl');
+ await user.click(screen.getByRole('button',{name:'Function Launcher'}));
+ expect(await screen.findByRole('radiogroup',{name:'Launcher catalog'})).toBeInTheDocument();
+ expect(screen.getByRole('radio',{name:'Home'})).toHaveAttribute('aria-checked','true');
+ await user.keyboard('{Escape}');
+ await user.click(screen.getByRole('button',{name:'Current scope'}));
+ expect(await screen.findByRole('dialog',{name:'Current scope'})).toBeInTheDocument();
+ expect(screen.getByText('Scope').closest('[data-slot="shell-panel-header"]')).toBeInTheDocument();
+});

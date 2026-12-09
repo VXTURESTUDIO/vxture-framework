@@ -231,6 +231,19 @@ jobs:
         run: pnpm test:react
       - name: Production Next consumer of unpacked tarballs
         run: node scripts/base-convergence/next.mjs
+      - name: Build complete candidate showcase
+        run: node scripts/showcase/run.mjs build
+      - name: Check complete showcase and DS composition defaults
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          node scripts/showcase/run.mjs start > output/showcase-server.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4117/overview > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/showcase/test.mjs --url=http://127.0.0.1:4117
+          node scripts/showcase/extended.mjs --url=http://127.0.0.1:4117
+          node scripts/showcase/check-evidence.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -239,4 +252,8 @@ jobs:
             output/base-convergence/*.txt
             output/base-convergence/*.json
             output/base-convergence/packed-*/*.tgz
+            output/showcase/
+            output/showcase-extended/
+            output/showcase-server.log
+            output/showcase-candidate/input.json
           if-no-files-found: error

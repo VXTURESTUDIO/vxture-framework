@@ -59,3 +59,13 @@ BM01–05通过；BM06仅剩本机预览恢复1项阻断，远端工程/54组合
 ## 当前状态入口（2026-12-08）
 
 前述非分页池/预览阻断为历史，已通过重启后的同CI静态产物3060恢复与资源检查关闭。最新已验收DR01/SR01为DS b8606ac CI48032021438与Framework a3714c2 CI48032113538，七tarball摘要已验。RC01定稿审计现行清单位于DS088，最新候选0113770正在新增WCAG/完整回归；不借旧CI替新代码，不改变四主批次与人工发布门禁。FilterPanel没有Framework源码消费，删除后草稿筛选由产品需要时基于Drawer组合，不新增无需求封装。最终同SHA证据由PR20/165的RC01记录绑定。
+
+## FC01 Framework展示站与DS配方一致性（2026-12-09）
+
+用户要求启动Framework检查全部功能，随后指出Header与弹层不是DS默认配方。发现旧展示脚本绑定DS17与已删除agent素材；ProductShell自行组装Launcher、范围面板，并重写Header背景/高度、品牌字号和导航字号。原base-convergence CI仅检查/components生产消费者，未覆盖完整展示站。
+
+修正：候选展示按真实七tarball建立独立目录，明确DS源码/类型/样式与runtime依赖来源，每次候选包用独立Next缓存；正式registry依赖不变。素材统一agentAvatarSrc。ProductShell消费ShellHeader、ShellHeaderActions、ShellHeaderDivider、ShellLauncher、ShellResourceMenu和默认Button导航，移除视觉与尺寸覆盖。scope允许宿主logoSrc，资源unknown等状态仍由Framework ResourcePanel控制，不伪造百分比。DS仅修resources为空时不输出空资源段，候选pin 82ef943。展示站接AppPreferencesProvider，展示英中语言、持久化主题/密度/字号；AI入口连本地样本。
+
+验收包括pnpm check、264源测试、16React用例、完整展示站22组原功能验收；新增Header四视口48px与无重叠、租户320px/16px/14px/48px、标准Launcher、搜索跳转、偏好刷新、18+13全部门禁、五页面模板、AI入口及移动导航。保留CSS包导出路径错误、旧Next缓存混包、旧dialog选择器、测试等待/语义选择器等首轮失败；最终以同SHA CI与本地报告为准。完整候选展示站生产构建与浏览器检查已加入base-convergence job，不再把/components构建当全站验收。无新尺寸例外；未连接真实平台/模型/产品凭证，未发包或升级正式registry。
+
+本子批次正在验收；AF03/AF06/PF08/PF09仍共4主批次。人审/正式发布/产品采用、真实平台与Figma等既有义务未关闭。

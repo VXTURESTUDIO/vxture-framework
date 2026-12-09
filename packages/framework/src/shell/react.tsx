@@ -2,14 +2,15 @@
 import { AppSidebarNav } from "./sidebar-react.js";
 import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ContentWidthProvider, ContentWidthContainer, ShellAgentButton, ShellSearchField, ShellSearchResults, ShellScrollFeedback, Popover, PopoverTrigger, ShellPanelContent, ShellPanelHeader, ShellPanelSection, ShellPanelRow,
-  ShellScopeButton, ShellBrand, ShellIconButton, ShellIconGroup, ShellUserMenu, ShellPreferencePanel, ShellLegalFooter,
+import { ContentWidthProvider, ContentWidthContainer, ShellAgentButton, ShellSearchField, ShellSearchResults, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
+  ShellBrand, ShellIconButton, ShellIconGroup, ShellUserMenu, ShellPreferencePanel, ShellLegalFooter,
   ShellSidebarFrame, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser } from "@vxture/design-system";
 import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
 import { safeShellHref, validateHeaderMode, validateShellDestinations, type HeaderMode, type ShellDestination } from "./index.js";
 
 export interface ProductShellScope {
   readonly resources?: ResourcePanelProps;
+  readonly logoSrc?: string;
   readonly plane: Plane; readonly label: string; readonly detail: string; readonly title: string;
   readonly rows: readonly { readonly id: string; readonly label: string; readonly value: string; readonly description?: string }[];
   readonly links?: readonly ShellDestination[];
@@ -58,7 +59,7 @@ export function ProductShell(props: ProductShellProps) {
   if (!locales.length || locales.some(code => !/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(code))) throw new Error('Invalid shell locale catalog');
   const localeKey = locales.join(',');
   const [locale, setLocale] = useState("en-US"), [width, setWidth] = useState<"narrow" | "default" | "wide">("default");
-  const [searchOpen, setSearchOpen] = useState(false), [navigationOpen, setNavigationOpen] = useState(false), [launcherOpen, setLauncherOpen] = useState(false), [scopeOpen, setScopeOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false), [navigationOpen, setNavigationOpen] = useState(false);
   const [query, setQuery] = useState(""), [results, setResults] = useState<readonly ShellDestination[]>([]), [searchState, setSearchState] = useState("idle");
   const [reduced, setReduced] = useState(true), [atBottom, setAtBottom] = useState(false), [canScroll, setCanScroll] = useState(false);
   const [regionExpanded, setRegionExpanded] = useState(false);
@@ -71,7 +72,7 @@ export function ProductShell(props: ProductShellProps) {
   const remember = (nextLocale: string, nextWidth: typeof width) => { setLocale(nextLocale); setWidth(nextWidth); try { localStorage.setItem(key, JSON.stringify({ locale: nextLocale, width: nextWidth })); } catch {} };
   useEffect(() => { const media = matchMedia('(prefers-reduced-motion: reduce)'); const update = () => setReduced(media.matches); update(); media.addEventListener('change', update); return () => media.removeEventListener('change', update); }, []);
   const closeSearch = (focus = true) => { setSearchOpen(false); setQuery(''); setResults([]); generation.current++; if (focus) requestAnimationFrame(() => searchTrigger.current?.focus()); };
-  useEffect(() => { closeSearch(false); setNavigationOpen(false); setLauncherOpen(false); setScopeOpen(false); }, [props.activePath, snapshot.scopeKey, mode.id]);
+  useEffect(() => { closeSearch(false); setNavigationOpen(false); }, [props.activePath, snapshot.scopeKey, mode.id]);
   useEffect(() => { if (searchOpen) input.current?.focus(); }, [searchOpen]);
   useEffect(() => {
     if (!searchOpen || !query.trim()) { setResults([]); setSearchState('idle'); return; }
@@ -82,7 +83,7 @@ export function ProductShell(props: ProductShellProps) {
     return () => { controller.abort(); generation.current++; };
   }, [query, searchOpen, snapshot.scopeKey, plane, props.search, catalog]);
   useEffect(() => { const el = main.current; if (!el) return; const update = () => { setCanScroll(el.scrollHeight > el.clientHeight + 1); setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight <= 2); }; const observer = new ResizeObserver(update); observer.observe(el); if (el.firstElementChild) observer.observe(el.firstElementChild); el.addEventListener('scroll', update); update(); return () => { observer.disconnect(); el.removeEventListener('scroll', update); }; }, [props.children]);
-  const navigate = (href: string) => { closeSearch(false); setNavigationOpen(false); setLauncherOpen(false); setScopeOpen(false); onNavigate(safeShellHref(href)); };
+  const navigate = (href: string) => { closeSearch(false); setNavigationOpen(false); onNavigate(safeShellHref(href)); };
   const preferences = <ShellPreferencePanel locale={locale} locales={[...locales]} theme={theme.mode} density={theme.density} fontSize={theme.fontSize}
     showDensity showFontSize showContentWidth contentWidth={width} onLocaleChange={v => { if (locales.includes(v)) remember(v, width); }} onContentWidthChange={v => remember(locale, v)}
     onThemeChange={theme.setMode} onDensityChange={theme.setDensity} onFontSizeChange={theme.setFontSize}
@@ -97,29 +98,32 @@ export function ProductShell(props: ProductShellProps) {
     <div data-region-wide>{props.region}</div>{mode.region.overflow === 'compact-variant' && <div data-region-compact>{props.regionCompact}</div>}
   </div> : null;
   return <ContentWidthProvider value={width}><div className="vx-product-shell" data-plane={plane} data-width={width} data-mode={mode.id} lang={locale}>
-    <header className="vx-product-header" aria-label={word('Product header', '\u4ea7\u54c1\u9876\u680f')} onPointerDownCapture={e => { if ((e.target as Element).closest('[data-group="G9"]')) { closeSearch(false); setLauncherOpen(false); setScopeOpen(false); setNavigationOpen(false); } }}>
-      <div data-group="G1"><Popover open={launcherOpen} onOpenChange={open => { setLauncherOpen(open); if (open) { closeSearch(false); setNavigationOpen(false); setScopeOpen(false); } }}><PopoverTrigger  render={<ShellIconButton icon="app-grid" label={word('Function Launcher', '\u529f\u80fd Launcher')} iconClassName="size-icon-lg" active={launcherOpen} />} />
-        <ShellPanelContent align="start" className="vx-shell-launcher" aria-label="Launcher catalog"><ShellPanelHeader title={props.brand.label} lead="icon" icon="app-grid" />{navigation}</ShellPanelContent></Popover></div>
-      <div data-group="G2" className="vx-shell-brand"><ShellBrand href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} tag={props.brand.tag} truncate className="min-w-0 flex-1 shrink" logoClassName="size-icon-xl" labelClassName="vx-shell-wordmark" /><StatusBadge size="sm" tone="brand" icon={false}>{tier}</StatusBadge></div>
-      <span data-group="G3" className="vx-shell-divider" aria-hidden="true" />
+    <ShellHeader className="vx-product-header" leading={<>
+      <div data-group="G1"><ShellLauncher buttonLabel={word('Function Launcher', '\u529f\u80fd Launcher')} panelLabel="Launcher catalog" items={catalog.map(d => ({key:d.id,label:d.label,icon:'squares-four',active:d.href===props.activePath}))} onSelect={id => {const target=catalog.find(d=>d.id===id);if(target)navigate(target.href);}} /></div>
+      <div data-group="G2" className="vx-shell-brand"><ShellBrand href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} tag={props.brand.tag} truncate /><StatusBadge tone="brand" icon={false}>{tier}</StatusBadge></div>
+      <ShellHeaderDivider />
       {mode.region?.from === 'G4' && region}
-      {mode.visible.G4 && <div data-group="G4"><Popover open={scopeOpen} onOpenChange={open => { setScopeOpen(open); if (open) { closeSearch(false); setLauncherOpen(false); setNavigationOpen(false); } }}><PopoverTrigger  render={<ShellScopeButton active={scopeOpen} icon={plane === 'customer' ? 'buildings' : 'cpu'} ariaLabel={word('Current scope', '\u5f53\u524d\u8303\u56f4')}
-          label={scope.label || word('Organization', '\u7ec4\u7ec7')} contextLabel={scope.detail || word('Pending', '\u5f85\u540c\u6b65')} />} /><ShellPanelContent align="start" aria-label={word('Scope details', '\u8303\u56f4\u8be6\u60c5')}><ShellPanelHeader title={scope.title || word('Details pending', '\u8be6\u60c5\u5f85\u540c\u6b65')} lead="icon" icon={plane === 'customer' ? 'buildings' : 'cpu'} metaRows={[{ key: 'detail', content: scope.detail || word('Pending', '\u5f85\u540c\u6b65') }]} />
-          {scope.resources && snapshot.status==='authenticated' && scope.resources.report.plane===plane && scope.resources.report.scopeKey===snapshot.scopeKey && <ResourcePanel {...scope.resources} />}
-          <ShellPanelSection divided>{scope.rows.map(row => <ShellPanelRow key={row.id} label={row.label} value={row.value} description={row.description} />)}</ShellPanelSection>
-          {!!scope.links?.length && <ShellPanelSection divided>{scope.links.map(link => <ShellPanelRow key={link.id} label={link.label} onClick={() => navigate(link.href)} />)}</ShellPanelSection>}
-        </ShellPanelContent></Popover></div>}
+      {mode.visible.G4 && <div data-group="G4"><ShellResourceMenu
+        trigger={{icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{logoSrc:asset(scope.logoSrc)}:{}),ariaLabel:word('Current scope','\u5f53\u524d\u8303\u56f4'),label:scope.label||word('Organization','\u7ec4\u7ec7'),contextLabel:scope.detail||word('Pending','\u5f85\u540c\u6b65')}}
+        header={{title:scope.title||word('Details pending','\u8be6\u60c5\u5f85\u540c\u6b65'),lead:scope.logoSrc?'logo':'icon',icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{avatarSrc:asset(scope.logoSrc)}:{}),metaRows:[{key:'detail',content:scope.detail||word('Pending','\u5f85\u540c\u6b65')}]}}
+        resources={[]}
+        summary={<>{scope.resources && snapshot.status==='authenticated' && scope.resources.report.plane===plane && scope.resources.report.scopeKey===snapshot.scopeKey && <ResourcePanel {...scope.resources} />}{scope.rows.length>0 && <ShellPanelSection>{scope.rows.map(row=><ShellPanelRow key={row.id} label={row.label} value={row.value} description={row.description}/>)}</ShellPanelSection>}</>}
+        actions={scope.links?.length?<>{scope.links.map(link=><ShellPanelRow key={link.id} icon="buildings" label={link.label} onClick={()=>navigate(link.href)}/>)}</>:undefined}
+      /></div>}
+    </>} center={<>
       {mode.region?.from === 'G5' && region}
-      {mode.visible.G5 && <div data-group="G5" className="vx-shell-navigation" data-search-open={searchOpen}><nav aria-label="Product navigation" hidden={searchOpen}>{catalog.map(d => <a key={d.id} href={d.href} aria-current={d.href === props.activePath ? 'page' : undefined} onClick={e => { e.preventDefault(); navigate(d.href); }}>{d.label}</a>)}</nav><div className="vx-shell-nav-menu">{menu}</div></div>}
+      {mode.visible.G5 && <div data-group="G5" className="vx-shell-navigation" data-search-open={searchOpen}><nav aria-label="Product navigation" hidden={searchOpen}>{catalog.map(d => <Button key={d.id} variant={d.href===props.activePath?'secondary':'ghost'} nativeButton={false} render={<a href={d.href} aria-current={d.href===props.activePath?'page':undefined} onClick={e=>{e.preventDefault();navigate(d.href);}}>{d.label}</a>}/>)}</nav></div>}
+    </>} trailing={<ShellHeaderActions>
+      <div className="vx-shell-mobile-navigation" data-search-open={searchOpen}>{mode.visible.G5 && menu}</div>
       {mode.region?.from === 'G6' && region}
-      {mode.visible.G6 && <div data-group="G6" className="vx-shell-search"><ShellIconButton ref={searchTrigger} icon="search" label={word('Search', '\u641c\u7d22')} active={searchOpen} onClick={() => { setLauncherOpen(false); setScopeOpen(false); setNavigationOpen(false); setSearchOpen(v => !v); }} />
+      {mode.visible.G6 && <div data-group="G6" className="vx-shell-search"><ShellIconButton ref={searchTrigger} icon="search" label={word('Search', '\u641c\u7d22')} active={searchOpen} onClick={() => { setNavigationOpen(false); setSearchOpen(v => !v); }} />
         {searchOpen && <div className="vx-shell-search-field"><ShellSearchField ref={input} label="Product search" closeLabel="Close search" value={query} onChange={setQuery} onClose={() => closeSearch()} onSubmit={() => { if (results[0]) navigate(results[0].href); }} /></div>}</div>}
       {mode.region?.from === 'G7' && region}
-      {mode.visible.G7 && <div data-group="G7"><ShellAgentButton label={word('AI assistant', 'AI \u52a9\u624b')} size="xl" running animatedSrc={asset(props.assistant.animatedSrc)} staticSrc={asset(props.assistant.staticSrc)} disabled={!props.assistant.onOpen && !props.assistant.href} onClick={() => { if (props.assistant.onOpen) props.assistant.onOpen(); else if (props.assistant.href) navigate(props.assistant.href); }} /></div>}
+      {mode.visible.G7 && <div data-group="G7"><ShellAgentButton label={word('AI assistant', 'AI \u52a9\u624b')} running animatedSrc={asset(props.assistant.animatedSrc)} staticSrc={asset(props.assistant.staticSrc)} disabled={!props.assistant.onOpen && !props.assistant.href} onClick={() => { if (props.assistant.onOpen) props.assistant.onOpen(); else if (props.assistant.href) navigate(props.assistant.href); }} /></div>}
       <div data-group="G8"><ShellIconGroup label="Product actions" spacing="actions">{mode.buttons.map(b => { const view = props.buttons[b.labelKey]; if (!view) throw new Error('Missing Header button label'); return <ShellIconButton key={b.id} icon={view.icon} label={view.label} disabled={view.disabled ?? false} onClick={() => props.onAction(b.functionKey)} />; })}</ShellIconGroup></div>
       <div data-group="G9"><ShellUserMenu user={{ displayName: snapshot.person?.displayName || word('Member', '\u7528\u6237'), ...props.account.user }} openLabel={word('Account menu', '\u8d26\u53f7\u83dc\u5355')} online={false} settings={preferences} links={routeLinks}
         actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: props.account.onSwitchUser }, { key: 'logout', icon: 'sign-out', label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: props.account.onSignOut }]} /></div>
-    </header>
+    </ShellHeaderActions>} />
     {searchOpen && <div className="vx-shell-search-results"><ShellSearchResults title={searchState === 'loading' ? 'Searching' : searchState === 'unavailable' ? 'Search unavailable' : 'Search results'} items={results} onSelect={id => { const result = results.find(r => r.id === id); if (result) navigate(result.href); }} /></div>}
     <div className="vx-shell-body">{props.sidebar && <ShellSidebarFrame mode={props.sidebar.collapsed ? 'collapsed' : 'expanded'}><AppSidebarNav sections={props.sidebar.sections} collapsed={props.sidebar.collapsed} onToggleCollapsed={props.sidebar.onToggle} isActive={href => href === props.activePath} namespace={`${key}:sidebar-groups`} /></ShellSidebarFrame>}
       <main ref={main} className="vx-shell-main" tabIndex={-1}><ContentWidthContainer className="vx-shell-content">{props.children}</ContentWidthContainer><ShellLegalFooter copyright={props.copyright} links={legalLinks} /></main></div>
