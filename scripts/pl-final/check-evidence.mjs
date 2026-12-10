@@ -22,7 +22,7 @@ export function validate(record,now=Date.now()){
  const packageIdentity=packages=>packages.map(p=>[p.name,p.sha256]);
  assert.deepEqual(packageIdentity(integration.packages),packageIdentity(packed.packages));assert.deepEqual(packageIdentity(boundaries.packages),packageIdentity(packed.packages));
  assert.match(source,/(?:# |\u2139 )tests 280\b/);assert.match(source,/(?:# |\u2139 )fail 0\b/);
- assert.match(react,/Tests\s+22 passed/);assert.ok(!/Unhandled Errors|\d+ failed/.test(react));
+ assert.match(react,/Tests\s+23 passed/);assert.ok(!/Unhandled Errors|\d+ failed/.test(react));
  assert.equal(record.storageCleanup.removed.length,2);assert.equal(record.consumerCleanup.removed.length,2);
 }
 const record={input:await json('final/input.json'),packed:await json('consumer/packed.json'),storage:await json('storage/result.json'),integration:await json('consumer/integration-result.json'),boundaries:await json('consumer/boundaries.json'),source:await readFile(resolve(out,'engineering/source-tests-final.txt'),'utf8').catch(()=>readFile(resolve(out,'engineering/source-tests.txt'),'utf8')),react:await readFile(resolve(out,'engineering/react-final.txt'),'utf8').catch(()=>readFile(resolve(out,'engineering/react.txt'),'utf8')),storageCleanup:await json('storage/cleanup.json'),consumerCleanup:await json('consumer/integration-cleanup.json')};
