@@ -30,6 +30,15 @@ test('conversation stops after malformed tool reply or terminal stream error',as
   assert.equal(calls,1);
  }
 });
+test('reasoning continuation preserves the opaque envelope server-side without leaking it into receipt evidence',async()=>{
+ const opaque={providerState:{sealed:'isolated-opaque-state'}},requests=[];
+ const binding={targets:async()=>[{id:'target',label:'Model',selector:'model',selectorKind:'model'}],permitExecution:async permit=>permit.calls===2,clients:async()=>({atlas:{chat:async request=>{
+  requests.push(request);if(requests.length===2)assert.deepEqual(JSON.parse(JSON.stringify(request.messages.at(-2).reasoning)),opaque);
+  return {modelCode:'model',message:{role:'assistant',content:'answer',reasoning:opaque}};
+ }}})};
+ const result=await execute(binding,'atlas.model',{prompt:'test',limit:16,stream:false,scenario:'reasoning-continuation'});
+ assert.equal(result.outcome,'succeeded');assert.equal(requests.length,2);assert.ok(!JSON.stringify(result).includes('isolated-opaque-state'));
+});
 test('late target revocation discards a successful model response without a second call',async()=>{
  let revoked=false,calls=0;
  const binding={targets:async()=>revoked?[]:[{id:'target',label:'Model',selector:'model',selectorKind:'model'}],permitExecution:async()=>true,clients:async()=>({atlas:{chat:async()=>{calls++;revoked=true;return {id:'completion',modelCode:'model',message:{role:'assistant',content:'late'}};}}})};
