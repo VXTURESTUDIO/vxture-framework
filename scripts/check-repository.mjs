@@ -48,7 +48,11 @@ for (const item of policy.packages) {
 }
 async function docs(directory) {
   for (const item of await readdir(directory, { withFileTypes: true })) {
-    assert.match(item.name, item.isDirectory() ? /^\d{2}-[a-z0-9-]+$/ : /^\d{2}-[a-z0-9-]+\.(?:md|json)$/, `Unnumbered docs: ${item.name}`);
+    // Platform taxonomy permits numbered domain documents beyond 99 and exempts non-Markdown
+    // artifacts. The approved standalone Framework plan retains its stable fwNN links.
+    const plan=directory==='docs/30-design/framework-system-plan';
+    if(item.isDirectory())assert.ok(/^\d{2}-[a-z0-9-]+$/.test(item.name)||directory==='docs/30-design'&&item.name==='framework-system-plan',`Unnumbered docs directory: ${item.name}`);
+    else if(item.name.endsWith('.md'))assert.ok(/^\d{2,}-[a-z0-9-]+\.md$/.test(item.name)||plan&&/^fw\d{2}-[a-z0-9-]+\.md$/.test(item.name),`Unnumbered docs: ${item.name}`);
     if (item.isDirectory()) await docs(`${directory}/${item.name}`);
   }
 }

@@ -1,0 +1,252 @@
+{
+  "date": "2026-12-09",
+  "status": "targeted-source-review",
+  "sources": [
+    {
+      "repository": "platform",
+      "path": "docs/30-design/product_200_integration.md",
+      "sha256": "aef09ad0bba108082ebb4a4506285829911cf5be592b6ce2f2484e0d2d5ff86e",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "docs/30-design/product_210_tool-protocol.md",
+      "sha256": "a91d33a215b6e3525695735013ecd8d337d609db8f3782f487962f62e0c1efc3",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "docs/30-design/product_110_sharing-isolation.md",
+      "sha256": "24f777b9141ab7581fcfa04b26d5ca46f46184c639857ae7f94b4d47cd818072",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "docs/30-design/data_sharing_100_architecture.md",
+      "sha256": "c614be2572b18090661e9a0cb9756089ac2929dae9fe17133fdc3e71df8e3695",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/routers/platform-sharing.router.ts",
+      "sha256": "ad7faa545630eaeb1bab22d36a09c2259ece5a054372e3afef0d0a01d6d843da",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/platform/sharing-view.ts",
+      "sha256": "fab82659bf9e0de5958e95d2154e69c3dc58b91bf3387bfb45173aeb24685585",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/platform/usage-view.ts",
+      "sha256": "d7ab817b8214d03134f37783e2b0e293d5ee29f56d8c399e333090ec7f0d2126",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/routers/platform-provisioning.router.ts",
+      "sha256": "3cbd28b4e4345f87c73567d091de4b677c80dbf0b4c4bbbdd2f303af9b6d65aa",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "services/platform/sharing/src/types/sharing.types.ts",
+      "sha256": "d10c31693dcad2e1069d2b58bc742f91c8deeb46eceb63039d09e9207a282ffd",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "services/platform/sharing/src/service/sharing.service.ts",
+      "sha256": "33c57b6765d4c6f35db9e646ff589945dfd714ffec762625b4c47a394d2ae440",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "vxtpl",
+      "path": "portals/app/app/runos/client.ts",
+      "sha256": "f367bde75932375f04991cc148f31c1b19c42bf19906c0d85a727479e4c76f59",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "vxtpl",
+      "path": "portals/app/app/runos/document-conversion.ts",
+      "sha256": "ed9350fc09569bbba184ec54bdef14f416a9e9818f5ff1aa309c6f04ee5fc227",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "vxtpl",
+      "path": "portals/app/app/chat/atlas-client.ts",
+      "sha256": "11521b5fc0c5abbbd8b0638ba8c180eba6fcbe2688e66a532b1d3f30436e892c",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "vxtpl",
+      "path": "portals/app/app/entitlement/deeplink.ts",
+      "sha256": "ed84131ab172e0c8e2a5c611660b210173ac76b6d3612ca4d0ff29e9afb4635c",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "vxtpl",
+      "path": "portals/app/app/lib/platform-error.ts",
+      "sha256": "85acac093233e7dbc7680b6104663069bb565976d4d5e10ad64a0da9977775fc",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/customer.ts",
+      "sha256": "b82ac07a5955eeec5c33f6091272418c99e71c66df28c5c13322fdaa9f3d19fa",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/customer-delivery.ts",
+      "sha256": "06eb198a7efa9244afc39f2cb59ce25c5fe224dd50bce04906fc5baac9b47e08",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/provisioning.ts",
+      "sha256": "504e753f3480c22b033927f334c049ae4f05f3c097ae868187772a734fdad4ab",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/commercial-cache.ts",
+      "sha256": "dd9db8489f91e48ce7eab982712c9ed7dd5d5e607a23793c6df42becc429b2e4",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "docs/30-design/identity/080-rp-integration.md",
+      "sha256": "aaf2b723f1ad759b6de4ecc39e92c6661758aac0bd065befdfb8d18f0d0a7bb4",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "docs/30-design/identity/150-event-sync-api.md",
+      "sha256": "0db6d06869f3f221e18cbef57f0bd07db70830cfa8f629fc969b7824719f2c75",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "docs/30-design/product_260_product-framework.md",
+      "sha256": "6969a80d6c214bbed4fed764e1815ba36ca559ed20e6da24cb1d0a1cec08b852",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "docs/30-design/product_251_management-api-conventions.md",
+      "sha256": "bede82b564b1723f2e90c72f531c070e709a189e798891be544d0d29cca75657",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/auth-bff/src/oidc/session-status.ts",
+      "sha256": "14b2217e673c3167b7203f425642c62d04f9153182505e20021a5f2ffc5be999",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/auth-bff/src/oidc/oidc.service.ts",
+      "sha256": "5d61bf4aabc4a3c03f3acfa86e66d9e9dad6c359e97a822795e94c67f9fef81d",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/auth-bff/src/routers/oidc.router.ts",
+      "sha256": "d637863d56bfa9f9d5a11829aa09ff02196e76ef1e83809377a198de565faddf",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/auth-bff/src/token/access-claims.ts",
+      "sha256": "7f33b814d0aea35892e91244a1aa469397c6e553ed556eae9171057f9ce02987",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/oidc.ts",
+      "sha256": "dcb48ce02185accb235adc65851f629466ac71d26cd59174696156495947152a",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "sha256": "a7377cebaee11246ff58c87fe210aa208f715e97bbfd2675674a5afbddf1e2e7",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/customer-app.ts",
+      "sha256": "4060d2916534ee1f9e82bc55efd4ded18867b87d83ed6903c8aa6b4c97f19f1e",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/rp-store.ts",
+      "sha256": "c273eeeab473617122d5b135e3b4d8bae0e809e57558ba4433fde9cc94cf4dca",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "atlas",
+      "path": "docs/20-specs/10-http-surface.md",
+      "sha256": "767bd8ad2014b12020787ac98d27c2f38e8f9cbad6c726fad9ffddd2a9c249fc",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "atlas",
+      "path": "docs/30-design/200-s2s-provider-surface.md",
+      "sha256": "6d2d19ef49410621b00c86eb109b967295bb5932fde9e7a8d5b69b6abf26ca6b",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "atlas",
+      "path": "service/src/runtime/runtime.controller.ts",
+      "sha256": "d0cd63735105f7672cb035088b04277315cdabe1a8c351dda233e1bd2ee1b6cd",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/index.ts",
+      "sha256": "f4832cf049dfe8c0caed80b0f62adb10ee59a789ca506ba7742181c14bfb4511",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/package.json",
+      "sha256": "1092d11d7a4ddb98b2ba301bb24a660d3bda3275a0dfa5c0f0e33c83361b4619",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/package.json",
+      "sha256": "8bfc9671785df92df87d1000ca2e96a885d81227cf5d3f267ddb62d81b98b574",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/contracts/index.ts",
+      "sha256": "0d1c4bf6f1c33416f1b76cd9c4dcd03dc93955e8116a2de709af94746d955d92",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/react.ts",
+      "sha256": "ce514745aff81ea1b871f763a314dce36977e2a83c1ae32d338ea95555593b89",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework-server/src/index.ts",
+      "sha256": "8f81e0bb1658e8271537debf5a0bfe2ef7b7cda956c822a0d8ba4b92149e6243",
+      "evidence": "source-read-not-executed"
+    },
+    {
+      "repository": "atlas",
+      "path": "service/src/types/runtime.types.ts",
+      "sha256": "384f34036bd7575520005b8d6979d0d221fa649cadbac728b2cfa6fb7a69b1fc",
+      "evidence": "source-read-not-executed"
+    }
+  ]
+}

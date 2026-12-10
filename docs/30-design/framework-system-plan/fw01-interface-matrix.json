@@ -1,0 +1,2486 @@
+{
+  "schemaVersion": 1,
+  "status": "source-mapped-contract-closure-pending",
+  "interfaces": [
+    {
+      "id": "C1-01",
+      "domain": "C1",
+      "title": "OIDC discovery / JWKS / claims validation",
+      "frameworkSources": [
+        "packages/framework-server/src/oidc.ts"
+      ],
+      "vxtplSources": [
+        "auth/lib/oidc.ts"
+      ],
+      "coverage": "mechanism-present-endpoint-binding-gap",
+      "disposition": "已有验签/discovery；网络JWKS与公开issuer未分离，FW02固定可信端点绑定。",
+      "nextBatch": "FW02",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/oidc.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "auth/lib/oidc.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C1-02",
+      "domain": "C1",
+      "title": "Login / callback / PKCE / server session",
+      "frameworkSources": [
+        "packages/framework-server/src/customer-app.ts",
+        "packages/framework-server/src/rp-store.ts"
+      ],
+      "vxtplSources": [
+        "auth/login/route.ts",
+        "auth/callback/route.ts"
+      ],
+      "coverage": "mechanism-present",
+      "disposition": "保留完整路由处理机制，宿主薄挂载；凭证与实例身份不属于框架。",
+      "nextBatch": "FW02",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/customer-app.ts",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/rp-store.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "auth/login/route.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "auth/callback/route.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C1-03",
+      "domain": "C1",
+      "title": "Session rotation / refresh / revocation",
+      "frameworkSources": [
+        "packages/framework-server/src/customer.ts",
+        "packages/framework-server/src/customer-app.ts"
+      ],
+      "vxtplSources": [
+        "auth/lib/workspace-session.ts"
+      ],
+      "coverage": "mechanism-present",
+      "disposition": "保留会话原子更新与撤销围栏；复核长期令牌和存储端口所有权。",
+      "nextBatch": "FW02",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/customer.ts",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/customer-app.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "auth/lib/workspace-session.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C1-04",
+      "domain": "C1",
+      "title": "Logout / backchannel / same-origin events",
+      "frameworkSources": [
+        "packages/framework-server/src/customer-app.ts"
+      ],
+      "vxtplSources": [
+        "auth/events/route.ts"
+      ],
+      "coverage": "standard-logout-present-event-recovery-not-covered",
+      "disposition": "已有标准backchannel和本地SSE；不等于已消费identity/150变化/恢复协议。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/customer-app.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "auth/events/route.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C1-05",
+      "domain": "C1",
+      "title": "OBO / token exchange and scoped calls",
+      "frameworkSources": [
+        "packages/framework-server/src/oidc.ts",
+        "packages/framework-server/src/customer.ts"
+      ],
+      "vxtplSources": [
+        "lib/s2s-token.ts"
+      ],
+      "coverage": "mechanism-present",
+      "disposition": "完整协议可复用，凭证取得/签名与实例绑定由宿主平台客户端处理。",
+      "nextBatch": "FW02",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/oidc.ts",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/customer.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "lib/s2s-token.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C2-01",
+      "domain": "C2",
+      "title": "Entitlements and product access",
+      "frameworkSources": [
+        "packages/framework-server/src/customer-app.ts",
+        "packages/framework-server/src/customer.ts"
+      ],
+      "vxtplSources": [
+        "entitlement/platform-client.ts",
+        "entitlement/product-authority.ts"
+      ],
+      "coverage": "mechanism-present",
+      "disposition": "只读平台权益与准入，不产生授权配发权。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/customer-app.ts",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/customer.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "entitlement/platform-client.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "entitlement/product-authority.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C2-02",
+      "domain": "C2",
+      "title": "Entitlement cache / invalidation",
+      "frameworkSources": [
+        "packages/framework-server/src/commercial-cache.ts"
+      ],
+      "vxtplSources": [
+        "entitlement/platform-resolver.ts"
+      ],
+      "coverage": "mechanism-present",
+      "disposition": "短TTL及缓存围栏保留；不将权益固化为产品持久权限。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/commercial-cache.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "entitlement/platform-resolver.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C2-03",
+      "domain": "C2",
+      "title": "Gate mapping and recovery",
+      "frameworkSources": [
+        "packages/framework/src/gates",
+        "packages/framework/src/client"
+      ],
+      "vxtplSources": [
+        "framework/product-experience.ts"
+      ],
+      "coverage": "mechanism-present",
+      "disposition": "确认预设与平台结论映射；独立门禁/业务恢复保持连续。",
+      "nextBatch": "FW03",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework/src/gates",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/framework/src/client",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "framework/product-experience.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C3-01",
+      "domain": "C3",
+      "title": "Provisioning signature / inbox / idempotency",
+      "frameworkSources": [
+        "packages/framework-server/src/provisioning.ts",
+        "packages/framework-server/src/delivery-stores.ts"
+      ],
+      "vxtplSources": [
+        "provisioning/webhook/route.ts",
+        "provisioning/lib/verify.ts"
+      ],
+      "coverage": "mechanism-present",
+      "disposition": "保留验签算法接口，密钥解析和实际秘密由宿主适配提供。",
+      "nextBatch": "FW02",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/provisioning.ts",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/delivery-stores.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "provisioning/webhook/route.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "provisioning/lib/verify.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C3-02",
+      "domain": "C3",
+      "title": "Provisioning query / reconciliation / ACK",
+      "frameworkSources": [
+        "packages/framework-server/src/customer-delivery.ts"
+      ],
+      "vxtplSources": [
+        "provisioning/lib/handler.ts"
+      ],
+      "coverage": "mechanism-present-contract-drift",
+      "disposition": "顶层seq与detail.seq漂移已确认；对账reconcile内部ID误作delivery_id但平台要求UUID。区分对账与真实投递，校验binding/current_seq/channel及列表applicable。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/customer-delivery.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "provisioning/lib/handler.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C3-03",
+      "domain": "C3",
+      "title": "Usage consume / outbox / replay",
+      "frameworkSources": [
+        "packages/framework-server/src/customer-delivery.ts",
+        "packages/framework-server/src/delivery-stores.ts"
+      ],
+      "vxtplSources": [
+        "usage/lib/flush.ts"
+      ],
+      "coverage": "report-present-reserve-missing",
+      "disposition": "当前仅report，回执压缩为eventId/gated/replayed；补完整覆盖额/池明细及无事件分支，另定义reserve而不混入report outbox。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/customer-delivery.ts",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/delivery-stores.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "usage/lib/flush.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "OPS-01",
+      "domain": "运营准入",
+      "title": "Workforce authentication / access association",
+      "frameworkSources": [
+        "packages/framework-server/src/customer-app.ts",
+        "packages/framework-server/src/workforce-authority.ts"
+      ],
+      "vxtplSources": [],
+      "coverage": "local-client-and-pinned-platform-implementation-located",
+      "disposition": "Karda案例定位平台14b8c4c的ProductOperationsRouter；access/members/events/mutate真实存在。撤销完全未定位分类；继续核对版本及绑定，不宣称运行接通。",
+      "nextBatch": "FW02",
+      "scope": "workforce",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/customer-app.ts",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/workforce-authority.ts",
+          "exists": true
+        }
+      ],
+      "authorityEvidence": {
+        "repository": "platform",
+        "commit": "14b8c4c50c2f539dfcb0718ef7c22d2612f72184",
+        "path": "bff/auth-bff/src/routers/product-operations.router.ts"
+      },
+      "kardaSources": [
+        "portals/app/app/operations/lib/platform-contract.ts",
+        "portals/app/app/operations/lib/authority.ts"
+      ]
+    },
+    {
+      "id": "OPS-02",
+      "domain": "平台专属",
+      "title": "Staff member grant / revoke / transfer",
+      "frameworkSources": [
+        "packages/framework-server/src/staff-writes.ts",
+        "packages/framework-server/src/workforce-authority.ts"
+      ],
+      "vxtplSources": [],
+      "coverage": "present-outside-target",
+      "disposition": "从默认产品运营体系移出，待平台模块归属确认；本批不删除历史实现。",
+      "nextBatch": "FW03",
+      "scope": "platform-only",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/staff-writes.ts",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/workforce-authority.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "OPS-03",
+      "domain": "平台专属",
+      "title": "Tenant member / subscription / billing administration",
+      "frameworkSources": [],
+      "vxtplSources": [],
+      "coverage": "outside-product-authority",
+      "disposition": "不进入产品框架的运营管理路由；只提供平台目的地导航。",
+      "nextBatch": "FW03",
+      "scope": "platform-only",
+      "verification": "source-only; not executed",
+      "sourceLocations": []
+    },
+    {
+      "id": "RES-01",
+      "domain": "资源",
+      "title": "Customer read-only resource summary",
+      "frameworkSources": [
+        "packages/framework-server/src/resources.ts",
+        "packages/framework/src/resources"
+      ],
+      "vxtplSources": [
+        "entitlement/platform-client.ts"
+      ],
+      "coverage": "mechanism-present",
+      "disposition": "从平台准入与权益中提取必要摘要；未知值不伪造。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/resources.ts",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/framework/src/resources",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "entitlement/platform-client.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "RES-02",
+      "domain": "资源",
+      "title": "Operations context / usage / cost query",
+      "frameworkSources": [
+        "packages/framework-server/src/workforce-authority.ts",
+        "packages/framework-server/src/resources.ts"
+      ],
+      "vxtplSources": [],
+      "coverage": "present-needs-scope-review",
+      "disposition": "核对产品自有运行成本与平台客户商业数据边界，后者不搬入产品运营。",
+      "nextBatch": "FW02",
+      "scope": "workforce",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/workforce-authority.ts",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/resources.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "ATLAS-01",
+      "domain": "Atlas",
+      "title": "Endpoint/model catalog and authorized visibility",
+      "frameworkSources": [],
+      "vxtplSources": [
+        "chat/catalog.ts",
+        "chat/atlas-client.ts"
+      ],
+      "coverage": "vxtpl-catalog-subset-present",
+      "disposition": "已定位Atlas供给方文档/源码；vxtpl目录仅保留部分字段，缺容量、thinking/tool支持及版本行为等现行信息。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "vxtpl",
+          "path": "chat/catalog.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "chat/atlas-client.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "ATLAS-02",
+      "domain": "Atlas",
+      "title": "Route/model inference and response receipts",
+      "frameworkSources": [],
+      "vxtplSources": [
+        "chat/atlas-client.ts",
+        "platform-demo/verification.ts"
+      ],
+      "coverage": "vxtpl-generation-subset-present",
+      "disposition": "vxtpl只有非流式文本生成子集；需补流式、结构化结果、thinking/tools/总预算及A1-A3适用模块。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "vxtpl",
+          "path": "chat/atlas-client.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "platform-demo/verification.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "RUNOS-01",
+      "domain": "Runos",
+      "title": "Transport profile / discovery / resolve",
+      "frameworkSources": [],
+      "vxtplSources": [
+        "runos/client.ts"
+      ],
+      "coverage": "vxtpl-transport-contract-drift",
+      "disposition": "vxtpl发现仅保留kind/path/工具名，调用固定路径和协议版本；抽取时补protocol_version/mcp_versions及兼容选择。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "vxtpl",
+          "path": "runos/client.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "RUNOS-02",
+      "domain": "Runos",
+      "title": "Invoke / report_outcome",
+      "frameworkSources": [],
+      "vxtplSources": [
+        "runos/client.ts",
+        "runos/document-conversion.ts"
+      ],
+      "coverage": "vxtpl-implementation-not-extracted",
+      "disposition": "完整调用链通用化；分发型技能执行留在产品运行时。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "vxtpl",
+          "path": "runos/client.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "runos/document-conversion.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "CHECK-01",
+      "domain": "接入中心",
+      "title": "Configuration / connection report",
+      "frameworkSources": [],
+      "vxtplSources": [
+        "lib/status.ts",
+        "(product)/status/page.tsx"
+      ],
+      "coverage": "vxtpl-implementation-not-extracted",
+      "disposition": "拆分配置存在与可达，浏览器只接脱敏DTO，运营准入单独控制。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "vxtpl",
+          "path": "lib/status.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "(product)/status/page.tsx",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "CHECK-02",
+      "domain": "接入中心",
+      "title": "C1/C2/C3/Atlas/Runos preflight",
+      "frameworkSources": [],
+      "vxtplSources": [
+        "platform-demo/verification.ts",
+        "api/platform-check/route.ts"
+      ],
+      "coverage": "vxtpl-implementation-not-extracted",
+      "disposition": "注册式适配、范围绑定、过期和修复指引；当前检查不当作运行证明。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "vxtpl",
+          "path": "platform-demo/verification.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "api/platform-check/route.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "CHECK-03",
+      "domain": "接入中心",
+      "title": "Explicit probes / daily receipt / unknown result",
+      "frameworkSources": [],
+      "vxtplSources": [
+        "platform-demo/types.ts",
+        "platform-demo/verification.ts"
+      ],
+      "coverage": "vxtpl-implementation-not-extracted",
+      "disposition": "复用vxtpl scope/attempt/回执机制；ok布尔升级为执行中/成功/失败/未知/回执保存待恢复，限额策略可配置，不自动重跑未知结果。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "vxtpl",
+          "path": "platform-demo/types.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "platform-demo/verification.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "CHECK-04",
+      "domain": "接入中心",
+      "title": "Manual verification evidence",
+      "frameworkSources": [],
+      "vxtplSources": [
+        "(product)/platform-check/page.tsx"
+      ],
+      "coverage": "manual-baseline-only",
+      "disposition": "步骤、环境、操作人和证据分别登记，不能自动勾绿。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "vxtpl",
+          "path": "(product)/platform-check/page.tsx",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "AI-01",
+      "domain": "AI",
+      "title": "Run / event / confirmation / cancel protocol",
+      "frameworkSources": [
+        "packages/ai-framework-server/src/runtime.ts",
+        "packages/ai-framework-server/src/http.ts"
+      ],
+      "vxtplSources": [],
+      "coverage": "generic-runtime-present",
+      "disposition": "运行协议与Atlas/Runos平台客户端分层，AI回调接口不代表具体平台适配已实现。",
+      "nextBatch": "FW07",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/ai-framework-server/src/runtime.ts",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/ai-framework-server/src/http.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "NAV-01",
+      "domain": "平台导航",
+      "title": "Explicit console conversion deep links",
+      "frameworkSources": [],
+      "vxtplSources": [
+        "entitlement/deeplink.ts"
+      ],
+      "coverage": "vxtpl-contract-drift",
+      "disposition": "现有实现跳转 website /pricing；现行 product_200 §3.2 为 console /subscribe 及 intent，不传 workspace_id，只允许用户显式点击。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "vxtpl",
+          "path": "entitlement/deeplink.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "SHARE-01",
+      "domain": "共享资产",
+      "title": "Provider visibility-set enforcement",
+      "frameworkSources": [],
+      "vxtplSources": [],
+      "coverage": "missing-optional-provider-module",
+      "disposition": "已核实平台resources仅含grant命中，自有/P级由提供方入口合成；补上下文绑定、expires_at、短TTL、撤销与召回过滤。",
+      "nextBatch": "FW06",
+      "scope": "asset-provider-only",
+      "verification": "source-only; not executed",
+      "sourceLocations": []
+    },
+    {
+      "id": "S2S-IN-01",
+      "domain": "工具入口",
+      "title": "Provider inbound token verification",
+      "frameworkSources": [],
+      "vxtplSources": [],
+      "coverage": "provider-coverage-unconfirmed",
+      "disposition": "product_210 §3.3 入站验签必须单列，不能用出站 OBO 实现冒称覆盖；复核 RS256/kid/iss/aud/exp/act 和上下文来源。",
+      "nextBatch": "FW06",
+      "scope": "tool-provider-only",
+      "verification": "source-only; not executed",
+      "sourceLocations": []
+    },
+    {
+      "id": "C3-04",
+      "domain": "C3",
+      "title": "Entitlement invalidation delivery",
+      "frameworkSources": [
+        "packages/framework-server/src/provisioning.ts",
+        "packages/framework-server/src/commercial-cache.ts"
+      ],
+      "vxtplSources": [
+        "provisioning/webhook/route.ts",
+        "entitlement/platform-resolver.ts"
+      ],
+      "coverage": "partial-source-mechanism-wire-review-pending",
+      "disposition": "已有 subscription_changed 回调与缓存清理；尚不证明覆盖 product_200 §4.2 全部 entitlement 失效事件和载荷。",
+      "nextBatch": "FW06",
+      "scope": "customer",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/provisioning.ts",
+          "exists": true
+        },
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/commercial-cache.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "provisioning/webhook/route.ts",
+          "exists": true
+        },
+        {
+          "repository": "vxtpl",
+          "path": "entitlement/platform-resolver.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C3-05",
+      "domain": "C3",
+      "title": "Grant invalidation / derived asset re-scope",
+      "frameworkSources": [
+        "packages/framework-server/src/provisioning.ts"
+      ],
+      "vxtplSources": [],
+      "coverage": "event-hook-present-provider-adapter-incomplete",
+      "disposition": "已有grant.invalidated解析和inbox/apply/invalidate机制；尚缺资源级载荷契约、到期处理和派生边re-scope适配，不能登记为完全不存在或已经完整。",
+      "nextBatch": "FW06",
+      "scope": "asset-provider-only",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/provisioning.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C1-06",
+      "domain": "C1",
+      "title": "Central session status / activity schedule",
+      "frameworkSources": [
+        "packages/framework-server/src/workforce-authority.ts"
+      ],
+      "vxtplSources": [],
+      "coverage": "mechanism-present-schedule-contract-gap",
+      "disposition": "平台session/status已定位；保留valid/next_check_at及active语义，不把故障当退出。",
+      "nextBatch": "FW02",
+      "scope": "both-planes",
+      "verification": "source-only; not executed",
+      "sourceLocations": [
+        {
+          "repository": "framework",
+          "path": "packages/framework-server/src/workforce-authority.ts",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "C1-07",
+      "domain": "C1",
+      "title": "Identity event recovery / capability negotiation",
+      "frameworkSources": [],
+      "vxtplSources": [],
+      "coverage": "optional-platform-profile-not-integrated",
+      "disposition": "identity/150登记logout-v1/changes-v1等本地实现；适用登记与部署前提单列，现有backchannel不能代替。",
+      "nextBatch": "FW06",
+      "scope": "registered-profile-only",
+      "verification": "source-only; not executed",
+      "sourceLocations": []
+    },
+    {
+      "id": "C3-06",
+      "domain": "C3",
+      "title": "Absolute stock gauge observation",
+      "frameworkSources": [],
+      "vxtplSources": [],
+      "coverage": "platform-present-framework-client-missing",
+      "disposition": "PUT /usage/gauge绝对非负水位和observed_at顺序，与consume分离；返回applied，拒绝代上报票。",
+      "nextBatch": "FW06",
+      "scope": "registered-gauge-metric-only",
+      "verification": "source-only; not executed",
+      "sourceLocations": []
+    }
+  ],
+  "authorityReferenceIndex": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_200_integration.md",
+      "sha256": "aef09ad0bba108082ebb4a4506285829911cf5be592b6ce2f2484e0d2d5ff86e",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Vxture × 产品对接标准(三通道)(Platform ⇄ Product Integration)(product_200)",
+        "1. 通道总览",
+        "2. C1 身份认证",
+        "2.1 用户级(OIDC,已就绪)",
+        "2.2 服务级 / 工具级(S2S 身份透传)",
+        "3. C2 权益获取",
+        "3.0 契约收缩原则(D12,2026-07-13 定,全产品适用)",
+        "3.1 entitlement 解析(信封 v3 权威 = product_220 §3)",
+        "3.2 转化深链(产品→console 唯一转化出口)",
+        "3.3 共享可见集解析(v1.0 新增,承共享模型 §8.5)",
+        "4. C3 状态实时同步",
+        "4.1 上行:用量上报(consume)",
+        "4.2 下发:失效通知(invalidate)",
+        "4.3 下发:开通生命周期(provisioning webhook)",
+        "5. 产品间直连(不属三通道)与待建规范",
+        "6. 产品 × 通道适用矩阵",
+        "7. 新产品接入 checklist"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_210_tool-protocol.md",
+      "sha256": "a91d33a215b6e3525695735013ecd8d337d609db8f3782f487962f62e0c1efc3",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "L0 工具协议规范:产品间直连的身份·授权·计量标准(Tool Protocol)(product_210)",
+        "1. 目标与非目标",
+        "2. 参与方与信任模型",
+        "3. S2S 凭证:token exchange",
+        "3.1 凭证形态",
+        "3.2 获取:`POST /oidc/token`,grant_type = token-exchange",
+        "3.3 被调方校验义务(硬性,对齐 RP 八条纪律)",
+        "3.4 调用方义务",
+        "3.5 与 `AUTH_INTERNAL_TOKEN` 的关系(过渡登记)",
+        "4. 工具 schema 约定(MCP 风格)",
+        "4.1 工具描述符",
+        "4.2 发现(无中心注册表)",
+        "4.2a 传输画像:HTTP 面与 MCP 面不是同一种可达性(2026-09-30 新增,owner 拍板)",
+        "4.3 版本纪律",
+        "4.4 请求元数据:`task_id` 必备,其余永远可选(2026-08-16 新增,`product_251` G-1 / X-2)",
+        "5. 求值时点与义务分配(三方职责表)",
+        "6. 审计与计量归属",
+        "7. 错误与版本演进约定",
+        "8. 实施切分(逐项授权,本文仅规范不含实施)",
+        "9. 决策记录(2026-07-07 owner 全部拍板,按建议)",
+        "10. 边界之外",
+        "11. 供给面契约变更检查单(2026-07-27 新增,治理位)"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_260_product-framework.md",
+      "sha256": "6969a80d6c214bbed4fed764e1815ba36ca559ed20e6da24cb1d0a1cec08b852",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "产品通用框架与独立授权边界",
+        "1. 目标与非目标",
+        "2. 三层归属",
+        "3. 包与运行时边界",
+        "4. 产品身份与授权独立性（硬边界）",
+        "5. 各种状态按语义隔离",
+        "6. 框架契约与可配置范围",
+        "7. 抽取及验收策略",
+        "8. 分批推进",
+        "9. 私有仓库落点确认（owner，2026-11-30）",
+        "10. 两个产品接入平面（owner，2026-11-30）",
+        "11. Header 模式与中部组合（owner，2026-11-30）"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_100_matrix.md",
+      "sha256": "ab9ae076e3a702bce50c4184521065e946e854cf38498d5ec1d00752d3f6286e",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Vxture 产品矩阵与分层(Product Matrix)(product_100)",
+        "1. 分层定义(L0–L3)",
+        "2. 产品矩阵总表(终版名称)",
+        "3. 逐产品定位卡",
+        "4. 结构关系(供给总图)",
+        "5. 商业化参与矩阵",
+        "6. 命名迁移与实施登记(docs 已定,落地为后续实施项)",
+        "7. 修订记录",
+        "v1.3(2026-08-31)— 首批对接角色定稿 + vxtpl 补登(owner 决定 2026-08-30)",
+        "v1.2(2026-08-10)— runos 行按商业能力面改写(owner 决定 2026-08-07,runos `ADR-003`)",
+        "v1.1(2026-07-28)— ontos L1→L2 重定位(owner 拍板)",
+        "8. 旧文档处置"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_110_sharing-isolation.md",
+      "sha256": "24f777b9141ab7581fcfa04b26d5ca46f46184c639857ae7f94b4d47cd818072",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Vxture 共享与隔离模型:数据·知识·能力(Sharing & Isolation Model)(product_110)",
+        "1. 背景与目标",
+        "2. 核心设计原则",
+        "3. 两平面模型:硬隔离 + 软共享",
+        "3.1 技术平面(硬边界,不可配置)",
+        "3.2 业务平面(软边界,策略驱动)",
+        "4. L2 域平台统一原型(Archetype)",
+        "4.1 原型结构",
+        "4.2 P 级平台共有资产(平台级通用机制)",
+        "4.3 托管水位线:三个 L2 的主变量",
+        "5. 三个 L2 的参数化定位",
+        "5.1 Karda:知识能力域 + 全量知识资产托管",
+        "5.2 Terra:物理世界能力域 + 标准化底座托管",
+        "5.3 Arda:数据服务平台,通用件托管 + 汇聚共享",
+        "5.4 连接器归属:连接 = Arda,理解 = Karda",
+        "6. Runos:商业能力面(联邦域保留 + 商业能力域新增)",
+        "6.1 定位:商业能力面 + 两域模型(v1.1 改写)",
+        "6.2 Skill 构成",
+        "6.3 Runos 的职责(控制面四项 + 商业域数据面三项,v1.1 收窄)",
+        "6.4 Runos 不是什么(负面清单,v1.1 按域收窄)",
+        "6.4a 商业域授权分两层,Runos 只管第一层(owner 裁定 2026-08-10)",
+        "6.5 技能准入判据(Rule of Two)",
+        "6.6 执行位置模型:联邦域构件分布式就位 + 商业域网关承载",
+        "6.7 控制面 / 数据面精确判定(v1.0 判定表,v1.1 按域分列)",
+        "6.8 商业域未决项(v1.1 新增,平台侧登记)",
+        "7. 能力供给:唯一直连通道",
+        "7.1 L0 工具协议规范(已固化)",
+        "7.2 唯一供给通道:直连(联邦域,已固化)",
+        "7.3 供给结构总图(v1.1 按域分列)",
+        "8. 共享策略模型(SharingGrant)",
+        "8.1 最小策略模型",
+        "8.2 scope 按资产类型参数化(v1.0 细化)",
+        "8.3 命中谓词与联合求值(v1.0 写死,防实现分叉)",
+        "8.4 设计要点(承 v0.2,继续有效)",
+        "8.5 策略 SoT 与物化(v1.0 落位,owner 拍板)",
+        "8.6 级联撤销(lineage-aware revocation,v1.0 机制化)",
+        "8.7 管理权模型(v1.0 已固化,原 §8.3 建议转正)",
+        "9. 行业对标结论(摘要)",
+        "10. 技术约束与风险应对",
+        "11. 边界之外(不做的事)",
+        "12. 决策记录(原\"待拍板项\",2026-07-06 全部拍板)",
+        "13. 已固化项(本文档确认,无需再议)"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_230_mesh-architecture.md",
+      "sha256": "36998e80f7030632c117665c41e0563a3af7b97d4005ccbb0a2a7a3dccba1d4d",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "登录后跨产品通信 fabric 架构(Post-Auth Mesh Architecture)(product_230)",
+        "0. 结论(一句话)",
+        "1. 分级判据:两类业务(决策 D5)",
+        "2. 内网寻址约定(决策 D1)——回函 03 §3.1 直接答复",
+        "3. 边缘 / tailnet 双面边界模型(回函 03 收口,推广到全产品)",
+        "3.1 provisioning webhook 方向特例(平台 → 产品入站)",
+        "3.2 平台侧义务小结(回函 03 §3 逐项答复)",
+        "4. 会话内省端点(决策 D2)——同 apex 免重复 OIDC(前向能力)",
+        "5. token exchange 收敛(决策 D3)——统一 fabric 替代共享 secret",
+        "6. 控制面 / 数据面分离(决策 D4)——大宗取数不缠 broker(前向方向)",
+        "7. 落地路线(阶段化,均逐项授权)",
+        "8. 决策记录(owner 2026-07-12 裁定「立即做完整架构评审」;对应回函 04 §6 五项)",
+        "9. 边界之外",
+        "10. 对账与送达"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\identity\\080-rp-integration.md",
+      "sha256": "aaf2b723f1ad759b6de4ecc39e92c6661758aac0bd065befdfb8d18f0d0a7bb4",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Identity RP 接入（identity 板块 · 详细层）",
+        "1. 接入总则：一种机制，两种部署模式",
+        "2. RP 集成模板（app-bff）",
+        "2.1 OIDC 客户端模块",
+        "2.2 app-bff 须实现的端点（5 个）",
+        "2.3 登录时序",
+        "2.4 RP 会话运行时（BFF 持 token）",
+        "2.5 回调与 token 校验（RP 必须强制）",
+        "2.6 每请求鉴权 → AuthUser",
+        "2.7 back-channel logout 接收",
+        "2.8 切租户（仅 console / 需切组织租户的 app）",
+        "2.9 静默续期与降级",
+        "2.10 跨子域静默 SSO（模式 A）",
+        "2.11 配置 / 环境变量（app-bff）",
+        "3. 客户端注册（`iam.oidc_client` 接入方语义子集）",
+        "4. business-app 接收契约（幂等 + 有序）",
+        "5. provisioning 投递器〔邻域 commerce，2026-07-07 已上生产〕",
+        "6. ruyin 跨域（仅指针）",
+        "7. 验收与边界"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\60-operations\\40-register-a-product.md",
+      "sha256": "2cab08cf2bea03b02b26bddaec9ee0163cc70a34d42ce90fd69816e7975428cb",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "注册一个产品 Runbook（Register a Product）",
+        "0. 范围与依据",
+        "1. 全流程一览",
+        "2. 第 1 步 · DNS",
+        "3. 第 2 步 · 登记产品行",
+        "4. 第 3 步 · 发 OIDC 客户端",
+        "机密客户端还是公共客户端",
+        "5. 第 4 步 · webhook 与边缘上游",
+        "签名密钥的两条路径",
+        "边缘域名与边缘上游",
+        "6. 第 5 步 · 计量指标（要计量才需要）",
+        "7. 第 6 步 · 边缘生效",
+        "8. 第 7–8 步 · 套餐、定价、上架",
+        "9. 验收",
+        "不用登录就能验的",
+        "1. DNS 解析到边缘",
+        "2. 边缘已登记上游 → 200 / 产品自己的响应；未登记 → TLS 握手后立刻关闭（444）",
+        "要登录 / 要库的",
+        "10. 什么时候才需要动代码",
+        "11. 关联"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\identity\\070-idp.md",
+      "sha256": "a83c1e369db0d8f24f34ddead6d563b7e4909d36333df522954254c44c14bb1e",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Identity IdP 机制（identity 板块 · 详细层）",
+        "1. 公开门面拓扑与 issuer 收敛",
+        "1.1 端到端登录流程",
+        "2. 数据底座与 Redis 存储",
+        "3. 签名与密钥（RS256）",
+        "4. realm 解析、sub 命名与会话 cookie",
+        "5. OIDC 端点契约（字段级）",
+        "5.1 `GET /.well-known/openid-configuration`",
+        "5.2 `GET /authorize`",
+        "5.3 `POST /token`",
+        "5.4 `GET /userinfo`（Bearer）",
+        "5.5 `GET /jwks`",
+        "5.6 `POST /revoke`",
+        "5.7 `GET|POST /end_session`",
+        "6. Token 签发细节",
+        "6.1 `EntitlementProvider` 接缝〔邻域 commerce〕",
+        "7. 登录手段与 accounts surface",
+        "7.1 两个 realm surface（accounts `/login`）",
+        "7.2 accounts surface 范围",
+        "8. 配置 / 环境变量",
+        "9. 验收与风险"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_sharing_100_architecture.md",
+      "sha256": "c614be2572b18090661e9a0cb9756089ac2929dae9fe17133fdc3e71df8e3695",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Sharing 域架构设计：SharingGrant 策略 SoT 与可见集（data_sharing_100）",
+        "0. 域定位",
+        "1. 域内结构与跨域关系",
+        "2. 可见集合成的责任划分（product_200 §3.2 落地细化）",
+        "3. 物化与失效架构",
+        "4. 解析 API 落位（P4.3 实施）",
+        "5. 非目标（v1 边界）",
+        "6. 状态跟踪"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\60-operations\\10-tech-debt.md",
+      "sha256": "94287258ef3eac1f41166448d643055cfc30b04e5255bf9d0f6ffecd84422321",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "技术债登记表",
+        "机制说明",
+        "登记 ID",
+        "状态值",
+        "登记模板",
+        "TD-NNN — [简短标题]",
+        "销号流程",
+        "汇总表",
+        "详情",
+        "TD-001 — BFF 层结构待大版本重构",
+        "TD-002 — Prisma schema 集中管理待重构",
+        "TD-003 — Business BFF 认证流程未实现",
+        "TD-004 — 会话空闲超时未实现",
+        "TD-005 — Model Platform 流式响应未实现",
+        "TD-006 — Model Platform Provider API Key 无轮换机制",
+        "TD-007 — Model Platform Provider 重试 / 降级未实现",
+        "TD-008 — Model Platform Provider 合同价格为占位数据",
+        "TD-014 — varda-server 操作配置直读 process.env 无 Zod 验证",
+        "TD-015 — admin-bff REPORTING_RO_DATABASE_URL 未入 schema",
+        "TD-016 — model-runtime-client MODEL_PLATFORM_URL 库级 fallback 无 fail-fast 保护",
+        "TD-009 — surface 命名方案待定",
+        "TD-010 — Platform SDK 部分模块计划中未实现",
+        "TD-011 — agent-server 直接读取 process.env 绕过 VxConfigService",
+        "TD-012 — BFF OAuth provider 凭据未入 core-config schema",
+        "TD-013 — BFF 跨服务 URL / cookie domain 未入 core-config schema",
+        "TD-017 — 平台管理员权限\"平顶\"，凭据/账号管理无分级",
+        "TD-018 — 无非-owner 服务角色，列级不可变锁无法生效",
+        "TD-019 — 最后一个 super_admin 存活保护存在并发竞态",
+        "TD-020 — platform_svc 为共享单一角色，未按服务/域最小权限拆分",
+        "TD-021 — 风险/合规/维护窗口治理写路径未定义",
+        "TD-022 — tenant 可见运营动态内容无多语言方案",
+        "TD-023 — hotfix 车道无 CI，必检结构性缺席",
+        "TD-024 — Nest DI 装配无启动冒烟，tsc/unit 对其失明",
+        "TD-025 — login_attempts.ip_address 多源登录获取不全",
+        "TD-026 — admin-bff verifications 路由被 :id 遮蔽，实名审核页恒 500",
+        "TD-027 — admin-bff authz 未按域收口，legacy 桥 + finance 写码缺口",
+        "TD-028 — promotion/usage 域无 perm 码，commercial 仪表盘借 billing.read",
+        "TD-029 — 产品目录 solutions/releases/model-policies 无 schema，无法去 mock",
+        "TD-030 — 券批次金额面无展示，effect JSONB 按 kind 异构未解析",
+        "TD-031 — C 端账号凭据重置无带外通道",
+        "TD-032 — 高流量只读板块无服务端分页",
+        "TD-033 — 租户共享资源策略无配置界面，仅运营通道可写",
+        "TD-034 — T1 token exchange 签发无审计落库",
+        "TD-035 — S2S token 身份未绑定到 platform router 的 workspace/product 参数",
+        "TD-036 — admin 首页总览大面积硬编码 mock 数据",
+        "TD-037 — 无安全重建单个平台服务/重载 env 的运维通道",
+        "TD-038 — platform.env 变更后依赖整栈重建，无单键热更或影响面收窄",
+        "TD-039 — 疑似死 CI 凭证待审计清理（需全域确认）",
+        "TD-040 — 变更门控方法论未沉淀进 cicd-optimization-playbook",
+        "TD-041 — admin 订阅动作写路径绕过 provisioning 派发与 C3 invalidate",
+        "TD-042 — console-bff quota-usage 绕开 C2 契约，直查 DB 并重复实现 reset 逻辑",
+        "TD-043 — 平台调用 atlas 无 S2S 鉴权，能力/数据面均裸调用",
+        "TD-044 — atlas 未接入平台 C2/C3，全平台 AI 用量对计量/账单系统不可见",
+        "TD-045 — atlas / runos 两侧同一个 BigInt 序列化缺陷，打掉 opera 两块运行数据面",
+        "TD-046 — `billing.invoices.bill_cycle` 一列两种语义：生产写账期串，seed 写周期枚举",
+        "TD-047 — 线下发票「抬头类型」存进了税种列；「发票类型」三个选项塌成同一个值",
+        "TD-048 — DS 守卫的 overlay-panel-preset 会借用嵌套元素的同名属性；基线签名含文案",
+        "TD-049 — `@vxture/service-ticket` 零消费方，与在跑的实现分叉五处，却长得像实现",
+        "TD-050 — ACR 认证握手偶发被重置，发版链每次都要人工 rerun",
+        "TD-051 — 分区滚动没有按治理标准走 `db-maintenance.yml`，靠远窗口 + CI 守卫 + 年度手动推",
+        "TD-052 — `usage_summary_hours` 的留存删除不存在：设计写 ~3 个月，实际无限留存"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\commerce\\40-oidc-subscription.md",
+      "sha256": "f6dcd71a183d8324df342e8727c267f78feed038a8f5cbb041c36b1274c79154",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Vxture 全产品 OIDC × 订阅体系设计",
+        "一、产品目录 (Application Catalog)",
+        "1.1 产品清单",
+        "1.2 OIDC 客户端拓扑",
+        "二、订阅计划结构",
+        "2.1 单品计划（Per-Product Plans）",
+        "2.2 试用机制",
+        "三、组合订阅（Bundle Subscription）",
+        "3.1 设计原则",
+        "3.2 数据模型",
+        "3.3 冲突处理策略：保留增量（Strategy A）",
+        "四、通用订阅 Claim 解析",
+        "4.1 现有问题",
+        "4.2 通用解析器",
+        "五、UUID 分配表",
+        "Applications",
+        "Plans（每应用 4 个，尾缀格式 `{app_offset}{plan_offset}`）",
+        "六、实施阶段",
+        "Phase A — 产品目录扩展（seed-catalog.mjs）",
+        "Phase B — 试用记录列",
+        "Phase C — 通用 Claim 解析",
+        "Phase D — Bundle 订阅",
+        "Phase E — 新 OIDC 客户端接入（各产品侧）",
+        "七、开放问题（已关闭）",
+        "八、不在本设计范围内"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_220_catalog-resource-model.md",
+      "sha256": "d33051d2fdb3c79d545dec97e7b73bbab51f7febfaa885ac104fcb095f072f76",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "产品目录·权益与资源模型(Catalog, Entitlement & Resource Model)(product_220)",
+        "0. 三概念分类学:Product / SKU / Resource",
+        "1. 商业阶梯:五档,且只有五档",
+        "1.1 档位原则约定(所有产品统一,arda 为首)",
+        "2. 组件 role 轴:primary / bundled(正交于阶梯)",
+        "3. C2 契约「契约收缩」(产品消费方以此为准;D12,全产品通用契约)",
+        "4. L0 平台资源目录(`platform_metrics`)",
+        "4.1 目录清单(owner 2026-07-08 裁定)",
+        "4.2 共享池语义",
+        "4.3 保留 / 共享池模型(reserved vs shared,arda 反馈 C→2 升级;取代 D7 \"单一跨产品瀑布\")",
+        "4.4 资源归属分层(WS / Product / Plan)——\"成本类决定机制类\"的展开",
+        "5. 席位裁定:不池化,留各产品",
+        "6. 配置组(profile):制单模板,盖章即拷贝值",
+        "7. 明确不采纳(防翻案重议)",
+        "8. 字段级落位摘要(实施车依据;精确 DDL 随车更新 data\\_\\* 文档)",
+        "9. 产品团队接入义务增量(arda 为首)",
+        "10. 决策登记"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_240_repo-template.md",
+      "sha256": "44e391fcda99e2cabce8e83eb618e09c4f4653bd6bbae736b63806ea163b8224",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "产品仓库模板(Product Repo Template)设计(product_240)",
+        "0. 结论摘要",
+        "1. 模板的三层来源",
+        "2. 模板内容清单(九块)",
+        "2.1 治理基座(全产品无差别,照 140 §1–§3/§9/§10)",
+        "2.2 CI/CD 构件(照 arda 范本,[G] 原样 + [P] 参数化)",
+        "2.3 平台对接层(接口统一的核心;全部为契约面模块,零领域内容)",
+        "2.4 业务面数据架构(自带 DB 的产品启用)",
+        "2.5 应用层形态槽(治理规范 §10 既定槽位,按 profile 取用)",
+        "2.6 文档骨架",
+        "2.7 参数表(单一 PRODUCT_CODE 级联 + 基建分配登记)",
+        "2.8 平台侧登记 + GitHub bootstrap(代码外动作 checklist)",
+        "2.9 刚性区 / 留白区(owner 2026-07-20 约束的落实)",
+        "3. 模块 × 层 适用矩阵",
+        "4. L3 纳入决策:单模板双 profile",
+        "4.1 纳入的证据",
+        "4.2 agent profile 的三个前置裁决(未决前 L3 仓可先建基座)",
+        "5. 覆盖范围(依据 product_100 矩阵 v1.0)",
+        "6. 先补标准清单(32 项;按\"新缺口先补标准再照做\";修订落 140/product_200/220/230/data_platform_100/identity 或 runbook。**owner 2026-07-20 已同意补齐,按需在标准↔实现两侧修订**。#25–31 由数据架构接地分析新增,含 2 处 CONFIRMED 集成 bug;#32 由 vxture-template 批1 实例化 + 2026-07-22 独立对抗审计新增)",
+        "7. 实施路径(owner 2026-07-20 定向:**计划1** = 在 vxture-template 仓完整实践、建立标准模板;**计划2** = arda 不一致出明确要求、arda 任务线自行修正)",
+        "8. 决策清单(owner 2026-07-20 拍板记录)",
+        "9. arda 反向整改要求清单(计划2;arda 任务线**自行修正**,平台线不代做;完成判定一律机器可验)"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_250_management-plane-contract.md",
+      "sha256": "265fbf8aa08c65de42a42e48ea07910a2eaa19f63e491172cf231a746c519768",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "管理面契约:运营授权方 ↔ 能力提供方(product_250)",
+        "0. 背景:三条边,两条已契约化,病发的这条没有",
+        "1. 适用范围",
+        "2. 契约五条款",
+        "M-1 操作者身份传递",
+        "M-2 权限词表注册",
+        "M-3 管理 API 面",
+        "M-4 管理 UI 交付:能力控制台(BSS/OSS 分立)",
+        "M-5 审计归属",
+        "3. admin(BSS)侧变化清单",
+        "4. 实施批次(设计先行,每批独立授权,G6)",
+        "需求定义方向（v0.3，owner 2026-08-12 纠正）—— **不得由 provider 的既有接口反推管理面**",
+        "5. 与既有标准的关系",
+        "6. 边界之外"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_300_naming-migration.md",
+      "sha256": "db664349d63b1273605bbdcc8b2b67f2b12e8e18b0eea99c0e581df2b54378c3",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "产品目录定名迁移 runbook(product_300)",
+        "1. 迁移项总表",
+        "2. U 线:ruyin → umbra 改名专项规划",
+        "2.1 现状盘点(引用面)",
+        "2.2 目标态",
+        "2.3 一次切换(v1.1 修订,弃方案 A 双注册)",
+        "2.4 风险与专项约束(v1.1 修订)",
+        "3. 排序建议与授权点"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_310_arda-integration.md",
+      "sha256": "abcc141dbd0f6fac7aa2e6d7d9d06de29d81c56f0f0b00d7bd81107da70fefaa",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Arda 对接实施规划 + 决策索引（product_310）",
+        "1. 交付状态",
+        "2. 双线并行模型",
+        "3. 决策索引（D1–D13，概要）",
+        "4. 附：命名迁移"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\design_sharing_100_isolation-review.md",
+      "sha256": "2735adc12004c2869170ac86fd9ad527433b9378275716abb0f430c10251faff",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "共享与隔离模型（v0.2）吸纳评审：深度分析 · 采纳裁定 · 设计结果",
+        "0. 总评（一段话）",
+        "1. 文档地位与上游缺失（吸纳硬规）",
+        "1.1 该稿在文档体系中的位置",
+        "1.2 ⚠️ 上游文档不在仓（阻塞项）",
+        "2. 与现状的一致面（直接确认，无需改动）",
+        "3. 逐项深度分析与采纳裁定",
+        "3.1 两平面模型：硬隔离 + 软共享（§3）——采纳",
+        "3.2 L2 统一原型 P-T-A + 托管水位线（§4）——采纳+修补",
+        "3.3 Karda：知识能力域 + 全量知识资产托管（§5.1）——采纳+修补",
+        "3.4 Terra（§5.2）——定位采纳，合规风险升级提示",
+        "3.5 Arda（§5.3–5.4）——采纳；命名冲突待拍板",
+        "3.6 Runos：技能与专用模型资产平台（§6）——采纳+修补一处口子",
+        "3.7 供给唯一直连 + L0 工具协议（§7）——采纳；指出最大工程缺口",
+        "3.8 SharingGrant（§8）——采纳+四处精确化",
+        "3.9 行业对标与边界（§9/§11）——采纳",
+        "3.10 待拍板 4 项（§12）——本评审意见",
+        "4. 与仓内现状的实质冲突（4 项，均需处置）",
+        "4.1 业务面契约需要扩展（不是推翻）",
+        "4.2 SharingGrant 策略 SoT 落位（设计结果）",
+        "4.3 业务面模板隔离键：tenant_id → workspace_id（存量陈旧，非新冲突）",
+        "4.4 Ruyin 订阅处置（待拍板）",
+        "4.5 旧租户文档撕裂（顺带清理，非本稿引入）",
+        "5. 产品目录映射（设计结果，销 runbook §18.2#5 的答案）",
+        "6. v0.3 修订清单（回给 owner 的稿件修改建议）",
+        "7. 设计文档体系更新计划（分阶段）",
+        "8. 汇总待拍板清单（owner）"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\inputs\\00-index.md",
+      "sha256": "fec2fd7be9b08d7f39338c46d55392d43c6bee87a3e883f39a9fd3c3ca7759a6",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "design inputs — owner 原始设计输入稿（留档）",
+        "为什么要留档（2026-07-05 教训）",
+        "清单与吸纳对账"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\50-deployment\\13-infra-allocation-registry.md",
+      "sha256": "4a64e7478528a6f7380f0c97aaebd937d254ed84a67cbef429bafa90d099256c",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "基建分配登记表(Infra Allocation Registry)",
+        "1. 主机登记",
+        "2. 平台面(worker-01,非产品行;**L0,2026-07-24 全面重排**)",
+        "3. 产品分配表(每产品一行;**空格 = 待 owner 拍板,不得自取**)",
+        "3.1 公共文档能力登记（owner 2026-11-27）",
+        "4. 新产品分配规则(登记时逐格适用)",
+        "5. 已知未知(不猜,补齐后回填)",
+        "6. 关联",
+        "P6 核对记录（2026-12-01；历史证据与当前运行态分开）"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\decisions\\ADR-011-subscription-entitlement-design.md",
+      "sha256": "04bcb72983db2276919b41cb2d501b5d8e50fcfef24050d30eaeef52285b0d88",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "§11 多 Plan 订阅 · 统一 Product 合并 · 配额隔离 · 瀑布计量（定稿 v2）",
+        "11.0 核心结论速览",
+        "11.1 分层语义与 SoR",
+        "11.1a 两级 Membership（v2 新增）",
+        "11.2 实体定义",
+        "11.3 权益解析算法（能力就高合并 + 额度独立成池）",
+        "11.4 过期回落规则",
+        "11.5 瀑布扣减算法（多池消费路由）",
+        "11.6 计量归属（计量事实 vs 业务数据）",
+        "11.7 API 契约",
+        "① 单 product 查询（运行时门控主用，高频，缓存友好）",
+        "② 批量查询（首屏/多 product 一次拿，省往返）",
+        "③ 产品端上报消耗（平台内部瀑布扣减 + 写 UsageMeter）",
+        "上面这个 409 已两次被取代，ADR 记录当时的决定、不改写；权威形状见 product_200 §4.1：",
+        "  ① 2026-08-10（owner 裁定）：整条取消 —— 覆盖不住改回 200 + body 里的 gated，照常记账。",
+        "  ② 2026-10-01（owner 裁定）：409 以**另一种形状**回来 —— 请求体 intent=\"reserve\" 且指标有成本时",
+        "     额度不足回 409，consumed=0 且**不写任何事件**（与上面「部分成功也 409」正好相反）。",
+        "④ 平台→产品端失效通知（与 seed/wipe 共用鉴权通道，§5.1）",
+        "11.8 端到端时序",
+        "11.9 与 §3 / v1 的差异",
+        "§12 MVP 切分（三阶段）",
+        "MVP-1：单 Plan 订阅闭环（最小可用）",
+        "MVP-2：多 Plan 合并与配额隔离（核心价值）",
+        "MVP-3：资金结算与开票（商业闭环）",
+        "依赖与起步顺序"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\decisions\\ADR-012-sharing-grant-design.md",
+      "sha256": "31a1c4a47a8bcce71c8f9804593eeaec173d1eb087aefa2499bc9de4446d66ce",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "§12(ADR-12)共享授权模型 · 产品分层定名 · P 级资产供给(定稿 v1)",
+        "背景",
+        "决策清单",
+        "影响",
+        "不做"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\inputs\\20-sharing-isolation-model-v0.2.md",
+      "sha256": "c46d13b9f235de0d50f526b528ebaaea64b8dafb3dbbc07acb531b5720e77c17",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Vxture 共享与隔离模型:数据·知识·能力(Sharing & Isolation Model)",
+        "1. 背景与目标",
+        "2. 核心设计原则",
+        "3. 两平面模型:硬隔离 + 软共享",
+        "3.1 技术平面(硬边界,不可配置)",
+        "3.2 业务平面(软边界,策略驱动)",
+        "4. L2 域平台统一原型(Archetype)",
+        "4.1 原型结构",
+        "4.2 P 级平台共有资产(平台级通用机制)",
+        "4.3 托管水位线:三个 L2 的唯一变量",
+        "5. 三个 L2 的参数化定位",
+        "5.1 Karda:知识能力域 + 全量知识资产托管",
+        "5.2 Terra:物理世界能力域 + 标准化底座托管",
+        "5.3 Arda:数据服务平台,通用件托管 + 汇聚共享",
+        "5.4 连接器归属:连接 = Arda,理解 = Karda",
+        "6. Runos:技能与专用模型资产平台",
+        "6.1 定位",
+        "6.2 Skill 构成",
+        "6.3 Runos 的职责(仅四项,全部为控制面)",
+        "6.4 Runos 不是什么(负面清单)",
+        "6.5 技能准入判据(Rule of Two)",
+        "6.6 技能执行位置模型:构件分布式就位",
+        "7. 能力供给:唯一直连通道",
+        "7.1 L0 工具协议规范(已固化)",
+        "7.2 唯一供给通道:直连(已固化)",
+        "7.3 供给结构总图",
+        "8. 共享策略模型(SharingGrant)",
+        "8.1 最小策略模型",
+        "8.2 设计要点",
+        "8.3 管理权模型(建议)",
+        "9. 行业对标结论(摘要)",
+        "10. 技术约束与风险应对",
+        "11. 边界之外(不做的事)",
+        "12. 待拍板项",
+        "13. 已固化项(本文档确认,无需再议)"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\20-specs\\210-arda\\40-arda_300_integration-final.md",
+      "sha256": "a2f11f9a12bc4eb793c8c6c688da8b4b0907e27a38c1074e2f2b88edb1ece9a4",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Arda 最终对接要求 + 决策留痕（arda_300_integration-final）",
+        "1. 产品侧最终义务清单",
+        "C1 身份",
+        "C2 权益（信封 v2，只读消费）",
+        "C3 用量",
+        "C3 provisioning（arda 作接收方）",
+        "转化出口",
+        "档位",
+        "2. 架构级决策留痕（防回退——记结论 + 被否决的旧方案 + 依据）",
+        "3. 边界纪律（与义务同重要）",
+        "4. 值域对齐"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_platform_100_architecture.md",
+      "sha256": "30eaf7fd77f7b5631a05488580d536dd0efc05ee4eef83b242a6aa89828fcd57",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Vxture 平台数据架构总纲（字段级权威，v2 草案）",
+        "0. 范围、顶层定位、文档取代图、统一前提",
+        "0.1 本文定位",
+        "0.2 文档取代图（supersession map）",
+        "1. 业务目标与数据架构驱动",
+        "2. 双平面拓扑、数据流与治理（顶层，已并入 database.md）",
+        "2.1 双平面拓扑与物理库",
+        "2.2 跨平面数据流与铁律",
+        "2.3 业务数据面结构与 Beta→Prod（边界说明，本仓不实施）",
+        "2.4 治理原则（备份 / 访问 / 迁移 / 连接池）",
+        "3. Schema 全景（8 目标 schema）+ 命名与列规范",
+        "3.1 目标 schema 集",
+        "3.2 命名与列规范",
+        "3.4 各域表与核心字段概览（全字段级 DDL 见 [schema 文档](./data_platform_200_schema.md)）",
+        "12. gateway 域 —— **已取消**（runbook §0.4：采纳 database.md 双库，方案 A）",
+        "16. Varda 会话 + RAG/向量边界（新建——边界声明）",
+        "17. 跨切面（新建）"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_sharing_200_schema.md",
+      "sha256": "9b568586348e332994bd522a74ee85c6d2b35c7297752117b088107c6819eb42",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Sharing 域细化设计：grants / 物化可见集（字段级）（data_sharing_200）",
+        "0. 命名与总量",
+        "1. `grants`（SoT：一行 = 一条授权）",
+        "2. 物化可见集（非 SoT，惰性 TTL 缓存）",
+        "2.1 `visible_set_current`（一行 = 调用方 × 可见资源）",
+        "2.2 `visible_set_refresh`（新鲜度锚：每调用方一行）",
+        "2.3 维护语义",
+        "3. 一致性触发器（登记，随 M5 建库进 deferred-ddl）",
+        "4. invalidate 事件派生（C3 §4.2，P4.3 实施）",
+        "5. 跨 schema FK 速查表",
+        "6. 待办 / 开放项"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_commerce_220_provisioning.md",
+      "sha256": "812b7940a43049622ea6e6e744a77c96929588adba9b5733299343a5f3194760",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Commerce 域细化设计：provisioning（开通生命周期 + webhook 投递）",
+        "0. 定位：开通与订阅正交，方向与 consume 相反",
+        "2026-10-20：Atlas 健康看门持久化（#562，待迁移/发布）",
+        "1. `provisionings`（开通状态机）",
+        "2. `webhook_deliveries`（投递记录：retry / lease / 幂等 / 终态）",
+        "3. 与 `product.product_webhooks` 的分工",
+        "4. 跨 schema FK 速查表",
+        "5. 待办 / 开放项"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_product_200_schema.md",
+      "sha256": "d8508325ae69b5fa78b26f5fa758914fd503f610c6ab86ded28fd25b3c04e6be",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Product 域细化设计：统一产品目录 + 版本化 plan + 每周期定价",
+        "0. 定位与两处关键修正",
+        "1. `products`（统一产品目录，合并 agent + application）",
+        "2. `product_metrics`（计量维度）",
+        "3. `product_categories`（树形字典）",
+        "4. `plans`（产品壳/对外销售方案）",
+        "5. `plan_versions`（不可变版本；组合的版本快照）",
+        "6. `plan_prices`（每周期定价，新增——闭合订阅周期模型）",
+        "7. `plan_components`（唯一 SoT，挂 plan_version）+ 不可变/优先级触发器",
+        "8. `product_webhooks`（平台自签 HMAC，平台→产品推送）",
+        "9. `launch_checklist_items` + `product_launch_statuses`（上架检查）",
+        "10. 可视码",
+        "11. 跨 schema FK 速查表（本域内 + 被引用）",
+        "12. 待办 / 开放项",
+        "13. `solutions` / `solution_products` / `solution_plans`（解决方案，2026-08-31 新增）",
+        "13.1 `solutions`（方案本体）",
+        "13.2 `solution_products`（方案 × 产品能力，M:N）",
+        "13.3 `solution_plans`（方案 × 档位 → 套餐绑定）"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_commerce_200_metering.md",
+      "sha256": "b5624c36a95f5cae5260b51522d5e9e5177302560b1a2fc6f5ab4bb2e3ac261f",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Commerce 域细化设计：metering（订阅 / 配额 / 用量计量内核）",
+        "0. 定位",
+        "0.1 actor 字段约定（commerce 三 schema `metering`/`billing`/`provisioning` 通用）",
+        "1. `subscriptions`（订阅，workspace 化，指向 plan_version）",
+        "1.1 三类订阅 × 周期（周期选项在业务端 plan 配置，本表只记录选定值）",
+        "2. `subscription_histories`（订阅变更审计，append-only）",
+        "2.1 `subscription_renewals`（自动续订执行 + 催款/重试，可变工作队列）【结构预留，业务陆续接】",
+        "3. `subscription_entitlement_overrides`（运营手工权益覆盖）",
+        "4. `quota_pools`（实时余量 SoT，瀑布定序扣减）",
+        "4.1 读路径周期感知（禁裸读，锚定周期）",
+        "5. `quota_pool_resets`（归零审计）",
+        "6. `usage_events`（用量头，append-only，月分区）",
+        "7. `usage_event_pools`（用量明细，每命中池一行，月分区）",
+        "6b. `token_usage_events`（原始 token 用量，append-only，月分区）—— #547 / ADR-013",
+        "6c. `token_credit_rates`（token→credit 费率，运营可改的数据）",
+        "6d. `token_credit_carry`（小数 credit 结转）",
+        "8. `usage_idempotencies`（幂等权威，非分区）",
+        "8b. `token_usage_idempotencies`（原始 token 用量的幂等权威 + 扣减回填位）",
+        "9. `usage_summary_hours/_days/_weeks/_months/_years`（多维降采样，纯统计/看板，**永不作计费依据**）",
+        "10. `entitlement_caches`（短 TTL 缓存，非 SoT）",
+        "11. consume 契约（唯一写入路径，单事务）",
+        "11b. token 形态（同一个端点，#547 / ADR-013 D2）",
+        "12. 跨 schema FK 速查表",
+        "13. 待办 / 开放项"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_commerce_240_usage-gauge.md",
+      "sha256": "79276eb9fd53939e3429c9b048ed4af038a633427692d7f950b7f290bc34b985",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "计量·存量指标(gauge)上报与读侧设计(data_commerce_240)",
+        "0. 问题与目标",
+        "1. 分类学固化:counter vs gauge",
+        "2. 存储模型:limit 与 usage 分离",
+        "3. 写路径:`PUT /usage/gauge`",
+        "4. 读侧:C2 用水位算 remaining",
+        "4.1 storage 归属 workspace:limit 的过渡与目标模型(owner 裁定 2026-07-09)",
+        "5. consume 侧防护(补隐患)",
+        "6. DDL / 迁移 / 列锁",
+        "7. 联调/迁移过渡",
+        "8. 契约补充(实施后发 arda)",
+        "9. 登记不做 / 出范围(v1)",
+        "10. 实施拆分(逐项授权)"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\20-specs\\210-arda\\30-arda_200_interface.md",
+      "sha256": "44deb69d7f309322026300604346fc227d8ae5be3d0d14c047a273d0d0ce0fd8",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Arda 对接接口契约（arda_200_interface）",
+        "0. 通用",
+        "1. C1 · 身份（OIDC RP）",
+        "2. C2 · 权益（entitlements）",
+        "2.1 请求",
+        "2.2 响应（信封 v2「契约收缩」，单产品扁平顶层；平台实施 2026-07-14，回函 06 §1 确认形状）",
+        "2.3 语义与门控",
+        "3. C3 · 计量（usage）",
+        "3.1 `POST /usage/consume`（counter 类：`service.api.call` / `quality.check.run` / `ai.credit`）",
+        "3.2 `PUT /usage/gauge`（gauge 类：`storage.bytes`）",
+        "4. 事件（arda 作接收方）",
+        "4.1 Provisioning webhook",
+        "4.2 `subscription_changed` / `grant.invalidated`",
+        "5. 值域（value domains）",
+        "6. 版本与上游权威"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\10-standards\\140-repo-governance-standard.md",
+      "sha256": "82528e5269bf4ac3c08a3bd0fca4cb441127bc68fee0bdbc50970723dfc3ea04",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Vxture 产品仓库治理规范（org 级整顿依据）",
+        "1. 分支与发布：主干模式（trunk-based）",
+        "2. 敏感信息检查逻辑（secret hygiene）",
+        "3. Secret vs Variable 分类原则",
+        "4. 部署：tag → 环境 CD",
+        "5. 镜像仓库 profile（双仓按地理）",
+        "6. 环境、密钥与部署 bootstrap（一次性）",
+        "7. 数据层（若仓库自带独立 DB）",
+        "8. 护栏（guardrails，CI 强制）",
+        "9. 依赖安全（SCA 漏洞门）",
+        "10. 仓库骨架与文档分类（全栈产品仓模板）",
+        "11. 整顿检查清单"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\10-standards\\070-docs-taxonomy.md",
+      "sha256": "9d43495a099fd70fe651724a962d2b68d00f3a172c3c0eefb8341b95ac8ceb65",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Docs 编号与标识体系（taxonomy）",
+        "0. 元规则（铁律）",
+        "1. 顶层目录（decades）",
+        "2. 目录内文件与子目录编号（每一级都编号）",
+        "3. 域文档编号 `{kind}_{domain}_{NNN}_{slug}`",
+        "4. 类型寄存器（append-only，稳定 ID，永不重排）",
+        "5. 域码表（canonical domain slugs）",
+        "6. 产品编号（层级编码）",
+        "7. 强制（`lint:docs-numbering`）",
+        "8. 迁移（分批，每批一 PR，含内链/linter/memory 路径修复）"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\80-liaison\\10-arda-rectification-requirements.md",
+      "sha256": "ae1226372d54a0bcfd87bfee8c10bce78fed45bdc398eabf93ca5740e31a4809",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "vxture-arda 反向整改要求(平台线 → arda 任务线)",
+        "A. 标准新增(本轮标准演进,arda 须跟)",
+        "B. CONFIRMED 集成 bug(优先修,现会导致管理面越权门控失效)",
+        "C. 数据层(重;涉活库,须 owner 授权走 db-init)",
+        "D. 配置 / 环境 / 工具链",
+        "E. 文档对齐(低优先)",
+        "F. 已核准合规(无需改,列明免重复动作)",
+        "G. 交付与边界"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\20-specs\\000-platform\\opera\\10-shell-mount-contract.md",
+      "sha256": "df46edeb5d198c7ac3ffb5829710cd3244164694988f93d08fe40adcea30422e",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "能力控制台:外壳与模块挂载契约(批C 交付)",
+        "1. 外壳(platform 仓交付,worker-01)",
+        "2. 挂载契约(provider admin-module 必须满足)",
+        "3. 部署序(批C 上产时,owner-gated)",
+        "4. 边界"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\platform\\41-atlas-integration-topology.md",
+      "sha256": "41dc57bb260ce89b77583e3dd1b51e6e0c235dddb552e4dc7b12d8ea89dc8556",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Atlas Integration Topology — platform / varda / karda / L3 agent",
+        "0. 为什么 Atlas 的对接关系跟其它产品不一样",
+        "1. Platform（本仓，运营方）——不是\"消费方\",是操作台",
+        "2. Varda（L0 内嵌，本仓内）——最短路径，纯 generation",
+        "3. Karda（及同构的 Arda/Terra，L2 独立仓）——S2S 供给面全量消费方",
+        "4. L3 agent（raven/anlan/forge/xuanzhen）——经 agent-server 三段式,以 generation 为主",
+        "5. 统一契约层（四类消费方不因来源不同而分裂）",
+        "6. 与本仓任务5/6/7 的对应关系",
+        "7. 跨产品契约治理（2026-07-27，补记）",
+        "7.1 编制权分工（\"谁来编制\"不是笼统交给一方）",
+        "7.2 跨仓事实同步纪律",
+        "7.3 本次落地"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\platform\\42-model-provider-registry-plan.md",
+      "sha256": "66d0449d4bb6c8d7f51248f6d66bfa0664d5154437436a000cfc754612d49081",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Model Provider Registry Plan — naming, domestic-first rollout, egress, selection UX",
+        "0. 三个问题，三个不同的\"路径\"",
+        "1. modelCode 编址方案：`{provider_code}/{vendor_model_name}`",
+        "1.1 `model_code` 是编址/分发键,不是上游 API 的字面值(2026-07-28 澄清,回应 `vxture-atlas` liaison platform#152)",
+        "2. 域内优先，境外\"注册但关闭\"",
+        "3. 模型 vs OAuth：管理面性质不同,这直接决定了\"开关\"怎么生效",
+        "4. 出境网络路径 + 数据合规（暂缓，但决策路径先记录）",
+        "5. 消费路径：业务自动适配 vs 用户主动选择（karda 追加需求，2026-07-27）",
+        "5.1 业务自动适配",
+        "5.2 用户主动选择",
+        "6. 推进任务表",
+        "7. 边界之外",
+        "8. 租户自有/自注册模型扩展路径（2026-07-28 owner 拍板：预留全量设计，本期只做 Phase 1）",
+        "8.1 三种供给形态（行业收敛分类）",
+        "8.2 既有预埋位（激活即用，非新建）",
+        "8.3 三个真缺口",
+        "8.4 治理红线：BYOK 不得旁路 §2/§4 出境合规决策",
+        "8.5 分期（2026-07-28 拍板）",
+        "8.6 密钥托管归属（2026-07-28 拍板，对平台供给与租户形态统一适用）"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\20-specs\\210-arda\\10-arda_000_definition.md",
+      "sha256": "b3493d9183e2e01e51eaad4c70d04e436f86574ab35fb81c0a6351faa62a1fa9",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Arda 产品定义（数据平台，L2）",
+        "1. 定位卡",
+        "2. 域模型（v1）",
+        "2.1 数据目录（核心对象）",
+        "2.2 连接器（DataSource 的类型化实现）",
+        "2.3 资产分级（P-T-A 的 Arda 参数）",
+        "3. v1 功能切片（实施依据）",
+        "4. P 级通用数据：v1 清单框架与准入流程",
+        "5. 三通道接入（参数与契约以 arda_200 为准）",
+        "5.1 beta 渠道定位与授权模型",
+        "6. 边界（不做）",
+        "7. 待拍板项"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\20-specs\\210-arda\\20-arda_100_handoff.md",
+      "sha256": "a263539d114bc73d6483b4f67b83ac7d2a5676587b093f2c99715e35a6790d29",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Arda 对接交接总纲（arda_100_handoff）",
+        "1. 文档包清单（建议整包拷贝进 arda 仓留档）",
+        "2. 对接参数速查",
+        "C1 OIDC（IdP = `accounts.vxture.com`，已上生产）",
+        "C2 / C3 平台 API（仅内网可达，公网 nginx 不路由 `/platform/*`、`/usage/*`）",
+        "C3 provisioning webhook（arda 作接收方）",
+        "3. 验收口径",
+        "4. v1 架构预留（不加工作量，只影响代码切分）",
+        "5. 边界纪律"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\platform\\10-control-plane.md",
+      "sha256": "48b26be39c6931828fdbf4ced10cb640683daa0ca72a4c419465c9748d9c2c00",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Vxture 平台控制面与业务数据面架构概要设计",
+        "1. 文档目标",
+        "2. 核心架构思想",
+        "3. Platform Control Plane（平台控制面）",
+        "3.1 定位",
+        "3.2 平台数据库",
+        "3.3 平台数据库承载内容",
+        "3.4 平台数据库不承载内容",
+        "4. Business Data Plane（业务数据面）",
+        "4.1 定位",
+        "4.2 业务数据库设计",
+        "4.3 业务数据库职责",
+        "4.4 业务与平台关联",
+        "5. Beta / Prod 环境治理",
+        "5.1 平台层",
+        "5.2 业务层",
+        "5.3 Beta → Prod 转换",
+        "5.4 Beta 数据生命周期",
+        "6. Model Platform 架构",
+        "7. 配额与计费体系",
+        "7.1 核心原则",
+        "7.2 平台统一 Token Pool",
+        "7.3 Usage 统一记录",
+        "8. Docker 与网络架构",
+        "8.1 网络设计",
+        "8.2 Nginx 入口",
+        "8.3 容器边界原则",
+        "9. Docker Compose 与 CI/CD",
+        "10. 后续详细设计方向"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_platform_200_schema.md",
+      "sha256": "a44cb54aef978b15fa68cf02b3538d8fd5607666a511c401f12644544977d2e4",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Vxture 平台数据架构 —— schema / 表 / 字段级设计（DDL 规格）",
+        "4. identity 域（修订 · 字段级）",
+        "4.0 目标模型与本域不变量",
+        "4.1 用户与凭据",
+        "4.2 Tenant / Workspace / Membership",
+        "4.3 Auth 支撑表面",
+        "4.17 owner 跨表一致性：真实约束 + 转移函数（rank 18）",
+        "4.18 双 realm 隔离边界",
+        "5. iam 域：两级 RBAC + OIDC 客户端 + 签名密钥",
+        "5.1 三套权限域隔离（沿用 database.md §3.3，随 ops→admin 更新）",
+        "5.2 治理 RBAC：role / permission / role_permission 【沿用】",
+        "5.3 oidc_client：realm 收窄 + product_id + release_channel + 品牌 + SLO 参与【修订】",
+        "5.4 signing_key：RS256 公钥/元数据【沿用/微修订】",
+        "5.5 退役声明：entitlement/capability 移出 iam（SoT 归 commerce）",
+        "6. identity 成长子域：积分/等级/KYC",
+        "6.0 定位、realm 边界与跨章关系",
+        "6.1 等级维度（level）",
+        "6.2 积分维度（points）",
+        "6.3 KYC / 认证维度（verification）",
+        "7. product 目录域：统一 product + 版本化 plan + product_webhook",
+        "7.2 `product.product`（合并 `agent` + `application`）【新建/合并；对应 deploy product.agent+application、v1.1 §6.1】",
+        "7.3 `product.product_metric`（merge_strategy + consume_mode）【新建；v1.1 §6.1 + 计量校验 rank 9】",
+        "7.4 `product.product_category`（树形字典）【新建；v1.1 §6.1b】",
+        "7.5 `product.product_i18n`（双槽位，无默认兜底）【新建；v1.1 §6.1c】",
+        "7.6 版本化 plan：`plan`（壳）+ `plan_version`（不可变）+ `plan_component`（唯一 SoT）【修订/新建；v1.1 §6.2/§6.3】",
+        "7.7 `product.product_webhook`（平台自签 HMAC）【新建/重定位；v1.1 §4.2a，承接 deploy application.home*url/webhook*\\*】",
+        "7.8 上架检查清单：`launch_checklist_item` + `product_launch_status`【新建；v1.1 §6.1d】",
+        "8. commerce 权益域：订阅 / 配额池 / 用量 / 计量内核契约（修订定稿）",
+        "8.1 tenant_subscription（workspace 化、引用 plan_version、多订阅）",
+        "8.2 quota_pool（实时余量 SoT）",
+        "8.3 consume 契约（唯一写入路径，单事务）",
+        "8.4 tenant_usage_event(头) + \\_pool(明细)：append-only / 分区 / 键修正",
+        "8.5 usage_idempotency（非分区，幂等权威）",
+        "8.6 quota_pool_reset（归零审计）",
+        "8.7 usage_summary（仅周期对账，三层降采样）",
+        "8.8 entitlement_cache（短 TTL，非 SoT）",
+        "8.9 读路径 + 两项 ★待确认的架构决策",
+        "9. commerce 账务域：账单/发票/支付/退款/不可变流水/预付款",
+        "9.1 账务域定位：「资金 vs 成本」分离拓扑（rank 20）",
+        "9.3 `tenant_invoice`（账单头，org/tenant 级 rollup）【修订】",
+        "9.4 `tenant_invoice_item`（账单明细行，+workspace_id 成本归集）【修订，rank 20】",
+        "9.5 `tenant_invoice_receipt`（中国增值税发票 fapiao）【沿用 + 取值收敛】",
+        "9.6 `tenant_payment`（支付：线上+线下多渠道+凭证）【沿用 + FK/CHECK】",
+        "9.7 `tenant_refund`（退款，双状态机）【沿用 + FK/CHECK】",
+        "9.8 `tenant_transaction`（资金流水，不可变账本）【修订：承接 database.md §11 DB RULE】",
+        "9.9 `tenant_credit`（预付款池 = billing_account.prepaid_balance，乐观锁）【修订】",
+        "9.10 `tenant_billing_address`（开票抬头）+ 9.11 `tenant_payment_method`（支付方式）【沿用】",
+        "9.12 月末 org 结算流程（charged 订阅费 + 计量超额 → 预付款扣减/开票）（rank 20）",
+        "9.13 状态机汇总（commerce.md §7）",
+        "10. Provisioning 与外部应用集成（新建·字段级，rank 21）",
+        "10.0 定位：开通与订阅正交、方向与 consume 相反",
+        "10.1 `commerce.tenant_app_provisioning`（开通状态机）",
+        "10.2 `commerce.app_webhook_delivery`（投递记录：retry / lease / idempotency / 最终送达）",
+        "10.3 与 §7 `product.product_webhook` 的分工（静态配置 vs 每次投递）",
+        "10.4 开通主体 = workspace（与 §8 一致性，解此前 §10 待决项）",
+        "11. model 治理域 + scope-key 调和 + Model Platform DB 目标平面（新建·字段级）",
+        "11.0 现状底数与本章决策回顾",
+        "11.1 命名裁定（`provider` → `model_provider`，runbook §18.2 已决 = 全按 database.md）",
+        "11.2 逐表字段级（对照 deploy）",
+        "11.3 scope-key 调和（硬前置，rank 6）",
+        "11.4 Model Platform 接入面：只读配额 gate + consume 独占写（§8.9① 已确认，rank 6/15）",
+        "11.5 Model Platform DB 目标平面（`routing` / `key` / `reqlog`，database.md §4）",
+        "13. safety 域（沿用 v1 §4.3）",
+        "14. operator/admin 域：运营身份安全 + 平台治理",
+        "14.0 边界与红线（先立规矩）",
+        "14.2 本域表计数与命名清单（更正 rank 16）",
+        "14.3 运营身份域（11 张表，引用专项 §6，不复制）",
+        "14.4 平台治理表（专项不覆盖，v2 字段级补齐）",
+        "14.5 迁移与隔离不变量小结",
+        "15. support 域：工单 / 审计 / 通知",
+        "15.0 域定位与三类写入语义（先厘清，避免误加触发器）",
+        "15.1 `ticket`【沿用 deploy / 修订 database.md §3.8】",
+        "15.2 `ticket_comment`【命名收口 = 采用 `ticket_comment`（database.md §3.8，runbook §18.2 采纳）；弃 deploy 现名 `ticket_event`。注：本表承载工单流水——评论/状态变更/指派等事件，名 comment 但语义含事件】",
+        "15.3 `audit_log`【沿用 deploy 字段 + 新建分区 / 留存 DDL】（对齐 §8.4 rank 4/16/17）",
+        "15.4 `notification_log`【沿用 deploy】（多渠道 + 投递/打开追踪）",
+        "15.5 分区与留存自动化"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_platform_300_migration.md",
+      "sha256": "b2bd38cd99e1986cf67a9e4c1fd3f344f4b35d6a98ea1371368cde1719d87730",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Vxture 平台数据架构 —— 落地与迁移 runbook",
+        "1. 迁移前提与已锁定决策",
+        "2. 受影响的现有表去向矩阵（deploy 现状 → v2 目标）",
+        "3. 分域迁移策略 / schema 改名 / 退役 / 代码锁步",
+        "4. database.md 回写清单（已作废：database.md 已并入 v2 顶层）",
+        "5. 待决事项与业务待填",
+        "18. 待决事项与业务待填",
+        "6. 跨切面迁移项（原设计 §17）"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\platform\\30-data-access.md",
+      "sha256": "3b592f7f9c35be81894fbd67f5863c91f788a0ca8a1ecc537e151fad4e8a0080",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "数据接入层架构设计",
+        "0. 核心原则",
+        "1. 四层访问体系",
+        "2. Schema 所有权（一对一，不共享）",
+        "3. PostgreSQL 角色与权限",
+        "4. admin-bff 的特殊处理",
+        "4.1 写操作（严格走 Service API）",
+        "4.2 读操作（报表查询，持 reporting_ro 只读连接）",
+        "5. Domain Service 内部分层规范",
+        "6. 内部 API 鉴权",
+        "7. BFF 层数据访问强制规则",
+        "8. 当前过渡状态与演进路径",
+        "8.1 现状（过渡态，已知偏差）",
+        "8.2 演进三阶段",
+        "9. 不适用此规则的 DB",
+        "10. 违规检测"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_identity_200_schema.md",
+      "sha256": "7b75dbeca10d68d07a3aeaa96e9fb51e45d92ec874266e70514b7d9b1e7f5eca",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Identity 域细化设计：9-Schema 字段级 DDL（v1 草案）",
+        "0. 设计原则回顾（本文的落地依据）",
+        "1. schema `account`（本地账号：你是谁）",
+        "1.1 `users`",
+        "1.2 `user_profiles`",
+        "1.3 `user_avatars`",
+        "2. schema `identity`（联邦身份：外部如何识别你）",
+        "2.1 `identities`（联邦绑定）",
+        "2.2 `oauth_providers`（入站 broker 配置）",
+        "2.3 `oauth_states`（握手态，append-only）",
+        "3. schema `credential`（本地凭据：密码 / 多因素）",
+        "3.1 `user_credentials`",
+        "3.2 `user_mfas`（预留，铁律四：建全不接线）",
+        "3.3 `user_webauthn_credentials`（预留）",
+        "3.4 `user_recovery_codes`（预留）",
+        "4. schema `kyc`（实名，敏感隔离）",
+        "4.1 `user_kycs`（预留，铁律四）",
+        "4.2 `tenant_verifications`（组织实名明细，预留）",
+        "4.3 `verification_policies`（KYC 门控策略，2026-07-04 从 commerce 域移入）",
+        "5. schema `tenancy`（组织 / 空间 / 成员）",
+        "5.1 `tenants`",
+        "5.2 `tenant_profiles`",
+        "5.3 `tenant_logos`（品牌资产字节，多变体，对齐 §1.3 `account.user_avatars`）",
+        "5.4 `workspaces`",
+        "5.5 `tenant_memberships`",
+        "5.6 `workspace_memberships`",
+        "5.7 `invitations`",
+        "5.8 `tenant_contacts`（日常联系人，1:N 多类型）",
+        "5.9 `tenant_branding`（品牌资产当前生效指针，1:1）",
+        "6. schema `access`（customer realm 治理 RBAC）",
+        "6.1 `roles`",
+        "6.2 `permissions`",
+        "6.3 `role_permissions`",
+        "6.4 初始化数据（RBAC seed · customer realm）",
+        "7. schema `appoidc`（Vxture 作 IdP，对业务/应用/域名发身份 outbound）",
+        "7.1 `oidc_clients`",
+        "7.2 `signing_keys`",
+        "7.3 `oidc_consents`（新增，行业缺口补齐：对齐 Hydra consent / Auth0 grant）",
+        "8. schema `session`（会话 / 令牌，短命高频，loose user_id）",
+        "8.1 `auth_sessions`",
+        "8.2 `refresh_tokens`",
+        "8.3 `user_verifications`（验证码，append-only）",
+        "8.4 `password_reset_tokens`（append-only）",
+        "8.5 `login_attempts`（append-only，风控）",
+        "9. schema `loyalty`（成长：积分 / 等级 / 任务 / 标签）",
+        "9.1 `level_policies`",
+        "9.2 `level_thresholds`",
+        "9.3 `user_points`",
+        "9.4 `point_ledgers`",
+        "9.5 `task_progresses`",
+        "9.6 `user_tags`（新增，用户分群，铁律四完整覆盖）",
+        "10. audit_event 退役",
+        "11. 可视码方案",
+        "12. 跨 schema FK 速查表（本域内）",
+        "13. 待办 / 开放项"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_commerce_210_billing.md",
+      "sha256": "8087434408e68060a3b2ec0e1dce52ce2c7e8566d150d26b0479802fe4fc1ab7",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Commerce 域细化设计：billing（账单 / 发票 / 支付 / 退款 / 不可变流水）",
+        "0. 定位：资金 vs 成本分离拓扑",
+        "1. `invoices`（账单头，org/tenant 级 rollup）",
+        "2. `invoice_items`（账单明细行，+workspace 成本归集）",
+        "3. `invoice_receipts`（中国增值税发票 fapiao）",
+        "4. `payments`（支付：线上+线下多渠道+凭证）",
+        "5. `refunds`（退款，双状态机）",
+        "6. `transactions`（资金流水，不可变账本）",
+        "6.1 不可变约束（DB 硬阻断）",
+        "7. `credits`（预付款池，乐观锁）",
+        "7.1 卡券体系 → 已迁 `promotion` schema",
+        "7.2 `prepaid_charges`（预付费实时扣费批次，~5min）【结构预留，业务陆续接】",
+        "8. `billing_addresses`（开票抬头）",
+        "9. `payment_methods`（支付方式）",
+        "9.1 `payment_mandates`（代扣签约，自动续订授权）【结构预留，业务陆续接】",
+        "10. 结算流程（锚定周期，单事务/批跑）",
+        "10.1 预付费自然月对账单（prepaid，钱已扣→仅统计）【结构预留】",
+        "11. 状态机汇总",
+        "12. 可视码方案（财务类，期次前缀码）",
+        "13. 跨 schema FK 速查表",
+        "14. 待办 / 开放项",
+        "13. `orders`（订单实体，product_330，2026-09-03）"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_commerce_230_promotion.md",
+      "sha256": "ac2d016c8b595a1b259c924323a5143dfcddafca377abb494c736b2ae08b2b90",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Commerce 域细化设计：promotion（六类卡券与完整生命周期）",
+        "0. 定位与关键设计决策",
+        "0.1 实现基线与职责",
+        "0.2 已识别缺口（代码证据，非已修复声明）",
+        "1. `voucher_batches`（批次模板）",
+        "2. `vouchers`（码实例）",
+        "3. `voucher_redemptions`（核销记录，效果追溯）",
+        "4. `effect` JSONB 各 kind 约定",
+        "5. 发行、领取与执行规则",
+        "5.1 发行与领取",
+        "5.2 归属与适用性",
+        "5.3 原子执行与恢复",
+        "6. 等级联动（折扣券 × 用户等级）",
+        "7. 状态机",
+        "8. 可视码",
+        "9. 跨 schema FK 速查表",
+        "10. 交付阶段与未启用能力",
+        "11. 目标数据补充（均未实施）",
+        "11.1 既有表的增量",
+        "11.2 `voucher_reservations`：占用的唯一事实来源",
+        "11.3 `voucher_operations` 与 `voucher_events`",
+        "11.4 存量迁移与切换",
+        "11.5 `voucher_compensations`：退款补偿意图与结果",
+        "12. 运营与客户体验",
+        "13. 退款与效果补偿",
+        "14. 验收矩阵"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_model_200_schema.md",
+      "sha256": "7b32ebe8837adf646663e1d0786de1bf94298d34545443f4c5d345df718e309b",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Model 域细化设计：模型治理（平台库）+ Model Platform DB（独立库）",
+        "0. 定位：跨两个物理库",
+        "1. `model` schema（平台库，模型治理配置，5 表）",
+        "1.1 `model_providers`（provider 注册表）",
+        "1.2 `models`（Vxture 模型注册表）",
+        "1.3 `model_grants`（租户→模型技术授权/灰度白名单）",
+        "1.4 `model_price_rules`（provider 成本费率）",
+        "1.5 `model_policies`（访问速率门：限流+并发+上下文）",
+        "2. scope-key 调和（旧轴 → 新轴，consume 硬前置）",
+        "3. Model Platform 接入面（只读配额 gate + consume 独占写）",
+        "4. Model Platform DB（独立库 `vxturestudio_modelruntime_main`）",
+        "4.1 `key` schema（provider 密钥，平台库永不接触明文）",
+        "4.2 `reqlog` schema（高频请求日志 + 被丢 AI 维度，按月分区）",
+        "4.3 `routing` schema（连接/路由/降级）",
+        "5. FK / 边界速查表",
+        "6. 待办 / 开放项"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_safety_200_schema.md",
+      "sha256": "8da4bf97551c588cd53bc606128bf38e420b6198cad1f2e2c10600240fe67971",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Safety 域细化设计：内容审核（结构占位）",
+        "0. 定位",
+        "1. `moderation_policies`（审核策略）",
+        "2. `moderation_logs`（审核记录，append-only）",
+        "3. 边界说明"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_support_200_schema.md",
+      "sha256": "82a0b7feaf38b1328bae6e2de06f99cc90010ee3e78a8c438bb7baedd71f263d",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Support 域细化设计：工单 / 审计 / 通知",
+        "0. 定位与三类写入语义（先厘清，避免误加触发器）",
+        "1. `tickets`（工单聚合根）",
+        "2. `ticket_comments`（工单流水/事件流，append-only）",
+        "3. `audit_logs`（跨域操作审计，append-only + 按月分区 + 留存 ≥2 年）",
+        "4. `notification_logs`（多渠道通知，可变，投递/打开追踪）",
+        "4.1 `inbox_messages`（站内消息收件箱，可变；product_330 P2-g，2026-09-03）",
+        "5. FK / 边界速查表"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\data_admin_200_schema.md",
+      "sha256": "72304153b3d2c5643231b09bf8a9ebd21bf09c5afa56f96a6311a0a450f66438",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Admin 域细化设计：运营身份 + 平台治理",
+        "0. 定位、红线与在产提示",
+        "1. 运营身份域（11 表，引用专项 §6，不复制字段级）",
+        "2. 平台治理域（6 表，字段级，plural）",
+        "2.1 `settings`（全局配置 KV + 加密）",
+        "2.2 `feature_flags`（灰度百分比 + 逐租户覆盖）",
+        "2.3 `announcements`（按 plan / tenant_type 过滤）",
+        "2.4 `maintenance_windows`（维护窗口声明）",
+        "2.5 `risk_records`（租户风险评估）",
+        "2.6 `compliance_events`（合规事件）",
+        "3. FK / 边界速查表",
+        "4. 初始化数据（RBAC seed · 运营 realm）",
+        "4.0 载体与幂等（双机制）",
+        "4.1 七预置角色 + rank",
+        "4.2 perm_code 目录（三段式 `{domain}:{resource}.{action}`）",
+        "4.3 role → permission 映射（✔=授 `.manage`，R=授 `.read`，危独列）",
+        "4.4 super_admin 显式全授（解 bootstrap 自锁）",
+        "4.5 两个系统账号（哨兵锚点）",
+        "4.6 与 rank 门控 / TD-017 的衔接",
+        "5. 待办 / 开放项"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\20-specs\\000-platform\\admin\\70-product-solutions.md",
+      "sha256": "0a36ba2ab7a55ead9c1acb2b8e241cec1ab66696665d615fd11418e73650687c",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "解决方案与服务套餐：去 mock 后的模型与接口（admin · product）",
+        "1. 原则",
+        "2. 对象模型",
+        "3. 读接口（`product:solution.read` | `.manage`；2026-10-04 拆门前为遗留扁平码 `platform.product.manage`）",
+        "4. 计数定义（MRR）",
+        "5. 价格标签",
+        "6. 「产品发布」现在是什么",
+        "7. 写接口（`product:solution.manage`；RW 池 + 事务 + `support.audit_logs`）",
+        "8. 门户",
+        "9. model-policies 去哪了",
+        "10. 不在本轮范围"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\60-operations\\50-run-identity-events.md",
+      "sha256": "d9ad38db3ff4d99fdba04c2d654f649008b2dd8ddd577c0f58c81d02bd8de271",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "客户身份事件同步：运行与恢复",
+        "1. 部署顺序与旧会话",
+        "2. 运行参数与语义",
+        "3. 只读排查与告警",
+        "4. 按任务恢复",
+        "5. 回退与本地复验",
+        "6. logout-v1 恢复试点",
+        "6.1 先决条件与登记",
+        "6.2 启用与验证",
+        "6.3 保留、故障与回退",
+        "7. Console 退出 SSE 试点",
+        "7.1 启用顺序",
+        "7.2 验收与故障行为",
+        "7.3 回退与轮询退役门槛",
+        "8. changes-v1 事实记录与恢复读取",
+        "8.1 迁移与显式能力登记",
+        "8.2 故障与诊断",
+        "8.3 回退与保留",
+        "9. 变化投递、Console 接收与多类型推送",
+        "9.1 迁移与启用顺序",
+        "9.2 运行与失败处理",
+        "9.3 回退与验收边界",
+        "10. Console 轮询退役（N4，本地默认关闭）",
+        "11. N5 部署预检、监控与独立进程验收",
+        "11.1 只读数据库预检",
+        "Inject IDENTITY_INSPECT_DATABASE_URL using the target secret mechanism.",
+        "11.2 指标采集与告警模板",
+        "11.3 可复跑的独立进程验收",
+        "Explicit disposable loopback services; never use shared storage.",
+        "11.4 逐客户端差距与下一批交付",
+        "12. N6 平台全入口部署与回退",
+        "12.1 上线次序与登记",
+        "12.2 独立 RP 数据库与代理",
+        "12.3 回退与验收边界",
+        "12.4 BFF 工程名称与部署配置（2026-11-25）",
+        "13. N7 本地发布准备包（2026-11-25）",
+        "13.1 一份范围配置生成登记计划",
+        "13.2 批量采集与故障语义",
+        "Inject IDENTITY_INSPECT_DATABASE_URL through the target secret mechanism.",
+        "13.3 七类告警、八种本地演练与看板接线",
+        "13.4 八入口目标验收矩阵",
+        "13.5 分阶段启用与回退包",
+        "14. N8 八入口本地浏览器联调（2026-11-25）",
+        "14.1 联调边界与复跑顺序",
+        "14.2 本次结果与下一步",
+        "15. N9 两入口完整本地链路（2026-11-25）",
+        "15.1 组成与可复跑边界",
+        "15.2 验收判据与已知边界",
+        "16. N10 六入口完整链路与运营域配置（2026-11-25）"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\identity\\150-event-sync-api.md",
+      "sha256": "0db6d06869f3f221e18cbef57f0bd07db70830cfa8f629fc969b7824719f2c75",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "身份事件同步接口与产品接入约定",
+        "1. 生效范围与兼容",
+        "2. RP 结果分类（本批本地实现）",
+        "2.1 客户中央会话与标准退出（本批本地实现）",
+        "2.2 logout-v1 恢复子集（本地实现，默认关闭）",
+        "2.3 Console 退出 SSE（本地实现，默认关闭）",
+        "2.4 changes-v1：客户上下文与授权变化恢复（本地实现，默认不登记）",
+        "2.5 changes-v1 签名投递与 Console 应用（本地实现，默认关闭）",
+        "2.6 Console 轮询退役协商（N4，本地实现，默认关闭）",
+        "2.7 部署预检与接入范围（N5，不改变 v0.6 线协议）",
+        "2.8 N6 平台全入口与运营域（v0.7，本地实现、默认关闭）",
+        "2.9 N7 发布准备与观测输出（本地工具，事件协议仍为 v0.7）",
+        "3. 客户端能力登记（候选）",
+        "4. 事件载荷与签名（候选）",
+        "5. 接收确认与可靠投递（候选）",
+        "6. 补读与快照端点（候选）",
+        "`POST /oidc/identity/events`",
+        "`POST /oidc/identity/snapshot`",
+        "7. 浏览器 SSE（候选，C6 / C7）",
+        "8. 产品接入步骤与验收"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\70-workplan\\120-identity-sync-progress.md",
+      "sha256": "66c85f625b36637a1d06040ab17f67b83d977978303b94f1c2df7225c025c1c9",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "身份同步改造进展",
+        "总览",
+        "上轮合并工作包（M1–M5）",
+        "合并工作包（N1–N10）与下一步",
+        "阻塞与验证缺口",
+        "跟进规则",
+        "本轮日志",
+        "事实入口覆盖与交付边界",
+        "N4 本地验收结果",
+        "N5 本地合并包结果",
+        "N6 平台全板块合并批（2026-11-24，本地完成）",
+        "N7 计划（本地准备已完成，目标执行待开始）",
+        "N6.1 工程命名合并批（2026-11-25，本地完成）",
+        "八组前端与 BFF",
+        "本批完成项",
+        "验证结果与边界",
+        "N7 本地发布准备合并批（2026-11-25，本地完成）",
+        "N8 八入口浏览器联调合并批（2026-11-25，本地完成）",
+        "N9 两入口完整本地链路合并批（2026-11-25，本地完成）",
+        "N10 六入口完整本地链路（2026-11-25）",
+        "N11 上线执行记录（2026-11-25）"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_330_order-entity-split.md",
+      "sha256": "087d1b6b1ba3c09f86b81fe5b4b5160e47afb7db70969d78c4e1ecf2b8559499",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "订单实体拆分与订阅流程重设计（product_330）",
+        "0. 为什么拆（留痕）",
+        "1. 目标模型",
+        "2. 表设计",
+        "2.1 新表 `billing.orders`",
+        "2.2 `metering.subscriptions` 变更",
+        "2.3 账务",
+        "2.4 `billing.order_events`（P1-b2）",
+        "2.5 `metering.subscription_suspensions`（2026-09-25，暂停原因轴）",
+        "2.6 顺延本身（2026-09-25，步骤三）",
+        "2.7 冻结中的订阅仍占槽位（2026-09-26，上线走查发现）",
+        "3. 订单状态机",
+        "3.1 邀请券与建单原子性（目标设计，2026-11-19）",
+        "4. 履约动作（按 intent）",
+        "4.1 升级折抵（决策 2）",
+        "5. 退款（决策 3）",
+        "5.1 混合支付退款与卡券补偿（目标设计，2026-11-19）",
+        "6. 各面改动清单",
+        "7. 迁移与分 PR",
+        "8. 不变式（守卫要盯）"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\identity\\090-operator.md",
+      "sha256": "7ddf259a40d2f3243de71aa594311ad2fc6dd50c37a66b4eb23b6c94191f0031",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "Identity Operator 安全（identity 板块 · 详细层 · workforce realm）",
+        "0. 设计原则（三条）",
+        "1. operator 硬隔离（架构红线，沿用并强化）",
+        "2. 安全模型（V2 决策）",
+        "2.1 因子模型",
+        "2.2 MFA 策略引擎（V2 §5）",
+        "2.3 会话与高危 step-up",
+        "2.4 刻意取舍（V2 §8 + 反绕过补偿）",
+        "3. 认证流程（嵌 MFA 的两步状态机，不反转 RP）",
+        "3.1 现状（一行）",
+        "3.2 目标：两步状态机",
+        "3.3 时序",
+        "4. 授权（回查 `admin.*`，与 iam 零交叉）",
+        "operator access_token claims（并入 p2-admin §2，子集，无租户语义）",
+        "5. 审计与检测（独立于租户）",
+        "6. 数据模型（完整重设计）★",
+        "6.1 放置与命名",
+        "6.2 现状债务 → 目标处置",
+        "6.3 字段级规格 → 见权威",
+        "6.4 隔离不变量 → 见权威",
+        "6.5 seed（幂等，统一进 `deploy/database/seed/seed-catalog.mjs`）",
+        "7. 实施相位",
+        "8. 验收标准",
+        "9. 配置 / 环境变量（admin-bff / auth-bff）",
+        "附. 收编与清理"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_320_offline-subscription-order-flow.md",
+      "sha256": "31a4aa589560d1e06d9b73a66cfdcd99f79acde5772464a9027b2e933a1d4578",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "arda 订阅商业闭环：线下订单全链路（product_320）",
+        "1. 商业口径（owner 拍板，2026-07-14）",
+        "1.1 套餐构成",
+        "1.2 定价（plan_version v2，CNY）",
+        "1.3 权益配额（workspace 级总量，全员共享；-1 = 不限；pool 型按月重置）",
+        "2. 订单模型（核心决策，防回退留痕）",
+        "O1 订单表示 = suspended 订阅行 + unpaid 账单（采纳）",
+        "O2 订单号",
+        "O3 支付行时机",
+        "O4 意图统一走订单",
+        "O5 防护与取消",
+        "O6 既有旁路封堵（本期必修）",
+        "3. 全链路时序",
+        "4. 各面实施要点",
+        "4.1 目录定价 v2 reseed（`deploy/database/seed/seed-catalog.mjs`）",
+        "4.2 订阅服务订单原语（`services/commerce/subscription`）",
+        "4.3 admin 确认链路（`bff/admin-bff`，先于客户下单上线）",
+        "4.4 console 下单（`bff/console-bff` + `portals/console`）",
+        "4.5 website `/products` 改版（`portals/website` + `bff/website-bff`）",
+        "5. 生产发布形态",
+        "6. 批次（每批独立可合入 develop）",
+        "7. 端到端验收",
+        "8. 开放项"
+      ]
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-platform\\docs\\30-design\\product_321_order-payment-and-settlement.md",
+      "sha256": "319a721119f682fa79648bede71fa6b597d8fc6a0a7c7b203cd051cbc1be1aa6",
+      "state": "reference-indexed-not-fully-reviewed",
+      "sections": [
+        "arda 订阅商业闭环二期：付款结算全链路（product_321）",
+        "1. 现状痛点（本篇要解决的）",
+        "2. 核心决策（P 系列，防回退留痕）",
+        "P1 订单状态机扩为五态 + 一过渡态，判定为**有序谓词**（采纳）",
+        "P2 申报后不可取消（用户 cancel 与 admin void 同受约束）；驳回必填原因、回待付款并重置倒计时（采纳）",
+        "P3 订单生效 = 订阅生效，不拆分（采纳）",
+        "P4 超时只约束\"待付款\"阶段，TTL 按租户类型（个人 30 分钟 / 组织 48 小时），申报冻结时钟（采纳；2026-08-20 修订）",
+        "P5 金额模型 = 计价层与结算层分离（采纳；否决\"全过账余额\"）",
+        "P6 钱包 V1 休眠（采纳）",
+        "P7 券语义与落库：折扣券=计价层，代金券=结算腿（采纳，修订 230 两处）",
+        "P8 结算时机 = 申报时原子过账；悬挂窗口**自愈**（采纳）",
+        "P8b 释放编排（驳回 / 取消 / 超时共用，同一事务）",
+        "P9 admin 确认 = **足额全有 / 驳回全无**；编排唯一入口（采纳；**否决 v1.1 部分到账拆腿**）",
+        "P10 结算凭据落**现金腿** `payments.channel_raw_data`（采纳；否决 invoice.operate_remark）",
+        "P11 订阅侧对待收款订单壳**只读**；收款事项进总览待办（采纳，2026-09-02 owner 实测后补）",
+        "3. 数据层落点",
+        "4. API 设计",
+        "4.1 console-bff（`@Controller(\"api/subscription\")`，裸 JSON 无信封，沿用现状）",
+        "4.2 admin-bff",
+        "4.3 platform-api job",
+        "4.4 支付方式配置下发",
+        "5. 服务层设计",
+        "5.1 已建 `@vxture/service-promotion`（services/commerce/promotion）",
+        "5.2 SubscriptionService / repository 扩展（如实列改造量）",
+        "5.3 金额工具",
+        "5.4 邮件",
+        "6. 前端实施要点",
+        "6.1 console（视觉规格见 UI 设计稿——深空蓝科技风已定稿：<https://claude.ai/code/artifact/31ba98bb-6c0d-42c1-8e3c-de745db081e7>（owner 私有 artifact，2026-07-18 定稿），实施以 DS 组件+token 复现）",
+        "6.2 website",
+        "6.3 admin",
+        "7. 状态机权威定义（事件 × 转移）",
+        "8. 验收清单（e2e，全部真实链路）",
+        "9. 批次（每批独立可合 develop；端点先于 UI，320 惯例）",
+        "10. 开放项",
+        "11. 卡券结算增量（目标设计，2026-11-19）",
+        "11.1 显式占用取代 JSON 反查",
+        "11.2 暂停、到期与撤销",
+        "11.3 退款与旧金额字段",
+        "11.4 分阶段回归门"
+      ]
+    }
+  ],
+  "remainingReferenceQueue": [],
+  "method": "Targeted manual source reading plus static reference inventory; no tests or requests",
+  "normativeConstraints": [
+    {
+      "id": "N01",
+      "source": "platform/docs/30-design/identity/080-rp-integration.md",
+      "rule": "Interactive login is top-level navigation; browser never receives tokens; cross-domain backchannel logout is mandatory.",
+      "disposition": "Retain full identity protocol while moving concrete credentials and instance binding to host."
+    },
+    {
+      "id": "N02",
+      "source": "platform/docs/30-design/identity/080-rp-integration.md",
+      "rule": "Public issuer metadata and internal JWKS network address may differ.",
+      "disposition": "FW02 must represent trusted endpoint binding rather than assume every network address shares public issuer origin; no implementation changed."
+    },
+    {
+      "id": "N03",
+      "source": "platform/docs/30-design/product_200_integration.md",
+      "rule": "Entitlements are derived through C2, not carried in tokens or persisted as product entitlement authority.",
+      "disposition": "Preserve short-lived cache and invalidation; separate product function schema from commercial authorization."
+    },
+    {
+      "id": "N04",
+      "source": "platform/docs/30-design/product_200_integration.md",
+      "rule": "Commerce consume is the unique usage ledger writer; gated responses can be 200; hard reservation denial can be 409 with consumed=0.",
+      "disposition": "FW06 must map business outcome separately from HTTP success and retain receipts/outbox."
+    },
+    {
+      "id": "N05",
+      "source": "platform/docs/30-design/product_200_integration.md",
+      "rule": "Runos/provider commercial metering responsibility has a recorded upstream unresolved decision.",
+      "disposition": "Keep explicit applicability and unresolved ownership; framework must not invent double-reporting or billing policy."
+    },
+    {
+      "id": "N06",
+      "source": "platform/docs/30-design/product_210_tool-protocol.md",
+      "rule": "HTTP capability endpoints and MCP tools/call transport profiles are distinct.",
+      "disposition": "Complete transport adapter required; do not treat tool name as a URL."
+    }
+  ],
+  "fieldReview": "fw01-wire-review.md",
+  "identityAtlasReview": "fw01-identity-atlas-review.md",
+  "operationsReference": "fw01-karda-operations-reference.md",
+  "operationsTasks": "fw02-operations-task-spec.md",
+  "apiMigration": "fw01-api-migration.md"
+}

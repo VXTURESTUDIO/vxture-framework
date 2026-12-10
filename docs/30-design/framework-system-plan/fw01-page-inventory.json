@@ -1,0 +1,36 @@
+{
+  "recipes": [
+    {
+      "name": "DashboardTemplate",
+      "path": "packages/framework/src/pages/DashboardTemplate.tsx",
+      "state": "source-present-not-validated"
+    },
+    {
+      "name": "DetailPageTemplate",
+      "path": "packages/framework/src/pages/DetailPageTemplate.tsx",
+      "state": "source-present-not-validated"
+    },
+    {
+      "name": "FormPageTemplate",
+      "path": "packages/framework/src/pages/FormPageTemplate.tsx",
+      "state": "source-present-not-validated"
+    },
+    {
+      "name": "ListPageTemplate",
+      "path": "packages/framework/src/pages/ListPageTemplate.tsx",
+      "state": "source-present-not-validated"
+    },
+    {
+      "name": "ResultPageTemplate",
+      "path": "packages/framework/src/pages/ResultPageTemplate.tsx",
+      "state": "source-present-not-validated"
+    }
+  ],
+  "gap": "Settings page recipe required; existing ResultPageTemplate is an additional recipe, not a substitute",
+  "operations": [
+    "capability-management:missing",
+    "content-management:missing",
+    "configuration-versioning:missing"
+  ],
+  "showcase": "tools/dev-showcase; direct routes, no iframe; developer-only"
+}

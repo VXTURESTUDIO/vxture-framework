@@ -15,6 +15,8 @@ afterEach(() => {
 });
 
 beforeAll(() => {
+  // jsdom has no Web Animations API; there are no layout animations to await.
+  if (!Element.prototype.getAnimations) Element.prototype.getAnimations = () => [];
   /* Radix 的浮层族（DropdownMenu / Select / Tooltip）用 ResizeObserver 跟踪
      触发器尺寸。jsdom 没有它，构造时直接抛。 */
   if (!("ResizeObserver" in globalThis)) {

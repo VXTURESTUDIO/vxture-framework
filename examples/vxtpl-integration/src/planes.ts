@@ -1,3 +1,4 @@
+/** @deprecated Compatibility candidate. Prefer ../identity.ts with independent opaque host bindings. */
 import {createCustomerApp,createWorkforceApp,type CustomerAppConfig,type CustomerAppPorts,type WorkforceAppConfig,type WorkforceAppPorts} from '@vxturestudio/app-framework-server';
 export type ProductApp=ReturnType<typeof createCustomerApp>;
 export interface VxtplPlaneBindings {

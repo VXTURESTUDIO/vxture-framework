@@ -1,6 +1,7 @@
 import { WriteError, boundedJson } from "./write-core.js";
 import { isRevision, isOperator, type StaffCommand, type MutationPreconditions } from "@vxturestudio/app-framework/mutations";
 import { CustomerProtocolError, type ServerSession } from "./customer.js";
+import { withinPlatformSignal } from "./platform/transport.js";
 export class WorkforceError extends Error {
   readonly code: "denied" | "conflict" | "unavailable" | "invalid_response";
   constructor(code: WorkforceError["code"]) {
@@ -17,6 +18,45 @@ export interface WorkforcePolicy {
   readonly audit: (event: WorkforceAudit) => Promise<void>;
 }
 const operator = (value: unknown): value is string => typeof value === "string" && /^opr_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
+export interface WorkforceRegistrationHost {
+  binding(): Promise<{ readonly namespace: string; readonly issuer: string; readonly clientId: string; readonly productId: string; readonly authorization: () => Promise<string> }>;
+  current(namespace: string): Promise<boolean>;
+}
+/** Same authority protocol, with registration scoped to an operation instead of App configuration. */
+export function createBoundWorkforceAuthority(namespace: string, host: WorkforceRegistrationHost) {
+  if (!/^[a-f0-9]{64}$/.test(namespace)) throw new CustomerProtocolError("invalid_input");
+  const binding = host.binding.bind(host), current = host.current.bind(host);
+  let disposed = false;
+  const check = async (signal: AbortSignal) => { if (disposed || await withinPlatformSignal(() => current(namespace), signal) !== true || disposed) throw new WorkforceError("unavailable"); };
+  async function use<T>(run: (authority: ReturnType<typeof createWorkforceOperations>) => Promise<T>, write = false): Promise<T> {
+    const signal = AbortSignal.timeout(120000);
+    let started = false;
+    try {
+      await check(signal); const value = await withinPlatformSignal(binding, signal);
+      if (value.namespace !== namespace) throw new WorkforceError("unavailable");
+      const authorization = value.authorization.bind(value);
+      const authority = createWorkforceOperations(value.issuer, value.clientId, value.productId, async () => { await check(signal); return withinPlatformSignal(authorization, signal); });
+      await check(signal); started = true;
+      const result = await withinPlatformSignal(() => run(authority), signal);
+      try { await check(signal); } catch { if (write) throw new WriteError("unknown_outcome"); throw new WorkforceError("conflict"); }
+      return result;
+    } catch (error) {
+      if (error instanceof WriteError || error instanceof WorkforceError) throw error;
+      if (write && started) throw new WriteError("unknown_outcome");
+      throw new WorkforceError("unavailable");
+    }
+  }
+  return Object.freeze({
+    central: (session: ServerSession) => use(authority => authority.central(session)),
+    access: (session: ServerSession) => use(authority => authority.access(session)),
+    mutate: (session: ServerSession, command: StaffCommand, conditions: MutationPreconditions) => use(authority => authority.mutate(session, command, conditions), true),
+    events: (session: ServerSession, after: string, limit: number) => use(authority => authority.events(session, after, limit)),
+    context: (session: ServerSession) => use(authority => authority.context(session)),
+    history: (session: ServerSession, kind: "usage" | "costs", query: import("@vxturestudio/app-framework/resources").HistoryQuery) => use(authority => authority.history(session, kind, query)),
+    members: (session: ServerSession) => use(authority => authority.members(session)),
+    dispose() { disposed = true; },
+  });
+}
 function record(raw: unknown): Record<string, unknown> { if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new WorkforceError("invalid_response"); return raw as Record<string, unknown>; }
 function revision(raw: unknown): string { if (typeof raw !== "string" || !/^(0|[1-9][0-9]{0,18})$/.test(raw) || BigInt(raw) > 9223372036854775807n) throw new WorkforceError("invalid_response"); return raw; }
 export function parseWorkforceAssociation(raw: unknown, productId: string, subject: string): WorkforceAssociation {
@@ -25,7 +65,14 @@ export function parseWorkforceAssociation(raw: unknown, productId: string, subje
     (p.authorized ? p.owner_missing || !["owner", "member"].includes(String(p.role)) : p.role !== null)) throw new WorkforceError("invalid_response");
   return Object.freeze({ productId, subject, authorized: p.authorized, role: p.role as WorkforceAssociation["role"], revision: version, ownerMissing: p.owner_missing });
 }
+/** @deprecated Compatibility registration assembly; prefer createBoundWorkforceAuthority. */
 export function createWorkforceAuthority(issuer: string, clientId: string, productId: string, authorization: () => Promise<string>) {
+  return createWorkforceOperations(issuer, clientId, productId, authorization);
+}
+function createWorkforceOperations(issuer: string, clientId: string, productId: string, authorization: () => Promise<string>) {
+  let trusted: URL;
+  try { trusted = new URL(issuer); } catch { throw new CustomerProtocolError("invalid_input"); }
+  if (trusted.origin !== issuer || trusted.username || trusted.password || !clientId || trusted.protocol !== "https:" && !(trusted.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(trusted.hostname))) throw new CustomerProtocolError("invalid_input");
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(productId)) throw new CustomerProtocolError("invalid_input");
   async function post(path: string, fields: Record<string, unknown>): Promise<Record<string, unknown>> {
     try {

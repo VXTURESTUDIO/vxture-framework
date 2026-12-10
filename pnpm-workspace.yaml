@@ -3,4 +3,5 @@ packages:
   - packages/framework-server
   - packages/ai-framework
   - packages/ai-framework-server
+  - tools/dev-showcase
 onlyBuiltDependencies: []
