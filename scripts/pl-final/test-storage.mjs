@@ -7,7 +7,7 @@ import {resolve} from 'node:path';
 import pg from '../../output/pl-final/d/tooling/node_modules/pg/lib/index.js';
 import {createPostgresProbeStore,createProbeCoordinator,probeSchemaSql,createPostgresProbeBudget,probeBudgetSchemaSql,createPostgresProbeRecovery} from '@vxturestudio/app-framework-server/integration';
 import {createPostgresUsageOutbox,usageOutboxSchemaSql,usageOutboxTransaction,createPostgresProvisioningEffects,provisioningEffectsSchemaSql,createRedisCommercialCache,createRedisProvisioningInbox,eventFingerprint} from '@vxturestudio/app-framework-server';
-import {configurationSchemaSql,productRoleSchemaSql,auditSchemaSql,createConfigurationAuditDrain} from '@vxturestudio/app-framework-server/operations';
+import {configurationSchemaSql,productRoleSchemaSql,auditSchemaSql,createConfigurationAuditDrain,createPostgresConfigurationStore,createPostgresProductRoleStore} from '@vxturestudio/app-framework-server/operations';
 const execute=promisify(execFile),root=resolve(import.meta.dirname,'../..'),out=resolve(root,'output/pl-final/d/storage');await mkdir(out,{recursive:true});
 const suffix=randomUUID(),postgres='fw-d-pg-'+suffix,redis='fw-d-redis-'+suffix,schema='fw_d_'+suffix.replaceAll('-',''),started=[],cases=[];
 const docker=async(...args)=>(await execute('docker',args,{encoding:'utf8',windowsHide:true,timeout:60000,maxBuffer:4e6})).stdout.trim();
@@ -65,6 +65,23 @@ try{
  assert.equal((await recovery.markAbandoned(context.partition)).markedUnknown,0);
  assert.equal((await pool.query(`SELECT count(*)::int AS n FROM "${schema}".test_effect`)).rows[0].n,1);
  cases.push('crashed-running-request-becomes-unknown-without-business-reexecution');
+ const configStore=createPostgresConfigurationStore(pool,schema,async target=>[target]);
+ const configPartition='configuration-isolated',target={level:'product',scope:'default'},version={...target,revision:1,values:{enabled:true},schemaRevision:'1',createdAt:new Date().toISOString(),createdBy:actor.subject,note:'isolated',restoredFrom:null};
+ const commit={target,expectedRevision:0,version,subject:actor.subject,requestId:'configuration-original',requestHash:'c'.repeat(64),authorityStamp:'1'};
+ await assert.rejects(configStore.transaction(configPartition,async tx=>{await tx.commit(commit);throw Error('forced rollback');}));
+ assert.equal(await configStore.transaction(configPartition,tx=>tx.current(target)),null);
+ await configStore.transaction(configPartition,tx=>tx.commit(commit));
+ assert.equal((await configStore.transaction(configPartition,tx=>tx.receipt(actor.subject,commit.requestId))).revision,1);
+ assert.equal((await createConfigurationAuditDrain(pool,schema).drain(configPartition)).transferred,1);
+ cases.push('configuration-profile-version-receipt-audit-atomic-rollback-and-commit');
+ const roleStore=createPostgresProductRoleStore(pool,schema),rolePartition='roles-isolated';
+ const roleState={revision:1,roles:[{id:'reader',label:'Reader',actions:['sample.read']}],assignments:{}},roleCommand={requestId:'roles-original',expectedRevision:0,reason:'isolated',change:{kind:'put',role:roleState.roles[0]}},roleAuthority={context:{...context,partition:rolePartition},subject:actor.subject,stamp:'1',allowed:true,localRevision:0,grantableActions:['sample.read']};
+ await assert.rejects(roleStore.transaction(rolePartition,async tx=>{await tx.commit(roleState,roleCommand,roleAuthority,'d'.repeat(64));throw Error('forced rollback');}));
+ assert.equal((await roleStore.transaction(rolePartition,tx=>tx.current())).revision,0);
+ await roleStore.transaction(rolePartition,tx=>tx.commit(roleState,roleCommand,roleAuthority,'d'.repeat(64)));
+ assert.equal((await roleStore.transaction(rolePartition,tx=>tx.receipt(actor.subject,roleCommand.requestId))).revision,1);
+ assert.equal((await pool.query(`SELECT count(*)::int AS n FROM "${schema}".product_audit WHERE partition=$1`,[rolePartition])).rows[0].n,1);
+ cases.push('roles-state-receipt-audit-atomic-rollback-and-commit');
  await writeFile(resolve(out,'result.json'),JSON.stringify({passed:true,cases,ddlSha256:createHash('sha256').update(ddl).digest('hex'),scope:'Actual isolated PG16/Redis7; no live platform'},null,2));console.log('Isolated storage passed:',cases);
 }catch(error){await writeFile(resolve(out,'failure.txt'),String(error.stack??error));throw error;}
 finally{await pool?.end();for(const name of started.reverse())await docker('rm','--force',name);await writeFile(resolve(out,'cleanup.json'),JSON.stringify({removed:started,checkedAt:new Date().toISOString()},null,2));}

@@ -40,3 +40,13 @@ test('identical enter preserves in-flight work; user switch rejects late reply a
  const rejection=assert.rejects(work,{code:'stale'});release(Response.json(reply('c1.registration','original1')));await rejection;
  assert.deepEqual(runtime.adapter.pendingRecovery(),[]);runtime.dispose();
 });
+
+test('multiple original intents remain separate; failed removal cannot authorize forgetting a sent request',()=>{
+ const memory=storage(),journal=createDiagnosticRecoveryJournal(memory),base={...context,id:'atlas.chat',startedAt:'2026-12-10T10:00:00Z',channel:'verification'};
+ journal.record({...base,requestId:'original1'});journal.record({...base,requestId:'original2'});
+ assert.equal(journal.list(context.scopeKey,1).length,2);
+ const blocked=createDiagnosticRecoveryJournal({...memory,removeItem(){}});
+ assert.throws(()=>blocked.complete(context.scopeKey,1,'atlas.chat','original1'),/removal unconfirmed/);
+ assert.equal(journal.list(context.scopeKey,1).length,2);
+ journal.complete(context.scopeKey,1,'atlas.chat','original1');assert.equal(journal.list(context.scopeKey,1)[0].requestId,'original2');
+});
