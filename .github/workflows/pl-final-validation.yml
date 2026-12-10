@@ -65,6 +65,8 @@ jobs:
           node scripts/pl-final/build-browser.mjs
           node scripts/pl-final/check-consumer.mjs
           env -u FW_D_STAGE -u FW_D_DESIGN_STAGE node scripts/pl-final/test-consumer.mjs
+      - name: Verify final build input identity
+        run: node scripts/pl-final/capture-input.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -76,6 +78,7 @@ jobs:
             output/pl-final/d/storage/*.txt
             output/pl-final/d/consumer/*.json
             output/pl-final/d/consumer/*.txt
+            output/pl-final/d/final/*.json
             output/pl-final/d/consumer/clean-*/package-lock.json
             output/pl-final/d/consumer/clean-*/tarballs/*.tgz
             output/pl-final/d/consumer/clean-*/web/browser-metafile.json

@@ -1,4 +1,4 @@
-import { createRegisteredPlaneApp, type RegisteredPlaneOptions } from "@vxturestudio/app-framework-server";
+import { createRegisteredPlaneApp, WorkforceError, type RegisteredPlaneOptions } from "@vxturestudio/app-framework-server";
 import { createCustomerLifecycle, type CustomerLifecycleOptions } from "@vxturestudio/app-framework-server/platform";
 import { bindAcceptanceServer, acceptancePaths } from "./acceptance-server.js";
 import type { RegisteredAcceptanceOptions } from "@vxturestudio/app-framework-server/integration";
@@ -57,6 +57,10 @@ export function createProductServer(host: ProductServerHost) {
       if (path.startsWith("/operations/auth/") || path.startsWith("/api/operations/")) return operations.handle(request);
       if (path.startsWith("/auth/") || path === "/api/access" || path === "/api/resources") return customer.handle(request);
       return new Response(null, { status: 404 });
+    }).catch(error => {
+      const code = error instanceof WorkforceError ? error.code : "unavailable";
+      return Response.json({ code }, { status: code === "denied" ? 403 : code === "conflict" ? 409 : 503,
+        headers: { "cache-control": "private, no-store", "x-content-type-options": "nosniff" } });
     }); },
     workers: Object.freeze({
       drain: (limit = 50) => track(() => background.drain(limit)),
