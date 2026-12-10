@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -66,7 +67,9 @@ jobs:
           node scripts/pl-final/check-consumer.mjs
           env -u FW_D_STAGE -u FW_D_DESIGN_STAGE node scripts/pl-final/test-consumer.mjs
       - name: Verify final build input identity
-        run: node scripts/pl-final/capture-input.mjs
+        run: |
+          node scripts/pl-final/capture-input.mjs
+          node scripts/pl-final/check-evidence.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

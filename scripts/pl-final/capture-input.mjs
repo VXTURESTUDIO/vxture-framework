@@ -9,6 +9,13 @@ async function sources(base){
  async function walk(path){for(const item of await readdir(path,{withFileTypes:true})){if(['node_modules','dist','.next','output'].includes(item.name))continue;const file=resolve(path,item.name);if(item.isDirectory())await walk(file);else if(/\.(tsx?|css)$/.test(item.name)&&!item.name.endsWith('.d.ts'))files.push({path:relative(base,file).replaceAll('\\','/'),sha256:hash((await readFile(file,'utf8')).replaceAll('\r\n','\n'))});}}
  await walk(resolve(base,'packages'));return files.sort((a,b)=>a.path.localeCompare(b.path,'en'));
 }
+async function executionInputs(){
+ const files=[];
+ async function walk(path){for(const item of await readdir(path,{withFileTypes:true})){if(['node_modules','dist','.next','output'].includes(item.name))continue;const file=resolve(path,item.name);if(item.isDirectory())await walk(file);else if(!item.name.endsWith('.tsbuildinfo'))files.push({path:relative(root,file).replaceAll('\\','/'),sha256:hash(await readFile(file))});}}
+ for(const name of ['scripts/pl-final','tests','examples/vxtpl-integration'])await walk(resolve(root,name));
+ for(const name of ['package.json','pnpm-lock.yaml','tsconfig.base.json','.github/workflows/pl-final-validation.yml'])files.push({path:name,sha256:hash(await readFile(resolve(root,name)))});
+ return files.sort((a,b)=>a.path.localeCompare(b.path,'en'));
+}
 const stage=JSON.parse(await readFile(resolve(root,'output/base-convergence/stage.json'),'utf8'));
 if(stage.status!==0)throw Error('Successful final staged build required');
 const framework=await sources(root),built=await sources(stage.stage);
@@ -16,5 +23,6 @@ if(JSON.stringify(framework)!==JSON.stringify(built))throw Error('Built Framewor
 const design=JSON.parse(await readFile(resolve(root,'output/pl-final/d/engineering/design-stage.json'),'utf8'));
 if(design.status!==0)throw Error('Successful final DS build required');
 const ds=await sources(design.stage),git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
-const record={checkedAt:new Date().toISOString(),checkout:git('rev-parse','HEAD'),declaredDs:JSON.parse(await readFile(resolve(root,'scripts/pl-final/ds-pin.json'),'utf8')),frameworkDigest:hash(JSON.stringify(framework)),designDigest:hash(JSON.stringify(ds)),framework,design:ds,scope:'Normalized source inputs of built isolated candidates; not release or live acceptance'};
+const inputs=await executionInputs();
+const record={checkedAt:new Date().toISOString(),checkout:git('rev-parse','HEAD'),declaredDs:JSON.parse(await readFile(resolve(root,'scripts/pl-final/ds-pin.json'),'utf8')),frameworkDigest:hash(JSON.stringify(framework)),designDigest:hash(JSON.stringify(ds)),executionDigest:hash(JSON.stringify(inputs)),framework,design:ds,executionInputs:inputs,scope:'Normalized source inputs of built isolated candidates; not release or live acceptance'};
 await writeFile(resolve(out,'input.json'),JSON.stringify(record,null,2));console.log('Final isolated build inputs verified:',record.frameworkDigest);

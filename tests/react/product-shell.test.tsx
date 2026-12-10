@@ -7,7 +7,7 @@ function fixture():ProductShellProps{return {productCode:'example',plane:'custom
 it('shared controls own search/IME close, assistant callbacks and product locale choices',async()=>{
  const user=userEvent.setup(),props=fixture();render(<ThemeProvider><ProductShell {...props}/></ThemeProvider>);
  await user.click(screen.getByRole('button',{name:'AI assistant'}));expect(props.assistant.onOpen).toHaveBeenCalledOnce();expect(props.onNavigate).not.toHaveBeenCalled();
- await user.click(screen.getByRole('button',{name:'Search results'}));const input=screen.getByRole('combobox');await waitFor(()=>expect(input).toHaveFocus());await user.type(input,'query');await user.click(await screen.findByRole('option',{name:'Result'}));expect(props.onNavigate).toHaveBeenCalledWith('/result');expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+ await user.click(screen.getByRole('button',{name:'Search results'}));const input=screen.getByRole('combobox');await waitFor(()=>expect(input).toHaveFocus());await user.type(input,'query');await user.click(await screen.findByRole('option',{name:'Result'}));expect(props.onNavigate).toHaveBeenCalledWith('/result');await waitFor(()=>expect(screen.queryByRole('combobox')).not.toBeInTheDocument());
  await user.click(screen.getByRole('button',{name:'Search results'}));expect(screen.getByRole('combobox')).toBeInTheDocument();
  await user.keyboard('{Escape}');await waitFor(()=>expect(screen.queryByRole('combobox')).not.toBeInTheDocument());await user.click(screen.getByRole('button',{name:'Account menu'}));await user.click(within(screen.getByRole('dialog')).getByRole('button',{name:'Language'}));expect(await screen.findByRole('radio',{name:/Fran/})).toBeInTheDocument();
 });
