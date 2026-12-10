@@ -2,7 +2,9 @@
 
 > 本轮 Framework 系统规划与详细实施跟踪：[HTML 主入口](../30-design/framework-system-plan/index.html#overview) · [批次与进度](../30-design/framework-system-plan/index.html#tracking) · [决策记录](../30-design/framework-system-plan/index.html#records)。原 AF/PF 历史证据与主批次计数继续保留；本轮未执行统一检查。
 
-2026-12-10 D执行更新：用户已批准D01–D07连续执行。279源测试、20 React、11隔离PG/Redis及七包消费者首轮通过，正在复验工具描述超时与最终候选；最终CI及退出未完成，PFN09/10仍开放。[D实际进展](../30-design/framework-system-plan/fw27-d-validation-progress.md)。主批次仍4个。
+2026-12-11当前：D01–D07/PL-FINAL仓内工程完成；284源测试、23 React、13隔离存储、7包及8证据反例通过，CI48602886623/9a856c6与artifact16431533187已下载核验。最终文档head沿PR21复核。[最终报告](../30-design/framework-system-plan/fw28-d-final-delivery.md)。真实平台、vxtpl采用、正式DS及发布保持独立，AF03/AF06/PF08/PF09仍4主批次。
+
+2026-12-10 D执行更新：用户已批准D01–D07连续执行。284源测试、23 React、13隔离PG/Redis及七包消费者首轮通过，工具描述、图片提交及断点草稿连续性已复验，正核验最终候选；最终CI及退出未完成，PFN09/10仍开放。[D实际进展](../30-design/framework-system-plan/fw27-d-validation-progress.md)。主批次仍4个。
 
 2026-12-10历史C交付检查点：PL-FINAL的A/B/C源码交付已形成PFN01–08收口候选，C01–C09详见[fw25动作链路与交付](../30-design/framework-system-plan/fw25-c-source-delivery.md)。PFN09统一验证仍暂停、PFN10未关闭；无本轮测试/构建/浏览器/CI/真实调用证据，产品未迁移、未发布。下一阶段D须遵守用户恢复验证的授权边界；主批次仍4个。
 
