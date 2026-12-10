@@ -1,22 +1,30 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
-import { Avatar, AvatarFallback, Button, NativeSelect, ShellBrand, ShellLegalFooter } from "@vxture/design-system";
-import type { SessionSnapshot } from "../contracts/index.js";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { UserIdentityCompact, StatusBadge, Button, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellThemeToggle, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, useTheme } from "@vxture/design-system";
+import type { AccessDecision } from "../contracts/access.js";
+import type { Plane, SessionSnapshot } from "../contracts/index.js";
 import { parseSessionSnapshot } from "../contracts/index.js";
-import { gateIdentity, resolveGate, safeGateHref } from "./index.js";
+import { entryGateSelection, gateIdentity, resolveGate, safeGateHref } from "./index.js";
 import type { GateActionKey, GateLocale, GateRoutes, GateSelection } from "./index.js";
 
 export interface GateCardProps {
   readonly selection: GateSelection;
+  readonly presentation?: "entry" | "gate";
   readonly productName: string;
+  readonly welcomeName?: string;
   readonly locale: GateLocale;
   readonly routes?: GateRoutes;
   readonly identity?: SessionSnapshot;
+  /** Optional host-owned presentation asset; never used to establish identity. */
+  readonly identityAvatarSrc?: string;
+  readonly identityOnline?: boolean;
   readonly copy?: { readonly title: string; readonly hint: string };
   readonly actionLabels?: Readonly<Partial<Record<GateActionKey, string>>>;
   readonly onRecheck: () => void;
   readonly pending?: boolean;
+  readonly accountSummary?: { readonly title: string; readonly description: string };
+  readonly accountCenter?: { readonly label: string; readonly href: string };
 }
 
 /** One card for standalone, landing and blocking recovery presentations. */
@@ -25,20 +33,33 @@ export function GateCard(props: GateCardProps & { readonly titleId?: string; rea
   const model = resolveGate(selection, locale, routes);
   const identity = gateIdentity(props.identity ? parseSessionSnapshot(props.identity) : undefined, selection.plane);
   const Title = props.recovery ? "h2" : "h1";
-  return <section className="vxf-gate-card" data-gate-plane={selection.plane} data-gate-state={selection.state} lang={locale} aria-busy={model.busy || pending}>
+  const showAccountCenter = selection.plane === "customer" && !props.recovery &&
+    (props.presentation === "entry" || selection.state === "signin" || selection.state === "inactive");
+  return <section className="vxf-gate-card" data-gate-plane={selection.plane} data-entry-phase={props.presentation ?? "gate"} data-gate-state={props.presentation === "entry" ? undefined : selection.state} lang={locale} aria-busy={model.busy || pending}>
     <div className="vxf-gate-content">
       <div className="vxf-gate-heading" role={model.busy ? "status" : undefined}>
-        <p className="vxf-gate-welcome">WELCOME TO {productName}</p>
+        <p className="vxf-gate-welcome">WELCOME TO {props.welcomeName ?? productName}</p>
         <Title id={props.titleId}>{props.copy?.title ?? model.title}</Title>
       </div>
       <div className="vxf-gate-motif" aria-hidden="true" />
       <div className="vxf-gate-core">
-        {identity && <div className="vxf-gate-identity">
-          <Avatar><AvatarFallback>{identity.person!.displayName.slice(0, 1)}</AvatarFallback></Avatar>
-          <div><p>{identity.person!.displayName}</p>
-            {identity.plane === "customer" && identity.workspace && <p className="vxf-gate-scope">{[identity.workspace.organizationShortName ?? identity.workspace.organizationName, identity.workspace.workspaceName].filter(Boolean).join(" \u00b7 ")}</p>}
-          </div>
-        </div>}
+        <div className="vxf-gate-identity">
+          {identity ? <UserIdentityCompact
+            name={identity.person!.displayName}
+            {...(props.identityAvatarSrc ? { avatarSrc: props.identityAvatarSrc } : {})}
+            {...(props.identityOnline !== undefined ? { online: props.identityOnline } : {})}
+            secondary={identity.plane === "customer" && identity.workspace
+              ? [identity.workspace.organizationShortName ?? identity.workspace.organizationName, identity.workspace.workspaceName].filter(Boolean).join(" \u00b7 ")
+              : props.accountSummary?.description ?? (locale === "zh-CN" ? "\u5185\u90e8\u5458\u5de5\u8d26\u53f7" : "Employee account")}
+          /> : <UserIdentityCompact
+            name={props.accountSummary?.title ?? (locale === "zh-CN"
+              ? selection.plane === "customer" ? "\u5168\u5c40\u7edf\u4e00\u8d26\u53f7" : "\u5185\u90e8\u5458\u5de5\u8d26\u53f7"
+              : selection.plane === "customer" ? "One connected account" : "Employee account")}
+            secondary={props.accountSummary?.description ?? (locale === "zh-CN"
+              ? selection.plane === "customer" ? "\u8d26\u53f7\u3001\u5355\u4f4d\u4e0e\u5de5\u4f5c\u7a7a\u95f4\uff0c\u4e00\u5904\u8fde\u63a5" : "\u4f7f\u7528\u5df2\u83b7\u6388\u6743\u7684\u5458\u5de5\u8d26\u53f7"
+              : selection.plane === "customer" ? "Your account, organization and workspace, connected" : "Use your authorized employee account")}
+          />}
+        </div>
         <div className="vxf-gate-actions">
           {model.actions.map((action, index) => {
             const label = props.actionLabels?.[action.key] ?? action.label;
@@ -49,7 +70,11 @@ export function GateCard(props: GateCardProps & { readonly titleId?: string; rea
           })}
         </div>
       </div>
-      <p className="vxf-gate-hint" role="status">{props.copy?.hint ?? model.hint}</p>
+      <div className="vxf-gate-hint">
+        <p role="status">{props.copy?.hint ?? model.hint}</p>
+        {showAccountCenter && props.accountCenter && <Button variant="ghost" nativeButton={false}
+          render={<a href={safeGateHref(props.accountCenter.href)} />}>{props.accountCenter.label}</Button>}
+      </div>
     </div>
   </section>;
 }
@@ -59,22 +84,95 @@ export interface GatePageProps extends GateCardProps {
   readonly logoSrc?: string;
   readonly positioning?: string;
   readonly description?: string;
+  readonly descriptionSecondary?: string;
   readonly copyright: string;
   readonly legalLinks: readonly { readonly label: string; readonly href: string }[];
   readonly onLocaleChange?: (locale: GateLocale) => void;
+  readonly brandTag?: string;
+  readonly publicLinks?: readonly { readonly label: string; readonly href: string }[];
+  readonly websiteHref?: string;
 }
 
-/** Public chrome only; authenticated Header modes belong to a separate framework. */
-export function GatePage(props: GatePageProps) {
+export interface PublicEntryShellProps {
+  readonly plane?: Plane;
+  readonly productName: string;
+  readonly brandHref: string;
+  readonly logoSrc?: string;
+  readonly brandTag?: string;
+  readonly locale: GateLocale;
+  readonly onLocaleChange?: (locale: GateLocale) => void;
+  readonly publicLinks?: readonly { readonly label: string; readonly href: string }[];
+  readonly copyright: string;
+  readonly legalLinks: readonly { readonly label: string; readonly href: string }[];
+  readonly children: ReactNode;
+  readonly websiteHref?: string;
+}
+
+/** Source composition: Yucer public-page-frame / gate-ambience at 67404d5c. */
+export function PublicEntryBackground() {
+  const wave = "entry-wave-" + useId().replace(/[^A-Za-z0-9_-]/g, "");
+  return <div className="vxf-gate-backdrop" aria-hidden="true"><div className="vxf-gate-glow" /><svg className="vxf-gate-wave" viewBox="0 0 1440 400" preserveAspectRatio="none"><defs><path id={wave} d="M0 244 C330 300 620 236 880 150 C1120 64 1240 104 1440 46 L1440 400 L0 400 Z" /></defs><g fill="var(--primary)" fillOpacity="0.016">{Array.from({ length: 16 }, (_, i) => <use key={i} href={"#" + wave} y={i * 14} />)}</g></svg></div>;
+}
+
+/** Shared public chrome for landing, sign-in and gate pages. No authenticated product controls. */
+export function PublicEntryShell(props: PublicEntryShellProps) {
+  const theme = useTheme();
+  const zh = props.locale === "zh-CN";
   return <div className="vxf-gate-page" lang={props.locale}>
-    <header className="vxf-gate-header"><ShellBrand href={safeGateHref(props.brandHref)} logoSrc={props.logoSrc ? safeGateHref(props.logoSrc) : undefined} label={props.productName} className="min-w-0 flex-1 shrink" labelClassName="text-heading-1 min-w-0 shrink truncate" logoClassName="size-icon-xl" />
-      {props.onLocaleChange && <NativeSelect aria-label={props.locale === "zh-CN" ? "\u8bed\u8a00" : "Language"} value={props.locale} onChange={event => props.onLocaleChange?.(event.currentTarget.value as GateLocale)}><option value="zh-CN">{"CN \u7b80\u4f53\u4e2d\u6587"}</option><option value="en-US">EN English</option></NativeSelect>}
-    </header>
-    <main className="vxf-gate-main"><GateCard {...props} />
-      {(props.positioning || props.description) && <div className="vxf-gate-description"><p>{props.positioning}</p><p>{props.description}</p></div>}
-    </main>
-    <ShellLegalFooter copyright={props.copyright} legalLabel={props.locale === "zh-CN" ? "\u6cd5\u5f8b\u4fe1\u606f" : "Legal"} links={props.legalLinks.map(link => ({ label: link.label, href: safeGateHref(link.href) }))} />
+    <PublicEntryBackground />
+    <header className="vxf-gate-header"><div className="vxf-gate-chrome"><div className="flex min-w-0 items-center gap-sm">{props.logoSrc ? <ShellBrandIdentity recipe="public" product={{label: props.productName, href: safeGateHref(props.brandHref), logoSrc: props.logoSrc}} /> : <ShellPlatformBrand recipe="public" />}{props.plane === "workforce" && <StatusBadge tone="brand" icon={false}>ADMIN</StatusBadge>}</div><div className="vxf-gate-header-trailing">{props.publicLinks?.length ? <nav className="vxf-gate-public-links" aria-label={zh ? "\u516c\u5171\u5bfc\u822a" : "Public navigation"}>{props.publicLinks.map(link => <Button key={link.href} variant="ghost" nativeButton={false} render={<a href={safeGateHref(link.href)} />}>{link.label}</Button>)}</nav> : null}<FullscreenProvider><ShellIconGroup label={zh ? "\u663e\u793a\u8bbe\u7f6e" : "Display controls"} spacing="actions">
+      <ShellThemeToggle currentTheme={theme.theme} onThemeChange={theme.setMode} lightLabel={zh ? "\u6d45\u8272\u6a21\u5f0f" : "Light mode"} darkLabel={zh ? "\u6df1\u8272\u6a21\u5f0f" : "Dark mode"} />
+      {props.onLocaleChange && <ShellLocaleSwitcher currentLocale={props.locale} locales={["zh-CN", "en-US"]} buttonLabel={zh ? "\u8bed\u8a00" : "Language"} panelLabel={zh ? "\u9009\u62e9\u8bed\u8a00" : "Choose language"} onLocaleChange={value => { if (value === "zh-CN" || value === "en-US") props.onLocaleChange?.(value); }} />}
+      <ShellFullscreenToggle targetId="public-entry" getTargetElement={() => document.documentElement} enterLabel={zh ? "\u5168\u5c4f" : "Full screen"} exitLabel={zh ? "\u9000\u51fa\u5168\u5c4f" : "Exit full screen"} />
+      {props.websiteHref && <ShellIconButton icon="home" label={zh ? "\u5e73\u53f0\u9996\u9875" : "Platform website"} onClick={() => window.location.assign(safeGateHref(props.websiteHref!))} />}
+    </ShellIconGroup></FullscreenProvider></div></div></header>
+    {props.children}
+    <footer className="vxf-gate-footer"><div className="vxf-gate-chrome"><p>{props.copyright}</p><nav aria-label={zh ? "\u6cd5\u5f8b\u4fe1\u606f" : "Legal"}>{props.legalLinks.map(link => <a key={link.href} href={safeGateHref(link.href)}>{link.label}</a>)}</nav></div></footer>
   </div>;
+}
+
+export function GatePage(props: GatePageProps) {
+  return <PublicEntryShell {...props} plane={props.selection.plane}>
+    <main className="vxf-gate-main"><div className="vxf-gate-inner">
+      {props.positioning && <p className="vxf-gate-positioning">{props.positioning}</p>}
+      <GateCard {...props} />
+      {(props.description || props.descriptionSecondary) && <div className="vxf-gate-description"><p>{props.description}</p>{props.descriptionSecondary && <p>{props.descriptionSecondary}</p>}</div>}
+    </div>
+    </main>
+  </PublicEntryShell>;
+}
+
+/** Anonymous product entry uses the same card, chrome and content geometry as gates. */
+export interface PublicEntryPageProps extends Omit<PublicEntryShellProps, "children"> {
+  readonly plane: Plane;
+  readonly title: string;
+  readonly hint: string;
+  readonly enterHref: string;
+  readonly enterLabel: string;
+  readonly positioning?: string;
+  readonly description?: string;
+  readonly descriptionSecondary?: string;
+  readonly accountSummary?: NonNullable<GateCardProps["accountSummary"]>;
+  readonly accountCenter?: NonNullable<GateCardProps["accountCenter"]>;
+}
+
+export function PublicEntryPage(props: PublicEntryPageProps) {
+  return <GatePage {...props} presentation="entry" selection={{ plane: props.plane, state: "signin" }}
+    copy={{ title: props.title, hint: props.hint }} routes={{ signin: safeGateHref(props.enterHref) }}
+    actionLabels={{ signin: props.enterLabel }} onRecheck={() => {}} />;
+}
+
+export interface GateEntryBoundaryProps extends Omit<GatePageProps, "selection" | "presentation"> {
+  readonly plane: Plane;
+  /** Already verified host projection; null means the check is still pending. */
+  readonly decision: AccessDecision | null;
+  readonly children: ReactNode;
+}
+
+/** Controls presentation only. It does not establish a session or authorize an API. */
+export function GateEntryBoundary({ plane, decision, children, ...props }: GateEntryBoundaryProps) {
+  const selection = entryGateSelection(plane, decision);
+  return selection ? <GatePage {...props} selection={selection} /> : <>{children}</>;
 }
 
 /** Native modal semantics preserve mounted drafts and cannot be dismissed to bypass a gate. */

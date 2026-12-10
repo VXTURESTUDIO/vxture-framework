@@ -1,5 +1,11 @@
 # 统一进度与批次汇报
 
+> 本轮 Framework 系统规划与详细实施跟踪：[HTML 主入口](../30-design/framework-system-plan/index.html#overview) · [批次与进度](../30-design/framework-system-plan/index.html#tracking) · [决策记录](../30-design/framework-system-plan/index.html#records)。原 AF/PF 历史证据与主批次计数继续保留；本轮未执行统一检查。
+
+2026-12-10 D执行更新：用户已批准D01–D07连续执行。279源测试、20 React、11隔离PG/Redis及七包消费者首轮通过，正在复验工具描述超时与最终候选；最终CI及退出未完成，PFN09/10仍开放。[D实际进展](../30-design/framework-system-plan/fw27-d-validation-progress.md)。主批次仍4个。
+
+2026-12-10历史C交付检查点：PL-FINAL的A/B/C源码交付已形成PFN01–08收口候选，C01–C09详见[fw25动作链路与交付](../30-design/framework-system-plan/fw25-c-source-delivery.md)。PFN09统一验证仍暂停、PFN10未关闭；无本轮测试/构建/浏览器/CI/真实调用证据，产品未迁移、未发布。下一阶段D须遵守用户恢复验证的授权边界；主批次仍4个。
+
 更新：2026-12-01。用户要求每次完成必须汇报完成进展和剩余任务。本表合并展示 AF/PF 两条计划的后续执行顺序，不重写历史验收证据，不增加发布授权。
 
 ## 剩余执行批次：4 个
@@ -67,3 +73,8 @@ AF04实现提交8ae3d14/CI46688699231两job成功，下载产物ID15508734875/15
 
 
 RC01续验：DS0113770完整工程/原249矩阵通过但新增WCAG组合页未过；随后hydration握手隐藏input选择器失败已修。暗色诊断发现brand文本对卡片低对比，最终d6358d2修正text/link阶型、图表读数与CommandSeparator语义；新增扫描不关闭规则，196明暗截图诊断不计源码CI通过。Framework候选同步最终DS pin，正式依赖不变。最终退出由PR20/165同head证据决定，四主批次与发布门禁不变。
+
+
+## 2026-12-10 · PL-FINAL PFN02＋PFN06源码推进
+
+共享App与注册配置拆分，bound身份/员工协议、registered客户准入、请求级验收服务及公开包server/browser消费者已新增。记录：[fw17](../30-design/framework-system-plan/fw17-identity-and-consumer-assembly.md)。源码未统一验收；PFN03–08复核、真实宿主/packed消费者、PFN09恢复后的验证和PFN10关闭仍待完成。未提交/未新增CI产物，源码哈希存fw06-source-checkpoint.json。四主批次不变，发布与真实产品采用未完成。

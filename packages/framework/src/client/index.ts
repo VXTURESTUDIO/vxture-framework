@@ -32,3 +32,11 @@ export function createScopeCoordinator() {
 export { createResourceClient, ResourceClientError } from "./resources.js";
 
 export { createStaffMutationClient, MutationClientError } from "./mutations.js";
+
+export { createOperationsDiagnosticsClient, DiagnosticsClientError } from "./diagnostics.js";
+
+export { createDiagnosticRecoveryJournal } from "./diagnostic-recovery.js";
+export type { DiagnosticRecoveryJournal, DiagnosticRecoveryRecord } from "./diagnostic-recovery.js";
+
+export { createAcceptanceBrowserRuntime } from "./acceptance-runtime.js";
+export type { AcceptanceBrowserRuntimeOptions } from "./acceptance-runtime.js";

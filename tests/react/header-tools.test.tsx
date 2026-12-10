@@ -6,7 +6,7 @@
  * 语言弹面板、全屏直接切、帮助新标签页、消息开抽屉、配置当前页跳转。
  */
 
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { FullscreenProvider } from "@vxture/design-system";
@@ -123,7 +123,7 @@ describe("ShellHeaderTools · 交互", () => {
       await screen.findByRole("radio", { name: /English/ }),
     );
     expect(onChange).toHaveBeenCalledWith("en-US");
-    expect(screen.queryByRole("radio")).toBeNull();
+    await waitFor(() => expect(screen.queryAllByRole("radio")).toHaveLength(0));
   });
 
   it("全屏：直接切换，开启后名字变成退出", async () => {

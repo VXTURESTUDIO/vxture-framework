@@ -1,8 +1,12 @@
-import { createRemoteJWKSet, jwtVerify, errors, type JWTPayload } from "jose";
+import { createRemoteJWKSet, jwtVerify, errors, type JWTPayload, type JWTVerifyGetKey } from "jose";
 import { CustomerProtocolError, type ServerSession, type OboRequest, type VerifiedTicket } from "./customer.js";
+import type { OidcNetworkBinding } from "./oidc-network.js";
+import { withinPlatformSignal } from "./platform/transport.js";
+import { createHash } from "node:crypto";
 const noStore = { cache: "no-store" as const };
 
 export interface OidcClientConfig { readonly issuer: string; readonly clientId: string; readonly productCode: string; readonly redirectUri: string; readonly plane?: "customer" | "workforce" }
+export interface VerifiedResourceTicket extends Omit<VerifiedTicket, "scope"> { readonly scope: string }
 export function validateWorkforceClaims(claims: JWTPayload, clientId: string): void {
   if (typeof claims.sub !== "string" || !/^opr_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(claims.sub) || claims.userType !== "operator" ||
     claims.realm !== undefined && claims.realm !== "workforce" || claims.aud !== clientId ||
@@ -21,8 +25,12 @@ export function basicClientAuthorization(clientId: string, credential: string): 
   if (!clientId || !credential) throw new CustomerProtocolError("unavailable");
   return "Basic " + Buffer.from(`${encodeURIComponent(clientId)}:${encodeURIComponent(credential)}`).toString("base64");
 }
-/** Credentials remain in the product's closure. No environment reads or shared JWKS singleton. */
-export function createOidcClient(config: OidcClientConfig, authorization: () => Promise<string>) {
+/** @deprecated Identity-bearing compatibility assembly. Prefer createBoundOidcClient. */
+export function createOidcClient(config: OidcClientConfig, authorization: () => Promise<string>, network?: OidcNetworkBinding) {
+  return createOidcOperations(config, authorization, network);
+}
+/** Single protocol implementation used by both compatibility and operation-scoped entry points. */
+function createOidcOperations(config: OidcClientConfig, authorization: () => Promise<string>, network?: OidcNetworkBinding) {
   const cfg = Object.freeze({ ...config });
   let trustedIssuer: URL, redirect: URL;
   try { trustedIssuer = new URL(cfg.issuer); redirect = new URL(cfg.redirectUri); } catch { throw new CustomerProtocolError("invalid_input"); }
@@ -30,11 +38,12 @@ export function createOidcClient(config: OidcClientConfig, authorization: () => 
     trustedIssuer.protocol !== "https:" && !(trustedIssuer.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(trustedIssuer.hostname)) ||
     redirect.username || redirect.password || redirect.hash) throw new CustomerProtocolError("invalid_input");
   let metadata: Promise<Record<string, unknown>> | undefined;
-  let resolver: ReturnType<typeof createRemoteJWKSet> | undefined;
+  let resolver: JWTVerifyGetKey | undefined;
+  const send = (url: string, init: RequestInit) => network ? network.request(url, init) : fetch(url, { ...init, credentials: "omit", redirect: "error" });
   async function discovery(): Promise<Record<string, unknown>> {
     if (!metadata) metadata = (async () => {
       try {
-        const response = await fetch(cfg.issuer + "/.well-known/openid-configuration", { ...noStore, redirect: "error", signal: AbortSignal.timeout(5000) });
+        const response = await send(cfg.issuer + "/.well-known/openid-configuration", { ...noStore, redirect: "error", signal: AbortSignal.timeout(5000) });
         if (!response.ok) throw new Error();
         const raw = await readJson(response);
         if (raw.issuer !== cfg.issuer || !Array.isArray(raw.id_token_signing_alg_values_supported) || !raw.id_token_signing_alg_values_supported.includes("RS256")) throw new CustomerProtocolError("invalid_response");
@@ -63,7 +72,7 @@ export function createOidcClient(config: OidcClientConfig, authorization: () => 
     if (typeof token !== "string" || token.length > 32768 || token.split(".").length !== 3) throw new CustomerProtocolError("invalid_response");
     try {
       const info = await discovery();
-      resolver ??= createRemoteJWKSet(new URL(String(info.jwks_uri)), { timeoutDuration: 5000, cooldownDuration: 0, cacheMaxAge: 600000 });
+      resolver ??= network ? network.keys(String(info.jwks_uri)) : createRemoteJWKSet(new URL(String(info.jwks_uri)), { timeoutDuration: 5000, cooldownDuration: 0, cacheMaxAge: 600000 });
       const { payload } = await jwtVerify(token, resolver, { issuer: cfg.issuer, audience, algorithms: ["RS256"], requiredClaims: ["exp"], clockTolerance: 60 });
       return Object.freeze(payload);
     } catch (error) {
@@ -78,7 +87,7 @@ export function createOidcClient(config: OidcClientConfig, authorization: () => 
       const info = await discovery();
       const auth = await authorization();
       if (typeof auth !== "string" || !/^Basic [A-Za-z0-9+/]+=*$/.test(auth)) throw new CustomerProtocolError("unavailable");
-      const response = await fetch(String(info.token_endpoint), { method: "POST", headers: { authorization: auth, "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+      const response = await send(String(info.token_endpoint), { method: "POST", headers: { authorization: auth, "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
         body, ...noStore, redirect: "error", signal: AbortSignal.timeout(5000) });
       let raw: Record<string, unknown>;
       try { raw = await readJson(response); } catch { throw new CustomerProtocolError(response.ok ? "invalid_response" : "unavailable"); }
@@ -104,8 +113,54 @@ export function createOidcClient(config: OidcClientConfig, authorization: () => 
       (access.sid !== undefined && access.sid !== sid) || (cfg.plane !== "workforce" && access.realm !== undefined && access.realm !== "tenant") || typeof access.exp !== "number" || access.exp <= Date.now() / 1000) throw new CustomerProtocolError("invalid_response");
     return Object.freeze({ subject, accessToken, idToken, refreshToken: raw.refresh_token as string | undefined ?? previous?.refreshToken ?? null, accessExpiresAt: access.exp, sid });
   }
+  /** Request-driven revocation check. Passive framework reads never claim user activity. */
+  async function centralStatus(session: ServerSession) {
+      if (typeof session.sid !== "string" || !session.sid || session.sid.length > 512) throw new CustomerProtocolError("invalid_input");
+      const auth = await authorization();
+      if (typeof auth !== "string" || !/^Basic [A-Za-z0-9+/]+=*$/.test(auth)) throw new CustomerProtocolError("unavailable");
+      const response = await send(cfg.issuer + "/oidc/session/status", { method: "POST", headers: { authorization: auth, "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ sid: session.sid, active: false }), ...noStore, redirect: "error", signal: AbortSignal.timeout(5000) });
+      if (!response.ok) throw new CustomerProtocolError("unavailable");
+      const value = await readJson(response);
+      if (value.valid === false) return Object.freeze({ valid: false, nextCheckAt: 0 });
+      if (value.valid !== true || !Number.isSafeInteger(value.next_check_at) || Number(value.next_check_at) <= Date.now() / 1000) throw new CustomerProtocolError("invalid_response");
+      return Object.freeze({ valid: true, nextCheckAt: Number(value.next_check_at) });
+  }
+  async function exchangeResource(request: OboRequest, audience: string): Promise<VerifiedResourceTicket> {
+    request = Object.freeze({ subject: request?.subject, subjectToken: request?.subjectToken, organizationId: request?.organizationId, workspaceId: request?.workspaceId });
+    if (cfg.plane === "workforce" || !/^[a-z][a-z0-9_-]{0,63}$/.test(audience) || !request || [request.subject, request.subjectToken, request.organizationId, request.workspaceId].some(value => typeof value !== "string" || !value || value.length > 32768)) throw new CustomerProtocolError("invalid_input");
+    const scope = "tool:" + audience;
+    const raw = await post(new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:token-exchange", audience, scope,
+      subject_token: request.subjectToken, subject_token_type: "urn:ietf:params:oauth:token-type:access_token" }));
+    const claims = await verify(String(raw.access_token), audience), actor = claims.act as Record<string, unknown> | undefined;
+    if (claims.aud !== audience || actor?.sub !== cfg.productCode || claims.mode !== "obo" || claims.scope !== scope || claims.sub !== request.subject || claims.org_id !== request.organizationId || claims.workspace_id !== request.workspaceId || !Number.isSafeInteger(claims.exp) || Number(claims.exp) <= Date.now()/1000 || Number(claims.exp) > Date.now()/1000+360) throw new CustomerProtocolError("invalid_response");
+    return Object.freeze({ token: String(raw.access_token), expiresAt: Number(claims.exp), audience, product: cfg.productCode, mode: "obo", scope,
+      subject: request.subject, organizationId: request.organizationId, workspaceId: request.workspaceId });
+  }
   return Object.freeze({
-    discovery, verify,
+    exchangeResource,
+    discovery, verify, centralStatus,
+    central: async (session: ServerSession) => (await centralStatus(session)).valid,
+    async authorize(input: Readonly<{ state: string; nonce: string; challenge: string; prompt?: "none" | "login" }>) {
+      if (![input.state, input.nonce, input.challenge].every(v => /^[A-Za-z0-9_-]{43}$/.test(v)) || input.prompt !== undefined && !["none", "login"].includes(input.prompt)) throw new CustomerProtocolError("invalid_input");
+      const info = await discovery(), url = new URL(String(info.authorization_endpoint));
+      url.search = new URLSearchParams({ client_id: cfg.clientId, response_type: "code", redirect_uri: cfg.redirectUri,
+        scope: cfg.plane === "workforce" ? "openid profile email" : "openid profile email phone", state: input.state, nonce: input.nonce,
+        code_challenge: input.challenge, code_challenge_method: "S256", ...(input.prompt ? { prompt: input.prompt } : {}) }).toString();
+      return url.href;
+    },
+    async logout(state: string, postLogoutRedirectUri: string) {
+      const target = new URL(postLogoutRedirectUri);
+      if (!/^[A-Za-z0-9_-]{43}$/.test(state) || target.origin !== redirect.origin || target.username || target.password || target.hash) throw new CustomerProtocolError("invalid_input");
+      const info = await discovery(), url = new URL(String(info.end_session_endpoint));
+      url.search = new URLSearchParams({ client_id: cfg.clientId, post_logout_redirect_uri: target.href, state }).toString();
+      return url.href;
+    },
+    async claims(claims: JWTPayload, purpose: "session" | "logout") {
+      if (claims.aud !== cfg.clientId) return false;
+      if (purpose === "session" && cfg.plane === "workforce") validateWorkforceClaims(claims, cfg.clientId);
+      return true;
+    },
     async exchangeService(workspaceId: string | null, purpose: "workspace" | "provisioning-read") {
       if(cfg.plane==='workforce'||!['workspace','provisioning-read'].includes(purpose)||purpose==='workspace'&&(typeof workspaceId!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(workspaceId))||purpose==='provisioning-read'&&workspaceId!==null)throw new CustomerProtocolError('invalid_input');
       const scope=purpose==='workspace'?'tool:vxture':'provisioning:read';
@@ -122,22 +177,97 @@ export function createOidcClient(config: OidcClientConfig, authorization: () => 
       return tokens(await post(new URLSearchParams({ grant_type: "refresh_token", refresh_token: previous.refreshToken })), previous);
     },
     async exchangeObo(request: OboRequest): Promise<VerifiedTicket> {
-      const raw = await post(new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:token-exchange", audience: "vxture", scope: "tool:vxture",
-        subject_token: request.subjectToken, subject_token_type: "urn:ietf:params:oauth:token-type:access_token" }));
-      const claims = await verify(String(raw.access_token), "vxture");
-      const actor = claims.act as Record<string, unknown> | undefined;
-      if (claims.aud !== "vxture" || actor?.sub !== cfg.productCode || claims.mode !== "obo" || claims.scope !== "tool:vxture" ||
-        claims.sub !== request.subject || claims.org_id !== request.organizationId || claims.workspace_id !== request.workspaceId || typeof claims.exp !== "number") throw new CustomerProtocolError("invalid_response");
-      return Object.freeze({ token: String(raw.access_token), expiresAt: claims.exp, audience: "vxture", product: cfg.productCode, mode: "obo", scope: "tool:vxture",
-        subject: request.subject, organizationId: request.organizationId, workspaceId: request.workspaceId });
+      const value = await exchangeResource(request, "vxture");
+      return Object.freeze({ ...value, scope: "tool:vxture" as const });
     },
     async profile(accessToken: string, subject: string): Promise<Record<string, unknown> | null> {
       try {
         const info = await discovery();
-        const response = await fetch(String(info.userinfo_endpoint), { headers: { authorization: `Bearer ${accessToken}` }, ...noStore, redirect: "error", signal: AbortSignal.timeout(2000) });
+        const response = await send(String(info.userinfo_endpoint), { headers: { authorization: `Bearer ${accessToken}` }, ...noStore, redirect: "error", signal: AbortSignal.timeout(2000) });
         const body = await readJson(response);
         return response.ok && body?.sub === subject ? body : null;
       } catch { return null; }
     },
+  });
+}
+
+/** Host resolves a registration only for the duration of one operation. Never return raw secret material. */
+export interface OidcRegistrationHost {
+  binding(): Promise<{
+    readonly namespace: string;
+    readonly registration: OidcClientConfig;
+    readonly postLogoutRedirectUri: string;
+    readonly authorization: () => Promise<string>;
+    readonly network?: OidcNetworkBinding;
+  }>;
+  /** Must check the same immutable registration/credential generation, including plane and deployment. */
+  current(namespace: string): Promise<boolean>;
+}
+/** Preferred OIDC facade. Captures only an opaque generation and host methods, not registration or keys.
+ * Discovery/JWKS state is operation-scoped; hosts may cache keys in their pinned network adapter.
+ */
+export function createBoundOidcClient(namespace: string, plane: "customer" | "workforce", host: OidcRegistrationHost) {
+  if (!/^[a-f0-9]{64}$/.test(namespace) || !["customer", "workforce"].includes(plane)) throw new CustomerProtocolError("invalid_input");
+  const binding = host.binding.bind(host), current = host.current.bind(host);
+  const centralChecks = new Map<string, number>();
+  const centralPending = new Map<string, Promise<boolean>>();
+  let disposed = false;
+  const check = async (signal: AbortSignal) => {
+    if (disposed) throw new CustomerProtocolError("disposed");
+    if (await withinPlatformSignal(() => current(namespace), signal) !== true) throw new CustomerProtocolError("unavailable");
+    if (disposed) throw new CustomerProtocolError("disposed");
+  };
+  async function use<T>(run: (client: ReturnType<typeof createOidcOperations>, logout: string) => Promise<T>): Promise<T> {
+    const signal = AbortSignal.timeout(15000);
+    try {
+      await check(signal);
+      const value = await withinPlatformSignal(binding, signal);
+      if (value.namespace !== namespace || (value.registration.plane ?? "customer") !== plane) throw new CustomerProtocolError("unavailable");
+      const authorization = value.authorization.bind(value);
+      const client = createOidcOperations(value.registration, async () => { await check(signal); return withinPlatformSignal(authorization, signal); }, value.network);
+      await check(signal);
+      const result = await withinPlatformSignal(() => run(client, value.postLogoutRedirectUri), signal);
+      await check(signal); return result;
+    } catch (error) { throw new CustomerProtocolError(error instanceof CustomerProtocolError ? error.code : "unavailable"); }
+  }
+  return Object.freeze({
+    verify: (token: string, audience?: string) => use(client => client.verify(token, audience)),
+    exchangeCode: (code: string, verifier: string, nonce: string) => use(client => client.exchangeCode(code, verifier, nonce)),
+    refresh: (previous: ServerSession) => use(client => client.refresh(previous)),
+    exchangeObo: (request: OboRequest) => use(client => client.exchangeObo(request)),
+    exchangeResource: (request: OboRequest, audience: string) => use(client => client.exchangeResource(request, audience)),
+    exchangeService: (workspace: string | null, purpose: "workspace" | "provisioning-read") => use(client => client.exchangeService(workspace, purpose)),
+    profile: (token: string, subject: string) => use(client => client.profile(token, subject)),
+    async central(session: ServerSession): Promise<boolean> {
+      if (!session.sid || !session.accessToken) throw new CustomerProtocolError("invalid_input");
+      session = Object.freeze({ ...session });
+      // Hashed session+token key, bounded cache, no background polling or activity extension.
+      const key = createHash("sha256").update(JSON.stringify([session.sid, session.accessToken])).digest("hex");
+      const signal = AbortSignal.timeout(15000);
+      await check(signal);
+      if ((centralChecks.get(key) ?? 0) > Date.now() / 1000) { await check(signal); return true; }
+      centralChecks.delete(key);
+      let pending = centralPending.get(key);
+      if (!pending) {
+        if (centralPending.size >= 1024) throw new CustomerProtocolError("unavailable");
+        pending = use(async client => {
+          const value = await client.centralStatus(session);
+          await check(signal);
+          if (value.valid) {
+            if (centralChecks.size >= 1024) centralChecks.delete(centralChecks.keys().next().value!);
+            // Never defer local rechecking beyond access-token expiry or one minute.
+            centralChecks.set(key, Math.min(value.nextCheckAt, session.accessExpiresAt, Date.now() / 1000 + 60));
+          }
+          return value.valid;
+        }).catch(error => { centralChecks.delete(key); throw error; }).finally(() => centralPending.delete(key));
+        centralPending.set(key, pending);
+      }
+      const value = await withinPlatformSignal(() => pending!, signal);
+      await check(signal); return value;
+    },
+    authorize: (input: Parameters<ReturnType<typeof createOidcOperations>["authorize"]>[0]) => use(client => client.authorize(input)),
+    logout: (state: string) => use((client, uri) => client.logout(state, uri)),
+    claims: (claims: JWTPayload, purpose: "session" | "logout") => use(client => client.claims(claims, purpose)),
+    dispose() { disposed = true; centralChecks.clear(); centralPending.clear(); },
   });
 }

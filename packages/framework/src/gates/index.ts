@@ -1,3 +1,4 @@
+import type { AccessDecision } from "../contracts/access.js";
 import type { Plane, SessionSnapshot } from "../contracts/index.js";
 import { gateText } from "./copy.js";
 
@@ -79,4 +80,25 @@ export function resolveGate(selection: GateSelection, locale: GateLocale, routes
 export function gateIdentity(snapshot: SessionSnapshot | undefined, plane: Plane): SessionSnapshot | undefined {
   if (snapshot && snapshot.plane !== plane) throw new Error("Gate identity plane mismatch");
   return snapshot?.status === "authenticated" ? snapshot : undefined;
+}
+
+
+/** Presentation projection only: the host still enforces page and API access. */
+export function entryGateSelection(plane: Plane, decision: AccessDecision | null): GateSelection | null {
+  if (plane !== "customer" && plane !== "workforce") throw new Error("Invalid entry plane");
+  if (decision === null) return { plane, state: "checking" };
+  if (decision.plane !== plane) return { plane, state: "unavailable" };
+  switch (decision.state) {
+    case "allowed": return null;
+    case "login": return { plane, state: "signin" };
+    case "reauthentication-required": return { plane, state: "recover" };
+    case "unavailable": return { plane, state: "unavailable" };
+    case "denied":
+      if (decision.reason === "plane-mismatch" || decision.reason === "invalid-context") return { plane, state: "unavailable" };
+      if (plane === "workforce") return { plane, state: "permission-required" };
+      if (decision.reason === "entitlement") return { plane, state: "subscription-member" };
+      if (decision.reason === "product-access") return { plane, state: "seat-required" };
+      return { plane, state: "unavailable" };
+    default: return { plane, state: "unavailable" };
+  }
 }

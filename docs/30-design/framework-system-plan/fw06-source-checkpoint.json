@@ -1,0 +1,1046 @@
+{
+  "date": "2026-12-10",
+  "testsRun": false,
+  "sources": [
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/transport.ts",
+      "sha256": "67dae7c62b051e8939aaa3fa6fd16b4f851002b72e31bd2035c3d1be8ea12cf8",
+      "evidence": "PFN02/PFN06 source implementation; not executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/routers/platform-provisioning.router.ts",
+      "sha256": "3cbd28b4e4345f87c73567d091de4b677c80dbf0b4c4bbbdd2f303af9b6d65aa",
+      "evidence": "source-read-only; platform contract version comparison; not executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/platform/usage-view.ts",
+      "sha256": "d7ab817b8214d03134f37783e2b0e293d5ee29f56d8c399e333090ec7f0d2126",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/kb/configuration/service.ts",
+      "sha256": "26ea4b371564026b6212f7df5d8e7a32450069d9df256018547d2800044a18f9",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/platform-contract.ts",
+      "sha256": "73efa2585175ed71d9c358a6242e66bce75e2d8fa783d3443f485feffc9e4941",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "vxtpl",
+      "path": "portals/app/app/chat/atlas-client.ts",
+      "sha256": "11521b5fc0c5abbbd8b0638ba8c180eba6fcbe2688e66a532b1d3f30436e892c",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "vxtpl",
+      "path": "portals/app/app/runos/client.ts",
+      "sha256": "f367bde75932375f04991cc148f31c1b19c42bf19906c0d85a727479e4c76f59",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "atlas",
+      "path": "service/src/types/runtime.types.ts",
+      "sha256": "384f34036bd7575520005b8d6979d0d221fa649cadbac728b2cfa6fb7a69b1fc",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "runos",
+      "path": "service/src/gateway/tool-schemas.ts",
+      "sha256": "f3b725ced7ae339ade92a36a4c5f3d605d45348fae80e42857d02da438f6e7e3",
+      "evidence": "B read-only authoritative contract source; not executed"
+    },
+    {
+      "repository": "atlas",
+      "path": "service/src/runtime/request-contract.ts",
+      "sha256": "42ef6f6ef0b4b9779a8c7bd9a622bae8d3840f8ef1adf0e38c78e4e02129a811",
+      "evidence": "B read-only authoritative contract source; not executed"
+    },
+    {
+      "repository": "atlas",
+      "path": "service/src/runtime/contract.ts",
+      "sha256": "a107eb95b76970518cd071b5d50f4cdad51d127cf783a8a66c9f987143685b63",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "atlas",
+      "path": "service/src/runtime/runtime.errors.ts",
+      "sha256": "b389a320c987b9739f161d1c072ac4ab382627954caf49d396b905da6ad8a8db",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "atlas",
+      "path": "service/src/runtime/runtime.service.ts",
+      "sha256": "2ec387da6c04fffb258b31722869755e45699db1bc44a81aa8247c2f8892a8fa",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/routers/platform-sharing.router.ts",
+      "sha256": "ad7faa545630eaeb1bab22d36a09c2259ece5a054372e3afef0d0a01d6d843da",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "platform",
+      "path": "services/platform/sharing/src/visible-set.ts",
+      "sha256": "7688f6662609a85a91f253b679782d99a28f4a79a9e77b9dcebee3d110ea221e",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/auth-bff/src/oidc/token-exchange.service.ts",
+      "sha256": "7b3306908967c88380267c84f71aa95e5f9e39404f44d62fd66e1227b7255662",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/routers/platform-entitlements.router.ts",
+      "sha256": "5d8a40175bfb51e3c3bdcd78dd8e60fa5587bd29d9c2952ed099777682ffa2fe",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/platform/entitlement-view.ts",
+      "sha256": "e327598d141180e35e42faf4217a11711e08688f1df9b4c2c8185ae7cb51d56c",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/platform-api/src/authn/s2s-scope.ts",
+      "sha256": "9a97e5419611e577430fcecd01e941ba4add59cf14d4713455cbf34bb37f03c6",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/IntegrationAcceptance.tsx",
+      "sha256": "adbe6c6d0709056afb78d646e7d8955583293cc1f71d246abd7a474c86e352df",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/OperationsDiagnosticsPage.tsx",
+      "sha256": "132f0b58d5c22c60a9c3d63f4b5dffa69effc6e072656b078976fbd1bff60e3b",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "design",
+      "path": "packages/design-ui/src/components/base/display/Card.tsx",
+      "sha256": "3bbf2da5545be5385eaf07ce3be1ce9dce1d56c1acb3e8b15c841bfb888a94f6",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "design",
+      "path": "packages/design-ui/src/components/base/display/Accordion.tsx",
+      "sha256": "b09cdd490222a82f5e171d77fbc76f47fadf3401bb81ab14ac3873ff997a7e86",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "design",
+      "path": "packages/design-ui/src/styles/recipes.ts",
+      "sha256": "43b8550a68a9ef540c3c47dc6270392eef4afd21b9849e56b65a0a03a2af81d3",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/contracts/diagnostics.ts",
+      "sha256": "26946404e81af2e99915cd6cb9f00f4ac2aff804124653a7854e6ecfcad819f3",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/CapabilityVerificationWorkspace.tsx",
+      "sha256": "795d98a197f69b569ffce0c2b9c3c1fbff938e773caf62c5d45f3f64c24ffc83",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/OperationsWorkspacePage.tsx",
+      "sha256": "327c6ad8cd86f094474cebbda77da69fa6823526bf82097c57bce7d31eda028a",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/react.ts",
+      "sha256": "e4838e77a1eb2bcf670200e1ebd85621aa58b271c879b0dcb9a7cfe5c70a25d5",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "tools/dev-showcase/src/frame.tsx",
+      "sha256": "c239adbb122b994cdb2d5b0553a021674c0b37705eae6fec3a8491e0e43a230b",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "tools/dev-showcase/src/frame-registry.ts",
+      "sha256": "3f356f07e77f435b78e95c6a3d193193309f28cf859e5489fa7122bb279e8a51",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/contracts/capabilities.ts",
+      "sha256": "710f179245c11a7c7ce0671bceab5657f526f614f4b672872a5929a7079a645f",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/contracts/index.ts",
+      "sha256": "a62620a64def25bf1b825e668bf3a7f3151e73002be05eec063d5b12bdbb0b08",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/runos.ts",
+      "sha256": "a1219536fc0240687455aab3bb5340a54e29b6716f8c90bb527893250ac0c930",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/runos-content.ts",
+      "sha256": "8a96632028b9507a432ce6aaa3442ac34973b85c3bef55eac09e599a71fe7fc5",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "design",
+      "path": "packages/design-ui/src/components/base/navigation/Tabs.tsx",
+      "sha256": "f5929d33bc52ba210cc0887a904cff63715e4f09697d5b36885ad7abeeb02907",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "runos",
+      "path": "service/src/gateway/gateway.service.ts",
+      "sha256": "e3a3bfe43da7411a1f03f4d7124ce0aa772d40c88f5ba969769f20b8640fe6ff",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "runos",
+      "path": "service/src/gateway/envelope.ts",
+      "sha256": "cdf313e5dcf05b01391eb01da4567ee86398ffa5cbac82ac3debfc55f8c31196",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "runos",
+      "path": "service/src/registry/contract-schema.ts",
+      "sha256": "84aa2dc5b88c5816424d2d11b24a66e797eafe91ade09ed7187138541524247f",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "runos",
+      "path": "service/src/registry/canonical-digest.ts",
+      "sha256": "cc26965ba2b981155944dc2d29f780c054de6461a38695588e38404355c1ce2b",
+      "evidence": "source-read-only; not executed"
+    },
+    {
+      "repository": "design",
+      "path": "packages/design-ui/src/components/composite/structure/ViewHeader.tsx",
+      "sha256": "3cc56a4dc4381696177553a295b5f51dbb198dcb1e64c95fa6209cc0cc288160",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/provider.ts",
+      "sha256": "549e0c7a4176457f0fdadd50c6849f78cc5e58f1afca8e34e761966223472653",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/provider-reader.ts",
+      "sha256": "c2f0942548f4ee2f76ac314cc827e8faf0832d1f4a386751812e2b0bbc2d9f85",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/report.ts",
+      "sha256": "4f30efb387cdfdb37df2d9673a4a8c948c9c8f6e1df0a031400a16be2c75280a",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/report-http.ts",
+      "sha256": "dc01a2708a72a692e39304d4c47a119f13b19689e1b23bd63672845530b5544e",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/standard.ts",
+      "sha256": "210d630f5af3662934d1f3f63d752dfeba64f1d9acdc89bfc33375ec6154c782",
+      "evidence": "PFN02/PFN06 source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/http-binding.ts",
+      "sha256": "45321ebfc5b6250d71ce8663f10e74305bfdf44307271ec73f4a7c1c66a0fb32",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/InternalGovernanceCheck.tsx",
+      "sha256": "dd2c0aeaf7d286b18debab1bfa0c379d3b90af8df40d4fd2c9f6d6c97dfd38a9",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/IntegrationImplementationGuide.tsx",
+      "sha256": "56daea538aacfb26d3252560e43b8dc4cdf63942335609a857d9f67f285bce4e",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/contracts/manual-integration.ts",
+      "sha256": "9e65f34eee46eacbd23615099595d80202dd6be1c1e4dff787f89fcdbefeb47d",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/verification.ts",
+      "sha256": "e9fbe44010b65e9aaf7be59a30c313aed00cb2163e7147ea464157a0b566b634",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/verification-http.ts",
+      "sha256": "301fb4083a1ef78910354630157583f0bb2e397aff2bd527e1d83146a1266ae7",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/index.ts",
+      "sha256": "35bea8be8c965ad873288e4a012088e48b865b9c14f52fdcb13521daae8b8591",
+      "evidence": "PFN02/PFN06 source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/client/diagnostics.ts",
+      "sha256": "3fac4b2a59a3f7efb0186777f82986eb51a9a25ffc9747415578bc128d573212",
+      "evidence": "C nonvisual report recovery and epoch lifecycle source correction; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/client/index.ts",
+      "sha256": "d2fbd5f8c663209b3654efa245f8872b2790f6a7a392202f77263b72ca63865c",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/contracts/diagnostic-parsers.ts",
+      "sha256": "44f6e480fdc9f1f6ccdff58ceacf218ce8e1d1e661ac38116e43b5a1b09b96b7",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/executors.ts",
+      "sha256": "48eddf8085396833be992093df18b7bb9309b429ac4da55308fd183d37e23fd6",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/runtime.ts",
+      "sha256": "3827edabc558fae5ca02d6014bae7b47bb9726e8a6c4044f2fb79158bca4bd6a",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/probes.ts",
+      "sha256": "e90f209b4cf04c601da39636829d0ffaf7cdc826e767de8aa8790e060352e575",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/probes-postgres.ts",
+      "sha256": "47263c1d3e5c2f32924eb6c33d81e5f0832de750e6cb8b4334dc29048fe782d3",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/acceptance-binding.ts",
+      "sha256": "b3d0c672957ec735df3480c0cd78ebb23bf92a3d9b2a27607eb3e7f368cbd723",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/client/diagnostic-recovery.ts",
+      "sha256": "3024d111d5e0dc0926b7d0d468608ddfc1417c9bec0213da2a474882a096c682",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/developer-site/app/api/operations/diagnostics/route.ts",
+      "sha256": "24ab8e84fa9eb4ed8b3cb6b06e37c4667eac20daa5897e3413c655cfe5dc9a3b",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "design",
+      "path": "packages/design-ui/src/components/layout/WorkbenchLayout.tsx",
+      "sha256": "40192c2e5e9b0f6c5247186bbfa558905205625e1f285e16ee175cd8225b1960",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "design",
+      "path": "packages/design-ui/src/components/layout/index.ts",
+      "sha256": "c284655b09fa2682fe18426fb883547469c348a2cff20a23a6316a72cd1c65d5",
+      "evidence": "source-edit-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/inspector-context.ts",
+      "sha256": "10b01bda1cebfae1c1376865ed4c1415c31168a18888040172e094a8e737694f",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/react.tsx",
+      "sha256": "7a9f5f74f7dcb81fd64a7286b9ff7a66cc192c5d071ea074280473e3f51084ec",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/styles/shell.css",
+      "sha256": "ecc1bfc2279f08b8080af1ecd1f462587c77fe958762f3287add11ebe70afba9",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-ui/src/components/base/display/ScrollArea.tsx",
+      "sha256": "73e5acd4acbd62b8e3ab72def7131f974ad0af1cb79b4bd50591f9ad4b87892e",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-ui/src/components/layout/ShellLayout.tsx",
+      "sha256": "031e869755f853e6614ca9624a935a4a5f09cc036b6b6fad9fb6e0c5de58bc3c",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-system/src/styles/globals-base.css",
+      "sha256": "a1c16d2306aa62219f2b47d5b42b0cc4118511bd896569a7faa6f489d6e16ddc",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-system/src/components/shell/ShellControlled.tsx",
+      "sha256": "67d5bf074ad2924050ad9f3fd9d087de6b91dc294664ed6411ca829bffdb8b2a",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/commercial.ts",
+      "sha256": "5d8b46178ca0e7be484ac696f58850d630799e1bfe5f729133be36e4f85f8c67",
+      "evidence": "A2/A4 immutable scope, fact identity and strict expiration source correction; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/VerificationSampleFields.tsx",
+      "sha256": "61b361925e2855fd41ac6507f69e99e59d3845c4f1a7355ab4bfeae8b74bb883",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/budget-postgres.ts",
+      "sha256": "498f2c0d18d34ceb454fe30e5fdc3404809c36c83818a604ef367155efc007f7",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/catalog.ts",
+      "sha256": "05738bec9ed1cbd71a192647f29bf40e2a44503ae18a8935f3ea652bf1e1a47f",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/postgres-runtime.ts",
+      "sha256": "3659d081dfc36b122dd5ff86edee625d66faee83cad6c796799c6ff94de1fbb3",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/atlas-data.ts",
+      "sha256": "5559f6154076a9a23fa7d36dc1935cf3df8ebae7bac86b8e42769531e0615fb4",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/atlas-conversation.ts",
+      "sha256": "3936e2d6cbb8aac842e9245737af88cea9e19cdcd9d8be7690ff2a1232d11f5d",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/operations/http-security.ts",
+      "sha256": "4ae8425b5bc0533c53e7719ecffc77f1592dfdf853523d35f29c6cc32c371f55",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/package.json",
+      "sha256": "97429897639d2429f068afd5928e1156633346e8ee4a6c394456e155e6e978f1",
+      "evidence": "source-only; dependency installation only; no tests/build"
+    },
+    {
+      "repository": "framework",
+      "path": "pnpm-lock.yaml",
+      "sha256": "48069c863589767c94e1d2091abf9ea607ecbc1d5f5ce2bdcf7de9d067d70a3c",
+      "evidence": "source-only; dependency installation only; no tests/build"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/schema.ts",
+      "sha256": "cba1726906c2c3f4971ccfcbf3d31ff2f782c8daf0291d8a2f0d75dc6261c82c",
+      "evidence": "source-only; dependency installation only; no tests/build"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/operations/audit.ts",
+      "sha256": "803b6059a1e5ae31b87d671f3ad27854547785f91bcb38a5625495efacc286df",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/operations/audit-http.ts",
+      "sha256": "2cb29181124722b036ad0701c727978e01d6c54c6537e46eb2a8d24f188b424e",
+      "evidence": "source-only; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/provisioning.ts",
+      "sha256": "f6984e65af1b7fb92f29defd4feeda4760777b7e602af896548b3979318e2637",
+      "evidence": "A4/A5 persistent transaction and owned-lease source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/customer-delivery.ts",
+      "sha256": "c26405e4398ee9511e248d75e3f548e0e0bdc8f9607ecbced4f5e17f53b95e5f",
+      "evidence": "A N1-N4 source delivery, offline protocol host and compatibility transport; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/index.ts",
+      "sha256": "20308dbfeb6bbd5ea8e2631d1a8d6e98629897b37fee98fa504c700e9ebcccd0",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/provisioning-adapter.ts",
+      "sha256": "e50ef3677ec8382ef39dedc9011e8a79cef4d0f9e11c6a76d3b03bb0e4cdb747",
+      "evidence": "A-segment source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/usage-delivery-adapter.ts",
+      "sha256": "eca4e510bc887cfcf208985e8d8aa70d17b8f08099d2269a93adedafe1d74d3a",
+      "evidence": "PFN03/PFN06 immutable authority, bounded delivery and strict binding source correction; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/index.ts",
+      "sha256": "765b813103573797008c57a80c4bea6f5f4a7d4577c2d74bdb86385236e3177e",
+      "evidence": "A-segment source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/provider-auth.ts",
+      "sha256": "e0ac44d17dbc95dce68f0fe7a122ad0a7c8dfe34eb45b63315a15f8f079350ed",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/client/acceptance-runtime.ts",
+      "sha256": "c2d4cdcbac96e33c4a2383af187d19fd6bf835190ea3eda80397cfc98ddf7be6",
+      "evidence": "C nonvisual report recovery and epoch lifecycle source correction; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/acceptance-browser.ts",
+      "sha256": "bd6b1e14bdd176fd543efb420d56bf12e00fbead5205417a28a7ebbade35ac7b",
+      "evidence": "PFN02/PFN06 source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/customer-app.ts",
+      "sha256": "a4438b0b7d5210bb140d075614ef283104f31a754e28377e5ffb073b1da8648e",
+      "evidence": "A2/A4 immutable scope, fact identity and strict expiration source correction; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/customer.ts",
+      "sha256": "1928563c6eb8889c5d12e81a1edb8dcd2e32531474d3816341ec1ee147483b04",
+      "evidence": "A-segment source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/oidc.ts",
+      "sha256": "5c15f94d9b29cadbcb2e8801c5df934de1bf0d5f0481de31c44087169637bc5a",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "sha256": "f6161ccc67b4707a3124a20829b1937c55be8171a12a88f410b33be25afaf32f",
+      "evidence": "PFN02/PFN06 source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/customer-access.ts",
+      "sha256": "18f1b3ea36e9d95662e3f569d4c2b57f48dcd8d96ef98e7cf688c252cfd3d42b",
+      "evidence": "A-segment source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/integration/registered-runtime.ts",
+      "sha256": "b21513edec4baf071af818bd4482b03d6574d5695ae9a7e77a59b080e7979a93",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/identity.ts",
+      "sha256": "d435e25b9c8e10bd91ba60e52c0c57ebb0a0de74ff7b6cfc90ec2117dbf76705",
+      "evidence": "A-segment source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/acceptance-server.ts",
+      "sha256": "a7bd70398a3c06984a2fa79edfa71825d26f5d7e619ce165e43a41c689857f9b",
+      "evidence": "PFN02/PFN06 source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/src/planes.ts",
+      "sha256": "1d4f1787cfd52bd7c39ec4c05f2bb2d29d46e7931e0bac3149bc7cf08bbc8c64",
+      "evidence": "PFN02/PFN06 source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/tsconfig.json",
+      "sha256": "8d796452dec678e9ab08b65ab55a44e53711b7ddeae794a908e3464a869b2aef",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/README.md",
+      "sha256": "8742f6a2c16ef58518f43ed4f3cd209140f5a385837602526d9d104911b37b24",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "vxtpl",
+      "path": "portals/app/app/entitlement/product-authority.ts",
+      "sha256": "feb8428885f209283e59b5103fe62623a126055eb9e3cb6632c8625c57e384d3",
+      "evidence": "source-read-only; existing product-access contract; not executed"
+    },
+    {
+      "repository": "vxtpl",
+      "path": "portals/app/app/entitlement/product-authority.test.ts",
+      "sha256": "19aadc428981d9954e27e3bcbaac365e5b4f0eaa2ae79f0aa96bd61d1a9b442f",
+      "evidence": "source-read-only; existing product-access contract; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/entitlements.ts",
+      "sha256": "b062652942803be57cd99e4d8cec80a437157b990b9a3ff203320377652864bc",
+      "evidence": "A-segment source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/registered-app.ts",
+      "sha256": "574453106b80d8d7e6e19f631b4c187b50f960a37ec70634920d07d06c6283a9",
+      "evidence": "A-segment source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/customer-lifecycle.ts",
+      "sha256": "f3c7005169a317bd5d065ebd963e7f881d4ed94b01c6d73d4297a472d3a9d2ac",
+      "evidence": "A4/A5 persistent transaction and owned-lease source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/platform/commercial-outbox.ts",
+      "sha256": "d03604d17a07e58f361ae463a188b7a2cf90bdc99ab42eb27f3888a4e5f30538",
+      "evidence": "A-segment source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/product-server.ts",
+      "sha256": "196579b422590286390730e8dc7612be5300b724dd97e0754d03536e47559c35",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "platform-pinned",
+      "path": "bff/platform-api/src/routers/platform-product-access.router.ts",
+      "sha256": "ba3fb8dadd682b3c10e36edc200c30ff610b15f5a6c0a2e7141f6ef1bf12a4cf",
+      "evidence": "source-read-only; platform contract version comparison; not executed"
+    },
+    {
+      "repository": "platform-pinned",
+      "path": "bff/auth-bff/src/routers/product-operations.router.ts",
+      "sha256": "480f4f22f21e7e9a0f1063362b1f2654eceb27b5d1ec94066867d1f6f59ceebd",
+      "evidence": "source-read-only; platform contract version comparison; not executed"
+    },
+    {
+      "repository": "platform",
+      "path": "bff/auth-bff/src/routers/oidc.router.ts",
+      "sha256": "d637863d56bfa9f9d5a11829aa09ff02196e76ef1e83809377a198de565faddf",
+      "evidence": "source-read-only; platform contract version comparison; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/delivery-stores.ts",
+      "sha256": "b60b484bf7b5e5250d4b238847a2b8013fab440d81b199bcba591d5dba585c26",
+      "evidence": "A4/A5 persistent transaction and owned-lease source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/usage-outbox-postgres.ts",
+      "sha256": "acbbda09c6e39b8a5fc7e6ab66c2797032df0b45816a7f15323a9836d11020cd",
+      "evidence": "A2/A4 immutable scope, fact identity and strict expiration source correction; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/provisioning-effects-postgres.ts",
+      "sha256": "eef11b7445e77f40dc152fc548fc8afde05ac5457f59d0fe6981d69f7397110e",
+      "evidence": "A2/A4 immutable scope, fact identity and strict expiration source correction; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/persistent-product-server.ts",
+      "sha256": "76bd8b0c696fd630762c700a274c36ad9b5ff7bb5b3484fcc2d97cec594064bd",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/offline-storage-fixture.ts",
+      "sha256": "6ec79c07fb07084b290bbc7b298fea9c17d99d787767b8da53b4131cf5dc40c9",
+      "evidence": "A4/A5 persistent transaction and owned-lease source implementation; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/offline-protocol-service.ts",
+      "sha256": "32e71e9900d64824bc7a42bc72a71c882129841a6a72940ad7125bde795e09dd",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/offline-product-host.ts",
+      "sha256": "126d47440cacfd3ad18401f2cce4ebf0f1473fd5223ba02d13623927b5a47efd",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/package.json",
+      "sha256": "131d432e419161b8535e04c6488667feac5859b66844701dbeb9b127fc99145f",
+      "evidence": "A N1-N4 source delivery, offline protocol host and compatibility transport; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/operations/runtime.ts",
+      "sha256": "f79e8a3b65453ad8d6c4aa4eb1969d92e800b5b436f8b9ed2fe105e6987e9bc0",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/operations/index.ts",
+      "sha256": "00c4ec688d50a1296faae50caffce04c445a186e7aa124ea37ffe41f1c69533e",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/operations/configuration.ts",
+      "sha256": "6a781cd17e1f5544b98f672a0a20049d1d289a8bfe142c54c455ef7528af97f3",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/operations/permissions.ts",
+      "sha256": "1b72c374c13f6bddb6dac5f788e629f5172e78a73eedb0679e92c813aa490c50",
+      "evidence": "B intelligent/provider/governance source implementation and fixture composition; not executed"
+    },
+    {
+      "repository": "framework",
+      "path": "examples/vxtpl-integration/offline-intelligent-service.ts",
+      "sha256": "36f98c75d7797e98ec038774d3b12515f21d02d90c892f3709e758159202fc7a",
+      "evidence": "B source delivery and bounded fixture event log; not executed"
+    }
+  ],
+  "implementationFiles": [
+    {
+      "path": "packages/framework-server/src/commercial-cache.ts",
+      "sha256": "ff68bcecc5a974a3ccc09a7c9a7b5eb84224ebad2596533f5a38bac5e59a6669"
+    },
+    {
+      "path": "packages/framework-server/src/customer.ts",
+      "sha256": "1928563c6eb8889c5d12e81a1edb8dcd2e32531474d3816341ec1ee147483b04"
+    },
+    {
+      "path": "packages/framework-server/src/index.ts",
+      "sha256": "20308dbfeb6bbd5ea8e2631d1a8d6e98629897b37fee98fa504c700e9ebcccd0"
+    },
+    {
+      "path": "packages/framework-server/src/integration/budget-postgres.ts",
+      "sha256": "498f2c0d18d34ceb454fe30e5fdc3404809c36c83818a604ef367155efc007f7"
+    },
+    {
+      "path": "packages/framework-server/src/integration/http.ts",
+      "sha256": "53b56afbf65bf08beae7fec2112394c87e28c17429b7f464645dde66ea8c6414"
+    },
+    {
+      "path": "packages/framework-server/src/integration/index.ts",
+      "sha256": "35bea8be8c965ad873288e4a012088e48b865b9c14f52fdcb13521daae8b8591"
+    },
+    {
+      "path": "packages/framework-server/src/integration/probes-postgres.ts",
+      "sha256": "47263c1d3e5c2f32924eb6c33d81e5f0832de750e6cb8b4334dc29048fe782d3"
+    },
+    {
+      "path": "packages/framework-server/src/integration/probes.ts",
+      "sha256": "e90f209b4cf04c601da39636829d0ffaf7cdc826e767de8aa8790e060352e575"
+    },
+    {
+      "path": "packages/framework-server/src/integration/report-http.ts",
+      "sha256": "dc01a2708a72a692e39304d4c47a119f13b19689e1b23bd63672845530b5544e"
+    },
+    {
+      "path": "packages/framework-server/src/integration/report.ts",
+      "sha256": "4f30efb387cdfdb37df2d9673a4a8c948c9c8f6e1df0a031400a16be2c75280a"
+    },
+    {
+      "path": "packages/framework-server/src/integration/standard.ts",
+      "sha256": "210d630f5af3662934d1f3f63d752dfeba64f1d9acdc89bfc33375ec6154c782"
+    },
+    {
+      "path": "packages/framework-server/src/oidc-network.ts",
+      "sha256": "dff886b0c174dd56eb63eb5f1e4a3b7a1c86745d7f927de821a1a0e4daf4f2b9"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "sha256": "5c15f94d9b29cadbcb2e8801c5df934de1bf0d5f0481de31c44087169637bc5a"
+    },
+    {
+      "path": "packages/framework-server/src/operations/audit-http.ts",
+      "sha256": "2cb29181124722b036ad0701c727978e01d6c54c6537e46eb2a8d24f188b424e"
+    },
+    {
+      "path": "packages/framework-server/src/operations/audit-postgres.ts",
+      "sha256": "b37936bd8182741437b6e5114849b4341835dcd8b4d25c5a490fed1393e77ee1"
+    },
+    {
+      "path": "packages/framework-server/src/operations/audit.ts",
+      "sha256": "803b6059a1e5ae31b87d671f3ad27854547785f91bcb38a5625495efacc286df"
+    },
+    {
+      "path": "packages/framework-server/src/operations/configuration-postgres.ts",
+      "sha256": "51b06ee64370757d72d52cdda09438caf62c2b26b3d3b9c7551c01a445a3db8d"
+    },
+    {
+      "path": "packages/framework-server/src/operations/configuration.ts",
+      "sha256": "6a781cd17e1f5544b98f672a0a20049d1d289a8bfe142c54c455ef7528af97f3"
+    },
+    {
+      "path": "packages/framework-server/src/operations/http-security.ts",
+      "sha256": "4ae8425b5bc0533c53e7719ecffc77f1592dfdf853523d35f29c6cc32c371f55"
+    },
+    {
+      "path": "packages/framework-server/src/operations/http.ts",
+      "sha256": "08b78203e4edb672f78bed9b6ac77e9d398c50e173ae93e992a13f4e960ae688"
+    },
+    {
+      "path": "packages/framework-server/src/operations/index.ts",
+      "sha256": "00c4ec688d50a1296faae50caffce04c445a186e7aa124ea37ffe41f1c69533e"
+    },
+    {
+      "path": "packages/framework-server/src/operations/member-snapshot.ts",
+      "sha256": "0cfdf369239a7bdafe34edf4eac3c5d4ae32655da04eccd160401657eff3c7f7"
+    },
+    {
+      "path": "packages/framework-server/src/operations/permissions.ts",
+      "sha256": "1b72c374c13f6bddb6dac5f788e629f5172e78a73eedb0679e92c813aa490c50"
+    },
+    {
+      "path": "packages/framework-server/src/operations/role-permissions.ts",
+      "sha256": "925f4edc9a10d045a1c48eddc0ac76da3342a8c9796069cc2469e795c957f641"
+    },
+    {
+      "path": "packages/framework-server/src/operations/roles-http.ts",
+      "sha256": "c027e3ace6cf745ec679849b243a7e561d85dfc2db354ddd0d8167693154b8ef"
+    },
+    {
+      "path": "packages/framework-server/src/operations/roles-postgres.ts",
+      "sha256": "5bef20d8db97d418b989f15a2e004223a2c55133c0e8bb522e59a9aab0d7676e"
+    },
+    {
+      "path": "packages/framework-server/src/operations/roles.ts",
+      "sha256": "61b07ce2a856482199c57d1b57efce48bfd50565082ea7feea5d0ec39214db39"
+    },
+    {
+      "path": "packages/framework-server/src/platform/atlas-contract.ts",
+      "sha256": "662ad717fbc7f4b41a16717be70d263ee3263b88f3a70dfbf9239a63cc917b01"
+    },
+    {
+      "path": "packages/framework-server/src/platform/atlas-data.ts",
+      "sha256": "5559f6154076a9a23fa7d36dc1935cf3df8ebae7bac86b8e42769531e0615fb4"
+    },
+    {
+      "path": "packages/framework-server/src/platform/atlas-parsers.ts",
+      "sha256": "7e41581886de649da4613ad5f41ef03a7a326919264a75b6c8d2ae27967683c3"
+    },
+    {
+      "path": "packages/framework-server/src/platform/atlas.ts",
+      "sha256": "a2f6502fda5a9e4214e0434afce2c10ca242b077db86e61e7fb747016bf8c1df"
+    },
+    {
+      "path": "packages/framework-server/src/platform/commercial-outbox.ts",
+      "sha256": "d03604d17a07e58f361ae463a188b7a2cf90bdc99ab42eb27f3888a4e5f30538"
+    },
+    {
+      "path": "packages/framework-server/src/platform/commercial.ts",
+      "sha256": "5d8b46178ca0e7be484ac696f58850d630799e1bfe5f729133be36e4f85f8c67"
+    },
+    {
+      "path": "packages/framework-server/src/platform/entitlements.ts",
+      "sha256": "b062652942803be57cd99e4d8cec80a437157b990b9a3ff203320377652864bc"
+    },
+    {
+      "path": "packages/framework-server/src/platform/http-binding.ts",
+      "sha256": "45321ebfc5b6250d71ce8663f10e74305bfdf44307271ec73f4a7c1c66a0fb32"
+    },
+    {
+      "path": "packages/framework-server/src/platform/index.ts",
+      "sha256": "765b813103573797008c57a80c4bea6f5f4a7d4577c2d74bdb86385236e3177e"
+    },
+    {
+      "path": "packages/framework-server/src/platform/provider-auth.ts",
+      "sha256": "e0ac44d17dbc95dce68f0fe7a122ad0a7c8dfe34eb45b63315a15f8f079350ed"
+    },
+    {
+      "path": "packages/framework-server/src/platform/provider-reader.ts",
+      "sha256": "c2f0942548f4ee2f76ac314cc827e8faf0832d1f4a386751812e2b0bbc2d9f85"
+    },
+    {
+      "path": "packages/framework-server/src/platform/provider.ts",
+      "sha256": "549e0c7a4176457f0fdadd50c6849f78cc5e58f1afca8e34e761966223472653"
+    },
+    {
+      "path": "packages/framework-server/src/platform/provisioning-adapter.ts",
+      "sha256": "e50ef3677ec8382ef39dedc9011e8a79cef4d0f9e11c6a76d3b03bb0e4cdb747"
+    },
+    {
+      "path": "packages/framework-server/src/platform/runos.ts",
+      "sha256": "a1219536fc0240687455aab3bb5340a54e29b6716f8c90bb527893250ac0c930"
+    },
+    {
+      "path": "packages/framework-server/src/platform/transport.ts",
+      "sha256": "67dae7c62b051e8939aaa3fa6fd16b4f851002b72e31bd2035c3d1be8ea12cf8"
+    },
+    {
+      "path": "packages/framework-server/src/platform/workforce.ts",
+      "sha256": "9d6513632f7b8fa945d5cd250ebceb65b6e38cb19a4c00046e07aef8de95d77c"
+    },
+    {
+      "path": "packages/framework-server/src/provisioning.ts",
+      "sha256": "f6984e65af1b7fb92f29defd4feeda4760777b7e602af896548b3979318e2637"
+    },
+    {
+      "path": "packages/framework/src/contracts/configuration.ts",
+      "sha256": "9494ca294c53555a7f88adb9ed51198c161ad686dc441689ffd27198cef748db"
+    },
+    {
+      "path": "packages/framework/src/contracts/diagnostics.ts",
+      "sha256": "26946404e81af2e99915cd6cb9f00f4ac2aff804124653a7854e6ecfcad819f3"
+    },
+    {
+      "path": "packages/framework/src/pages/IntegrationAcceptance.tsx",
+      "sha256": "adbe6c6d0709056afb78d646e7d8955583293cc1f71d246abd7a474c86e352df"
+    },
+    {
+      "path": "packages/framework/src/pages/OperationsDiagnosticsPage.tsx",
+      "sha256": "132f0b58d5c22c60a9c3d63f4b5dffa69effc6e072656b078976fbd1bff60e3b"
+    },
+    {
+      "path": "packages/framework/src/pages/OperationsWorkspacePage.tsx",
+      "sha256": "327c6ad8cd86f094474cebbda77da69fa6823526bf82097c57bce7d31eda028a"
+    }
+  ],
+  "checkpoint": "2026-12-10 Asia/Shanghai; C01-C09 source delivery; runtime not executed",
+  "phaseC": {
+    "date": "2026-12-10",
+    "status": "source-delivered-runtime-unverified",
+    "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+    "workingTree": "uncommitted; base HEAD is not delivery evidence",
+    "testsRun": false,
+    "files": [
+      {
+        "path": "packages/framework/src/client/acceptance-runtime.ts",
+        "sha256": "c2d4cdcbac96e33c4a2383af187d19fd6bf835190ea3eda80397cfc98ddf7be6"
+      },
+      {
+        "path": "packages/framework/src/client/diagnostics.ts",
+        "sha256": "3fac4b2a59a3f7efb0186777f82986eb51a9a25ffc9747415578bc128d573212"
+      },
+      {
+        "path": "packages/framework/src/client/diagnostic-recovery.ts",
+        "sha256": "3024d111d5e0dc0926b7d0d468608ddfc1417c9bec0213da2a474882a096c682"
+      },
+      {
+        "path": "packages/framework/src/contracts/diagnostics.ts",
+        "sha256": "26946404e81af2e99915cd6cb9f00f4ac2aff804124653a7854e6ecfcad819f3"
+      },
+      {
+        "path": "packages/framework/src/contracts/diagnostic-parsers.ts",
+        "sha256": "44f6e480fdc9f1f6ccdff58ceacf218ce8e1d1e661ac38116e43b5a1b09b96b7"
+      },
+      {
+        "path": "packages/framework/src/pages/OperationsDiagnosticsPage.tsx",
+        "sha256": "132f0b58d5c22c60a9c3d63f4b5dffa69effc6e072656b078976fbd1bff60e3b"
+      },
+      {
+        "path": "packages/framework/src/pages/CapabilityVerificationWorkspace.tsx",
+        "sha256": "795d98a197f69b569ffce0c2b9c3c1fbff938e773caf62c5d45f3f64c24ffc83"
+      },
+      {
+        "path": "packages/framework/src/pages/IntegrationAcceptance.tsx",
+        "sha256": "adbe6c6d0709056afb78d646e7d8955583293cc1f71d246abd7a474c86e352df"
+      },
+      {
+        "path": "packages/framework/src/pages/VerificationSampleFields.tsx",
+        "sha256": "61b361925e2855fd41ac6507f69e99e59d3845c4f1a7355ab4bfeae8b74bb883"
+      },
+      {
+        "path": "packages/framework-server/src/integration/report.ts",
+        "sha256": "4f30efb387cdfdb37df2d9673a4a8c948c9c8f6e1df0a031400a16be2c75280a"
+      },
+      {
+        "path": "packages/framework-server/src/integration/probes.ts",
+        "sha256": "e90f209b4cf04c601da39636829d0ffaf7cdc826e767de8aa8790e060352e575"
+      },
+      {
+        "path": "examples/vxtpl-integration/persistent-product-server.ts",
+        "sha256": "76bd8b0c696fd630762c700a274c36ad9b5ff7bb5b3484fcc2d97cec594064bd"
+      },
+      {
+        "path": "examples/vxtpl-integration/offline-product-host.ts",
+        "sha256": "126d47440cacfd3ad18401f2cce4ebf0f1473fd5223ba02d13623927b5a47efd"
+      },
+      {
+        "path": "examples/vxtpl-integration/README.md",
+        "sha256": "8742f6a2c16ef58518f43ed4f3cd209140f5a385837602526d9d104911b37b24"
+      }
+    ],
+    "report": "docs/30-design/framework-system-plan/fw25-c-source-delivery.md",
+    "open": [
+      "PFN09",
+      "PFN10",
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09",
+      "UP01",
+      "UP02",
+      "UP03",
+      "UP04",
+      "UP05"
+    ]
+  }
+}

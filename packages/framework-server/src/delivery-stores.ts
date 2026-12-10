@@ -28,16 +28,16 @@ local order=redis.call('INCR',KEYS[3]);redis.call('HSET',KEYS[1],ARGV[1],ARGV[3]
         catch {
             throw new WriteError('unavailable');
         } }); },
-        async confirm(ns, fact, receipt) { const f = parseUsageFact(fact), p = prefix(ns); if (!receipt || typeof receipt.eventId !== 'string' || typeof receipt.gated !== 'boolean' || typeof receipt.replayed !== 'boolean')
+        async confirm(ns, fact, receipt) { const f = parseUsageFact(fact), p = prefix(ns); if (!receipt || !(receipt.eventId === null || typeof receipt.eventId === 'string') || typeof receipt.gated !== 'boolean' || typeof receipt.replayed !== 'boolean')
             throw new WriteError('invalid_input'); const r = await evaluate(`local raw=redis.call('HGET',KEYS[1],ARGV[1]);if not raw then return 0 end;local row=cjson.decode(raw);if row.payload~=ARGV[2] then return 0 end;row.receipt=cjson.decode(ARGV[3]);redis.call('HSET',KEYS[1],ARGV[1],cjson.encode(row));redis.call('ZREM',KEYS[2],ARGV[1]);return 1`, [p + 'usage', p + 'usage-pending'], [id(f), payload(f), JSON.stringify(receipt)]); if (r !== 1)
             throw new WriteError('conflict'); }
     });
 }
-export function createRedisProvisioningInbox(port: RedisEvalPort): ProvisioningInbox {
+export function createRedisProvisioningInbox(port: RedisEvalPort): ProvisioningInbox & Required<Pick<ProvisioningInbox, "renew">> {
     const evaluate = port.eval.bind(port);
     const eventKey = (e: ProvisioningEvent) => hash(e.id);
     const keys = (ns: string, e: ProvisioningEvent) => { const p = prefix(ns); return [p + 'inbox', p + 'inbox-pending', p + 'lifecycle:' + hash(e.workspace_id), p + 'lease:' + eventKey(e), p + 'inbox-order']; };
-    return Object.freeze<ProvisioningInbox>({
+    return Object.freeze<ProvisioningInbox & Required<Pick<ProvisioningInbox, "renew">>>({
         async accept(ns, event, fingerprint) {
             if (!/^[a-f0-9]{64}$/.test(fingerprint))
                 throw new WriteError('invalid_input');
@@ -77,6 +77,7 @@ local order=redis.call('INCR',KEYS[5]);redis.call('HSET',KEYS[1],ARGV[1],ARGV[6]
         } },
         async claim(ns, event, owner) { const r = await evaluate(`local raw=redis.call('HGET',KEYS[1],ARGV[1]);if not raw or cjson.decode(raw).done then return 0 end;if redis.call('SET',KEYS[4],ARGV[2],'NX','PX',30000) then return 1 end;return 0`, keys(ns, event), [eventKey(event), owner]); if (r !== 0 && r !== 1)
             throw new WriteError('unavailable'); return r === 1; },
+        async renew(ns, event, owner) { const r = await evaluate(`if redis.call('GET',KEYS[1])~=ARGV[1] then return 0 end;return redis.call('PEXPIRE',KEYS[1],30000)`, [keys(ns,event)[3]!], [owner]); if(r!==0&&r!==1)throw new WriteError('unavailable');return r===1; },
         async complete(ns, event, owner) { const r = await evaluate(`if redis.call('GET',KEYS[4])~=ARGV[2] then return 0 end;local raw=redis.call('HGET',KEYS[1],ARGV[1]);if not raw then return 0 end;local row=cjson.decode(raw);row.done=true;redis.call('HSET',KEYS[1],ARGV[1],cjson.encode(row));redis.call('ZREM',KEYS[2],ARGV[1]);redis.call('DEL',KEYS[4]);return 1`, keys(ns, event), [eventKey(event), owner]); if (r !== 0 && r !== 1)
             throw new WriteError('unavailable'); return r === 1; },
         async release(ns, event, owner) { await evaluate(`if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end;return 0`, [keys(ns, event)[3]!], [owner]); }
