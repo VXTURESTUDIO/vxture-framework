@@ -7,7 +7,8 @@ export const integrationCases = ['pkce-code-nonce-signed-jwt-opaque-cookie', 're
   'display-allowlist-userinfo-subject-fallback', 'two-product-credential-cookie-storage-isolation', 'verified-obo-c2-ui-data-seat-independent-no-seat-cache',
   'actual-redis-cross-runtime-refresh-lease-rotation', 'actual-two-node-process-refresh-contention', 'revocation-during-inflight-refresh-no-resurrection',
   'jwks-kid-rotation', 'temporary-missing-jwks-key-unavailable-not-anonymous', 'wrong-issuer-audience-exp-nonce-subject-algorithm-rejected', 'backchannel-replay-revocation-barrier-sse-no-resurrection',
-  'logout-token-validation-and-cross-product-rejection', 'logout-origin-check-local-delete-before-cookie-clear', 'upstream-failure-redaction-no-false-signin', 'return-path-validation'];
+  'logout-token-validation-and-cross-product-rejection', 'logout-origin-check-local-delete-before-cookie-clear', 'upstream-failure-redaction-no-false-signin', 'return-path-validation',
+  'customer-central-revocation-on-read-and-before-callback-persistence'];
 export const browserCases = ['top-level-pkce-login', 'http-only-cookie-no-token-storage', 'session-display', 'same-origin-access', 'scope-draft',
   'two-tab-revocation-sse', 'new-login-cleared-draft', 'second-product-isolation', 'top-level-post-logout-product-isolation', 'event-query-denial'];
 export function assertEvidence(integration, browser, packed, sources, now = Date.now()) {
