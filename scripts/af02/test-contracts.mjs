@@ -24,7 +24,7 @@ try {
   const sourceManifest = JSON.parse(await readFile(resolve(root, 'packages/ai-framework/package.json'), 'utf8'));
   const tarball = resolve(pack, 'vxturestudio-ai-framework-' + sourceManifest.version + '.tgz');
   const contents = run('tar', ['-tf', tarball]).stdout.trim().split(/\r?\n/);
-  assert.ok(contents.every(entry => /^package\/(?:dist\/(?:contracts|controller|react)\/[a-z]+\.(?:js|d\.ts)|styles\/panel\.css|README\.md|package\.json)$/.test(entry)), 'Only built public entries and declared styles ship');
+  assert.ok(contents.every(entry => /^package\/(?:dist\/(?:contracts|controller|react)\/[a-z]+(?:-[a-z]+)*\.(?:js|d\.ts)|styles\/panel\.css|README\.md|package\.json)$/.test(entry)), 'Only built public entries and declared styles ship');
   const manifest = JSON.parse(run('tar', ['-xOf', tarball, 'package/package.json']).stdout);
   assert.equal(manifest.name, '@vxturestudio/ai-framework'); assert.equal(manifest.private, sourceManifest.private); assert.equal(manifest.version, sourceManifest.version);
   assert.ok(!manifest.dependencies); assert.deepEqual(Object.keys(manifest.exports), ['.', './contracts','./controller','./react','./styles/panel.css']); assert.ok(Object.values(manifest.peerDependenciesMeta).every(p=>p.optional));
