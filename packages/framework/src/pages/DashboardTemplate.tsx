@@ -13,13 +13,13 @@ import * as React from "react";
 import { ViewLayout } from "@vxture/design-system";
 
 export interface DashboardTemplateProps {
-  
+
   readonly header?: React.ReactNode;
-  
+
   readonly metrics?: React.ReactNode;
-  
+
   readonly entries?: React.ReactNode;
-  
+
   readonly children?: React.ReactNode;
   readonly className?: string;
 }

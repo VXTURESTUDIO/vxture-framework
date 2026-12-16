@@ -26,12 +26,12 @@ import {
 } from "@vxture/design-system";
 
 export interface ShellHeaderThemeTool {
-  
+
   current: ThemeMode;
   onChange: (next: "light" | "dark") => void;
-  
+
   toDarkLabel: string;
-  
+
   toLightLabel: string;
 }
 /** @deprecated Appearance controls live exclusively in User Panel. */
@@ -39,21 +39,21 @@ function ThemeTool(_props:Readonly<ShellHeaderThemeTool>) { return null; }
 
 export interface ShellHeaderLocaleTool {
   current: string;
-  
+
   options: LocaleSelectOption[];
   onChange: (locale: string) => void;
   label: string;
-  
+
   panelLabel?: string | undefined;
 }
 
 export interface ShellHeaderFullscreenTool {
   enterLabel: string;
   exitLabel: string;
-  
+
   targetId?: string | undefined;
   mode?: FullscreenMode | undefined;
-  
+
   getTargetElement?: (() => HTMLElement | null) | undefined;
 }
 
@@ -64,37 +64,37 @@ export interface ShellHeaderLinkTool {
 
 export interface ShellHeaderNotificationsTool {
   label: string;
-  
+
   unread?: boolean | undefined;
-  
+
   title?: ReactNode;
-  
+
   children: ReactNode;
-  
+
   width?: DrawerWidth | undefined;
-  
+
   closeLabel?: string | undefined;
-  
+
   onOpenChange?: ((open: boolean) => void) | undefined;
 }
 
 export interface ShellHeaderToolsProps {
-  
+
   label: string;
-  
+
   /** @deprecated Appearance is controlled exclusively by the shared User Panel. Ignored. */
   theme?: ShellHeaderThemeTool | undefined;
-  
+
   locale?: ShellHeaderLocaleTool | undefined;
-  
+
   fullscreen?: ShellHeaderFullscreenTool | undefined;
-  
+
   help?: ShellHeaderLinkTool | undefined;
-  
+
   notifications?: ShellHeaderNotificationsTool | undefined;
-  
+
   settings?: ShellHeaderLinkTool | undefined;
-  
+
   linkComponent?: React.ElementType | undefined;
   className?: string | undefined;
 }

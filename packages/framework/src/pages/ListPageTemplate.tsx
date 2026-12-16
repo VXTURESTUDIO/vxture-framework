@@ -13,17 +13,17 @@ import * as React from "react";
 import { ViewLayout } from "@vxture/design-system";
 
 export interface ListPageTemplateProps {
-  
+
   readonly header?: React.ReactNode;
-  
+
   readonly summary?: React.ReactNode;
-  
+
   readonly filters?: React.ReactNode;
-  
+
   readonly bulkBar?: React.ReactNode;
-  
+
   readonly table: React.ReactNode;
-  
+
   readonly footer?: React.ReactNode;
   readonly className?: string;
 }

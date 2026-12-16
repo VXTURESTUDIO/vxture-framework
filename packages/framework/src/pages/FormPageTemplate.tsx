@@ -15,13 +15,13 @@ import { cn } from "@vxture/design-system";
 import { ViewLayout } from "@vxture/design-system";
 
 export interface FormPageTemplateProps {
-  
+
   readonly header?: React.ReactNode;
-  
+
   readonly children: React.ReactNode;
-  
+
   readonly footer?: React.ReactNode;
-  
+
   readonly sticky?: boolean;
   readonly className?: string;
 }

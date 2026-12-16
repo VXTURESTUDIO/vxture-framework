@@ -13,11 +13,11 @@ import * as React from "react";
 import { ViewLayout } from "@vxture/design-system";
 
 export interface DetailPageTemplateProps {
-  
+
   readonly header?: React.ReactNode;
-  
+
   readonly children: React.ReactNode;
-  
+
   readonly aside?: React.ReactNode;
   readonly className?: string;
 }

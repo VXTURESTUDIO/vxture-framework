@@ -16,13 +16,13 @@ import { EmptyState } from "@vxture/design-system";
 import { toneEdgeClasses, toneIcons, type Tone } from "@vxture/design-system";
 
 export interface ResultPageTemplateProps {
-  
+
   readonly tone?: Tone;
-  
+
   readonly icon?: IconName;
   readonly title: React.ReactNode;
   readonly description?: React.ReactNode;
-  
+
   readonly actions?: React.ReactNode;
   readonly className?: string;
 }
