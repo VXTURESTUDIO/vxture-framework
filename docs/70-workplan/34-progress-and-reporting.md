@@ -1,5 +1,17 @@
 # 统一进度与批次汇报
 
+2026-12-16 RP03：vxtpl PR115 在受保护主分支合入为
+`3ebaa8e46697281ecd87e06495b00759ac323e2c`，主分支 CI、Gitleaks、CodeQL 通过，
+该提交重新跑过 12 项 FW 隔离候选适配测试，供正式 `rc-validation` 固定使用。
+FW PR22 继续使用正式 DS 18.0.0-rc.0，修正 640–1535px 导航同时隐藏，以及
+PF05、门禁和开发展示站的旧 DS 测试假设。PF06 的 16 项资源集成、打包浏览器、
+6 项证据负例均曾通过。此前 CI 49817350946 在 PF05 查询错误的安全区元素处停下，
+已改查 DS 内容容器。C 盘空间不足及跨盘路径失败保留在 RP03 日志。
+组织仍为 Free，私有 main 保护读取 HTTP403，package-release 无审批规则。
+RP01、RP02 完成，发布和采用剩 RP03、RP04。VT01 本地完成，VT02 3/5，
+VT03–VT06 待实施，产品共剩五批。S0 已交付，S1–S5、EG01 本地完成，
+S6 剩四项，与 AF03／AF06／PF08／PF09 重叠。
+
 2026-12-16 FW80/RP02-RP04: owner explicitly approved single-maintainer stonesmoker/163819449. Platform product_260 section12.1 updated; PR/current CI with0 mandatory reviews, human package-release approval allows self review, admin bypass disabled. DS remote main and environment applied/readback checker passed; FW protection writes403/422 and empty environment remain blocked. DS source6.1.0-rc.0/15.0.0-rc.0/18.0.0-rc.0,41 docs/frozen/build/guards/strict exports passed; App1.0.0-rc.0 is proposal only. Five tarballs pnpm-installed locally, actual product12 checks and unchanged input digest passed. FW407 source/71 release,DS12 release,product18 migration tests passed. Actual publication/adoption RP02-RP04 remain3,VT02 remains3/5/five product batches open,S6 remains4 overlapping AF03/AF06/PF08/PF09. No package publication, source commit, CI dispatch, merge, product dependency bump or production switch. See fw80-single-maintainer-rc-cohort.html/json. This current owner-approved single-maintainer mode supersedes earlier independent-second-review requirements.
 
 2026-12-16 FW79/RP01-RP04: owner approved RC/stable package rollout. Platform product_260 section12 updated first; DS/FW immutable channel/selection artifacts, independent human/CI/protection checks and vxtpl exact cohort guards implemented. FW57 release/393 source/four-tarball, DS745UI+358system/4 release/full guards/three-tarball, product13 migration tests passed. RP01 local-complete; RP02-RP04 actual publication/adoption remain3 open. FW private-main403/empty approval and DS unprotected-main/no environment verified read-only. DS registry latest17.1 exists; current major candidate needs new version. VT02 remains3/5, five product batches open. S6 remains4 overlapping AF03/AF06/PF08/PF09. No publication, dependency bump, remote protection write, commit, CI dispatch or production switch. See fw79-rc-package-rollout.html/json.

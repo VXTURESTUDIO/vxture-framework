@@ -13,13 +13,15 @@ export async function writeShellFixture(directory) {
 `);
   await write(directory,'app/layout.tsx',`import './globals.css';export default function Layout({children}:{children:React.ReactNode}){return <html lang="en" suppressHydrationWarning><body>{children}</body></html>}`);
   await write(directory,'app/page.tsx',`"use client";
-import {useEffect,useState} from 'react';
-import {ThemeProvider,useTheme,Input,ShellPanelSurface,ShellPanelHeader,ShellPanelSection,ShellPanelRow,ShellProductBrand,ShellAgentButton,ShellSidebarFrame,ShellSidebarNav} from '@vxture/design-system';
+import {useEffect,useMemo,useState} from 'react';
+import {useTheme,Input,ShellPanelSurface,ShellPanelHeader,ShellPanelSection,ShellPanelRow,ShellProductBrand,ShellAgentButton,ShellSidebarFrame,ShellSidebarNav} from '@vxture/design-system';
 import {ProductShell} from '@vxturestudio/app-framework/shell/react';
+import {AppPreferencesProvider} from '@vxturestudio/app-framework/shell/preferences/react';
+import {createPreferenceAdapter} from '@vxturestudio/app-framework/shell/preferences';
 import type {HeaderMode} from '@vxturestudio/app-framework/shell';
 import type {Plane,SessionSnapshot} from '@vxturestudio/app-framework/contracts';
 const modes:Record<string,HeaderMode>={standard:{id:'standard',visible:{G4:true,G5:true,G6:true,G7:true},region:null,searchConflict:'none',buttons:[{id:'help',labelKey:'header.help',functionKey:'help'},{id:'save',labelKey:'header.save',functionKey:'save'}]},focused:{id:'focused',visible:{G4:true,G5:false,G6:true,G7:false},region:null,searchConflict:'none',buttons:[{id:'save',labelKey:'header.save',functionKey:'save'}]},editor:{id:'editor',visible:{G4:false,G5:false,G6:false,G7:false},region:{from:'G4',to:'G7',componentKey:'editor',overflow:'collapse'},searchConflict:'search-disabled',buttons:[]},'editor-search':{id:'editor-search',visible:{G4:false,G5:false,G6:true,G7:false},region:{from:'G4',to:'G5',componentKey:'editor',overflow:'compact-variant'},searchConflict:'replace-region-preserve-state',buttons:[]}};
-function Fixture(){const [plane,setPlane]=useState<Plane>('customer'),[mode,setMode]=useState('standard'),[long,setLong]=useState(false),[empty,setEmpty]=useState(false),[sidebar,setSidebar]=useState(false),[collapsed,setCollapsed]=useState(false),[path,setPath]=useState('/home'),[draft,setDraft]=useState('Unsaved product document'),[action,setAction]=useState(''),[scope,setScope]=useState('first'),[short,setShort]=useState(false);
+function Fixture({plane,setPlane}:{plane:Plane;setPlane:(plane:Plane)=>void}){const [mode,setMode]=useState('standard'),[long,setLong]=useState(false),[empty,setEmpty]=useState(false),[sidebar,setSidebar]=useState(false),[collapsed,setCollapsed]=useState(false),[path,setPath]=useState('/home'),[draft,setDraft]=useState('Unsaved product document'),[action,setAction]=useState(''),[scope,setScope]=useState('first'),[short,setShort]=useState(false);
 const [observedPreferences,setObservedPreferences]=useState({locale:"en-US",contentWidth:"default"});const theme=useTheme();useEffect(()=>{(window as any).pf05={setPlane:(v:Plane)=>{setPlane(v);setPath(v==='customer'?'/home':'/operations');},setMode,setLong,setEmpty,setSidebar,setScope,setShort,theme,action,draft,observedPreferences};},[theme,action,draft,observedPreferences]);
 const base=plane==='customer'?'':'/operations';
 const catalog=[{id:'home',label:'Overview',href:base+(plane==='customer'?'/home':''),plane},{id:'work',label:'My work',href:base+'/work',plane},{id:'chat',label:'AI conversation',href:base+'/chat',plane}];
@@ -45,6 +47,15 @@ search={async(q,{signal})=>{await new Promise(r=>setTimeout(r,q==='slow'?300:30)
   <ShellSidebarFrame mode="expanded"><ShellSidebarNav sections={sections} collapsed={false} onToggleCollapsed={()=>{}} isActive={()=>false}/></ShellSidebarFrame>
 </div></>;
 }
-export default function Page(){return <ThemeProvider defaultMode="light"><Fixture/></ThemeProvider>}
+const defaults={mode:'light',density:'default',fontSize:'default',locale:'en-US',contentWidth:'default'} as const;
+const locales=['en-US'];
+export default function Page(){
+  const [plane,setPlane]=useState<Plane>('customer');
+  const adapter=useMemo(()=>createPreferenceAdapter({
+    namespace:'pf05:appearance:'+plane,locales,defaults,
+    storage:{getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value)},
+  }),[plane]);
+  return <AppPreferencesProvider initial={defaults} adapter={adapter} locales={locales}><Fixture plane={plane} setPlane={setPlane}/></AppPreferencesProvider>;
+}
 `);
 }
