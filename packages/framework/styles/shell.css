@@ -6,6 +6,7 @@
 .vx-shell-navigation { flex:1 0 auto !important; }
 .vx-shell-navigation nav { display:flex; align-items:center; gap:var(--space-2xs); }
 .vx-shell-navigation nav[hidden] { display:none; }
+.vx-shell-mobile-navigation { display:none; }
 .vx-shell-body { display:flex; flex:1; min-height:0; min-width:0; }
 .vx-shell-inspector { display:flex; flex-direction:column; flex:none; min-height:0; width:var(--container-panel-sm); max-width:100%; border-inline-start:1px solid var(--stroke-subtle); background:var(--background); }
 .vx-shell-inspector:empty { display:none; }
@@ -30,6 +31,3 @@
 }
 
 .vx-product-header { overflow-x:auto; overflow-y:hidden; }
-.vx-shell-mobile-navigation { display:none; }
-@media(max-width:639px) { .vx-shell-mobile-navigation { display:flex; } }
-.vx-shell-mobile-navigation[data-search-open="true"] { display:flex; }

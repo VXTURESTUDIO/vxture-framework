@@ -14,7 +14,7 @@ export async function writeShellFixture(directory) {
   await write(directory,'app/layout.tsx',`import './globals.css';export default function Layout({children}:{children:React.ReactNode}){return <html lang="en" suppressHydrationWarning><body>{children}</body></html>}`);
   await write(directory,'app/page.tsx',`"use client";
 import {useEffect,useState} from 'react';
-import {ThemeProvider,useTheme,Input,ShellPanelSurface,ShellPanelHeader,ShellPanelSection,ShellPanelRow,ShellUserPanel,ShellIconButton,ShellSidebarFrame,ShellSidebarNav} from '@vxture/design-system';
+import {ThemeProvider,useTheme,Input,ShellPanelSurface,ShellPanelHeader,ShellPanelSection,ShellPanelRow,ShellProductBrand,ShellAgentButton,ShellSidebarFrame,ShellSidebarNav} from '@vxture/design-system';
 import {ProductShell} from '@vxturestudio/app-framework/shell/react';
 import type {HeaderMode} from '@vxturestudio/app-framework/shell';
 import type {Plane,SessionSnapshot} from '@vxturestudio/app-framework/contracts';
@@ -38,7 +38,12 @@ search={async(q,{signal})=>{await new Promise(r=>setTimeout(r,q==='slow'?300:30)
 >
 <h1 className="text-heading-1">{plane==='customer'?'Customer workspace':'Product operations'}</h1><p className="text-body">Product content stays independent of shell modes.</p><div style={{height:short?'0px':'1200px'}}/><output aria-label="Action result">{action}</output>
 </ProductShell>
-<div data-ds-references style={{position:'fixed',left:'-10000px',top:0,width:400}}><ShellIconButton icon="app-grid" label="DS launcher reference" iconClassName="size-icon-lg"/><ShellPanelSurface><ShellPanelHeader title={title} lead="icon" icon="buildings"/><ShellPanelSection><ShellPanelRow label="AI credits" value="Unknown"/></ShellPanelSection></ShellPanelSurface><ShellUserPanel user={{displayName:empty?'Member':plane==='customer'?'Fixture Customer':'Fixture Employee'}}/><ShellSidebarFrame mode="expanded"><ShellSidebarNav sections={sections} collapsed={false} onToggleCollapsed={()=>{}} isActive={()=>false} storageKeyPrefix="pf05-reference"/></ShellSidebarFrame></div></>;
+<div data-ds-references style={{position:'fixed',left:'-10000px',top:0,width:400}}>
+  <ShellProductBrand recipe="application" href="/home" logoSrc="/logo.svg" label="DS brand reference"/>
+  <ShellAgentButton label="DS assistant reference" staticSrc="/agent.png" animatedSrc="/agent.gif"/>
+  <ShellPanelSurface><ShellPanelHeader title={title} lead="icon" icon="buildings"/><ShellPanelSection><ShellPanelRow label="AI credits" value="Unknown"/></ShellPanelSection></ShellPanelSurface>
+  <ShellSidebarFrame mode="expanded"><ShellSidebarNav sections={sections} collapsed={false} onToggleCollapsed={()=>{}} isActive={()=>false}/></ShellSidebarFrame>
+</div></>;
 }
 export default function Page(){return <ThemeProvider defaultMode="light"><Fixture/></ThemeProvider>}
 `);

@@ -38,7 +38,7 @@ return <><div className="flex flex-wrap gap-4 p-4" data-fixture-controls>
 <Button onClick={()=>setRecovery(true)}>Open recovery</Button><Button onClick={()=>setLong(v=>!v)}>Toggle long copy</Button>
 <Input aria-label="Preserved draft" defaultValue="Unsaved work"/><output aria-label="Rechecks">{count}</output>
 <Button size="xl" lang={locale} data-ds-reference>DS reference</Button>
-</div><GatePage {...props} brandHref="/" copyright="Framework preview" legalLinks={[{label:'Privacy',href:'/privacy'}]} onLocaleChange={setLocale}/>
+</div><GatePage {...props} brandHref={selection.plane==='workforce'?'/operations':'/'} copyright="Framework preview" legalLinks={[{label:'Privacy',href:'/privacy'}]} onLocaleChange={setLocale}/>
 {recovery&&<GateRecovery {...props}/>}</>;
 }`);
 }

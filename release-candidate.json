@@ -12,7 +12,7 @@
     "DS RC published and registry integrity verified",
     "Reviewed App version and exact DS peer applied to source and lockfile",
     "Exact-main CI and RC candidate evidence",
-    "Independent PR review and protected release approval"
+    "Protected single-maintainer PR and human release environment approval"
   ],
   "published": false
 }

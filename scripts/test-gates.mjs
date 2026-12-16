@@ -84,7 +84,7 @@ try {
     for (const [plane, options] of [['customer', states.CUSTOMER_GATE_STATES], ['workforce', states.WORKFORCE_GATE_STATES]]) {
       await page.getByLabel('Plane', { exact: true }).selectOption(plane);
       for (const locale of ['en-US', 'zh-CN']) {
-        await page.getByRole('combobox', { name: 'Fixture locale', exact: true }).selectOption(locale);
+        await page.getByLabel('Fixture locale', { exact: true }).selectOption(locale);
         for (const state of options) {
           await page.getByLabel('State', { exact: true }).selectOption(state);
           const model = states.resolveGate({ plane, state }, locale);
