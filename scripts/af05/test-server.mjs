@@ -27,7 +27,40 @@ try{
  await page.getByRole('button',{name:'Disconnect stream',exact:true}).click();await page.getByText('Connection interrupted; the task may still be running.',{exact:true}).waitFor();await page.getByRole('button',{name:'Reconnect with snapshot',exact:true}).click();await page.getByRole('button',{name:'Approve',exact:true}).waitFor({state:'visible'});await page.getByRole('button',{name:'Approve',exact:true}).click();await page.getByText('Completed',{exact:true}).waitFor();report.cases.push('disconnect-snapshot-recovery-and-approved-completion');
  await page.getByRole('button',{name:'New conversation',exact:true}).click();await message.fill('Cancel this reviewed task');await page.getByRole('button',{name:'Send message',exact:true}).click();await page.getByRole('button',{name:'Approve',exact:true}).waitFor();await page.getByRole('button',{name:'Request cancellation',exact:true}).click();await page.getByText('Cancelled',{exact:true}).waitFor();report.cases.push('cancel-request-to-durable-terminal');
  await page.getByRole('button',{name:'New conversation',exact:true}).click();await message.fill('unknown');await page.getByRole('button',{name:'Send message',exact:true}).click();await page.getByText('Outcome unknown',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Send message',exact:true}).isEnabled(),false);await page.getByRole('button',{name:'Reconnect with snapshot',exact:true}).click();await page.getByText('Outcome unknown',{exact:true}).waitFor();report.cases.push('uncertain-execution-no-replay');
- for(const width of [1440,768,390]){await page.setViewportSize({width,height:900});for(const mode of ['drawer','page','dock']){if(mode==='drawer'){await page.getByRole('button',{name:'drawer',exact:true}).click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');await page.getByRole('button',{name:'page',exact:true}).click();await page.getByRole('button',{name:'Open server assistant',exact:true}).click();}else await page.getByRole('button',{name:mode,exact:true}).click();assert.equal(await page.locator('html').evaluate(el=>el.scrollWidth>innerWidth),false);}await page.getByRole('button',{name:'Open server assistant',exact:true}).click();assert.equal(await page.getByRole('textbox',{name:'Server product draft',exact:true}).inputValue(),'Unsaved product work');await page.getByRole('button',{name:'Open server assistant',exact:true}).click();const file='server-'+width+'.png';await page.screenshot({path:resolve(out,file),fullPage:true});report.screenshots.push({file,sha256:digest(await readFile(resolve(out,file)))});}report.cases.push('three-presentations-three-widths-preserve-product-work');
- await page.evaluate(()=>document.fonts.ready);const typography=await page.evaluate(()=>{const title=document.querySelector('.vx-ai-panel h2'),style=getComputedStyle(title),button=document.querySelector('button[type=submit]');return {label:style.fontSize,token:style.getPropertyValue('--label-font-size').trim(),height:button.getBoundingClientRect().height,fonts:[...document.fonts].some(f=>f.family.includes('Inter')&&f.status==='loaded')};});assert.equal(typography.height,32);assert.equal(typography.fonts,true);assert.ok(typography.token);const expected=typography.token.endsWith('rem')?parseFloat(typography.token)*16:parseFloat(typography.token);assert.equal(parseFloat(typography.label),expected);report.typography=typography;const injected=await page.addStyleTag({content:'.vx-ai-panel h2{font-size:19.5px!important}'});assert.notEqual(await page.locator('.vx-ai-panel h2').evaluate(e=>getComputedStyle(e).fontSize),typography.label);await injected.evaluate(e=>e.remove());assert.equal(await page.locator('.vx-ai-panel h2').evaluate(e=>getComputedStyle(e).fontSize),typography.label);report.runtimeNegativeControls=['wrong-title-font-detected'];report.browser=browser.version();assert.deepEqual(errors,[]);report.passed=true;
+ const assistant = page.getByRole('button', { name: 'Open server assistant', exact: true });
+ const dialog = page.getByRole('dialog');
+ const host = page.locator('.vx-auxiliary-host');
+ const waitForOpen = open => page.waitForFunction(value => document.querySelector('.vx-auxiliary-host').dataset.open === String(value), open);
+ async function closeAssistant() {
+  if (await host.getAttribute('data-presentation') === 'drawer') {
+   await dialog.waitFor();
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({ state: 'hidden' });
+  } else await assistant.click();
+  await waitForOpen(false);
+ }
+ await closeAssistant();
+ for (const width of [1440, 768, 390]) {
+  await page.setViewportSize({ width, height: 900 });
+  for (const mode of ['drawer', 'page', 'dock']) {
+   await page.getByRole('button', { name: mode, exact: true }).click();
+   await page.waitForFunction(value => document.querySelector('.vx-auxiliary-host').dataset.requested === value, mode);
+   await assistant.click();
+   await waitForOpen(true);
+   await message.waitFor();
+   assert.equal(await page.locator('html').evaluate(el => el.scrollWidth > innerWidth), false);
+   if (mode !== 'dock') await closeAssistant();
+  }
+  await closeAssistant();
+  assert.equal(await page.getByRole('textbox', { name: 'Server product draft', exact: true }).inputValue(), 'Unsaved product work');
+  await assistant.click();
+  await message.waitFor();
+  const file = 'server-' + width + '.png';
+  await page.screenshot({ path: resolve(out, file), fullPage: true });
+  report.screenshots.push({ file, sha256: digest(await readFile(resolve(out, file))) });
+  if (width !== 390) await closeAssistant();
+ }
+ report.cases.push('three-presentations-three-widths-preserve-product-work');
+ await page.evaluate(()=>document.fonts.ready);const typography=await page.evaluate(()=>{const title=document.querySelector('.vx-ai-panel h2'),style=getComputedStyle(title),button=document.querySelector('button[type=submit]'),size=document.createElement('span');size.style.cssText='position:absolute;height:var(--space-control-sm)';button.parentElement.append(size);const expectedHeight=size.getBoundingClientRect().height;size.remove();return {label:style.fontSize,token:style.getPropertyValue('--title-default-font-size').trim(),height:button.getBoundingClientRect().height,expectedHeight,fonts:[...document.fonts].some(f=>f.family.includes('Inter')&&f.status==='loaded')};});assert.ok(typography.expectedHeight>0);assert.equal(typography.height,typography.expectedHeight);assert.equal(typography.fonts,true);assert.ok(typography.token);const expected=typography.token.endsWith('rem')?parseFloat(typography.token)*16:parseFloat(typography.token);assert.equal(parseFloat(typography.label),expected);report.typography=typography;const injected=await page.addStyleTag({content:'.vx-ai-panel h2{font-size:19.5px!important}'});assert.notEqual(await page.locator('.vx-ai-panel h2').evaluate(e=>getComputedStyle(e).fontSize),typography.label);await injected.evaluate(e=>e.remove());assert.equal(await page.locator('.vx-ai-panel h2').evaluate(e=>getComputedStyle(e).fontSize),typography.label);report.runtimeNegativeControls=['wrong-title-font-detected'];report.browser=browser.version();assert.deepEqual(errors,[]);report.passed=true;
 }finally{await browser?.close();if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}sample?.store.close();await writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2)+'\n');}
 console.log('AF05 actual packed SQLite/HTTP and controlled AI browser acceptance passed.');

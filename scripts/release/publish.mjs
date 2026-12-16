@@ -22,6 +22,8 @@ const { sha } = releaseSourceState(root, process.env.GITHUB_SHA);
 const acceptance = await readReleaseEvidence(root, sha, await releaseSourceDigest(root), channel, selection);
 const directory = resolve(root, 'output/release');
 const manifest = JSON.parse(await readFile(resolve(directory, 'manifest.json'), 'utf8'));
+assert.match(process.env.ACCEPTANCE_RUN_ID ?? '', /^[1-9]\d*$/);
+assert.equal(manifest.acceptanceRunId, process.env.ACCEPTANCE_RUN_ID, 'Dry-run used a different acceptance run');
 await verifyReleaseArtifacts(manifest, { policy, packages, channel, selection, sourceSha: sha, evidenceDigest: acceptance.digest, readArchive: file => readReleaseArchive(directory, file) });
 assertVersionsAbsent(manifest.artifacts);
 for (const artifact of manifest.artifacts) {

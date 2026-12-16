@@ -18,6 +18,8 @@ const { sha } = releaseSourceState(root, process.env.GITHUB_SHA);
 const sourceDigest = await releaseSourceDigest(root);
 const selected = selectReleasePackages(policy, packages, selection);
 const acceptance = await readReleaseEvidence(root, sha, sourceDigest, channel, selection);
+const acceptanceRunId = process.env.ACCEPTANCE_RUN_ID ?? '';
+assert.match(acceptanceRunId, /^[1-9]\d*$/, 'An exact acceptance run is required');
 const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const validation = ['build', 'test:packed', 'test:isolation', 'test:browser-boundary', 'test:next-consumer',
   ...(selection !== 'app' ? ['test:ai-contracts', 'test:ai-ui', 'test:ai-server', 'test:vxtpl-candidate'] : []), 'check:evidence'];
@@ -35,7 +37,7 @@ for (const item of selected) {
   const { bytes } = await readReleaseArchive(output, file);
   artifacts.push({ name: item.name, version: source.version, file, sha256: digest(bytes) });
 }
-const record = { schemaVersion: 1, sourceSha: sha, channel, selection, acceptanceDigest: acceptance.digest, artifacts };
+const record = { schemaVersion: 1, sourceSha: sha, channel, selection, acceptanceRunId, acceptanceDigest: acceptance.digest, artifacts };
 await verifyReleaseArtifacts(record, { policy, packages, channel, selection, sourceSha: sha, evidenceDigest: acceptance.digest, readArchive: file => readReleaseArchive(output, file) });
 await writeFile(resolve(output, 'manifest.json'), JSON.stringify(record, null, 2) + '\n');
 console.log('Validated selected App/AI tarballs prepared; no package was published.');

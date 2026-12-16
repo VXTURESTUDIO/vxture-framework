@@ -6,7 +6,7 @@ function check(r){assert.equal(r.passed,true);assert.equal(r.types,true);assert.
  assert.equal(r.scope,'AF04 packed controlled UI and generic App host; no model, product migration or live authority');
  assert.deepEqual(r.cases.filter(c=>typeof c==='string'),['three-presentations-preserve-ai-and-product-drafts','ds-width-preserves-draft','ime-newline-and-synchronous-duplicate-submit-lock','unknown-write-preserves-draft-no-replay','scope-plane-switch-hides-private-content-until-revalidated','searchable-controlled-history','escaped-message-and-single-confirmation','expired-confirmation-disabled','cancel-request-not-terminal-close-does-not-cancel','drawer-focus-trap-return-and-page-inert','transcript-follows-unless-user-reads-earlier-messages']);
  const combinations=r.cases.filter(c=>typeof c==='object');assert.equal(combinations.length,81);assert.equal(new Set(combinations.map(c=>[c.width,c.mode,c.density,c.font].join(':'))).size,81);
- for(const c of combinations){assert.equal(c.metrics.buttonHeight,32);assert.equal(c.metrics.overflow,false);assert.equal(c.metrics.localOverflow,false);}
+ for(const c of combinations){assert.ok(c.metrics.expectedButtonHeight>0);assert.equal(c.metrics.buttonHeight,c.metrics.expectedButtonHeight);assert.equal(c.metrics.overflow,false);assert.equal(c.metrics.localOverflow,false);}
  assert.deepEqual(r.negativeControls,['wrong-button-height-detected']);assert.equal(r.screenshots.length,3);assert.equal(r.artifacts.length,2);assert.equal(r.dsArtifacts.length,3);
  assert.deepEqual(r.sourceNegativeControls,['late-lease-rejection','revoked-context-rejection','dirty-draft-protection']);
  const age=Date.now()-Date.parse(r.checkedAt);assert.ok(age>=-300000&&age<=86400000);
