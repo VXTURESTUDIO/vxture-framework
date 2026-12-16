@@ -5,7 +5,9 @@ const docker=async(...args)=>(await execute('docker',args,{encoding:'utf8',windo
 const cases=[];try{
  const image=process.env.AF06_POSTGRES_IMAGE??'postgres:17-alpine';
  await docker('run','--detach','--name',name,'--network','none','--tmpfs','/var/lib/postgresql/data:rw','--tmpfs','/var/run/postgresql:rw','--env','POSTGRES_PASSWORD=fixture-only',image);started=true;
- let ready=false;for(let i=0;i<60;i++){try{await docker('exec',name,'pg_isready','-U','postgres');ready=true;break;}catch{await new Promise(r=>setTimeout(r,200));}}assert.ok(ready);
+ // The image's bootstrap database accepts socket connections before it restarts.
+ // The final server must be listening on TCP before the fixture applies its DDL.
+ let ready=false;for(let i=0;i<60;i++){try{await docker('exec',name,'pg_isready','-h','127.0.0.1','-U','postgres');ready=true;break;}catch{await new Promise(r=>setTimeout(r,200));}}assert.ok(ready,'The final PostgreSQL server did not become ready');
  const sql=async(statement,user='postgres')=>docker('exec',name,'psql','-U',user,'-d','postgres','-v','ON_ERROR_STOP=1','-At','-c',statement);
  await sql('CREATE ROLE vxtpl_svc LOGIN;');await sql(await readFile(resolve(root,'examples/vxtpl-integration/sql/ai-state.sql'),'utf8'));
  const query=async(statement,parameters)=>{let bound=statement;for(let i=parameters.length;i>=1;i--){const v=parameters[i-1];const literal=typeof v==='number'?String(v):"'"+String(v).replaceAll("'","''")+"'";bound=bound.replaceAll('$'+i,literal);}const result=await sql('WITH q AS ('+bound+') SELECT COALESCE(json_agg(q),\'[]\') FROM q;','vxtpl_svc');return {rows:JSON.parse(result)};};
