@@ -65,7 +65,7 @@ assertContextPin(await json('docs/30-design/22-platform-contract-pin.json'));
 const workflow = await readFile('.github/workflows/release.yml', 'utf8');
 assert.ok(workflow.includes('environment: package-release'));
 assert.equal((workflow.match(/node scripts\/release\/preflight\.mjs/g) ?? []).length, 2, 'Both sides of approval must check protections');
-assert.ok(workflow.includes('if: inputs.dry_run'));
+assert.ok(workflow.includes("if: github.ref == 'refs/heads/main' && github.ref_protected && inputs.dry_run"));
 assert.ok(workflow.includes('run-id: ${{ inputs.dry_run_id }}'));
 assert.ok(workflow.includes('default: true'));
 assert.ok(!workflow.includes('pull_request_target') && !workflow.includes('tags:'), 'No unreviewed release trigger');

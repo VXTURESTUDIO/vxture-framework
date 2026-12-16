@@ -5,7 +5,7 @@ import { assertApprovalProtection, assertReleaseReady, assertReviewedCommit } fr
 const policy = { ...JSON.parse(readFileSync('release-policy.json', 'utf8')), approvalMode: 'independent' };
 const repo = { full_name: policy.repository, private: true, default_branch: 'main' };
 const env = { name: 'package-release', can_admins_bypass: false, deployment_branch_policy: { protected_branches: true }, protection_rules: [{ type: 'required_reviewers', prevent_self_review: true, reviewers: [{ type: 'User', reviewer: { id: 163819449 } }] }] };
-const branch = { enforce_admins: { enabled: true }, required_pull_request_reviews: { required_approving_review_count: 1 }, required_status_checks: { contexts: ['quality-gate'] } };
+const branch = { enforce_admins: { enabled: true }, allow_force_pushes: { enabled: false }, required_pull_request_reviews: { required_approving_review_count: 1 }, required_status_checks: { contexts: ['quality-gate'] } };
 test('protected private release configuration passes policy evaluation', () => assertApprovalProtection(policy, repo, env, branch));
 test('unprotected environment created by unsupported Free plan fails closed', () => assert.throws(() => assertApprovalProtection(policy, repo, { ...env, protection_rules: [] }, branch), /Required reviewers/));
 test('missing expected human reviewer fails', () => assert.throws(() => assertApprovalProtection(policy, repo, { ...env, protection_rules: [{ type: 'required_reviewers', prevent_self_review: true, reviewers: [] }] }, branch), /human reviewer/));

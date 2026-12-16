@@ -38,7 +38,7 @@ env:
   ACCEPTANCE_RUN_ID: ${{ inputs.acceptance_run_id }}
 jobs:
   prepare:
-    if: inputs.dry_run
+    if: github.ref == 'refs/heads/main' && github.ref_protected && inputs.dry_run
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -83,7 +83,7 @@ jobs:
           path: output/release/
           if-no-files-found: error
   publish:
-    if: ${{ !inputs.dry_run }}
+    if: github.ref == 'refs/heads/main' && github.ref_protected && !inputs.dry_run
     runs-on: ubuntu-24.04
     environment: package-release
     permissions:

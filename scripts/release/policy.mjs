@@ -27,6 +27,11 @@ export function assertApprovalProtection(policy, repository, environment, branch
   if (single) assert.equal(branch.required_pull_request_reviews?.required_approving_review_count, 0, 'Single-maintainer main still requires PR with zero mandatory reviews');
   else assert.ok(branch.required_pull_request_reviews?.required_approving_review_count >= 1, 'Main must require human PR approval');
   assert.equal(branch.enforce_admins?.enabled, true, 'Main protection must apply to admins');
+  assert.equal(branch.allow_force_pushes?.enabled, false, 'Main must prohibit force pushes');
+  const bypass = branch.required_pull_request_reviews?.bypass_pull_request_allowances;
+  for (const actors of Object.values(bypass ?? {})) {
+    assert.ok(Array.isArray(actors) && actors.length === 0, 'Main must not allow PR bypass actors');
+  }
   const checks = new Set([...(branch.required_status_checks?.contexts ?? []), ...(branch.required_status_checks?.checks ?? []).map(item => item.context)]);
   for (const name of policy.requiredChecks) assert.ok(checks.has(name), `Missing required check: ${name}`);
 }

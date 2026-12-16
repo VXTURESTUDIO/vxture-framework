@@ -48,8 +48,12 @@ test('RC workflow pins actual product source and release keeps protection checks
   assert.ok(release.includes('environment: package-release'));
   assert.equal((release.match(/node scripts\/release\/preflight\.mjs/g) ?? []).length, 2);
   assert.ok(release.includes('framework-release-acceptance-${{ inputs.channel }}-${{ inputs.packages }}-${{ github.sha }}'));
-  assert.ok(rc.includes("if: github.ref == 'refs/heads/main'"));
-  assert.ok(rc.includes('ref: ${{ inputs.vxtpl_sha }}') && rc.includes('pnpm release:validate-rc'));
+  const protectedMain = "if: github.ref == 'refs/heads/main' && github.ref_protected";
+  assert.equal(release.split(protectedMain).length - 1, 2);
+  assert.ok(rc.includes(protectedMain));
+  assert.ok(rc.includes('ref: refs/heads/main') && rc.includes('git rev-list --first-parent HEAD'));
+  assert.ok(rc.includes('git checkout --detach "$VXTPL_CANDIDATE_SHA"'));
+  assert.match(rc, /- name: Exact current RC engineering and actual product candidate\r?\n\s+run: pnpm release:validate-rc/);
   assert.ok(!rc.includes('packages: write') && !rc.includes('pull_request_target'));
 });
 
