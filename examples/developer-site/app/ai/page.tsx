@@ -1,1 +1,1 @@
-export {default} from '../../../../scripts/af04/fixture';
+export {AiDeveloperContent as default} from '../../../../scripts/af04/fixture';

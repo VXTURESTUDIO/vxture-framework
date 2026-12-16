@@ -1,7 +1,7 @@
 import { ConfigurationError } from "@vxturestudio/app-framework/contracts";
 import { boundedBytes } from "../write-core.js";
 import { ProductPermissionError } from "./permissions.js";
-import { ProductRoleError, type ProductRoleCommand, type createProductRoleService } from "./roles.js";
+import { ProductRoleError, type ProductRoleCommand, type createWorkspaceRoleService, type createProductRoleService } from "./roles.js";
 import type { ConfigurationHttpSecurity } from "./http.js";
 
 const reply=(status:number,value:unknown)=>new Response(JSON.stringify(value),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
@@ -17,9 +17,13 @@ export function createProductRoleHttpHandler(service:ReturnType<typeof createPro
       if(new URL(request.url).search)throw new ProductRoleError("invalid_input");
       if(!write)return reply(200,await service.read());
       if(request.headers.get("content-type")?.split(";")[0]?.trim()!=="application/json")throw new ProductRoleError("invalid_input");
-      let command:ProductRoleCommand;
-      try{command=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await boundedBytes(request.body,65536))) as ProductRoleCommand;}catch{throw new ProductRoleError("invalid_input");}
-      return reply(200,await service.apply(command));
+      let command:ProductRoleCommand, reconcile=false;
+      try{const value=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await boundedBytes(request.body,65536)));
+        if(value?.action==="reconcile"){
+          if(Object.keys(value).sort().join()!=="action,command")throw Error();
+          command=value.command as ProductRoleCommand;reconcile=true;
+        }else command=value as ProductRoleCommand;}catch{throw new ProductRoleError("invalid_input");}
+      return reply(200,await (reconcile?service.reconcile(command):service.apply(command)));
     }catch(error){
       const code=error instanceof ProductRoleError||error instanceof ProductPermissionError?error.code:error instanceof ConfigurationError&&error.code==="denied"?"denied":"unavailable";
       const status=code==="denied"?403:code==="invalid_input"?400:code==="not_found"?404:["conflict","in_use","context_changed"].includes(code)?409:503;
@@ -27,3 +31,6 @@ export function createProductRoleHttpHandler(service:ReturnType<typeof createPro
     }
   };
 }
+
+/** Same wire lifecycle, fixed customer service and workspace session guard. */
+export function createWorkspaceRoleHttpHandler(service:ReturnType<typeof createWorkspaceRoleService>,security:ConfigurationHttpSecurity){return createProductRoleHttpHandler(service,security);}

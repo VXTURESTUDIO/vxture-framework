@@ -7,13 +7,14 @@ import { createHash, randomBytes } from "node:crypto";
 import { CustomerProtocolError, createPlaneProtocolRuntime } from "./customer.js";
 import { createRedisCommercialCache, type RedisEvalPort } from "./commercial-cache.js";
 import { createRedisRpStore } from "./rp-store.js";
-import { createOidcClient } from "./oidc.js";
+import { createOidcClient, validateCustomerClaims, validateWorkforceClaims } from "./oidc.js";
 import { createWorkforceAuthority, WorkforceError, type WorkforcePolicy } from "./workforce-authority.js";
 import type { RuntimeIdentity } from "./runtime.js";
 import type { JWTPayload } from "jose";
 import type { ServerSession, CommercialEnvelope, CustomerScope } from "./customer.js";
 import type { RpStore } from "./rp-store.js";
 import { withinPlatformSignal } from "./platform/transport.js";
+import { evaluateAccess, isProductPlanePath, productLocalPath, safePlaneReturnTo, productPlane, type AccessDecision } from "@vxturestudio/app-framework/contracts";
 
 export interface BoundAppConfig {
   readonly plane: "customer" | "workforce";
@@ -59,8 +60,7 @@ export interface WorkforceAppPorts extends CustomerAppPorts { readonly policy: W
 const random = () => randomBytes(32).toString("base64url");
 const opaque = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9_-]{43}$/.test(v);
 export function safeProductReturnTo(raw: string | null | undefined): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(raw) || /%(?:2f|5c|0[0-9a-f]|1[0-9a-f]|7f)/i.test(raw)) return "/";
-  try { return new URL(raw, "https://product.invalid").origin === "https://product.invalid" ? raw : "/"; } catch { return "/"; }
+  try { return productLocalPath(raw ?? "/").href; } catch { return "/"; }
 }
 function originUrl(raw: string): URL {
   let url: URL;
@@ -85,13 +85,12 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
   const cfg = Object.freeze({ ...input, resourceMetrics:metrics });
   const workforce = cfg.plane === "workforce";
   const authPrefix = workforce ? "/operations/auth" : "/auth";
-  const returnTo = (value: string | null) => { const safe = safeProductReturnTo(value), path = new URL(safe, "https://product.invalid").pathname;
-    return workforce ? path === "/operations" || path.startsWith("/operations/") ? safe : "/operations" : safe; };
+  const returnTo = (value: string | null) => safePlaneReturnTo(cfg.plane, value);
   const origin = originUrl(cfg.appOrigin);
   const redirect = originUrl(cfg.redirectUri), afterLogout = originUrl(cfg.postLogoutRedirectUri);
   const platform = cfg.plane === "customer" ? originUrl(cfg.platformBaseUrl) : null;
   if (origin.href !== origin.origin + "/" || redirect.origin !== origin.origin || redirect.pathname !== authPrefix + "/callback" || redirect.search ||
-    afterLogout.origin !== origin.origin || platform?.search || workforce && returnTo(afterLogout.pathname) !== afterLogout.pathname) throw new CustomerProtocolError("invalid_input");
+    afterLogout.origin !== origin.origin || platform?.search || returnTo(afterLogout.pathname) !== afterLogout.pathname) throw new CustomerProtocolError("invalid_input");
   const secure = origin.protocol === "https:";
   const cookieName = cfg.cookieName ?? (secure ? "__Host-" : "") + `vx_${cfg.productCode}_${workforce ? "workforce" : "session"}`;
   if (!/^(?:__Host-)?[A-Za-z0-9_-]{1,64}$/.test(cookieName) || secure !== cookieName.startsWith("__Host-")) throw new CustomerProtocolError("invalid_input");
@@ -114,6 +113,7 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
       logout: state => oidc.logout(state, cfg.postLogoutRedirectUri),
     }, ...(authority ? { authority } : {}), ...(policy ? { policy } : {}), ...(writes ? { writes } : {}),
     ...(cfg.plane === "customer" ? { customer: {
+      central: oidc.central,
       async access(session: ServerSession, scope: CustomerScope) {
         const ticket = await protocols.exchangeObo({ ...scope, subjectToken: session.accessToken });
         const platformBaseUrl = cfg.plane === "customer" ? cfg.platformBaseUrl : "";
@@ -147,12 +147,11 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
   const workforce = cfg.plane === "workforce", origin = originUrl(cfg.appOrigin), secure = origin.protocol === "https:";
   const cookieName = cfg.cookieName, ttl = cfg.sessionTtlSeconds ?? 2592000;
   if (origin.href !== origin.origin + "/" || !/^(?:__Host-)?[A-Za-z0-9_-]{1,64}$/.test(cookieName) || secure !== cookieName.startsWith("__Host-") || !Number.isSafeInteger(ttl) || ttl < 60 || ttl > 2592000) throw new CustomerProtocolError("invalid_input");
-  const authPrefix = workforce ? "/operations/auth" : "/auth", accessPath = workforce ? "/api/operations/access" : "/api/access";
-  const returnTo = (value: string | null) => { const safe = safeProductReturnTo(value), path = new URL(safe, "https://product.invalid").pathname;
-    return workforce ? path === "/operations" || path.startsWith("/operations/") ? safe : "/operations" : safe; };
+  const { authPrefix, accessPath } = productPlane(cfg.plane);
+  const returnTo = (value: string | null) => safePlaneReturnTo(cfg.plane, value);
   const { store, protocols, oidc } = ports;
   const authority = ports.authority ?? null, policy = ports.policy ?? null, writes = ports.writes ?? null;
-  if (!/^[a-f0-9]{64}$/.test(protocols.namespace) || workforce && (!authority || !policy || !ports.workforceResources || !ports.workforceHistory) || !workforce && (!ports.customer || authority || policy || writes)) throw new CustomerProtocolError("invalid_input");
+  if (!/^[a-f0-9]{64}$/.test(protocols.namespace) || workforce && (!authority || !policy || ports.customer || typeof policy.permits !== "function" || typeof policy.audit !== "function" || typeof ports.workforceResources !== "function" || typeof ports.workforceHistory !== "function") || !workforce && (!ports.customer || authority || policy || writes || ports.workforceResources || ports.workforceHistory)) throw new CustomerProtocolError("invalid_input");
   const namespace = protocols.namespace;
   let disposed = false;
   const streams = new Set<() => void>();
@@ -182,6 +181,8 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
   }
   async function serverContext(req: Request) {
     await guard();
+    const url = new URL(req.url);
+    if (url.origin !== origin.origin || !isProductPlanePath(cfg.plane, url.pathname)) return null;
     const id = readCookie(req, cookieName);
     if (!opaque(id)) return null;
     const session = await protocols.freshSession(id);
@@ -192,7 +193,7 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
       throw error;
     }
     await guard();
-    if (typeof claims.exp !== "number" || claims.exp <= Date.now() / 1000 || session.accessExpiresAt <= Date.now() / 1000 || claims.sub !== session.subject || claims.sid !== session.sid || !workforce && claims.realm !== undefined && claims.realm !== "tenant") return null;
+    if (!sessionClaims(session, claims)) return null;
     if (await oidc.claims(claims, "session") !== true) return null;
     if (!workforce && ports.customer?.central && await ports.customer.central(session) !== true) {
       if (session.sid) await store.revoke(namespace, session.sid, "central-" + session.sid);
@@ -206,6 +207,15 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
     if (latest.accessToken !== session.accessToken || latest.subject !== session.subject || latest.sid !== session.sid) throw new CustomerProtocolError("unavailable");
     await guard();
     return { id, session, claims };
+  }
+  // Check the fixed identity domain even for custom trusted OIDC adapters.
+  function sessionClaims(session: ServerSession, claims: JWTPayload): boolean {
+    if (!Number.isSafeInteger(session.accessExpiresAt) || session.accessExpiresAt <= Date.now() / 1000 || claims.sub !== session.subject || typeof session.sid !== "string" || !session.sid || claims.sid !== session.sid || typeof claims.aud !== "string") return false;
+    try {
+      // The adapter checks the fixed registered audience separately via oidc.claims.
+      if (workforce) validateWorkforceClaims(claims, claims.aud); else validateCustomerClaims(claims, claims.aud);
+      return true;
+    } catch { return false; }
   }
   async function login(req: Request): Promise<Response> {
     const params = new URL(req.url).searchParams;
@@ -231,6 +241,8 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
     if (!code || code.length > 8192) return finish(reply(400, { error: "invalid_callback" }));
     try {
       const session = await oidc.exchangeCode(code, handshake.verifier, handshake.nonce); await guard();
+      const claims = await oidc.verify(session.accessToken); await guard();
+      if (!sessionClaims(session, claims) || await oidc.claims(claims, "session") !== true) return finish(reply(400, { error: "authentication_failed" }));
       if (authority && !await authority.central(session)) return finish(reply(400, { error: "session_revoked" }));
       if (!workforce && ports.customer?.central && await ports.customer.central(session) !== true) return finish(reply(400, { error: "session_revoked" }));
       const id = random();
@@ -241,17 +253,20 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
   }
   async function resolveAccess(req: Request) {
     const context = await serverContext(req);
-    if (!context) return { context: null, httpStatus: 401, presentation: { status: "closed" as const, reason: "sign-in", dataAccess: false } };
+    if (!context) return { context: null, httpStatus: 401, decision: Object.freeze({ state: "login", plane: cfg.plane, reason: "sign-in" } as const), presentation: { status: "closed" as const, reason: "sign-in", dataAccess: false } };
     const { session, claims } = context;
+    const identity = { state: "authenticated" as const, plane: cfg.plane, scopeKey: createHash("sha256").update(JSON.stringify([namespace, context.id, session.subject, session.sid, claims.active_org ?? null, claims.active_workspace ?? null])).digest("hex"), generation: 1 };
+    const conditions = { identity, permission: "allowed" as const, resource: "allowed" as const, constraint: "allowed" as const };
     if (authority) {
       const association = await authority.access(session); await guard();
       const after = await serverContext(req);
       if (!after || after.id !== context.id || after.session.accessToken !== session.accessToken) throw new CustomerProtocolError("unavailable");
-      return { context, association, httpStatus: 200, presentation: { status: association.authorized ? "open" as const : "closed" as const,
+      const decision = evaluateAccess({ ...conditions, plane: "workforce", eligibility: association.authorized ? { state: "allowed", revision: association.revision } : { state: "denied", reason: "unassigned" } });
+      return { context, association, httpStatus: 200, decision, presentation: { status: association.authorized ? "open" as const : "closed" as const,
         reason: association.authorized ? null : "staff-unassigned", dataAccess: association.authorized } };
     }
     const organizationId = claims.active_org, workspaceId = claims.active_workspace;
-    if (typeof organizationId !== "string" || !organizationId || typeof workspaceId !== "string" || !workspaceId) return { context, httpStatus: 403, presentation: { status: "closed" as const, reason: "workspace", dataAccess: false } };
+    if (typeof organizationId !== "string" || !organizationId || typeof workspaceId !== "string" || !workspaceId) return { context, httpStatus: 403, decision: evaluateAccess({ ...conditions, plane: "customer", workspace: "denied", productAccess: "allowed", entitlement: "allowed" }), presentation: { status: "closed" as const, reason: "workspace", dataAccess: false } };
     const result = await ports.customer!.access(session, { subject: session.subject, organizationId, workspaceId });
     const commercial = result.commercial, allowed = result.allowed;
     if (typeof allowed !== "boolean" || commercial.workspace_id !== workspaceId) throw new CustomerProtocolError("invalid_response");
@@ -259,7 +274,8 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
     if (!after || after.id !== context.id || after.session.accessToken !== session.accessToken || after.claims.active_org !== organizationId || after.claims.active_workspace !== workspaceId) throw new CustomerProtocolError("unavailable");
     await guard();
     // No tier/catalog decisions are re-derived: platform facts, independent UI/data axes.
-    return { context, commercial, httpStatus: 200, presentation: { status: allowed && commercial.tier !== null ? "open" as const : "closed" as const, reason: !allowed ? "seat" : commercial.tier === null ? "subscription" : null,
+    const decision = evaluateAccess({ ...conditions, plane: "customer", workspace: "allowed", productAccess: allowed ? "allowed" : "denied", entitlement: commercial.tier !== null ? "allowed" : "denied" });
+    return { context, commercial, httpStatus: 200, decision, presentation: { status: allowed && commercial.tier !== null ? "open" as const : "closed" as const, reason: !allowed ? "seat" : commercial.tier === null ? "subscription" : null,
       dataAccess: allowed && (commercial.tier !== null || commercial.bundled) } };
   }
   async function backchannel(req: Request): Promise<Response> {
@@ -290,8 +306,7 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
         if (polling || closed) return; polling = true;
         try {
           await guard();
-          let live = await store.read(namespace, id);
-          if (live && authority && !await authority.central(live)) { if (live.sid) await store.revoke(namespace, live.sid, "central-" + live.sid); live = null; }
+          const live = await serverContext(req);
           await guard();
           if (closed) return;
           if (!live) { controller.enqueue(encoder.encode("event: revoked\ndata: {}\n\n")); close(); }
@@ -305,7 +320,7 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
     return new Response(stream, { headers: { "content-type": "text/event-stream", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" } });
   }
   const scopeOf = (context: NonNullable<Awaited<ReturnType<typeof serverContext>>>) => resourceScopeKey([namespace,context.session.subject,context.claims.active_org??null,context.claims.active_workspace??null]);
-  async function staffRead(req: Request, action: string, read: (session: NonNullable<Awaited<ReturnType<typeof serverContext>>>["session"], scope: string) => Promise<unknown>) {
+  async function staffRead<T>(req: Request, action: string, read: (session: NonNullable<Awaited<ReturnType<typeof serverContext>>>["session"], scope: string) => Promise<T>) {
     const before=await app.requirePermission(req,action);
     if(!before||!authority)throw new WorkforceError("denied");
     const value=await read(before.session,scopeOf(before));
@@ -368,6 +383,11 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
     },
     /** Server-only context; never serialize the session or claims wholesale. */
     serverContext,
+    /** Entry projection uses the same fresh facts as protected APIs; it grants no business action. */
+    async entryAccess(req: Request): Promise<AccessDecision> {
+      try { return (await resolveAccess(req)).decision; }
+      catch { return Object.freeze({ state: "unavailable", plane: cfg.plane, reason: "identity-unavailable" }); }
+    },
     async requirePermission(req: Request, action: string, resource: string | null = null) {
       if (!authority || !policy || !/^[a-z][a-z0-9_.:-]{0,127}$/.test(action) || resource !== null && (typeof resource !== "string" || !resource || resource.length > 512 || /[\u0000-\u001f\u007f]/.test(resource))) throw new WorkforceError("denied");
       if (!["GET", "HEAD"].includes(req.method) && !sameOrigin(req)) throw new WorkforceError("denied");
@@ -390,8 +410,7 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
     },
     async members(req: Request) {
       if (!authority || !policy || cfg.plane !== "workforce") throw new WorkforceError("denied");
-      try { const context = await serverContext(req); if (!context) throw new WorkforceError("denied"); const result = await authority.members(context.session); await guard();
-        await policy.audit(Object.freeze({ plane: "workforce", productId: (await authority.access(context.session)).productId, subject: context.session.subject, action: "members.read", resource: null, result: "allowed", revision: result.revision })); await guard(); return result; }
+      try { return await staffRead(req, "members.read", session => authority.members(session)); }
       catch (error) { throw error instanceof WorkforceError ? new WorkforceError(error.code) : new WorkforceError("unavailable"); }
     },
     /** Rechecks server facts for every business request. Browser snapshots never satisfy this gate. */
@@ -439,7 +458,7 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
           const query:Record<string,unknown>={};for(const [key,value] of url.searchParams){if(key in query)throw new CustomerProtocolError('invalid_input');query[key]=key==='limit'&&/^[1-9][0-9]{0,2}$/.test(value)?Number(value):value;}
           return reply(200,await app.history(req,route.endsWith('/usage')?'usage':'costs',query as unknown as HistoryQuery));
         }
-        if (req.method === "GET" && route === accessPath) { const result = await resolveAccess(req); return reply(result.httpStatus, result.presentation); }
+        if (req.method === "GET" && route === accessPath) { if (url.search) return reply(400, { error: "invalid_input" }); const result = await resolveAccess(req); return reply(result.httpStatus, { ...result.presentation, decision: result.decision }); }
         if (req.method === "GET" && route === authPrefix + "/session") {
           const ctx = await serverContext(req);
           if (!ctx) return reply(200, { schemaVersion: 1, plane: cfg.plane, status: "anonymous", scopeKey: null, person: null, ...(workforce ? {} : { workspace: null }) });

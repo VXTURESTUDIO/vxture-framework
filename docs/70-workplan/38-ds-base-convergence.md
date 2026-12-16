@@ -1,5 +1,7 @@
 # DS Base UI 与 App 配方收敛
 
+> 本轮 Framework 系统规划与详细实施跟踪：[HTML 主入口](../30-design/framework-system-plan/index.html#overview) · [批次与进度](../30-design/framework-system-plan/index.html#tracking) · [决策记录](../30-design/framework-system-plan/index.html#records)。原 AF/PF 历史证据与主批次计数继续保留；本轮未执行统一检查。
+
 日期：2026-12-06。用户授权全局迁移，不再逐子批次请求实施许可；发布与review门禁保留。
 
 平台提案：framework-app-ai-authority/docs/30-design/product_260_product-framework.md 的2026-12-06补充。DS计划：vxture-design-controls/docs/085-base-ui-framework-migration.md。本分支codex/ds-framework-convergence叠加AF06实现；未改历史AF01来源pin，未接真实平台。
@@ -84,3 +86,8 @@ BM01–05通过；BM06仅剩本机预览恢复1项阻断，远端工程/54组合
 ## BA01 徽章整行（2026-12-09）
 
 同步 DS 5474806：账户徽章移除前导 icon 与占位，完整一行按共用条目左右留白分布。Framework 直接消费修正后的默认组件，删除 leadIcon 参数；无额外样式或尺寸覆盖。沿用未发布候选验证，AF03/AF06/PF08/PF09 四主批次不变。
+
+
+## HR01 Header 视觉修正（等待用户确认）
+
+按用户要求进入连续效果修正：不运行测试、浏览器验收、适配或 CI，确认后统一检查。本批下沉 DS：Launcher 图形24px、品牌图形32px满铺、品牌子说明去贴片、用户入口32px且头像满铺、共享工具 hover 使用品牌浅色。范围菜单触发器为系统图标，弹层主体仍显示租户 logo；Framework 展示文案改为模板脚手架。4117 使用明确标记的本地源码叠加预览，不冒充此前七包 CI 产物。无工程验收结论；四个主批次不变。

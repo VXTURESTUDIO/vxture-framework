@@ -37,8 +37,10 @@ CREATE INDEX IF NOT EXISTS config_preview_expiry ON ${s}.config_preview(expires_
 CREATE TABLE IF NOT EXISTS ${s}.config_audit_outbox (
  partition text NOT NULL, level text NOT NULL, scope text NOT NULL, revision bigint NOT NULL,
  subject text NOT NULL, request_id text NOT NULL, authority_stamp text NOT NULL, created_at timestamptz NOT NULL,
+ plane text NOT NULL DEFAULT 'workforce' CHECK(plane IN ('customer','workforce')),
  PRIMARY KEY(partition,level,scope,revision)
-);`;
+);
+ALTER TABLE ${s}.config_audit_outbox ADD COLUMN IF NOT EXISTS plane text NOT NULL DEFAULT 'workforce' CHECK(plane IN ('customer','workforce'));`;
 }
 /** Host resolves resource ancestry; it never implements preview/CAS/version SQL. */
 export function createPostgresConfigurationStore(pool:ConfigurationPgPool,schema:string,precedence:(target:ConfigurationTarget)=>Promise<readonly ConfigurationTarget[]>):ConfigurationStore{
@@ -69,7 +71,7 @@ export function createPostgresConfigurationStore(pool:ConfigurationPgPool,schema
           if(input.expectedRevision===0){const result=await db.query(`INSERT INTO ${s}.config_profile(partition,level,scope,revision,values) VALUES($1,$2,$3,$4,$5::jsonb) ON CONFLICT DO NOTHING`,[partition,t.level,t.scope,v.revision,JSON.stringify(v.values)]);if(result.rowCount!==1)throw new ConfigurationError("conflict");}
           else{const result=await db.query(`UPDATE ${s}.config_profile SET revision=$4,values=$5::jsonb WHERE partition=$1 AND level=$2 AND scope=$3 AND revision=$6`,[partition,t.level,t.scope,v.revision,JSON.stringify(v.values),input.expectedRevision]);if(result.rowCount!==1)throw new ConfigurationError("conflict");}
           await db.query(`INSERT INTO ${s}.config_version(partition,level,scope,revision,values,schema_revision,created_at,created_by,note,restored_from,request_id,request_hash,authority_stamp) VALUES($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11,$12,$13)`,[partition,t.level,t.scope,v.revision,JSON.stringify(v.values),v.schemaRevision,v.createdAt,v.createdBy,v.note,v.restoredFrom,input.requestId,input.requestHash,input.authorityStamp]);
-          await db.query(`INSERT INTO ${s}.config_audit_outbox(partition,level,scope,revision,subject,request_id,authority_stamp,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,[partition,t.level,t.scope,v.revision,input.subject,input.requestId,input.authorityStamp,v.createdAt]);
+          await db.query(`INSERT INTO ${s}.config_audit_outbox(partition,level,scope,revision,subject,request_id,authority_stamp,created_at,plane) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[partition,t.level,t.scope,v.revision,input.subject,input.requestId,input.authorityStamp,v.createdAt,input.plane??"workforce"]);
           await db.query(`DELETE FROM ${s}.config_preview WHERE partition=$1 AND level=$2 AND scope=$3`,[partition,t.level,t.scope]);
         },
       };

@@ -17,7 +17,8 @@ import ts from 'typescript';
 
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 const require = createRequire(import.meta.url);
-const dsRequire = createRequire(require.resolve('@vxture/design-system'));
+const historicalDsEntry = require.resolve('@vxture/design-system-af01');
+const dsRequire = createRequire(historicalDsEntry);
 export const canonical = value => value.replaceAll('\r\n', '\n');
 export const hash = value => createHash('sha256').update(canonical(value)).digest('hex');
 export const ledgerFile = 'docs/30-design/93-af01-ownership.json';
@@ -33,7 +34,7 @@ const owners = {
 export async function installedSources() {
   const sources = new Map(), versions = {};
   for (const name of ['@vxture/design-system', '@vxture/design-ui', '@vxture/design-tokens']) {
-    const directory = dirname(dsRequire.resolve(name));
+    const directory = dirname(name === '@vxture/design-system' ? historicalDsEntry : dsRequire.resolve(name));
     versions[name] = JSON.parse(await readFile(resolve(directory, '../package.json'), 'utf8')).version;
     for (const file of (await readdir(directory)).filter(f => f.endsWith('.mjs.map'))) {
       const map = JSON.parse(await readFile(resolve(directory, file), 'utf8'));

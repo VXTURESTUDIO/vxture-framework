@@ -42,7 +42,7 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "@vxture/design-system": "17.0.0"
+    "@vxture/design-system": "18.0.0-rc.0"
   },
   "peerDependenciesMeta": {
     "react": {

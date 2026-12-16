@@ -19,6 +19,8 @@ export interface ProductRoleAccess {
    * Local role revision is checked under the transaction's partition lock instead.
    */
   recheck(authority:RoleAuthority):Promise<boolean>;
+  /** Workspace assignments require a current host-verified member relation. */
+  memberAllowed?(subject:string,authority:RoleAuthority):Promise<boolean>;
 }
 export type ProductRoleChange =
   | {readonly kind:"put";readonly role:ProductRole}
@@ -43,10 +45,13 @@ export class ProductRoleError extends Error {
 }
 const id=(v:unknown):v is string=>typeof v==="string"&&/^[a-z][a-z0-9_.:-]{0,127}$/.test(v);
 const roleId=(v:unknown):v is string=>typeof v==="string"&&/^[a-z][a-z0-9_-]{0,63}$/.test(v);
-const subject=(v:unknown):v is string=>typeof v==="string"&&/^opr_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
+const operatorSubject=(v:unknown):v is string=>typeof v==="string"&&/^opr_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
+const workspaceSubject=(v:unknown):v is string=>typeof v==="string"&&/^[A-Za-z0-9][A-Za-z0-9_:@.-]{0,255}$/.test(v)&&!/^opr_/i.test(v);
+type RolePlane="customer"|"workforce";
 const rev=(v:unknown):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0&&v<Number.MAX_SAFE_INTEGER;
 const digest=(v:unknown)=>createHash("sha256").update(JSON.stringify(v)).digest("hex");
-export function parseProductRoleState(raw:unknown):ProductRoleState {
+function parseRoleState(raw:unknown,plane:RolePlane):ProductRoleState {
+  const subject=plane==="workforce"?operatorSubject:workspaceSubject;
   try{
     const v=snapshotProtocolJson(raw,4*1024*1024) as ProductRoleState;
     if(!v||!rev(v.revision)||!Array.isArray(v.roles)||v.roles.length>100||!v.assignments||typeof v.assignments!=="object"||Array.isArray(v.assignments)||Object.keys(v.assignments).length>5000)throw Error();
@@ -57,10 +62,11 @@ export function parseProductRoleState(raw:unknown):ProductRoleState {
     return Object.freeze({revision:v.revision,roles:Object.freeze(roles),assignments:Object.freeze(assignments)});
   }catch{throw new ProductRoleError("invalid_input");}
 }
-function authority(raw:RoleAuthority):RoleAuthority {
+function authority(raw:RoleAuthority,plane:RolePlane):RoleAuthority {
+  const subject=plane==="workforce"?operatorSubject:workspaceSubject;
   try{
     const a=snapshotProtocolJson(raw,131072) as unknown as RoleAuthority,context=parsePlatformContext(a.context);
-    if(!a.allowed||context.plane!=="workforce"||!subject(a.subject)||typeof a.stamp!=="string"||!a.stamp.length||a.stamp.length>512||!rev(a.localRevision)||!Array.isArray(a.grantableActions)||a.grantableActions.length>500||a.grantableActions.some(v=>!id(v)))throw Error();
+    if(!a.allowed||context.plane!==plane||!subject(a.subject)||typeof a.stamp!=="string"||!a.stamp.length||a.stamp.length>512||!rev(a.localRevision)||!Array.isArray(a.grantableActions)||a.grantableActions.length>500||a.grantableActions.some(v=>!id(v)))throw Error();
     return Object.freeze({...a,context,grantableActions:Object.freeze([...new Set(a.grantableActions)].sort())});
   }catch{throw new ProductRoleError("denied");}
 }
@@ -68,16 +74,23 @@ function authority(raw:RoleAuthority):RoleAuthority {
  * Host authority resolves current platform qualification plus local administration permission.
  * Remote qualification and local COMMIT are not a distributed atomic transaction.
  */
-export function createProductRoleService(actionsInput:readonly string[],store:ProductRoleStore,access:ProductRoleAccess){
+function createRoleService(actionsInput:readonly string[],store:ProductRoleStore,access:ProductRoleAccess,plane:RolePlane){
+  const subject=plane==="workforce"?operatorSubject:workspaceSubject;
+  const parseProductRoleState=(raw:unknown)=>parseRoleState(raw,plane);
   if(!Array.isArray(actionsInput)||actionsInput.length>500||actionsInput.some(a=>!id(a))||new Set(actionsInput).size!==actionsInput.length)throw new ProductRoleError("invalid_input");
   const catalog=new Set(actionsInput);
   async function run<T>(write:boolean,work:(tx:ProductRoleTransaction,a:RoleAuthority)=>Promise<T>){
-    const a=authority(await access.resolve(write));
+    const a=authority(await access.resolve(write),plane);
     if(a.grantableActions.some(v=>!catalog.has(v)))throw new ProductRoleError("denied");
     return store.transaction(a.context.partition,async tx=>{const value=await work(tx,a);if(!await access.recheck(a))throw new ProductRoleError("conflict");return value;});
   }
   return Object.freeze({
     read(){return run(false,async(tx,a)=>{const state=parseProductRoleState(await tx.current());if(state.revision!==a.localRevision)throw new ProductRoleError("conflict");return state;});},
+    reconcile(raw:ProductRoleCommand){
+      let command:ProductRoleCommand;
+      try{command=snapshotProtocolJson(raw,65536) as unknown as ProductRoleCommand;if(!command||! /^[A-Za-z0-9_-]{8,128}$/.test(command.requestId)||!rev(command.expectedRevision)||typeof command.reason!=="string"||!command.change)throw Error();}catch{throw new ProductRoleError("invalid_input");}
+      return run(false,async(tx,a)=>{const state=parseProductRoleState(await tx.current());if(state.revision!==a.localRevision)throw new ProductRoleError("conflict");const previous=await tx.receipt(a.subject,command.requestId);if(previous&&previous.hash!==digest(command))throw new ProductRoleError("conflict");return previous?Object.freeze({revision:previous.revision,replayed:true}):null;});
+    },
     apply(raw:ProductRoleCommand){
       let command:ProductRoleCommand;
       try{command=snapshotProtocolJson(raw,65536) as unknown as ProductRoleCommand;if(!command||Object.keys(command).some(k=>!["requestId","expectedRevision","reason","change"].includes(k))||! /^[A-Za-z0-9_-]{8,128}$/.test(command.requestId)||!rev(command.expectedRevision)||typeof command.reason!=="string"||!command.reason.trim()||command.reason.length>1000||!command.change)throw Error();}catch{throw new ProductRoleError("invalid_input");}
@@ -101,10 +114,14 @@ export function createProductRoleService(actionsInput:readonly string[],store:Pr
           if(Object.values(assignments).some(rs=>rs.includes(change.roleId)))throw new ProductRoleError("in_use");roles.splice(roles.indexOf(existing),1);
         }else if(change.kind==="assign"){
           if(!subject(change.subject)||!Array.isArray(change.roles)||change.roles.some(r=>!roleId(r))||change.roles.length>100||new Set(change.roles).size!==change.roles.length)throw new ProductRoleError("invalid_input");
+          if(plane==="customer"&&(!access.memberAllowed||await access.memberAllowed(change.subject,a)!==true))throw new ProductRoleError("denied");
           for(const r of new Set([...(assignments[change.subject]??[]),...change.roles])){const definition=roles.find(v=>v.id===r);if(!definition)throw new ProductRoleError("not_found");grant(definition);}
           if(change.roles.length)assignments[change.subject]=Object.freeze([...change.roles]);else delete assignments[change.subject];
         }else throw new ProductRoleError("invalid_input");
         const next=parseProductRoleState({revision:state.revision+1,roles,assignments});
+        // The membership relation may change while role definitions are being resolved.
+        if(change.kind==="assign"&&plane==="customer"&&await access.memberAllowed!(change.subject,a)!==true)throw new ProductRoleError("denied");
+        if(!await access.recheck(a))throw new ProductRoleError("conflict");
         await tx.commit(next,command,a,hash);
         return Object.freeze({revision:next.revision,replayed:false});
       });
@@ -115,7 +132,18 @@ export function createProductRoleService(actionsInput:readonly string[],store:Pr
  * Assignment alone cannot create platform admission, owner status, or a user session.
  */
 export function effectiveProductActions(stateInput:ProductRoleState,operator:string,qualified:boolean):readonly string[]{
-  if(!subject(operator)||!qualified)return Object.freeze([]);
+  if(!operatorSubject(operator)||!qualified)return Object.freeze([]);
   const state=parseProductRoleState(stateInput),assigned=new Set(state.assignments[operator]??[]);
   return Object.freeze([...new Set(state.roles.filter(r=>assigned.has(r.id)).flatMap(r=>r.actions))].sort());
+}
+
+/** Distinct public factories prevent a customer assignment from being parsed as an employee role. */
+export function parseProductRoleState(raw:unknown):ProductRoleState{return parseRoleState(raw,"workforce");}
+export function parseWorkspaceRoleState(raw:unknown):ProductRoleState{return parseRoleState(raw,"customer");}
+export function createProductRoleService(actions:readonly string[],store:ProductRoleStore,access:ProductRoleAccess){return createRoleService(actions,store,access,"workforce");}
+export function createWorkspaceRoleService(actions:readonly string[],store:ProductRoleStore,access:ProductRoleAccess){return createRoleService(actions,store,access,"customer");}
+export function effectiveWorkspaceActions(raw:ProductRoleState,subject:string,qualified:boolean):readonly string[]{
+  if(!workspaceSubject(subject)||!qualified)return Object.freeze([]);
+  const state=parseWorkspaceRoleState(raw),assigned=new Set(state.assignments[subject]??[]);
+  return Object.freeze([...new Set(state.roles.filter(role=>assigned.has(role.id)).flatMap(role=>role.actions))].sort());
 }

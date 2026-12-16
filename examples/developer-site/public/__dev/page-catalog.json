@@ -1,0 +1,603 @@
+{
+  "schemaVersion": 1,
+  "scope": "Development display declarations, never authorization",
+  "planes": [
+    {
+      "plane": "customer",
+      "homePageId": "overview",
+      "pages": [
+        {
+          "id": "overview",
+          "label": "工作台",
+          "icon": "home",
+          "description": "常用入口与当前工作概览",
+          "href": "/frame/overview",
+          "kind": "home",
+          "shell": "home",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "workspace"
+        },
+        {
+          "id": "work",
+          "label": "业务空间",
+          "icon": "workspace",
+          "description": "产品业务模块的统一入口",
+          "href": "/frame/work",
+          "kind": "collection",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [
+            "/frame/list"
+          ],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "workspace"
+        },
+        {
+          "id": "work-detail",
+          "label": "工作详情",
+          "icon": "clipboard",
+          "description": "同一工作对象的完整链路",
+          "href": "/frame/work/detail",
+          "kind": "detail",
+          "shell": "workspace",
+          "parentId": "work",
+          "navigation": false,
+          "aliases": [
+            "/frame/detail"
+          ],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "workspace"
+        },
+        {
+          "id": "work-edit",
+          "label": "编辑工作",
+          "icon": "clipboard",
+          "description": "同一工作对象的完整链路",
+          "href": "/frame/work/edit",
+          "kind": "edit",
+          "shell": "workspace",
+          "parentId": "work",
+          "navigation": false,
+          "aliases": [
+            "/frame/edit"
+          ],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "workspace"
+        },
+        {
+          "id": "work-execution",
+          "label": "执行工作",
+          "icon": "clipboard",
+          "description": "同一工作对象的完整链路",
+          "href": "/frame/work/execution",
+          "kind": "execution",
+          "shell": "workspace",
+          "parentId": "work",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "workspace"
+        },
+        {
+          "id": "work-result",
+          "label": "执行结果",
+          "icon": "clipboard",
+          "description": "同一工作对象的完整链路",
+          "href": "/frame/work/result",
+          "kind": "result",
+          "shell": "workspace",
+          "parentId": "work",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "workspace"
+        },
+        {
+          "id": "activity",
+          "label": "最近活动",
+          "icon": "list",
+          "description": "任务、操作与结果的入口",
+          "href": "/frame/activity",
+          "kind": "monitor",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "activity"
+        },
+        {
+          "id": "settings",
+          "label": "空间设置",
+          "icon": "settings",
+          "description": "当前工作空间的产品设置",
+          "href": "/frame/settings",
+          "kind": "workspace",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [
+            "workspace.settings.read"
+          ],
+          "plane": "customer",
+          "moduleId": "space-management"
+        },
+        {
+          "id": "settings-roles",
+          "label": "空间权限",
+          "icon": "shield-check",
+          "description": "当前空间业务角色与操作权限",
+          "href": "/frame/settings-roles",
+          "kind": "collection",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [
+            "workspace.roles.read"
+          ],
+          "plane": "customer",
+          "moduleId": "space-management"
+        },
+        {
+          "id": "settings-versions",
+          "label": "版本记录",
+          "icon": "clipboard",
+          "description": "空间配置的发布与恢复记录",
+          "href": "/frame/settings/versions",
+          "kind": "monitor",
+          "shell": "workspace",
+          "parentId": "settings",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "space-management"
+        },
+        {
+          "id": "settings-audit",
+          "label": "变更记录",
+          "icon": "clipboard",
+          "description": "当前空间配置与角色变更",
+          "href": "/frame/settings/audit",
+          "kind": "monitor",
+          "shell": "workspace",
+          "parentId": "settings",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "space-management"
+        },
+        {
+          "id": "assistant",
+          "label": "智能助手",
+          "icon": "sparkles",
+          "description": "当前范围的独立对话",
+          "href": "/frame/assistant",
+          "kind": "workspace",
+          "shell": "focus",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "assistant"
+        },
+        {
+          "id": "help",
+          "label": "帮助中心",
+          "icon": "help",
+          "description": "产品帮助与使用支持",
+          "href": "/frame/help",
+          "kind": "result",
+          "shell": "workspace",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "support"
+        },
+        {
+          "id": "shell-lab",
+          "label": "外壳交互",
+          "icon": "workspace",
+          "description": "恢复、面板与区域占位",
+          "href": "/frame/shell-lab",
+          "kind": "workspace",
+          "shell": "workspace",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "support"
+        },
+        {
+          "id": "focus",
+          "label": "专注外壳",
+          "icon": "workspace",
+          "description": "保留品牌与账号的专注任务",
+          "href": "/frame/focus",
+          "kind": "workspace",
+          "shell": "focus",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "support"
+        },
+        {
+          "id": "shell-page",
+          "label": "无导限宽",
+          "icon": "workspace",
+          "description": "可选应用外壳配方",
+          "href": "/frame/shell-page",
+          "kind": "workspace",
+          "shell": "page",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "support"
+        },
+        {
+          "id": "shell-full",
+          "label": "无导全宽",
+          "icon": "workspace",
+          "description": "可选应用外壳配方",
+          "href": "/frame/shell-full",
+          "kind": "workspace",
+          "shell": "full",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "customer",
+          "moduleId": "support"
+        }
+      ],
+      "groups": [
+        {
+          "id": "workspace",
+          "label": "工作空间",
+          "pageIds": [
+            "overview",
+            "work"
+          ]
+        },
+        {
+          "id": "activity",
+          "label": "工作记录",
+          "pageIds": [
+            "activity"
+          ]
+        },
+        {
+          "id": "space-management",
+          "label": "空间管理",
+          "pageIds": [
+            "settings",
+            "settings-roles"
+          ]
+        },
+        {
+          "id": "assistant",
+          "label": "智能助手",
+          "pageIds": [
+            "assistant"
+          ]
+        }
+      ]
+    },
+    {
+      "plane": "workforce",
+      "homePageId": "overview",
+      "pages": [
+        {
+          "id": "overview",
+          "label": "运营概览",
+          "icon": "home",
+          "description": "产品自身的运营工作概览",
+          "href": "/operations/frame/overview",
+          "kind": "overview",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "overview"
+        },
+        {
+          "id": "capabilities",
+          "label": "产品能力",
+          "icon": "squares-four",
+          "description": "产品提供的能力与模块",
+          "href": "/operations/frame/capabilities",
+          "kind": "collection",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "management"
+        },
+        {
+          "id": "content",
+          "label": "产品内容",
+          "icon": "list",
+          "description": "产品内容的维护入口",
+          "href": "/operations/frame/content",
+          "kind": "collection",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "management"
+        },
+        {
+          "id": "permissions",
+          "label": "运营权限",
+          "icon": "shield-check",
+          "description": "本地业务角色、动作权限与资源范围",
+          "href": "/operations/frame/permissions",
+          "kind": "collection",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "management"
+        },
+        {
+          "id": "config-general",
+          "label": "基础设置",
+          "icon": "settings",
+          "description": "产品展示、界面语言与默认行为",
+          "href": "/operations/frame/config-general",
+          "kind": "workspace",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [
+            "/operations/frame/configuration"
+          ],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "configuration"
+        },
+        {
+          "id": "config-capabilities",
+          "label": "能力设置",
+          "icon": "squares-four",
+          "description": "产品业务能力与服务绑定配置",
+          "href": "/operations/frame/config-capabilities",
+          "kind": "workspace",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "configuration"
+        },
+        {
+          "id": "config-runtime",
+          "label": "运行策略",
+          "icon": "list-checks",
+          "description": "请求时限、事件恢复与观测策略",
+          "href": "/operations/frame/config-runtime",
+          "kind": "workspace",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "configuration"
+        },
+        {
+          "id": "config-versions",
+          "label": "版本记录",
+          "icon": "clipboard",
+          "description": "配置发布、差异与历史恢复",
+          "href": "/operations/frame/config-versions",
+          "kind": "monitor",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "configuration"
+        },
+        {
+          "id": "runtime",
+          "label": "运行状态",
+          "icon": "workspace",
+          "description": "产品执行与运行健康",
+          "href": "/operations/frame/runtime",
+          "kind": "monitor",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "assurance"
+        },
+        {
+          "id": "audit",
+          "label": "操作审计",
+          "icon": "shield-check",
+          "description": "产品操作的审计入口",
+          "href": "/operations/frame/audit",
+          "kind": "monitor",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "assurance"
+        },
+        {
+          "id": "integration",
+          "label": "平台接入",
+          "icon": "plugs-connected",
+          "description": "平台连接与接入状态",
+          "href": "/operations/frame/integration",
+          "kind": "overview",
+          "shell": "workspace",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "assurance"
+        },
+        {
+          "id": "verification",
+          "label": "接入验证",
+          "icon": "terminal",
+          "description": "按计量、额度、资源、模型与工具完成真实验证",
+          "href": "/operations/frame/integration/verification",
+          "kind": "execution",
+          "shell": "workspace",
+          "parentId": "integration",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "assurance"
+        },
+        {
+          "id": "assistant",
+          "label": "智能助手",
+          "icon": "sparkles",
+          "description": "当前范围的独立对话",
+          "href": "/operations/frame/assistant",
+          "kind": "workspace",
+          "shell": "focus",
+          "navigation": true,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "assistant"
+        },
+        {
+          "id": "help",
+          "label": "帮助中心",
+          "icon": "help",
+          "description": "产品帮助与使用支持",
+          "href": "/operations/frame/help",
+          "kind": "result",
+          "shell": "workspace",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "support"
+        },
+        {
+          "id": "shell-lab",
+          "label": "外壳交互",
+          "icon": "workspace",
+          "description": "恢复、面板与区域占位",
+          "href": "/operations/frame/shell-lab",
+          "kind": "workspace",
+          "shell": "workspace",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "support"
+        },
+        {
+          "id": "focus",
+          "label": "专注外壳",
+          "icon": "workspace",
+          "description": "保留品牌与账号的专注任务",
+          "href": "/operations/frame/focus",
+          "kind": "workspace",
+          "shell": "focus",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "support"
+        },
+        {
+          "id": "shell-page",
+          "label": "无导限宽",
+          "icon": "workspace",
+          "description": "可选应用外壳配方",
+          "href": "/operations/frame/shell-page",
+          "kind": "workspace",
+          "shell": "page",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "support"
+        },
+        {
+          "id": "shell-full",
+          "label": "无导全宽",
+          "icon": "workspace",
+          "description": "可选应用外壳配方",
+          "href": "/operations/frame/shell-full",
+          "kind": "workspace",
+          "shell": "full",
+          "navigation": false,
+          "aliases": [],
+          "permissions": [],
+          "plane": "workforce",
+          "moduleId": "support"
+        }
+      ],
+      "groups": [
+        {
+          "id": "overview",
+          "label": "运营总览",
+          "pageIds": [
+            "overview"
+          ]
+        },
+        {
+          "id": "management",
+          "label": "产品管理",
+          "pageIds": [
+            "capabilities",
+            "content",
+            "permissions"
+          ]
+        },
+        {
+          "id": "configuration",
+          "label": "产品配置",
+          "pageIds": [
+            "config-general",
+            "config-capabilities",
+            "config-runtime",
+            "config-versions"
+          ]
+        },
+        {
+          "id": "assurance",
+          "label": "运行保障",
+          "pageIds": [
+            "runtime",
+            "audit",
+            "integration"
+          ]
+        },
+        {
+          "id": "assistant",
+          "label": "智能助手",
+          "pageIds": [
+            "assistant"
+          ]
+        }
+      ]
+    }
+  ]
+}

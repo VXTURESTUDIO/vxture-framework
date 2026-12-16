@@ -1,0 +1,203 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>S3 工作对象闭环 · 本地交付</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f7fc;color:#253b5b;font:15px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1200px;padding:40px 24px 70px;margin:auto}h1{font-size:32px;line-height:1.5}h2{font-size:20px;margin-top:32px}p{color:#667b96}a{color:#315bd8;text-decoration:none}a:hover{color:#173d9f}.links{display:flex;gap:12px;flex-wrap:wrap}.links a{background:white;border:1px solid #cfdcf2;padding:7px 15px;border-radius:8px}.ok{display:inline-flex;border-radius:20px;padding:3px 12px;background:#e4f3e9;color:#347350}section{margin:25px 0;border:1px solid #dae4f2;border-radius:12px;padding:22px;background:linear-gradient(135deg,white,#edf3ff)}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;background:white;font-size:13px}th,td{padding:12px 15px;text-align:left;border-bottom:1px solid #e2eaf6}th{background:#eaf1fc}code{font-size:12px;overflow-wrap:anywhere}footer{font-size:12px;color:#8292a8;margin-top:30px}@media(max-width:700px){main{padding:25px 16px}h1{font-size:26px}}figure{margin:24px 0;background:white;border:1px solid #dbe4f2;border-radius:12px;overflow:hidden}figure img{display:block;width:100%}figcaption{padding:10px 18px;font-size:12px;color:#6b7b95}pre{max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}.gallery{display:grid;grid-template-columns:1fr;gap:12px}.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0}.counts div{background:linear-gradient(130deg,#fff,#eaf1ff);border:1px solid #d5e0f3;border-radius:12px;padding:20px}.counts b{display:block;color:#315bce;font-size:30px}.counts small{color:#7387a5}td:first-child{min-width:110px}.flow{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}.flow a{background:#fff;border:1px solid #cfdbef;border-radius:10px;padding:10px 18px}.gallery{gap:22px}@media(max-width:700px){.counts{grid-template-columns:1fr 1fr}.counts div{padding:14px}}</style></head><body><main><small>FRAMEWORK / S3 WORKFLOW / 2026.12.14</small><h1>同一工作对象，<br>贯通工作全程。</h1><span class="ok">S3 六项本地工程完成 · 本批剩0</span><div class="counts"><div><b>3</b><small>后续体系阶段</small></div><div><b>18</b><small>剩余固定任务</small></div><div><b>4</b><small>原主批次保留</small></div><div><b>47</b><small>浏览器流程与布局检查</small></div></div><nav class="flow"><a href="/frame/work">01 集合</a><a href="/frame/work/detail?record=plan">02 详情</a><a href="/frame/work/edit?record=plan">03 编辑</a><a href="/frame/work/execution?record=plan">04 执行</a><a href="/frame/work/result?record=plan">05 结果</a></nav><p>从详情确认后发起执行，结果属于当前浏览器和工作空间的原请求。尚未执行时直达执行/结果页展示空态，不虚构完成记录。</p><p>2026-12-14。S3六项本地工程验证完成，本批剩0。体系剩S4–S6三阶段18项任务；原AF03、AF06、PF08、PF09仍4主批次，与体系阶段重叠，不相加。用户视觉、真实业务与平台、产品采用和发布继续分别验收。</p><p><a href="fw38-system-batch-register.html">全部批次</a> · <a href="/frame/work">工作集合</a> · <a href="/frame/work/detail?record=plan">同一对象详情</a> · <a href="/frame/work/edit?record=plan">编辑</a> · <a href="fw41-workflow-guide.md">接入指南</a> · <a href="fw41-work-object-workflow.json">机器证据</a></p><h2>六项任务与验收</h2><div class="scroll"><table><thead><tr><th>编号</th><th>交付</th><th>验收与限制</th></tr></thead><tbody><tr><td>S3-01 同一业务样本与路由</td><td>WorkRecord统一首页、集合、详情、表单及回执；四子页登记在work下</td><td>同一id/revision/requestId，父级菜单激活；用户对象不注册到运营目录；旧布局入口归入此链路</td></tr><tr><td>S3-02 集合与查询</td><td>搜索、状态、排序、分页、空/加载/拒绝/不可用</td><td>DS FilterBar/DataTable/DataPagination；URL有界解析；清除/浏览器返回/深链接保留查询与页码</td></tr><tr><td>S3-03 详情及返回</td><td>实际字段、保存版本、行动清单、未保存草稿和上次结果入口</td><td>返回原查询，旧对象和旧查询的晚到响应不覆盖当前视图；非法对象切换取消旧读</td></tr><tr><td>S3-04 编辑/校验/冲突</td><td>字段校验、标签页草稿、版本前置、冲突对比、显式基线调整或放弃</td><td>校验失败不发请求；冲突不覆写草稿；对比全部三个字段后确认；保留草稿仍需再次保存</td></tr><tr><td>S3-05 执行/结果与恢复</td><td>发起前展示名称/版本/条数；实际回执进度、终态与输出</td><td>日记先保存再提交；busy及pending阻止重复；有上限自动查询原回执；未知不重发，刷新不重执行；旧结果不回退新版本</td></tr><tr><td>S3-06 DS与异常链验证</td><td>312源码、38React、七候选包、新纯入口5检查、47浏览器检查</td><td>34流程/平面/窄屏 + 8加载/别名/字号/宽度 + 4最终布局 + 1显式请求切换；脚本/水合错误0；主流程6次预期负向HTTP单列</td></tr></tbody></table></div><h2>页面组织和交互</h2><p>首页仍是独立页面，没有左导航，保留已确认的大号Hero；最近工作卡改为读取同一份工作对象。工作集合进入业务空间，详情、编辑、执行、结果不再单独出现在侧栏或浮动导航。旧用户端list/detail/edit布局示例作为目录别名进入同一链路，不再维护三套占位内容。</p><p>搜索、筛选、排序和页码进入链接。每一步都携带原集合条件，返回时恢复；没有接受任意returnTo，也没有从最后一段路径猜菜单。集合内部滚动定位不在本次已验证的返回契约内，不冒称已经实现。</p><p>编辑不直接执行。未保存草稿时先保存；执行确认显示具体名称、版本和行动条数。执行页由主区展示任务，常驻右侧保留结论、请求编号、版本及查询情况。顶部固定56px，内部标题采用DS 14px Title配方，保持原区域宽度与留白。标题hover变色，无下划线。</p><p>结果页面由原请求终态和输出驱动。旧执行结果使用其当时的工作内容和版本，不能换成当前的新内容；较旧回执不会回退已更新的对象和草稿基线。running或unknown都不渲染成成功。</p><h2>Framework与宿主的分工</h2><p>新纯入口pages提供createRecordWorkflow、查询和路由机制、版本化草稿、单对象提交协调及原回执恢复；无React、DS、Node、业务实体或平台凭证依赖。T/D/O模型、字段解析和校验、权限判断、业务数据、事务、真实端点和存储均由产品适配器提供。</p><p>协调器固定plane/scope/generation，隔离请求和草稿，快照不可变；通用回执只投影声明的信封。保存与执行结果必须匹配对象、请求、操作、范围及版本。持久化日记失败不调用业务端口，未确认结果保留原编号，不自动生成新命令或使用其他授权降级。</p><p>页面复用FW既有四类PageTemplate及DS ViewHeader、FilterBar、DataTable、TableTitleCell、DataPagination、Section/PanelCard、DetailList、Field、Dialog、StageProgress、WorkbenchLayout。没有新增页面CSS、手写表格或面板壳。筛选控件使用既有宽度token和NativeSelect.wrapperClassName，冲突操作保留在标题操作区。</p><h2>本地样本是真读写，边界也明确</h2><p>内部开发包提供api/dev/work样本BFF，实际进行版本比较、幂等payload核对、保存、执行回执和原请求恢复。浏览器实例由HttpOnly样本Cookie区分，组织/个人工作空间分别持有记录及回执，切换后不会串用；新进程重新创建样本时更换generation。</p><p>确定性执行按服务端时序推进，输出来自本次已保存的行动清单。它不是生产队列、真实模型调用或平台验收；内存样本随进程重启丢失。端点只在development及localhost/127.0.0.1:4117可用，生产返回404；POST检查Host/Origin和载荷。样本不授予账号、员工或平台权力，不产生付费操作。</p><p>正式产品必须提供真实授权、对象范围、版本前置、幂等记录、业务提交与回执的事务持久一致性。FW给出完整协调接口，不替代产品业务后端；真实产品采用、权限与部署验收仍在S6/AF06/PF08。</p><h2>实际验证与保留记录</h2><p>pnpm test最终312项通过（新增10个协调器反例、1个多场景服务端样本测试）；pnpm test:react为12文件38项通过。严格候选构建、源宿主类型检查与仓库检查通过；七tarball的SHA256实际复核，新pages入口已从实际候选消费者导入并完成list/read/execute/receipt消费，打包图不含React/DS/server。</p><p>浏览器最终34项流程检查、8项补充、4项布局和1项显式请求切换检查通过，脚本及水合错误0。主流程窗口记录6次有意的负向HTTP响应（冲突412、拒绝403、对象缺失404、回执丢失/不可用503），布局补充另验证冲突处理；不把这些样本响应混为脚本错误或宣称所有HTTP均成功。机器记录包含请求与检查明细、源码输入及截图摘要。</p><p>首次scope选择器误把DS Radio当Button，23项通过后超时；第二轮FilterBar接线暴露JSX属性里的unicode转义未解码，已改为JS字符串表达式。截图复核发现NativeSelect内层设置宽度仍使外层占满行，已改为既有wrapperClassName，并严格复验桌面控件同一行及390px不溢出。首轮StatusBadge语义词和Map推断错误亦保留，未降低strict或修改已确定DS样式来通过。</p><p>预览日志记录Next触发内存阈值自动重启，内存样本会随进程退出丢失；末轮额外检查首次据旧样本读取结果时超时，保留request-sanity-first-failed.txt，随后从当前样本实际执行并确认显式请求切换不会复用上一条成功结果。此处不冒称样本具备跨进程持久性或预览长期稳定。</p><p>S2记录的DS选定回归31项既有失败继续保留，本轮未改DS实现，也没有宣称DS全仓重新通过。无新增CI、生产宿主构建、提交、合并、发布或产品仓改写；正式DS17依赖pin保持。</p><h2>全部批次与剩余数量</h2><div class="scroll"><table><thead><tr><th>阶段/专项</th><th>当前状态</th><th>剩余固定任务</th></tr></thead><tbody><tr><td>S0 体系架构</td><td>提案已交付，后续变更持续同步</td><td>0</td></tr><tr><td>EG01 入口与门禁</td><td>本地工程完成，覆盖S1/S2部分、不另增阶段</td><td>0</td></tr><tr><td>S1 端身份与目录</td><td>本地工程完成</td><td>0</td></tr><tr><td>S2 外壳与面板</td><td>本地工程完成；DS既有失败另列</td><td>0</td></tr><tr><td>S3 页面工作闭环</td><td>本地工程完成</td><td>0</td></tr><tr><td>S4 配置与权限分层</td><td>未完成：配置范围/schema、编辑、差异/发布/版本/恢复、角色、adapter事务审计与闭环</td><td>6</td></tr><tr><td>S5 AI组合与连续性</td><td>未完成：容器/嵌入、草稿任务、双端历史隔离、行内动作、仲裁及运行恢复组合</td><td>6</td></tr><tr><td>S6 展示与统一验收</td><td>待前序：最终矩阵、生产/packed、真实平台、vxtpl采用、视觉及发布前提</td><td>6</td></tr></tbody></table></div><div class="scroll"><table><thead><tr><th>原主批次</th><th>未完成义务</th></tr></thead><tbody><tr><td>AF03</td><td>DS正式发布和消费、产品DS验收、兼容清理与人工review；发布仍按原要求暂缓</td></tr><tr><td>AF06</td><td>vxtpl薄宿主采用、旧实现对账和清理、真实产品回归</td></tr><tr><td>PF08</td><td>双产品/双平面/环境的真实授权、安全、撤销恢复与设计验收</td></tr><tr><td>PF09</td><td>独立人审、私有保护、精确SHA受控审批发布及安装一致性</td></tr></tbody></table></div><p>体系剩3阶段18固定任务，原4主批次与其重叠，不相加。下一阶段建议S4：先明确产品配置、空间设置、个人偏好和运营角色的边界，再用同一配置版本链贯通读取—编辑—差异—发布—历史恢复。S3本地待办0，尚不把本批作为S4实施授权。</p><h2>实际页面</h2><div class="gallery"><figure><a href="41-assets/home.png"><img loading="lazy" src="41-assets/home.png" alt="独立首页：保留原 Hero，最近工作来自同一对象数据源"></a><figcaption>独立首页：保留原 Hero，最近工作来自同一对象数据源</figcaption></figure><figure><a href="41-assets/collection.png"><img loading="lazy" src="41-assets/collection.png" alt="DS FilterBar、DataTable、DataPagination：查询与分页"></a><figcaption>DS FilterBar、DataTable、DataPagination：查询与分页</figcaption></figure><figure><a href="41-assets/detail.png"><img loading="lazy" src="41-assets/detail.png" alt="同一对象详情：保存版本、行动与执行入口"></a><figcaption>同一对象详情：保存版本、行动与执行入口</figcaption></figure><figure><a href="41-assets/conflict.png"><img loading="lazy" src="41-assets/conflict.png" alt="保留草稿，对比最新内容后显式处理冲突"></a><figcaption>保留草稿，对比最新内容后显式处理冲突</figcaption></figure><figure><a href="41-assets/execution.png"><img loading="lazy" src="41-assets/execution.png" alt="执行进展与固定检查器，不将受理当作完成"></a><figcaption>执行进展与固定检查器，不将受理当作完成</figcaption></figure><figure><a href="41-assets/result.png"><img loading="lazy" src="41-assets/result.png" alt="原请求终态与具体行动结果"></a><figcaption>原请求终态与具体行动结果</figcaption></figure><figure><a href="41-assets/edit-mobile.png"><img loading="lazy" src="41-assets/edit-mobile.png" alt="390px编辑：沿用DS字段和区域留白"></a><figcaption>390px编辑：沿用DS字段和区域留白</figcaption></figure><figure><a href="41-assets/collection-mobile.png"><img loading="lazy" src="41-assets/collection-mobile.png" alt="390px集合：控件换行，表格内部滚动"></a><figcaption>390px集合：控件换行，表格内部滚动</figcaption></figure></div><h2>精确输入与产物</h2><p>基线 <code>775b0d789e5313c6110df37f649527416a4fef20</code>。当前为未提交工作树，实际输入以文件SHA256绑定。无新增CI或发布；本地结果不替代用户视觉与真实产品验收。</p><details><summary>源码、DS依赖源、七tarball与证据摘要</summary><pre>{
+  &quot;sourceInputs&quot;: [
+    {
+      &quot;path&quot;: &quot;packages/framework/package.json&quot;,
+      &quot;sha256&quot;: &quot;d3449d97ed6dacf1968d0c4ff287e0e96b1358d405fb7b9fceed39d97aa33e61&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/pages/index.ts&quot;,
+      &quot;sha256&quot;: &quot;62522b9f7c39fe97bbf9c9972970ffa642fd573440e47bb9b754a281ae4205a7&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/pages/workflow.ts&quot;,
+      &quot;sha256&quot;: &quot;d4ae9ee1896823934a1cb70a133ae8554f0676af68176c7913efe46f614912e3&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/work-model.ts&quot;,
+      &quot;sha256&quot;: &quot;d578f069ea658cabf2986c755372827ea309254e57b2e99ed94882b24f41e3c1&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/work-client.ts&quot;,
+      &quot;sha256&quot;: &quot;c32394b8f593a7159037181d35cdafd9b5d2872432913fafbb8b6e4302a4c755&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/work-server.ts&quot;,
+      &quot;sha256&quot;: &quot;4787a4cf942408ebdd442abed6f4002ced716660aff1054abd211ade0f7a5755&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/work-pages.tsx&quot;,
+      &quot;sha256&quot;: &quot;a8e1cbbdaa2ed6419093170c2dea721c4eb9abf778e900cf3eb353a2962ff7b4&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/workspace-home.tsx&quot;,
+      &quot;sha256&quot;: &quot;be5f34a32e2212955f5e885b65d77e77b63b29e431e2fe52ca9f9cdde67e1c6f&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/frame.tsx&quot;,
+      &quot;sha256&quot;: &quot;e778ece33cf9cf00c2c9be6ff06039b8d403fb5f8231d3e6ea8b30930f57f043&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/frame-registry.ts&quot;,
+      &quot;sha256&quot;: &quot;6ee573c7b9aa256f6828af330a877ba8cc289bc2a1c05269a7445a606ddc94ed&quot;
+    },
+    {
+      &quot;path&quot;: &quot;examples/developer-site/app/api/dev/work/route.ts&quot;,
+      &quot;sha256&quot;: &quot;19c792d600e8d691950dc3c65e803fcc3e06054da72a854fd7d9ccd8de85aa1a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;scripts/showcase/generate-catalog.mjs&quot;,
+      &quot;sha256&quot;: &quot;b1619a178bb0b2ba32f34fb1b212d88b2feb9fe523187fca8817692bcc340758&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tests/record-workflow.test.mjs&quot;,
+      &quot;sha256&quot;: &quot;14be88ab624614ff52c1dc7ac75d6cc85b4159ff839787819ccf21e08d6d4db2&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tests/showcase-work.test.mjs&quot;,
+      &quot;sha256&quot;: &quot;4c5aecc739a5d406afdc9e6bd3e57b1420869d1a1559b934f4c41a7ae7a4641d&quot;
+    },
+    {
+      &quot;path&quot;: &quot;docs/40-implementation/106-record-workflow.md&quot;,
+      &quot;sha256&quot;: &quot;bea91acd1548c2cb71fcbbdd27f1edcb2791b2ee0d0438e9b80c07958c91a1bd&quot;
+    }
+  ],
+  &quot;dependencySources&quot;: [
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-ui/src/components/composite/data/FilterBar.tsx&quot;,
+      &quot;sha256&quot;: &quot;493f1199fc5bbe815315ad3056bbad9b15d7110028d0587d5fedf9e9fdae8b2c&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-ui/src/components/composite/data/DataTable.tsx&quot;,
+      &quot;sha256&quot;: &quot;cec4402c7b161d9c17a93650b7b9fc0a0597e2b984bc071af663abc11f957274&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-ui/src/components/composite/data/TableTitleCell.tsx&quot;,
+      &quot;sha256&quot;: &quot;ea0cf8882e532f33b690d004e29e71e4d605214d8cf14d85a6934f603cd4b1f7&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-ui/src/components/composite/structure/DetailList.tsx&quot;,
+      &quot;sha256&quot;: &quot;c63cc9bc2eb8092cca29a91940ce2f422dc5cbda04c00f08b2501276ee2bca30&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-ui/src/components/composite/structure/SectionHeader.tsx&quot;,
+      &quot;sha256&quot;: &quot;92193c53106872aa25cf96310493588768cc80cf3e28e21f52fc740cf4227dad&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-ui/src/components/base/form/NativeSelect.tsx&quot;,
+      &quot;sha256&quot;: &quot;70419102e87d4c66c8fe68a1dcf3dfaafa88219bdb5b2b91740d2652ead4460f&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-ui/src/components/layout/WorkbenchLayout.tsx&quot;,
+      &quot;sha256&quot;: &quot;a184e9592f9d8c219149d61c96baef18f92df2f2862d3889f7f420ef66641ba9&quot;
+    }
+  ],
+  &quot;packed&quot;: {
+    &quot;consumer&quot;: &quot;D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-32vrjK&quot;,
+    &quot;packages&quot;: [
+      {
+        &quot;name&quot;: &quot;@vxture/design-tokens&quot;,
+        &quot;sha256&quot;: &quot;7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84&quot;,
+        &quot;file&quot;: &quot;vxture-design-tokens.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxture/design-ui&quot;,
+        &quot;sha256&quot;: &quot;f4e7605cd17c5a3f172c4e7d253d01e65d78bc087ad1a9a8303c1a319f24fac1&quot;,
+        &quot;file&quot;: &quot;vxture-design-ui.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxture/design-system&quot;,
+        &quot;sha256&quot;: &quot;a44ae8338fa43cf1abf790d79e426df913a1701061573344023f85b587bb2e2c&quot;,
+        &quot;file&quot;: &quot;vxture-design-system.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/app-framework&quot;,
+        &quot;sha256&quot;: &quot;c04555127639be064630d86e6ab6e4dc573c98af6164c1cea32ace66c493d8be&quot;,
+        &quot;file&quot;: &quot;vxturestudio-app-framework.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/app-framework-server&quot;,
+        &quot;sha256&quot;: &quot;1d81c031a5e6269f963caa6ced1b256c1dcf1a96a0502e9d9f06aa1d496d4b34&quot;,
+        &quot;file&quot;: &quot;vxturestudio-app-framework-server.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/ai-framework&quot;,
+        &quot;sha256&quot;: &quot;c95b33aeb5b44b4048fed5ba3915501f9f054e4b3249886e48e93a2121520481&quot;,
+        &quot;file&quot;: &quot;vxturestudio-ai-framework.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/ai-framework-server&quot;,
+        &quot;sha256&quot;: &quot;7bf235483eb4f7ef3311ea26d02db04380e42138a82c11d24a2f5d105a170d16&quot;,
+        &quot;file&quot;: &quot;vxturestudio-ai-framework-server.tgz&quot;
+      }
+    ],
+    &quot;stage&quot;: &quot;D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-3sPx8U&quot;
+  },
+  &quot;evidence&quot;: [
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/source-tests-final.txt&quot;,
+      &quot;sha256&quot;: &quot;699c41cd4d5f923c0e656c385d8977b966e78a224518fb49a2df5f433534e41a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/react-final.txt&quot;,
+      &quot;sha256&quot;: &quot;fe16617066edab2dd8d1e31cf0fdff221a139418793dc7e0cdcd3d6200ee27f6&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/types-final.txt&quot;,
+      &quot;sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/browser-final.txt&quot;,
+      &quot;sha256&quot;: &quot;357a204356db9e020eb4e64f45059066d53eac542a48586957a23e8eada1b6ec&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/supplement-final.txt&quot;,
+      &quot;sha256&quot;: &quot;435ae05d38b3600f03bf66918af03a131acc520d3f66a77a93f98d2e79abe1c1&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/visual-final.txt&quot;,
+      &quot;sha256&quot;: &quot;3d4cb1b0eaf24e790a081d585d29a3242b43e6f785d2afcd9bd76359533c0d38&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/request-route.txt&quot;,
+      &quot;sha256&quot;: &quot;04a014ac3191cd92bff0792550b9be7a59f88e673e6e4c8077bbb764d0705132&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/packed-entry.json&quot;,
+      &quot;sha256&quot;: &quot;9a1a58d96727098e0ab7604b9b20687b24732a8fb327ab343d7a369b365586a1&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/packed-entry.txt&quot;,
+      &quot;sha256&quot;: &quot;0200f35dabe0a31c09f65d0611ca603df457cbc152cf21cd42de94153283c77a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/sample-server-first.txt&quot;,
+      &quot;sha256&quot;: &quot;c6e24e9200e948ab27a9bb9ebd1679d9d6c6c490516e7286aed12b80cfe7291e&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/check-before-report.txt&quot;,
+      &quot;sha256&quot;: &quot;2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/check-final.txt&quot;,
+      &quot;sha256&quot;: &quot;2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s3-workflow/report-browser.txt&quot;,
+      &quot;sha256&quot;: &quot;99ba10396fb559106bbdc01548eadce483ef779969bce83343b324434c170949&quot;
+    }
+  ],
+  &quot;carriedDebt&quot;: [
+    {
+      &quot;batch&quot;: &quot;S2&quot;,
+      &quot;report&quot;: &quot;fw40-shell-and-panels.html&quot;,
+      &quot;item&quot;: &quot;31 existing DS selected regression failures matched pre-S2 behavior reconstruction; no DS implementation change or fresh DS full-suite claim in S3.&quot;
+    }
+  ]
+}</pre></details><footer>S0–S6与原AF/PF分别跟踪；本地工程、用户确认、真实平台、产品采用和发布分别验收。</footer></main></body></html>

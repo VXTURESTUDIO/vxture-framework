@@ -23,15 +23,16 @@ export function createAiHttpHandler(runtime:AiServer,options:AiHttpOptions){
  const origin=new URL(options.origin).origin;if(origin!==options.origin)throw new AiServerError('invalid');
  const pollMs=options.pollMs??500,streamMs=options.streamMs??30000;
  if(!Number.isSafeInteger(pollMs)||pollMs<10||pollMs>5000||!Number.isSafeInteger(streamMs)||streamMs<100||streamMs>60000)throw new AiServerError('invalid');
- return async(request:Request,operation:'submit'|'confirm'|'cancel'|'reconcile'|'reconcile-cancel'|'reconcile-confirmation'|'snapshot'|'events'):Promise<Response>=>{
+ return async(request:Request,operation:'submit'|'confirm'|'cancel'|'reconcile'|'reconcile-cancel'|'reconcile-confirmation'|'snapshot'|'history'|'events'):Promise<Response>=>{
   try{
-   if(!['submit','confirm','cancel','reconcile','reconcile-cancel','reconcile-confirmation','snapshot','events'].includes(operation))return json({error:'not-found'},404);
-   const read=['snapshot','events'].includes(operation);if(request.method!==(read?'GET':'POST'))return json({error:'method'},405);
+   if(!['submit','confirm','cancel','reconcile','reconcile-cancel','reconcile-confirmation','snapshot','history','events'].includes(operation))return json({error:'not-found'},404);
+   const read=['snapshot','history','events'].includes(operation);if(request.method!==(read?'GET':'POST'))return json({error:'method'},405);
    if(request.headers.get('sec-fetch-site')==='cross-site'||(!read||request.headers.has('origin'))&&request.headers.get('origin')!==origin)return json({error:'denied'},403);
    const a=await options.authenticate(request);if(!a)return json({error:'denied'},401);
    if(!read&&!await options.csrf(request,a))return json({error:'denied'},403);
    if(!read){const command=await body(request);return json(await(operation==='reconcile'?runtime.reconcileSubmission(a,command):operation==='reconcile-cancel'?runtime.reconcileCancel(a,command):operation==='reconcile-confirmation'?runtime.reconcileConfirmation(a,command):runtime[operation as 'submit'|'confirm'|'cancel'](a,command)));}
    const url=new URL(request.url),runId=url.searchParams.get('runId')??'';
+   if(operation==='history')return json(await runtime.history(a));
    if(operation==='snapshot')return json(await runtime.snapshot(a,runId));
    let cursor=url.searchParams.get('cursor')??request.headers.get('last-event-id');
    await runtime.events(a,runId,cursor);let first=true,stopped=false,timer:ReturnType<typeof setTimeout>|undefined,lifetime:ReturnType<typeof setTimeout>|undefined,wake:(()=>void)|undefined,streamController:ReadableStreamDefaultController<Uint8Array>|undefined;

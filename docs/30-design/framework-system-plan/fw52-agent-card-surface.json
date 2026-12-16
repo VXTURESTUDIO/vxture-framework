@@ -1,0 +1,40 @@
+{
+  "id": "HR14",
+  "date": "2026-12-15",
+  "status": "local-correction-verified",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "source": {
+    "path": "packages/framework/src/pages/WorkspaceHomePage.tsx",
+    "sha256": "554e6a09d6c6571060aa26ee0b90ebfe1c6504032d83868dce157ca8821a71ed"
+  },
+  "change": "WorkspaceRecommendedAgents uses existing DS Card appearance=brand; matches both business panels",
+  "validation": {
+    "sourceTests": 336,
+    "check": "passed",
+    "browser": "CUA live tab20 computed backgroundImage identical non-none radial+linear gradient for all three lower cards; screenshot visually inspected",
+    "newReactTests": "not-run-for-one-line-appearance-selection",
+    "newCI": false,
+    "productionMatrix": false
+  },
+  "evidence": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-agent-surface\\check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-agent-surface\\test.txt",
+      "sha256": "2e6324a2cd12fea3491fc566c018c2f8d890603d89e84b074d7dd64e246291c0"
+    }
+  ],
+  "remaining": {
+    "S6Stages": 1,
+    "S6Tasks": 4,
+    "originalAFPF": 4,
+    "overlap": true
+  },
+  "limitations": [
+    "Existing DS31 failures and separately observed2 structural assertions retained",
+    "No publish, actual product adoption or live platform writes",
+    "fw51 agent-default evidence retained as previous point"
+  ]
+}

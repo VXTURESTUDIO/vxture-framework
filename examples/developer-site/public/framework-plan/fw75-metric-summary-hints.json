@@ -1,0 +1,157 @@
+{
+  "id": "FW75",
+  "date": "2026-12-16",
+  "status": "local-ds-complete-product-adoption-awaits-published-export",
+  "tasksCompleted": 3,
+  "tasksRemaining": 0,
+  "framework": {
+    "sha": "775b0d789e5313c6110df37f649527416a4fef20",
+    "uncommitted": true
+  },
+  "designSystem": {
+    "sha": "6e234b00ea9d22b31b60f44667500132edef9fff",
+    "uncommitted": true,
+    "version": "14.1.0 source candidate only",
+    "inputs": [
+      {
+        "file": "packages/design-ui/src/components/composite/data/MetricSummary.tsx",
+        "sha256": "542fa07885908f834de363005f821fb5f9aa23fa21699b2a7dded6d6afdccf4d"
+      },
+      {
+        "file": "packages/design-ui/tests/metric-inline-summary.test.tsx",
+        "sha256": "86b63b1ffe260acbb65702371c9f23314ae34c4548a87fa957edeb38d4f059ae"
+      },
+      {
+        "file": "packages/design-preview/src/preview/registry.tsx",
+        "sha256": "b1ccbcd75d43832e44f788f814eaf9dae595211924cd7634a8f85151b38402c4"
+      },
+      {
+        "file": "packages/design-ui/tests/drawer.test.tsx",
+        "sha256": "8abb79cec5273df33ecbf53f9b229b2660ead484659123ae68795ca4382cfea4"
+      },
+      {
+        "file": "packages/design-system/docs/08-inline-metric-explanations.md",
+        "sha256": "044b3e66b68b0a950a8e0aebedc88505b1694621da9027f167c9b1268c4a585c"
+      }
+    ]
+  },
+  "productAdoption": {
+    "repository": "vx-agent-yucer",
+    "branch": "codex/metric-summary-strategy",
+    "baseSha": "9415f3c5e93ab68d29ee6b87c22947f8a3d0672d",
+    "workingTree": "clean",
+    "installedDesignUi": "14.1.0",
+    "candidateExportAvailable": false,
+    "productSourceChanged": false,
+    "blocker": "MetricSummary is only in the unpublished DS candidate; product cannot compile until a released package exports it."
+  },
+  "validation": {
+    "dsBuild": true,
+    "dsGuard": true,
+    "classAndRecipeGuard": true,
+    "previewCoverage": {
+      "components": 112,
+      "excluded": 1
+    },
+    "previewTypes": true,
+    "focusedTests": 4,
+    "uiTypes": true,
+    "frameworkCheck": true,
+    "browser": {
+      "tooltip": [
+        "全局唯一，创建后不可修改。",
+        "负责这条记录的团队或产品码。",
+        "08-01Actual60Target72",
+        "08-02Actual77Target92.4",
+        "08-03Actual—Target108",
+        "08-04Actual98Target117.6",
+        "08-05Actual100Target120",
+        "08-01Actual60Target72Other24",
+        "08-02Actual77Target92.4Other30.8",
+        "08-03Actual—Target108Other36",
+        "08-04Actual98Target117.6Other39.2",
+        "08-05Actual100Target120Other40",
+        "08-01Actual60Target72",
+        "08-02Actual77Target92.4",
+        "08-03Actual—Target108",
+        "08-04Actual98Target117.6",
+        "08-05Actual100Target120",
+        "08-01Actual60Target72Other24",
+        "08-02Actual77Target92.4Other30.8",
+        "08-03Actual—Target108Other36",
+        "08-04Actual98Target117.6Other39.2",
+        "08-05Actual100Target120Other40",
+        "按当前列表统计，可切回全部条目",
+        "只统计当前状态为执行中的项目",
+        "已用 300 分 · 30% · 2 个应用",
+        "已用 300 MB · 30% · 2 个应用",
+        "已用 300 分 · 30% · 2 个应用",
+        "已用 300 MB · 30% · 2 个应用"
+      ],
+      "active": "7"
+    }
+  },
+  "evidence": [
+    {
+      "file": "output/fw75-check.log",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "file": "output/fw75-ds-build.log",
+      "sha256": "a1ff3f3ef715ab63e3ec0ac57cdd36fa2e06ad2704dad1244a4c8b61d082906a"
+    },
+    {
+      "file": "output/fw75-ds-guard.log",
+      "sha256": "b590c28ff93d3d48e3844f6d06912b45d737f888bebb41ee8761ff52f972a39c"
+    },
+    {
+      "file": "output/fw75-ds-classes.log",
+      "sha256": "6b84a086e31bb90ddc67cf1ab04b1c51da3ad3fa976e9c1ad4d5f78fe1c5626b"
+    },
+    {
+      "file": "output/fw75-ds-preview.log",
+      "sha256": "7039e1d0a6df3322c277025f1643ea4e8c0fad03113b202df9ac15fbd9b39362"
+    },
+    {
+      "file": "output/fw75-preview-types-final.log",
+      "sha256": "babbcfdd05e675d150bdc412d06c088134bc65d809502affeeb8f51729f814bb"
+    },
+    {
+      "file": "output/fw75-ds-tests-final.log",
+      "sha256": "f98ac52fbca393f0a3872a3e8b48872375749c80c8a08c3a1b45ccb227d461d5"
+    },
+    {
+      "file": "output/fw75-ui-types-final.log",
+      "sha256": "e11c0454f45ede0a37755911952da09260bb8a0c45b312eb7ebe7d111f2e34d1"
+    },
+    {
+      "file": "output/fw75-preview-hover.txt",
+      "sha256": "4333327ca56e65d0ef7c5762e799ae97890d3f60536a026fafe534b404c80c05"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "output/playwright/fw75-summary-hint.png",
+      "sha256": "133a8ebe574b35d32242dee83a96542c451fbda548c111579f438d1b28877e90"
+    }
+  ],
+  "boundaries": {
+    "published": false,
+    "ci": false,
+    "committed": false,
+    "yucerChanged": false,
+    "merged": false
+  },
+  "remaining": {
+    "systemStages": 1,
+    "systemTasks": 4,
+    "original": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false,
+    "externalDependency": "Published design-ui version containing MetricSummary"
+  }
+}

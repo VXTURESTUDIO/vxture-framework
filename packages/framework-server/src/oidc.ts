@@ -7,6 +7,12 @@ const noStore = { cache: "no-store" as const };
 
 export interface OidcClientConfig { readonly issuer: string; readonly clientId: string; readonly productCode: string; readonly redirectUri: string; readonly plane?: "customer" | "workforce" }
 export interface VerifiedResourceTicket extends Omit<VerifiedTicket, "scope"> { readonly scope: string }
+/** Customer sessions cannot be employee identities or delegated service/resource tickets. */
+export function validateCustomerClaims(claims: JWTPayload, clientId: string): void {
+  if (claims.aud !== clientId || typeof claims.sub !== "string" || !claims.sub || /^opr_/i.test(claims.sub) ||
+    claims.userType !== undefined && claims.userType !== "tenant_user" || claims.realm !== undefined && claims.realm !== "tenant" ||
+    ["act", "mode"].some(key => claims[key] !== undefined) || !Number.isSafeInteger(claims.exp) || Number(claims.exp) <= Date.now() / 1000) throw new CustomerProtocolError("invalid_response");
+}
 export function validateWorkforceClaims(claims: JWTPayload, clientId: string): void {
   if (typeof claims.sub !== "string" || !/^opr_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(claims.sub) || claims.userType !== "operator" ||
     claims.realm !== undefined && claims.realm !== "workforce" || claims.aud !== clientId ||
@@ -32,6 +38,7 @@ export function createOidcClient(config: OidcClientConfig, authorization: () => 
 /** Single protocol implementation used by both compatibility and operation-scoped entry points. */
 function createOidcOperations(config: OidcClientConfig, authorization: () => Promise<string>, network?: OidcNetworkBinding) {
   const cfg = Object.freeze({ ...config });
+  if (cfg.plane !== undefined && cfg.plane !== "customer" && cfg.plane !== "workforce") throw new CustomerProtocolError("invalid_input");
   let trustedIssuer: URL, redirect: URL;
   try { trustedIssuer = new URL(cfg.issuer); redirect = new URL(cfg.redirectUri); } catch { throw new CustomerProtocolError("invalid_input"); }
   if (trustedIssuer.origin !== cfg.issuer || trustedIssuer.username || trustedIssuer.password || !cfg.clientId || !cfg.productCode ||
@@ -104,6 +111,7 @@ function createOidcOperations(config: OidcClientConfig, authorization: () => Pro
     if (typeof idToken !== "string" || typeof raw.refresh_token !== "undefined" && (typeof raw.refresh_token !== "string" || !raw.refresh_token)) throw new CustomerProtocolError("invalid_response");
     const access = await verify(accessToken);
     if (cfg.plane === "workforce") validateWorkforceClaims(access, cfg.clientId);
+    else validateCustomerClaims(access, cfg.clientId);
     // The old ID token is not revalidated after expiry on refresh; it is only a stored hint.
     const id = previous && raw.id_token === undefined ? null : await verify(idToken);
     const subject = previous?.subject ?? id?.sub;
@@ -159,6 +167,7 @@ function createOidcOperations(config: OidcClientConfig, authorization: () => Pro
     async claims(claims: JWTPayload, purpose: "session" | "logout") {
       if (claims.aud !== cfg.clientId) return false;
       if (purpose === "session" && cfg.plane === "workforce") validateWorkforceClaims(claims, cfg.clientId);
+      if (purpose === "session" && cfg.plane !== "workforce") validateCustomerClaims(claims, cfg.clientId);
       return true;
     },
     async exchangeService(workspaceId: string | null, purpose: "workspace" | "provisioning-read") {

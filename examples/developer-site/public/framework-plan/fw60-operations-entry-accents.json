@@ -1,0 +1,146 @@
+{
+  "id": "HR23",
+  "date": "2026-12-15",
+  "status": "local-visual-implementation-verified-awaiting-user-confirmation",
+  "baseHeads": {
+    "framework": "775b0d789e5313c6110df37f649527416a4fef20",
+    "design": "6e234b00ea9d22b31b60f44667500132edef9fff"
+  },
+  "uncommitted": true,
+  "source": [
+    {
+      "path": "packages/framework/src/gates/react.tsx",
+      "sha256": "f4ed912e50ea77529743045364c490b88a361e824ba85aa85ced4bfc52e14abc"
+    },
+    {
+      "path": "../vxture-design-controls/packages/design-system/src/styles/entry-surfaces.css",
+      "sha256": "84aa98e35f8ddbd0d3ad4b0c453063e5ec3cb2108ce1670ad0fa076a50cd981a"
+    },
+    {
+      "path": "../vxture-design-controls/packages/design-system/src/styles/globals.css",
+      "sha256": "f354b72a2dea42c49e5de61c4f21cbbfd2155aa0400b2de847bfdb1d0d773837"
+    }
+  ],
+  "ownership": {
+    "DS": "entry-surfaces.css owns warning frame color/local background and eyebrow color/weight; existing warning StatusBadge owns ADMIN",
+    "FW": "Applies generic DS classes and data-tone per trusted plane; no extra CSS",
+    "tokens": "Existing warning/card/border/title semantic tokens; no new palette or primary override"
+  },
+  "scope": "Workforce public entry/gates/recovery card only. Page canvas, brand, buttons, motif, identity summary and customer pages unchanged.",
+  "validation": {
+    "types": "passed",
+    "check": "passed",
+    "sourceTests": 336,
+    "packed": "Actual seven candidate tarballs include exact new CSS and globals import",
+    "dsLint": "failed: existing5 rules (motion2/avatar2/scale budget1); no new entry-surfaces errors",
+    "reactSuite": "not repeated for reversible CSS/class selection",
+    "dsComponentBuild": "not repeated; no JS component API change, actual source preview CSS compiled",
+    "browser": {
+      "method": "CUA read-only computed styles, real User Panel theme changes, screenshots visually inspected; no saved screenshot artifact",
+      "light": {
+        "card": {
+          "width": 416,
+          "height": 560,
+          "border": "color(srgb 0.877035 0.683172 0.426023)",
+          "base": "color(srgb 1 1 1 / 0.88)",
+          "glow": "warning8% at100%0%"
+        },
+        "eyebrow": {
+          "text": "PRODUCT OPERATIONS",
+          "weight": 600,
+          "color": "oklch(0.555 0.163 48.998)"
+        },
+        "admin": {
+          "background": "oklch(0.987 0.022 95.277)",
+          "color": "oklch(0.555 0.163 48.998)"
+        },
+        "primaryButton": "rgb(30, 81, 255)",
+        "page": "oklch(0.97 0 0)",
+        "cardLabels": 0
+      },
+      "customerControl": {
+        "eyebrow": "YOUR WORK, CONNECTED",
+        "color": "rgb(23, 64, 212)",
+        "weight": 400,
+        "border": "rgb(184, 197, 255)",
+        "background": "color(srgb 1 1 1 / 0.12)",
+        "button": "rgb(30, 81, 255)",
+        "page": "oklch(0.97 0 0)"
+      },
+      "dark": {
+        "root": "dark density-default vx-font-default",
+        "eyebrow": {
+          "weight": 600,
+          "color": "oklch(0.828 0.189 84.429)"
+        },
+        "admin": {
+          "background": "oklch(0.279 0.077 45.635)",
+          "color": "oklch(0.828 0.189 84.429)"
+        },
+        "cardBorder": "color(srgb 0.568672 0.402945 0.0745644)",
+        "page": "oklch(0.145 0 0)",
+        "primary": "#1e51ff"
+      },
+      "responsive": {
+        "firstAttempt": {
+          "requested": 390,
+          "actual": 1280,
+          "countedAsNarrowPass": false
+        },
+        "singleTabFinal": {
+          "actual": 390,
+          "card": 279,
+          "documentOverflow": false,
+          "eyebrowWeight": 600
+        }
+      },
+      "states": [
+        "workforce landing",
+        "workforce recover",
+        "workforce checking",
+        "customer recover control"
+      ],
+      "consoleErrors": [],
+      "themeRestored": "light",
+      "viewportReset": true
+    }
+  },
+  "evidence": [
+    {
+      "path": "output/operations-entry-tone/types.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/operations-entry-tone/check-final.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/operations-entry-tone/test.txt",
+      "sha256": "8d1caa4e42ecf56e1747b6ab3811afd277992145d4f48b6ca9680a53573551eb"
+    },
+    {
+      "path": "output/operations-entry-tone/packed-style.json",
+      "sha256": "94f7bde28291335f798286fff69dcf2e503426fab383e62040cd80ce35928583"
+    },
+    {
+      "path": "output/operations-entry-tone/browser.json",
+      "sha256": "2e85fbc3d0cbf76f36c68e8c674378fabc1349a884267786539714ef75c0b63e"
+    },
+    {
+      "path": "../vxture-design-controls/output/operations-entry-tone-lint.txt",
+      "sha256": "31236771d1e3ca7e2179fd4d38a2912010ac4cf3907bc578b1966a6a3636e3e7"
+    }
+  ],
+  "remaining": {
+    "thisBatch": 0,
+    "S6Stages": 1,
+    "S6Tasks": 4,
+    "originalAFPF": 4,
+    "overlap": true
+  },
+  "limitations": [
+    "DS old31 failures and separately2 structural assertions retained, not rerun",
+    "No new CI/production full matrix/live platform writes/publish/actual vxtpl adoption",
+    "User visual confirmation not inferred from engineering checks"
+  ]
+}

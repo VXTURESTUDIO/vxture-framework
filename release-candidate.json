@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "channel": "rc",
+  "selection": "app",
+  "status": "proposed-not-applied",
+  "packages": {
+    "@vxturestudio/app-framework": "1.0.0-rc.0",
+    "@vxturestudio/app-framework-server": "1.0.0-rc.0"
+  },
+  "designSystem": "18.0.0-rc.0",
+  "requires": [
+    "DS RC published and registry integrity verified",
+    "Reviewed App version and exact DS peer applied to source and lockfile",
+    "Exact-main CI and RC candidate evidence",
+    "Independent PR review and protected release approval"
+  ],
+  "published": false
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@vxture-internal/dev-showcase",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Local development-only showcase navigation. Not a product runtime or deployable application.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "sideEffects": false
+}

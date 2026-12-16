@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
-import { UserIdentityCompact, StatusBadge, Button, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellThemeToggle, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, useTheme } from "@vxture/design-system";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { UserIdentityCompact, StatusBadge, Button, Dialog, DialogContent, DialogTitle, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider } from "@vxture/design-system";
+import { ProtectedInteractionContext } from "./session-context.js";
+import { shellRecipe } from "../shell/layout.js";
 import type { AccessDecision } from "../contracts/access.js";
 import type { Plane, SessionSnapshot } from "../contracts/index.js";
 import { parseSessionSnapshot } from "../contracts/index.js";
-import { entryGateSelection, gateIdentity, resolveGate, safeGateHref } from "./index.js";
+import { entryGateSelection, gateIdentity, resolveGate, safeGateHref, safePlaneGateHref } from "./index.js";
 import type { GateActionKey, GateLocale, GateRoutes, GateSelection } from "./index.js";
 
 export interface GateCardProps {
@@ -35,7 +37,7 @@ export function GateCard(props: GateCardProps & { readonly titleId?: string; rea
   const Title = props.recovery ? "h2" : "h1";
   const showAccountCenter = selection.plane === "customer" && !props.recovery &&
     (props.presentation === "entry" || selection.state === "signin" || selection.state === "inactive");
-  return <section className="vxf-gate-card" data-gate-plane={selection.plane} data-entry-phase={props.presentation ?? "gate"} data-gate-state={props.presentation === "entry" ? undefined : selection.state} lang={locale} aria-busy={model.busy || pending}>
+  return <section className="vxf-gate-card vx-entry-frame" data-tone={selection.plane === "workforce" ? "warning" : "brand"} data-gate-plane={selection.plane} data-entry-phase={props.presentation ?? "gate"} data-gate-state={props.presentation === "entry" ? undefined : selection.state} lang={locale} aria-busy={model.busy || pending}>
     <div className="vxf-gate-content">
       <div className="vxf-gate-heading" role={model.busy ? "status" : undefined}>
         <p className="vxf-gate-welcome">WELCOME TO {props.welcomeName ?? productName}</p>
@@ -116,12 +118,13 @@ export function PublicEntryBackground() {
 
 /** Shared public chrome for landing, sign-in and gate pages. No authenticated product controls. */
 export function PublicEntryShell(props: PublicEntryShellProps) {
-  const theme = useTheme();
+  const recipe = shellRecipe("public");
   const zh = props.locale === "zh-CN";
-  return <div className="vxf-gate-page" lang={props.locale}>
+  const plane = props.plane ?? "customer";
+  const brandHref = safePlaneGateHref(plane, props.brandHref);
+  return <div className="vxf-gate-page" lang={props.locale} data-plane={plane} data-shell-recipe={recipe.recipe}>
     <PublicEntryBackground />
-    <header className="vxf-gate-header"><div className="vxf-gate-chrome"><div className="flex min-w-0 items-center gap-sm">{props.logoSrc ? <ShellBrandIdentity recipe="public" product={{label: props.productName, href: safeGateHref(props.brandHref), logoSrc: props.logoSrc}} /> : <ShellPlatformBrand recipe="public" />}{props.plane === "workforce" && <StatusBadge tone="brand" icon={false}>ADMIN</StatusBadge>}</div><div className="vxf-gate-header-trailing">{props.publicLinks?.length ? <nav className="vxf-gate-public-links" aria-label={zh ? "\u516c\u5171\u5bfc\u822a" : "Public navigation"}>{props.publicLinks.map(link => <Button key={link.href} variant="ghost" nativeButton={false} render={<a href={safeGateHref(link.href)} />}>{link.label}</Button>)}</nav> : null}<FullscreenProvider><ShellIconGroup label={zh ? "\u663e\u793a\u8bbe\u7f6e" : "Display controls"} spacing="actions">
-      <ShellThemeToggle currentTheme={theme.theme} onThemeChange={theme.setMode} lightLabel={zh ? "\u6d45\u8272\u6a21\u5f0f" : "Light mode"} darkLabel={zh ? "\u6df1\u8272\u6a21\u5f0f" : "Dark mode"} />
+    <header className="vxf-gate-header"><div className="vxf-gate-chrome"><div className="flex min-w-0 items-center gap-sm">{props.logoSrc ? <ShellBrandIdentity recipe="public" product={{label: props.productName, href: brandHref, logoSrc: props.logoSrc}} /> : <ShellPlatformBrand recipe="public" />}{props.plane === "workforce" && <StatusBadge tone="warning" icon={false}>ADMIN</StatusBadge>}</div><div className="vxf-gate-header-trailing">{props.publicLinks?.length ? <nav className="vxf-gate-public-links" aria-label={zh ? "\u516c\u5171\u5bfc\u822a" : "Public navigation"}>{props.publicLinks.map(link => <Button key={link.href} variant="ghost" nativeButton={false} render={<a href={safeGateHref(link.href)} />}>{link.label}</Button>)}</nav> : null}<FullscreenProvider><ShellIconGroup label={zh ? "\u663e\u793a\u8bbe\u7f6e" : "Display controls"} spacing="actions">
       {props.onLocaleChange && <ShellLocaleSwitcher currentLocale={props.locale} locales={["zh-CN", "en-US"]} buttonLabel={zh ? "\u8bed\u8a00" : "Language"} panelLabel={zh ? "\u9009\u62e9\u8bed\u8a00" : "Choose language"} onLocaleChange={value => { if (value === "zh-CN" || value === "en-US") props.onLocaleChange?.(value); }} />}
       <ShellFullscreenToggle targetId="public-entry" getTargetElement={() => document.documentElement} enterLabel={zh ? "\u5168\u5c4f" : "Full screen"} exitLabel={zh ? "\u9000\u51fa\u5168\u5c4f" : "Exit full screen"} />
       {props.websiteHref && <ShellIconButton icon="home" label={zh ? "\u5e73\u53f0\u9996\u9875" : "Platform website"} onClick={() => window.location.assign(safeGateHref(props.websiteHref!))} />}
@@ -134,7 +137,7 @@ export function PublicEntryShell(props: PublicEntryShellProps) {
 export function GatePage(props: GatePageProps) {
   return <PublicEntryShell {...props} plane={props.selection.plane}>
     <main className="vxf-gate-main"><div className="vxf-gate-inner">
-      {props.positioning && <p className="vxf-gate-positioning">{props.positioning}</p>}
+      {props.positioning && <p className="vxf-gate-positioning vx-entry-eyebrow" data-tone={props.selection.plane === "workforce" ? "warning" : "brand"}>{props.positioning}</p>}
       <GateCard {...props} />
       {(props.description || props.descriptionSecondary) && <div className="vxf-gate-description"><p>{props.description}</p>{props.descriptionSecondary && <p>{props.descriptionSecondary}</p>}</div>}
     </div>
@@ -158,7 +161,7 @@ export interface PublicEntryPageProps extends Omit<PublicEntryShellProps, "child
 
 export function PublicEntryPage(props: PublicEntryPageProps) {
   return <GatePage {...props} presentation="entry" selection={{ plane: props.plane, state: "signin" }}
-    copy={{ title: props.title, hint: props.hint }} routes={{ signin: safeGateHref(props.enterHref) }}
+    copy={{ title: props.title, hint: props.hint }} routes={{ signin: safePlaneGateHref(props.plane, props.enterHref) }}
     actionLabels={{ signin: props.enterLabel }} onRecheck={() => {}} />;
 }
 
@@ -175,23 +178,41 @@ export function GateEntryBoundary({ plane, decision, children, ...props }: GateE
   return selection ? <GatePage {...props} selection={selection} /> : <>{children}</>;
 }
 
-/** Native modal semantics preserve mounted drafts and cannot be dismissed to bypass a gate. */
+/** DS modal semantics; Escape, the backdrop and a close button cannot bypass recovery. */
 export function GateRecovery(props: GateCardProps) {
-  const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  useEffect(() => {
-    const node = ref.current;
-    if (node && !node.open) node.showModal();
-    return () => node?.close();
-  }, []);
-  return <dialog ref={ref} className="vxf-gate-recovery" aria-labelledby={titleId} aria-modal="true" onCancel={event => event.preventDefault()} onKeyDown={event => {
-    if (event.key !== "Tab") return;
-    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),[tabindex="0"]'));
-    const first = controls[0], last = controls.at(-1);
-    if (!first || !last) { event.preventDefault(); return; }
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-  }}>
+  return <Dialog open onOpenChange={() => {}}><DialogContent showCloseButton={false} className="vxf-gate-recovery" aria-labelledby={titleId}>
+    <DialogTitle className="sr-only">{resolveGate(props.selection, props.locale).title}</DialogTitle>
     <GateCard {...props} titleId={titleId} recovery />
-  </dialog>;
+  </DialogContent></Dialog>;
+}
+
+export interface GateSessionBoundaryProps extends Omit<GateCardProps, "selection"> {
+  readonly plane: Plane;
+  readonly context: { readonly scopeKey: string; readonly generation: number };
+  readonly decision: AccessDecision | null;
+  readonly children: ReactNode;
+  /** Hosts stop reads/subscriptions on false. Restoring true never retries commands. */
+  readonly onAvailabilityChange?: (available: boolean) => void;
+}
+/** A new scope remounts the protected subtree; old drafts never appear in a new identity. */
+export function GateSessionBoundary(props: GateSessionBoundaryProps) {
+  return <SessionBoundaryScope key={JSON.stringify([props.plane, props.context.scopeKey, props.context.generation])} {...props} />;
+}
+function SessionBoundaryScope({ decision, context, plane, children, onAvailabilityChange, ...card }: GateSessionBoundaryProps) {
+  const [admitted, setAdmitted] = useState(false);
+  let selection = entryGateSelection(plane, decision);
+  if (!selection && (decision?.state !== "allowed" || decision.scopeKey !== context.scopeKey || decision.generation !== context.generation)) selection = { plane, state: "changed" };
+  const available = selection === null;
+  const recoverable = decision === null || decision?.state === "reauthentication-required" || decision?.state === "unavailable";
+  const retain = available || admitted && recoverable;
+  if (available && !admitted) setAdmitted(true);
+  else if (!retain && admitted) setAdmitted(false);
+  useEffect(() => { onAvailabilityChange?.(available); }, [available, onAvailabilityChange]);
+  return <ProtectedInteractionContext.Provider value={!available}>
+    <div data-session-boundary data-available={available}>
+      <div data-protected-content hidden={!available} inert={!available}>{retain ? children : null}</div>
+      {selection && <GateRecovery {...card} selection={selection} />}
+    </div>
+  </ProtectedInteractionContext.Provider>;
 }

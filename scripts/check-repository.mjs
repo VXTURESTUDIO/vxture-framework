@@ -5,21 +5,21 @@ import { assertHeaderContract } from './header-contract.mjs';
 import { assertContextPin } from './context-reference.mjs';
 import { assertWorkspace } from './check-framework-boundaries.mjs';
 import { checkOwnership } from './af01/ownership.mjs';
+import { selectReleasePackages, RELEASE_ACCEPTANCE } from './release/matrix.mjs';
+import { RC_ACCEPTANCE } from './release/channels.mjs';
 
 const json = async file => JSON.parse(await readFile(file, 'utf8'));
 const root = await json('package.json');
 await assertWorkspace();
 await checkOwnership();
 const ai = await json('packages/ai-framework/package.json');
-assert.equal(ai.private, true);
-assert.equal(ai.version, '0.0.0');
 assert.deepEqual(Object.keys(ai.exports), ['.', './contracts', './controller', './react', './styles/panel.css']);
 assert.ok(!ai.dependencies, 'AI core has no runtime dependency');
-assert.deepEqual(ai.peerDependencies, {react:'^19.0.0','@vxture/design-system':'17.0.0'});
+assert.deepEqual(Object.keys(ai.peerDependencies).sort(), ['@vxture/design-system','react']);
+assert.equal(ai.peerDependencies.react, '^19.0.0');
+assert.match(ai.peerDependencies['@vxture/design-system'], /^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-rc\.(?:0|[1-9][0-9]*))?$/, 'AI DS peer must name an exact reviewed stable or RC version');
 assert.ok(Object.values(ai.peerDependenciesMeta).every(p=>p.optional), 'Pure entry consumers require no UI installation');
 const aiServer = await json('packages/ai-framework-server/package.json');
-assert.equal(aiServer.private, true);
-assert.equal(aiServer.version, '0.0.0');
 assert.deepEqual(aiServer.dependencies, {'@vxturestudio/ai-framework':'workspace:*'});
 assert.deepEqual(Object.keys(aiServer.exports), ['.', './sqlite']);
 for (const entry of Object.values(aiServer.exports)) {
@@ -34,13 +34,15 @@ assert.equal(policy.visibility, 'private');
 assert.equal(policy.repository, 'VXTURESTUDIO/vxture-framework');
 assert.equal(policy.environment, 'package-release');
 assert.ok(policy.reviewerIds.length > 0);
-assert.deepEqual(policy.packages.map(item => item.name), ['@vxturestudio/app-framework', '@vxturestudio/app-framework-server']);
+selectReleasePackages(policy, await Promise.all(policy.packages.map(async item => json(`${item.directory}/package.json`))));
+assert.deepEqual(Object.keys(policy.readiness).sort(), [...RELEASE_ACCEPTANCE].sort());
+assert.deepEqual(Object.keys(policy.prerelease.readiness).sort(), [...RC_ACCEPTANCE].sort());
 for (const item of policy.packages) {
   const pkg = await json(`${item.directory}/package.json`);
   assert.equal(pkg.name, item.name);
   assert.equal(pkg.repository.url, 'https://github.com/VXTURESTUDIO/vxture-framework.git');
   assert.equal(pkg.publishConfig.registry, 'https://npm.pkg.github.com');
-  if (policy.stage === 'planned') {
+  if (policy.stage === 'planned' && policy.prerelease.stage === 'planned') {
     assert.equal(pkg.private, true, 'Planned packages must not publish');
     assert.ok(pkg.exports, 'PF01 requires real built exports while publication remains blocked');
     assert.equal(pkg.version, '0.0.0', 'No release version assigned during boundary foundation');
@@ -63,7 +65,8 @@ assertContextPin(await json('docs/30-design/22-platform-contract-pin.json'));
 const workflow = await readFile('.github/workflows/release.yml', 'utf8');
 assert.ok(workflow.includes('environment: package-release'));
 assert.equal((workflow.match(/node scripts\/release\/preflight\.mjs/g) ?? []).length, 2, 'Both sides of approval must check protections');
-assert.ok(workflow.includes('needs: prepare'));
+assert.ok(workflow.includes('if: inputs.dry_run'));
+assert.ok(workflow.includes('run-id: ${{ inputs.dry_run_id }}'));
 assert.ok(workflow.includes('default: true'));
 assert.ok(!workflow.includes('pull_request_target') && !workflow.includes('tags:'), 'No unreviewed release trigger');
 console.log('Repository structure, documentation and release foundation checks passed (not package implementation acceptance).');

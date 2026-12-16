@@ -1,9 +1,7 @@
 /**
  * `ShellHeaderTools` —— 顶栏标准工具箱（owner 2026-09-26）。
  *
- * 两条契约写错都不报错，只能断言：**顺序**固定为 主题 → 语言 → 全屏 → 帮助 →
- * 消息 → 配置，与调用方传 prop 的先后无关；**交互**各自固定——主题点击即切、
- * 语言弹面板、全屏直接切、帮助新标签页、消息开抽屉、配置当前页跳转。
+ * Standard tools exclude appearance preferences, which belong to User Panel.
  */
 
 import { render, screen, within, waitFor } from "@testing-library/react";
@@ -53,10 +51,9 @@ const names = () =>
   ].map((el) => el.getAttribute("aria-label"));
 
 describe("ShellHeaderTools · 顺序", () => {
-  it("六件固定顺序：主题 语言 全屏 帮助 消息 配置", () => {
+  it("orders five tools and excludes personal appearance preferences", () => {
     renderTools(ALL);
     expect(names()).toEqual([
-      "切到暗色",
       "语言",
       "全屏",
       "帮助",
@@ -70,7 +67,6 @@ describe("ShellHeaderTools · 顺序", () => {
     const reversed = Object.fromEntries(Object.entries(ALL).reverse());
     renderTools(reversed);
     expect(names()).toEqual([
-      "切到暗色",
       "语言",
       "全屏",
       "帮助",
@@ -85,7 +81,7 @@ describe("ShellHeaderTools · 顺序", () => {
       locale: ALL.locale,
       fullscreen: ALL.fullscreen,
     });
-    expect(names()).toEqual(["切到暗色", "语言", "全屏"]);
+    expect(names()).toEqual(["语言", "全屏"]);
   });
 
   it("一件都不给时不渲染", () => {
@@ -95,24 +91,13 @@ describe("ShellHeaderTools · 顺序", () => {
 });
 
 describe("ShellHeaderTools · 交互", () => {
-  it("主题：点击直接切换；图标表示当前主题，名字说点下去会怎样", async () => {
+  it("does not recreate a theme shortcut from deprecated props", () => {
     const onChange = vi.fn();
-    const { rerender } = renderTools({
+    const { container } = renderTools({
       theme: { ...ALL.theme!, onChange },
     });
-    await userEvent.click(screen.getByRole("button", { name: "切到暗色" }));
-    expect(onChange).toHaveBeenCalledWith("dark");
-
-    rerender(
-      <FullscreenProvider>
-        <ShellHeaderTools
-          label="工具"
-          theme={{ ...ALL.theme!, current: "dark", onChange }}
-        />
-      </FullscreenProvider>,
-    );
-    await userEvent.click(screen.getByRole("button", { name: "切到亮色" }));
-    expect(onChange).toHaveBeenLastCalledWith("light");
+    expect(container.querySelector('[role=toolbar]')).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it("语言：弹出面板，选中后回调并收起", async () => {

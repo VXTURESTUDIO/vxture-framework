@@ -1,9 +1,9 @@
 "use client";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { VerificationSampleFields } from "./VerificationSampleFields.js";
 import { DiagnosticsClientError } from "../client/diagnostics.js";
 import type { DiagnosticRecoveryRecord } from "../client/diagnostic-recovery.js";
-import { ShellInspectorContext } from "../shell/inspector-context.js";
+import { useShellInspectorTarget } from "../shell/inspector-context.js";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent, WorkbenchLayout, Button, Icon, NativeSelect, SectionHeader, StatusBadge, DialogForm, Field, FieldGroup, FieldLabel } from "@vxture/design-system";
 import { diagnosticExplanation, diagnosticSource, DIAGNOSTIC_WORKBENCH, OPERATIONS_DIAGNOSTIC_CHECKS, type CapabilityVerificationContext, type CapabilityVerificationInput, type CapabilityVerificationTarget, type DiagnosticObservation, type DiagnosticWorkbench, retainDiagnosticObservation } from "../contracts/diagnostics.js";
 export interface CapabilityVerificationAdapter {
@@ -29,7 +29,7 @@ export function CapabilityVerificationWorkspace({workbench,checkId,observations,
   workbench:DiagnosticWorkbench;checkId?:string|undefined;observations:ReadonlyMap<string,DiagnosticObservation>;scopeKey?:string|undefined;generation?:number|undefined;
   adapter?:CapabilityVerificationAdapter|undefined;busy:boolean;onSelect:(workbench:DiagnosticWorkbench,id:string)=>void;onResult:(result:DiagnosticObservation)=>void;onBusy:(busy:boolean)=>void;
 }){
-  const inspectorTarget = useContext(ShellInspectorContext);
+  const inspectorTarget = useShellInspectorTarget();
   const section=workbenches.find(w=>w.id===workbench)??workbenches[0]!;
   const checks=OPERATIONS_DIAGNOSTIC_CHECKS.filter(c=>DIAGNOSTIC_WORKBENCH[c.id]===section.id);
   const check=checks.find(c=>c.id===checkId)??checks[0]!;

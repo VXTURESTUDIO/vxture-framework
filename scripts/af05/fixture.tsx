@@ -9,6 +9,8 @@ import {terminal} from '@vxturestudio/ai-framework/contracts';
 import type {SubmitCommand,CancelCommand,ConfirmationCommand,RunSnapshot} from '@vxturestudio/ai-framework/contracts';
 const scope={productId:'developer-sample',deploymentId:'local',plane:'customer' as const,key:'sample',generation:1};
 export default function AiServerDeveloperPage(){return <ThemeProvider defaultMode="light"><Content/></ThemeProvider>;}
+/** Product-host entry inherits its one global preference provider. */
+export function AiServerDeveloperContent(){return <Content/>;}
 function Content(){
  const [controller]=useState(()=>createAiController(scope)),[mode,setMode]=useState<AuxiliaryPresentation>('dock'),[open,setOpen]=useState(true),[now,setNow]=useState(Date.now()),[connection,setConnection]=useState(0),[error,setError]=useState('');
  const source=useRef<EventSource|null>(null),lastSubmit=useRef<AiCommandLease<SubmitCommand>|null>(null),lastCancel=useRef<CancelCommand|null>(null),lastConfirm=useRef<ConfirmationCommand|null>(null),stopped=useRef(false),currentRun=useRef<string|null>(null);

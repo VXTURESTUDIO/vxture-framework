@@ -1,5 +1,7 @@
 # 框架范围与产品接入
 
+> 本轮 Framework 系统规划与详细实施跟踪：[HTML 主入口](../30-design/framework-system-plan/index.html#overview) · [批次与进度](../30-design/framework-system-plan/index.html#tracking) · [决策记录](../30-design/framework-system-plan/index.html#records)。原 AF/PF 历史证据与主批次计数继续保留；本轮未执行统一检查。
+
 框架从vxtpl真实运行链路抽取，不重新创造平台。价值是统一维护、版本化更新，产品通过组织配置与可信参数接入。
 
 | 归属 | 内容 |

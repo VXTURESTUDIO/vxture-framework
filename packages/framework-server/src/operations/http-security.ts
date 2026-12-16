@@ -10,7 +10,7 @@ export interface OperationsHttpHost {
 }
 function origin(raw:string):string{const url=new URL(raw);if(url.username||url.password||url.search||url.hash||url.pathname!=="/"||url.protocol!=="https:"&&!(url.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(url.hostname)))throw Error();return url.origin;}
 /** Shared concrete request guard for configuration, audit and integration routes. */
-export function createOperationsHttpSecurity(host:OperationsHttpHost){
+function createPlaneHttpSecurity(host:OperationsHttpHost,plane:"customer"|"workforce"){
   return Object.freeze({async authorize(request:Request,write:boolean):Promise<void>{
     try{
       const signal=AbortSignal.any([request.signal,AbortSignal.timeout(15000)]);
@@ -21,7 +21,7 @@ export function createOperationsHttpSecurity(host:OperationsHttpHost){
         return {...value,context:parsePlatformContext(value.context)};
       };
       const verified=await session(),context=verified.context;
-      if(context.plane!=="workforce")throw Error();
+      if(context.plane!==plane)throw Error();
       const expected=origin(await wait(()=>host.appOrigin(context))),url=new URL(request.url);
       if(url.origin!==expected||url.username||url.password||url.hash)throw Error();
       const site=request.headers.get("sec-fetch-site");if(site!==null&&!["same-origin","none"].includes(site))throw Error();
@@ -34,3 +34,7 @@ export function createOperationsHttpSecurity(host:OperationsHttpHost){
     }catch{throw new ConfigurationError("denied");}
   }});
 }
+
+export function createOperationsHttpSecurity(host:OperationsHttpHost){return createPlaneHttpSecurity(host,"workforce");}
+/** Host session verifies customer admission and exact workspace membership. */
+export function createWorkspaceHttpSecurity(host:OperationsHttpHost){return createPlaneHttpSecurity(host,"customer");}

@@ -1,4 +1,5 @@
-import {resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
-const root=fileURLToPath(new URL('../../',import.meta.url));
-export default {experimental:{cpus:1},outputFileTracingRoot:root,webpack(config){config.resolve.alias['@vxturestudio/ai-framework-server']=resolve(root,'packages/ai-framework-server/dist');config.resolve.alias['@vxturestudio/ai-framework']=resolve(root,'packages/ai-framework/dist');config.resolve.alias['@vxturestudio/app-framework']=resolve(root,'packages/framework/dist');return config;}};
+import { configureSourceWebpack, workspaceRoot } from '../../scripts/showcase/source-config.mjs';
+// This internal preview resolves cheap local titles/icons before sending HTML.
+// A separate metadata stream adds no value and can fail during a dev rebuild.
+// Source webpack cache policy is centralized in source-config.mjs for both repositories.
+export default { devIndicators: false, htmlLimitedBots: /.*/, experimental: { cpus: 1, webpackBuildWorker: false, webpackMemoryOptimizations: true, optimizePackageImports: ['@phosphor-icons/react'] }, onDemandEntries: { maxInactiveAge: 25000, pagesBufferLength: 2 }, outputFileTracingRoot: workspaceRoot, webpack: configureSourceWebpack };

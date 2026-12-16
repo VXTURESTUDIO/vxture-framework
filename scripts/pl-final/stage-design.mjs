@@ -3,7 +3,7 @@ import {resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 const root=resolve(import.meta.dirname,'../..'),source=process.env.DS_CANDIDATE_ROOT;
 if(!source)throw Error('DS_CANDIDATE_ROOT must name the existing source checkout');
-const output=resolve(root,'output/pl-final/d/engineering');await mkdir(output,{recursive:true});
+const output=resolve(root,process.env.FW_ACCEPTANCE_OUTPUT??'output/pl-final/d','engineering');await mkdir(output,{recursive:true});
 const stage=await mkdtemp(resolve(output,'design-'));
 await cp(source,stage,{recursive:true,filter:path=>!/[\\/](node_modules|dist|\.git|\.next|output)([\\/]|$)/.test(path)&&!path.endsWith('.tsbuildinfo')});
 await symlink(resolve(source,'node_modules'),resolve(stage,'node_modules'),'junction');

@@ -1,0 +1,286 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>S4 配置与权限分层 · 本地交付</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f7fc;color:#253b5b;font:15px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1200px;padding:40px 24px 70px;margin:auto}h1{font-size:32px;line-height:1.5}h2{font-size:20px;margin-top:32px}p{color:#667b96}a{color:#315bd8;text-decoration:none}a:hover{color:#173d9f}.links{display:flex;gap:12px;flex-wrap:wrap}.links a{background:white;border:1px solid #cfdcf2;padding:7px 15px;border-radius:8px}.ok{display:inline-flex;border-radius:20px;padding:3px 12px;background:#e4f3e9;color:#347350}section{margin:25px 0;border:1px solid #dae4f2;border-radius:12px;padding:22px;background:linear-gradient(135deg,white,#edf3ff)}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;background:white;font-size:13px}th,td{padding:12px 15px;text-align:left;border-bottom:1px solid #e2eaf6}th{background:#eaf1fc}code{font-size:12px;overflow-wrap:anywhere}footer{font-size:12px;color:#8292a8;margin-top:30px}@media(max-width:700px){main{padding:25px 16px}h1{font-size:26px}}figure{margin:24px 0;background:white;border:1px solid #dbe4f2;border-radius:12px;overflow:hidden}figure img{display:block;width:100%}figcaption{padding:10px 18px;font-size:12px;color:#6b7b95}pre{max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}.gallery{display:grid;grid-template-columns:1fr;gap:12px}.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0}.counts div{background:linear-gradient(130deg,#fff,#eaf1ff);border:1px solid #d5e0f3;border-radius:12px;padding:20px}.counts b{display:block;color:#315bce;font-size:30px}.counts small{color:#7387a5}td:first-child{min-width:110px}.flow{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}.flow a{background:#fff;border:1px solid #cfdbef;border-radius:10px;padding:10px 18px}.gallery{gap:22px}@media(max-width:700px){.counts{grid-template-columns:1fr 1fr}.counts div{padding:14px}}</style></head><body><main><small>FRAMEWORK / S4 CONFIGURATION / 2026.12.14</small><h1>配置有来源，<br>权限有边界。</h1><span class="ok">S4 六项本地工程完成 · 本批剩0</span><div class="counts"><div><b>2</b><small>剩余体系阶段</small></div><div><b>12</b><small>剩余固定任务</small></div><div><b>4</b><small>原主批次保留</small></div><div><b>67</b><small>浏览器流程与布局检查</small></div></div><nav class="flow"><a href="/operations/frame/config-general">产品配置</a><a href="/frame/settings">空间设置</a><a href="/operations/frame/permissions">运营权限</a><a href="/frame/settings-roles">空间权限</a><a href="fw38-system-batch-register.html">全部批次</a></nav><p>2026-12-14。六项本地工程任务完成，本批剩0；体系剩S5–S6两阶段12任务。原AF03/AF06/PF08/PF09仍4主批次，与体系重叠，不相加。用户视觉确认、真实平台、产品采用和发布继续独立验收。</p><p><a href="index.html#tracking">架构跟踪</a> · <a href="fw38-system-batch-register.html">全部批次</a> · <a href="fw42-configuration-guide.md">接入指南</a> · <a href="fw42-configuration-and-permissions.json">机器证据</a></p><h2>六项任务与验收</h2><div class="scroll"><table><thead><tr><th>任务</th><th>已完成范围</th><th>状态</th></tr></thead><tbody><tr><td>S4-01 配置范围/schema/来源</td><td>产品业务、空间业务、个人显示偏好、部署绑定分别归属；沿用schema及层级 evaluator，来源与生效时机可查。</td><td>本地完成</td></tr><tr><td>S4-02 产品/空间编辑</td><td>统一配置编辑器与DS页面；草稿按plane/scope/generation隔离，明确只读和拒绝；空间与角色入口按各自权限独立显示。</td><td>本地完成</td></tr><tr><td>S4-03 差异/发布/版本/恢复</td><td>说明、服务端差异预览、有效期、CAS发布、版本历史和恢复新版本；冲突需显式比较/rebase，未知结果查询原回执。</td><td>本地完成</td></tr><tr><td>S4-04 运营与空间本地角色边界</td><td>独立工厂、身份域、SQL分区、角色及成员分配；当前成员归属前后复核；平台准入、本地动作和资源关系求交集。</td><td>本地完成</td></tr><tr><td>S4-05 宿主adapter及事务/审计</td><td>复用配置/角色/PostgreSQL/审计机制；补齐空间权限组合、HTTP安全与原回执接口；样本事务、审计回滚和实际执行策略消费。</td><td>本地完成</td></tr><tr><td>S4-06 配置与权限闭环验证</td><td>326源码、38React、67浏览器、8独立PostgreSQL、6项实际packed入口检查及七tarball摘要；源码宿主类型和仓库检查通过。</td><td>本地完成</td></tr></tbody></table></div><h2>两端入口与配置责任</h2><div class="scroll"><table><thead><tr><th>入口</th><th>作用范围与功能</th></tr></thead><tbody><tr><td><a href="/operations/frame/config-general">基础设置</a></td><td>产品业务默认值，不管理租户商业治理或平台准入</td></tr><tr><td><a href="/operations/frame/config-capabilities">能力设置</a></td><td>产品业务配置schema分组，不冒充平台权限或资源额度</td></tr><tr><td><a href="/operations/frame/config-runtime">运行策略</a></td><td>产品业务执行策略，下次执行采用新版本</td></tr><tr><td><a href="/operations/frame/config-versions">产品版本</a></td><td>历史、差异预览、恢复生成新版本</td></tr><tr><td><a href="/operations/frame/permissions">运营权限</a></td><td>本产品运营本地角色；Workforce身份域</td></tr><tr><td><a href="/operations/frame/audit">产品审计</a></td><td>产品范围实际配置及角色变更</td></tr><tr><td><a href="/frame/settings">空间设置</a></td><td>当前空间覆盖产品允许的字段，保留上层约束</td></tr><tr><td><a href="/frame/settings-roles">空间权限</a></td><td>当前空间成员的本地动作，验证当前成员归属</td></tr><tr><td><a href="/frame/settings/versions">空间版本</a></td><td>当前空间配置历史与恢复</td></tr><tr><td><a href="/frame/settings/audit">空间审计</a></td><td>当前空间实际配置及角色变更</td></tr></tbody></table></div><p>个人字号、宽窄和显示密度仍由Header账号面板管理；部署端点、产品注册标识和密钥由宿主服务端维护。FW没有内置产品身份或平台万能权限。</p><h2>发布与恢复流程</h2><p>编辑本层值并保留草稿 → 填写变更说明 → 服务端预览差异和最终生效值 → 确认发布 → 取得原请求回执 → 刷新版本及审计。</p><p>修改字段或说明会使旧预览失效。版本冲突保留草稿，必须读取最新状态、对比并明确rebase，再重新预览。恢复历史也要确认，且创建新版本。未知结果只读查询原回执，不自动重发发布；回执为空不等于已经回滚。</p><h2>权限与数据隔离</h2><p>平台当前准入、本地动作与当前资源关系求交集。运营与空间使用不同工厂和subject域；空间拒绝opr前缀的大小写变体，成员分配在提交前再次确认归属。角色不能超过操作者授权上限，也不能产生平台Owner、员工准入、席位或订阅权益。</p><p>产品配置版本、幂等回执和审计outbox在同一事务提交；角色状态、CAS回执和审计同事务提交。真实PostgreSQL验证覆盖审计失败回滚，以及outbox投递失败保留和继续转存。空间角色分区由宿主包含部署、plane和workspace，不允许跨空间复用分区。</p><h2>页面与DS复用</h2><p>复用DS的ViewLayout、ViewHeader、Section、PanelCard、FieldGroup/Field、DataTable、DetailList和Dialog。字段默认两列、窄屏单列；发布、来源、版本和角色确认使用标准组件。没有新增手写表格或面板，没有业务Footer和页面根级横向留白。桌面实际内容区1440px，业务Header48px。浮动导航继续只负责跨板块切换，版本和审计不增加明细条目。</p><p>角色确认展示具体成员/角色、变更前、变更后和原因；仍有分配的角色拒绝删除。运营权限导航改为四字“运营权限”。空间设置与空间角色按各自动作显示，角色管理员不需要额外取得配置读取权限才能看到角色入口。</p><h2>验证结果</h2><p>pnpm check、严格DS候选构建和pnpm test通过：326源码（比S3新增14项）；12文件38React通过；67浏览器流程/布局/视口检查通过，pageerror和水合错误0。负向HTTP拒绝、版本冲突和模拟回执丢失单独记录，不冒充正常请求错误。</p><p>独立PostgreSQL容器实际执行8项验证后已清理；七tarball摘要复核通过，真实packed消费者完成6项公共入口检查，纯pages入口不引入React、DS或server。源码宿主严格检查使用显式入口alias及既有skipLibCheck=true；库候选构建保持strict。</p><p>首轮构建变量遮蔽、SQL测试spy、打包模式重复契约模块、浏览器异步历史及EmptyState定位失败均保留。早期对话框截图捕获了入场动画，最终图片等待动画稳定后重取；未把过渡帧当最终视觉结果。</p><h2>当前边界与剩余验收</h2><p>开发样本采用内存事务，进程重启会丢失样本数据并改变generation，不代表生产持久性。并行上限已接到工作受理，执行时限和复核标记进入回执策略快照；该复核标记不是新审批引擎。欢迎说明、流程模式、导出开关仅验证schema存取扩展，正式首页/引擎/导出消费者尚未接入，不据此宣称这些业务能力实现。</p><p>本轮没有新CI、生产宿主构建、真实平台调用、vxtpl/Karda迁移、人审、合并或发布。正式DS17pin未变；本轮使用本地17.1候选。S2已记录的31项既有DS回归失败继续留档，S4未执行新DS整套测试，不能声称DS全绿。</p><h2>全部批次</h2><div class="scroll"><table><thead><tr><th>批次</th><th>当前状态</th><th>剩余</th></tr></thead><tbody><tr><td>S0 体系架构</td><td>提案已交付</td><td>持续同步</td></tr><tr><td>EG01 入口门禁专项</td><td>本地工程完成，覆盖S1/S2部分</td><td>0</td></tr><tr><td>S1 端身份与目录</td><td>本地工程完成</td><td>0</td></tr><tr><td>S2 外壳与面板</td><td>本地工程完成</td><td>0</td></tr><tr><td>S3 页面工作闭环</td><td>本地工程完成</td><td>0</td></tr><tr><td>S4 配置与权限分层</td><td>本地工程完成；真实产品采用另验</td><td>0</td></tr><tr><td>S5 AI组合与连续性</td><td>待执行</td><td>6</td></tr><tr><td>S6 展示与统一验收</td><td>待前序及外部验收条件</td><td>6</td></tr><tr><td>AF03 AI头部及DS映射</td><td>仍开放，与体系重叠</td><td>保留</td></tr><tr><td>AF06 vxtpl精确采用</td><td>仍开放，与体系重叠</td><td>保留</td></tr><tr><td>PF08 产品迁移与采用</td><td>仍开放，与体系重叠</td><td>保留</td></tr><tr><td>PF09 人审与发布收口</td><td>仍开放，存在外部前提</td><td>保留</td></tr></tbody></table></div><h2>下一执行阶段</h2><p>建议S5：AI意图与呈现分离、四种容器组合、双平面上下文隔离、会话/草稿/任务连续性、宽窄降级及区域仲裁、运行/确认/取消/恢复组合验证。共6项，尚未自行启动。之后S6另6项统一验收，包含真实平台与vxtpl精确采用等外部前提。</p><h2>实际页面</h2><div class="gallery"><figure><a href="42-assets/product-final.png"><img loading="lazy" src="42-assets/product-final.png" alt="产品业务配置：独立运营面与四字导航"></a><figcaption>产品业务配置：独立运营面与四字导航</figcaption></figure><figure><a href="42-assets/space-published.png"><img loading="lazy" src="42-assets/space-published.png" alt="空间设置：本层覆盖与最终生效值"></a><figcaption>空间设置：本层覆盖与最终生效值</figcaption></figure><figure><a href="42-assets/preview-final.png"><img loading="lazy" src="42-assets/preview-final.png" alt="发布前核对本层差异及合并后的结果"></a><figcaption>发布前核对本层差异及合并后的结果</figcaption></figure><figure><a href="42-assets/source-final.png"><img loading="lazy" src="42-assets/source-final.png" alt="来源链：空间请求6，产品约束后为4"></a><figcaption>来源链：空间请求6，产品约束后为4</figcaption></figure><figure><a href="42-assets/history-final.png"><img loading="lazy" src="42-assets/history-final.png" alt="历史恢复创建新版本并保留恢复来源"></a><figcaption>历史恢复创建新版本并保留恢复来源</figcaption></figure><figure><a href="42-assets/role-confirm-final.png"><img loading="lazy" src="42-assets/role-confirm-final.png" alt="角色分配确认：成员、前后差异与原因"></a><figcaption>角色分配确认：成员、前后差异与原因</figcaption></figure><figure><a href="42-assets/operations-roles-final.png"><img loading="lazy" src="42-assets/operations-roles-final.png" alt="运营角色与Workforce身份域"></a><figcaption>运营角色与Workforce身份域</figcaption></figure><figure><a href="42-assets/audit-final.png"><img loading="lazy" src="42-assets/audit-final.png" alt="由实际事务产生的审计记录"></a><figcaption>由实际事务产生的审计记录</figcaption></figure><figure><a href="42-assets/settings-mobile.png"><img loading="lazy" src="42-assets/settings-mobile.png" alt="390px空间设置：折叠导航与单列字段"></a><figcaption>390px空间设置：折叠导航与单列字段</figcaption></figure><figure><a href="42-assets/roles-mobile.png"><img loading="lazy" src="42-assets/roles-mobile.png" alt="390px角色页面：表格保持内部横向滚动"></a><figcaption>390px角色页面：表格保持内部横向滚动</figcaption></figure></div><h2>精确输入与证据</h2><p>基线 <code>775b0d789e5313c6110df37f649527416a4fef20</code>，当前为未提交工作树。实际输入、七tarball及验证日志按SHA256绑定。</p><details><summary>查看源码、依赖与产物摘要</summary><pre>{
+  &quot;sourceInputs&quot;: [
+    {
+      &quot;path&quot;: &quot;packages/framework/src/pages/configuration.ts&quot;,
+      &quot;sha256&quot;: &quot;d85cfcc83e944908304e6f2e33133469fa96365e0ec5aa34f6a69856270a737a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/pages/ConfigurationWorkspace.tsx&quot;,
+      &quot;sha256&quot;: &quot;c8ab04e13d96e590d3b07dfc46454573b991967d049c9e1ac45343162aecc378&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/pages/RoleWorkspace.tsx&quot;,
+      &quot;sha256&quot;: &quot;92b130c5d1051af667bb0f325432fc37f0268bbfe989125a6127428dc3fe87f5&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/pages/index.ts&quot;,
+      &quot;sha256&quot;: &quot;2affb97fbffee0c98bd75ec2ffbd1430e9d3ea96f8709cf1564dd2531517260e&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/pages/react.ts&quot;,
+      &quot;sha256&quot;: &quot;9a3f62160bb2e9122c52a145804cec82d183bb11d1adcb75037578bbdb4b55f4&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/operations/configuration.ts&quot;,
+      &quot;sha256&quot;: &quot;c840af6c6e6724ae1f33efcfcd89cb3419a456786d16d225e00587c565f8e57b&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/operations/configuration-postgres.ts&quot;,
+      &quot;sha256&quot;: &quot;401dfd99a458d2f288cd20f67d360924ade828bc83b7a547a4e9593c17f38f33&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/operations/audit-postgres.ts&quot;,
+      &quot;sha256&quot;: &quot;af61b4a0f066f3c176e43109787ec01dd3d795d56b7b4f5102f3e88925999d0c&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/operations/permissions.ts&quot;,
+      &quot;sha256&quot;: &quot;a0a89f990cae4605ada291356e2abf204c73ab2100afc2e56afb313e513f006f&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/operations/role-permissions.ts&quot;,
+      &quot;sha256&quot;: &quot;51d6090ff2a114cc255b5e7484585bcc59787eebb29dbfc5870903f35bc2e0c0&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/operations/roles.ts&quot;,
+      &quot;sha256&quot;: &quot;bd273a33151bd751a18d877d620ceffddb414affb4cd71cfd5589379e34c7db1&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/operations/roles-postgres.ts&quot;,
+      &quot;sha256&quot;: &quot;8dea66cef6e9a945f3598ce70115b281aec7e881e9a7099dd200cd626d6faf54&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/operations/http.ts&quot;,
+      &quot;sha256&quot;: &quot;802322741918d689c336e8f91c4301a1ae721ee478dc09ca8135b0da68e3c5bc&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/operations/http-security.ts&quot;,
+      &quot;sha256&quot;: &quot;9cd5c85b6c054c30eee94321d2c902eeba757caf482ab8f2d95e13c0d0636d68&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/operations/roles-http.ts&quot;,
+      &quot;sha256&quot;: &quot;3d9fe2a3fb2cf80f1dbe9866a4139c14a200f7fd50a52317d7dc7d1756d3d6af&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/operations/index.ts&quot;,
+      &quot;sha256&quot;: &quot;00c4ec688d50a1296faae50caffce04c445a186e7aa124ea37ffe41f1c69533e&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/governance-model.ts&quot;,
+      &quot;sha256&quot;: &quot;32ba10501e4caeaf65f2b5884a1cd1d61a2ce14c1466a393807e21f8c7bc8e49&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/governance-server.ts&quot;,
+      &quot;sha256&quot;: &quot;62a6c56f213b1de78e961aa3d4c74b8902438071f84231afcc38115bd348879a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/governance-pages.tsx&quot;,
+      &quot;sha256&quot;: &quot;8b7b8b313e0ba2c103bdee595ce56db662be4b8caac452ba5f76f23640b426ee&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/work-model.ts&quot;,
+      &quot;sha256&quot;: &quot;94ed56f4e9c414ff29c482ca02e252d8d435af7195be571ee2b4067b0e439e22&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/work-server.ts&quot;,
+      &quot;sha256&quot;: &quot;33fcf76483f0959768cb113c04b6079ec1dd55c9abf8871173c9142d823e1ec3&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/work-pages.tsx&quot;,
+      &quot;sha256&quot;: &quot;217ee41d910a4795f355b1e54651d7b3e6fc6385925a240f459ecfb5f7964eef&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/frame.tsx&quot;,
+      &quot;sha256&quot;: &quot;02377a294457063e90ed4038d1940a3e61fbed11ab3d7e049e784454091181a7&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/frame-registry.ts&quot;,
+      &quot;sha256&quot;: &quot;ca795f3d11a1852e68e54b03f32f04b8d131fd7500f47add6a62adce0a4936c6&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tests/configuration-editor.test.mjs&quot;,
+      &quot;sha256&quot;: &quot;7896facdc56fcec03ad6b7b68e07314e73c0a9753d7d1f1f7d45011a0b74ec6a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tests/governance-layering.test.mjs&quot;,
+      &quot;sha256&quot;: &quot;bc13265825441bbac57bc947a8077cb5cc3cd544067aca803f73b8be06914cc1&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tests/workspace-permissions.test.mjs&quot;,
+      &quot;sha256&quot;: &quot;f2ca86363d27ee18526ab0512d9e607219c7b797c33dbb62706de4b6a08fe68c&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tests/showcase-work.test.mjs&quot;,
+      &quot;sha256&quot;: &quot;0fec7d669dc13daf5f3aa5647c5c25044317e6abd05196b5604d8e5394e52faa&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tests/helpers/governance-sample.mjs&quot;,
+      &quot;sha256&quot;: &quot;ffadfb5beeb5cfa44be340a8e6bfc136e4db00fad0941c0258e903c012048f7c&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/contracts/configuration.ts&quot;,
+      &quot;sha256&quot;: &quot;9494ca294c53555a7f88adb9ed51198c161ad686dc441689ffd27198cef748db&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/package.json&quot;,
+      &quot;sha256&quot;: &quot;d3449d97ed6dacf1968d0c4ff287e0e96b1358d405fb7b9fceed39d97aa33e61&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/package.json&quot;,
+      &quot;sha256&quot;: &quot;97429897639d2429f068afd5928e1156633346e8ee4a6c394456e155e6e978f1&quot;
+    },
+    {
+      &quot;path&quot;: &quot;examples/developer-site/app/api/dev/governance/route.ts&quot;,
+      &quot;sha256&quot;: &quot;ab839510b5c10c43c69b74730e537b08e03e5fe27b0913ea23bb66048facaf1e&quot;
+    },
+    {
+      &quot;path&quot;: &quot;examples/developer-site/app/api/operations/dev/governance/route.ts&quot;,
+      &quot;sha256&quot;: &quot;f1075f0ba9d949557ee082880952cdadb4cbf8eac67e834f65cb8fb2885f11c5&quot;
+    },
+    {
+      &quot;path&quot;: &quot;docs/40-implementation/107-configuration-and-permissions.md&quot;,
+      &quot;sha256&quot;: &quot;a2298466137f7c859e985a861e3090830c5c856e8438a59649abd330917147db&quot;
+    }
+  ],
+  &quot;dependencySources&quot;: [
+    {
+      &quot;path&quot;: &quot;D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\base\\form\\Field.tsx&quot;,
+      &quot;sha256&quot;: &quot;62083c652393f18b5cfcae43fc1de79a4724dc0652b840c700d976488500a359&quot;
+    },
+    {
+      &quot;path&quot;: &quot;D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\composite\\data\\DataTable.tsx&quot;,
+      &quot;sha256&quot;: &quot;cec4402c7b161d9c17a93650b7b9fc0a0597e2b984bc071af663abc11f957274&quot;
+    },
+    {
+      &quot;path&quot;: &quot;D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\composite\\structure\\PanelCard.tsx&quot;,
+      &quot;sha256&quot;: &quot;4e238c619fcf060f9056db118aaa734e8a18c73cc00f13fd98e723dc8f5e67c1&quot;
+    }
+  ],
+  &quot;packed&quot;: {
+    &quot;consumer&quot;: &quot;D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-mHqvMn&quot;,
+    &quot;packages&quot;: [
+      {
+        &quot;name&quot;: &quot;@vxture/design-tokens&quot;,
+        &quot;sha256&quot;: &quot;7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84&quot;,
+        &quot;file&quot;: &quot;vxture-design-tokens.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxture/design-ui&quot;,
+        &quot;sha256&quot;: &quot;f4e7605cd17c5a3f172c4e7d253d01e65d78bc087ad1a9a8303c1a319f24fac1&quot;,
+        &quot;file&quot;: &quot;vxture-design-ui.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxture/design-system&quot;,
+        &quot;sha256&quot;: &quot;a44ae8338fa43cf1abf790d79e426df913a1701061573344023f85b587bb2e2c&quot;,
+        &quot;file&quot;: &quot;vxture-design-system.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/app-framework&quot;,
+        &quot;sha256&quot;: &quot;bce7c306d2993a5a3bc33fc692145582c1eb45a7ec7ccd871291942ce00b48f0&quot;,
+        &quot;file&quot;: &quot;vxturestudio-app-framework.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/app-framework-server&quot;,
+        &quot;sha256&quot;: &quot;167ff67c16005d50293e7cc4a5b16e62d380a44af975846b29ab1faa56f23f8b&quot;,
+        &quot;file&quot;: &quot;vxturestudio-app-framework-server.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/ai-framework&quot;,
+        &quot;sha256&quot;: &quot;c95b33aeb5b44b4048fed5ba3915501f9f054e4b3249886e48e93a2121520481&quot;,
+        &quot;file&quot;: &quot;vxturestudio-ai-framework.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/ai-framework-server&quot;,
+        &quot;sha256&quot;: &quot;7bf235483eb4f7ef3311ea26d02db04380e42138a82c11d24a2f5d105a170d16&quot;,
+        &quot;file&quot;: &quot;vxturestudio-ai-framework-server.tgz&quot;
+      }
+    ],
+    &quot;stage&quot;: &quot;D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-joxsd5&quot;
+  },
+  &quot;evidence&quot;: [
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/test-complete.txt&quot;,
+      &quot;sha256&quot;: &quot;a32e4feaae4c07cd031c86ebf66e5f20cb83b2e21a1f05bf76bd29ac5e901bae&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/react-final.txt&quot;,
+      &quot;sha256&quot;: &quot;5aeb673bda3543eba3e00f4ff3ed95d4a2b12e7aef3befdc89492778d4480665&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/types-complete.txt&quot;,
+      &quot;sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/check-complete.txt&quot;,
+      &quot;sha256&quot;: &quot;2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/postgres-complete.txt&quot;,
+      &quot;sha256&quot;: &quot;7554c0795334776ef814c2d8fcec3799381f93f496ce7eb863440f163d65a456&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/postgres.json&quot;,
+      &quot;sha256&quot;: &quot;41a6c8d6929a341b6fe72a1a8599403ae6ec50e81ed12a8568fe891bf72b8708&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/packed-complete.txt&quot;,
+      &quot;sha256&quot;: &quot;4c71a44861f8940513bbdb4b098952a5e1d11f8322107cba4933436b3dfb8e10&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/packed-entry.json&quot;,
+      &quot;sha256&quot;: &quot;97a7b23ce224630cd428bc0d7863ccd670696c681a76320ea34630db65d295ea&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/browser-main-final.txt&quot;,
+      &quot;sha256&quot;: &quot;180b572364e944d60a61d242343d0eec863e0519477e54a067e8823ce2dd160f&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/browser-recovery-final.txt&quot;,
+      &quot;sha256&quot;: &quot;e5df81b73597568ab7d6363244e3e7f2751cf6799657d836cd0fd1c6298f2892&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/browser-roles-first.txt&quot;,
+      &quot;sha256&quot;: &quot;ed8ffb31db9f1fa4cdda826f63c7f7f608fd1c8d0fc24fd4694147ae718d5d36&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/browser-supplement-first.txt&quot;,
+      &quot;sha256&quot;: &quot;633e908dcec4717b6c49cda7557d1a10d61850f7adf374d0bb6cbe5bfe2ef560&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/browser-visual-first.txt&quot;,
+      &quot;sha256&quot;: &quot;36058a79d98f0fa09bab0d7c8b921f09313c0d74b8d82c7df02b19c25ec25ef3&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/report-browser.txt&quot;,
+      &quot;sha256&quot;: &quot;6ece43105a8e37758482ec67b6a61a6ce851323b71fdd3f303bbfb7a0544a5e5&quot;
+    }
+  ],
+  &quot;failedAttempts&quot;: [
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/build-third.txt&quot;,
+      &quot;reason&quot;: &quot;New revision validator shadowed a local number; renamed without weakening strict checks.&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/server-tests-first.txt&quot;,
+      &quot;reason&quot;: &quot;SQL audit test spy omitted the persisted fingerprint; corrected the spy.&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/test-first.txt&quot;,
+      &quot;reason&quot;: &quot;322/323 passed; sample loader imported two copies of ConfigurationError under packed resolution. Resolve the same contract module; final326 pass.&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/browser-main-first.txt&quot;,
+      &quot;reason&quot;: &quot;History assertion ran before its independent asynchronous read; wait for the actual version row.&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s4-configuration/browser-recovery-first.txt&quot;,
+      &quot;reason&quot;: &quot;EmptyState title is generic text, not a heading. Corrected locator; all scenarios re-executed.&quot;
+    }
+  ],
+  &quot;carriedDebt&quot;: [
+    {
+      &quot;batch&quot;: &quot;S2&quot;,
+      &quot;report&quot;: &quot;fw40-shell-and-panels.html&quot;,
+      &quot;item&quot;: &quot;31 existing DS selected failures matched pre-S2 behavior; no new DS suite or all-green claim in S4.&quot;
+    }
+  ]
+}</pre></details><footer>本地工程、用户视觉、真实平台、产品采用及发布分别验收。</footer></main></body></html>

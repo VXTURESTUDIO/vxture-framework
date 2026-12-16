@@ -7,7 +7,7 @@ const checkMetrics=m=>{assert.equal(m.buttonHeight,32);assert.equal(m.overflow,f
 let browser,server;
 try{
  const pack=await mkdtemp(resolve(output,'tarball-'));
- for(const dir of ['framework','ai-framework']){pnpm(['pack','--pack-destination',pack],resolve(root,'packages',dir));const name=dir==='framework'?'app-framework':'ai-framework',path=resolve(pack,`vxturestudio-${name}-0.0.0.tgz`);report.artifacts.push({name:'@vxturestudio/'+name,path,sha256:digest(await readFile(path))});}
+ for(const dir of ['framework','ai-framework']){pnpm(['pack','--pack-destination',pack],resolve(root,'packages',dir));const source=JSON.parse(await readFile(resolve(root,'packages',dir,'package.json'),'utf8')),name=dir==='framework'?'app-framework':'ai-framework',path=resolve(pack,`vxturestudio-${name}-${source.version}.tgz`);report.artifacts.push({name:'@vxturestudio/'+name,path,sha256:digest(await readFile(path))});}
  const deps=JSON.parse(await readFile(resolve(root,'package.json'),'utf8')).devDependencies;
  const dsRoot=await realpath(resolve(root,'node_modules/@vxture/design-system'));
  const dsRequire=createRequire(resolve(dsRoot,'package.json'));
@@ -15,7 +15,9 @@ try{
  for(const name of ['design-tokens','design-ui','design-system']){
    const dir=name==='design-system'?dsRoot:await realpath(resolve(dsRoot,'..',name));
    const manifest=JSON.parse(await readFile(resolve(dir,'package.json'),'utf8'));
-   assert.equal(manifest.version,{'design-system':'17.0.0','design-ui':'14.0.0','design-tokens':'6.0.0'}[name]);
+   const appManifest=JSON.parse(await readFile(resolve(root,'packages/framework/package.json'),'utf8'));
+   if(name==='design-system')assert.equal(manifest.version,appManifest.peerDependencies['@vxture/design-system'],'UI acceptance must consume the declared DS peer');
+   else assert.equal(JSON.parse(await readFile(resolve(dsRoot,'package.json'),'utf8')).dependencies['@vxture/'+name],manifest.version,'DS umbrella must pin its exact implementation versions');
    pnpm(['pack','--pack-destination',pack],dir);const path=resolve(pack,`vxture-${name}-${manifest.version}.tgz`);
    dsArtifacts.push({name:manifest.name,path,sha256:digest(await readFile(path)),version:manifest.version});
  }

@@ -8,11 +8,11 @@ import {pathToFileURL} from 'node:url';
 import {createServer} from 'node:http';
 import pg from '../../output/pl-final/d/tooling/node_modules/pg/lib/index.js';
 import Redis from '../../output/pl-final/d/tooling/node_modules/ioredis/built/index.js';
-const root=resolve(import.meta.dirname,'../..'),record=JSON.parse(await readFile(resolve(root,'output/pl-final/d/consumer/packed.json'),'utf8'));
+const root=resolve(import.meta.dirname,'../..'),record=JSON.parse(await readFile(resolve(root,process.env.FW_ACCEPTANCE_OUTPUT??'output/pl-final/d','consumer/packed.json'),'utf8'));
 if(record.installation!=='passed')throw Error('Clean install must pass');
 const {startOfflineProductHost}=await import(pathToFileURL(resolve(record.directory,'host/offline-product-host.js')));
 const run=promisify(execFile),docker=async(...args)=>(await run('docker',args,{encoding:'utf8',timeout:60000,windowsHide:true,maxBuffer:4e6})).stdout.trim();
-const out=resolve(root,'output/pl-final/d/consumer'),suffix=randomUUID(),names=['fw-d-consumer-pg-'+suffix,'fw-d-consumer-redis-'+suffix],started=[],cases=[],origin='http://127.0.0.1:46123',schema='consumer_'+suffix.replaceAll('-','');let pool,host,redisClient;
+const out=resolve(root,process.env.FW_ACCEPTANCE_OUTPUT??'output/pl-final/d','consumer'),suffix=randomUUID(),names=['fw-d-consumer-pg-'+suffix,'fw-d-consumer-redis-'+suffix],started=[],cases=[],origin='http://127.0.0.1:46123',schema='consumer_'+suffix.replaceAll('-','');let pool,host,redisClient;
 try{
  await docker('run','-d','--name',names[0],'--label','codex.task=pl-final-d','--memory','512m','--tmpfs','/var/lib/postgresql/data:rw','-e','POSTGRES_PASSWORD=isolated-fixture-only','-p','127.0.0.1::5432','postgres:16-alpine');started.push(names[0]);
  await docker('run','-d','--name',names[1],'--label','codex.task=pl-final-d','-p','127.0.0.1::6379','--read-only','--memory','128m','--cap-drop','ALL','--user','999:999','redis:7-alpine','redis-server','--save','','--appendonly','no');started.push(names[1]);

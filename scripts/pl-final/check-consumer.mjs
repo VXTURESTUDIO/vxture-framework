@@ -3,7 +3,7 @@ import {readFile,writeFile,realpath} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {build} from 'esbuild';
-const root=resolve(import.meta.dirname,'../..'),record=JSON.parse(await readFile(resolve(root,'output/pl-final/d/consumer/packed.json'),'utf8')),directory=record.directory;
+const root=resolve(import.meta.dirname,'../..'),record=JSON.parse(await readFile(resolve(root,process.env.FW_ACCEPTANCE_OUTPUT??'output/pl-final/d','consumer/packed.json'),'utf8')),directory=record.directory;
 const source=`import assert from 'node:assert/strict';
 import {realpath} from 'node:fs/promises';
 import {createRegisteredPlaneApp} from '@vxturestudio/app-framework-server';
@@ -21,4 +21,4 @@ let refused=false;try{await build({stdin:{contents:"import {createRegisteredPlat
 const meta=JSON.parse(await readFile(resolve(directory,'web/browser-metafile.json'),'utf8'));
 assert.ok(!Object.keys(meta.inputs).some(file=>/framework-server|\/packages\/framework\/src\//.test(file)),'Browser includes server or workspace source');
 for(const pkg of record.packages)assert.ok((await realpath(resolve(directory,'node_modules',pkg.name))).startsWith(directory));
-await writeFile(resolve(root,'output/pl-final/d/consumer/boundaries.json'),JSON.stringify({passed:true,cases:['public-runtime-exports-clean-install','node-browser-condition-refusal','browser-bundle-server-refusal','browser-metafile-no-server-or-workspace-source','seven-packages-not-symlinks'],packages:record.packages,stdout:positive.stdout},null,2));console.log('Clean consumer runtime and browser boundaries passed');
+await writeFile(resolve(root,process.env.FW_ACCEPTANCE_OUTPUT??'output/pl-final/d','consumer/boundaries.json'),JSON.stringify({passed:true,cases:['public-runtime-exports-clean-install','node-browser-condition-refusal','browser-bundle-server-refusal','browser-metafile-no-server-or-workspace-source','seven-packages-not-symlinks'],packages:record.packages,stdout:positive.stdout},null,2));console.log('Clean consumer runtime and browser boundaries passed');

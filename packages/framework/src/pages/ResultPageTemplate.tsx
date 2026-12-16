@@ -39,7 +39,7 @@ export function ResultPageTemplate({
   return (
     <div
       className={cn(
-        "flex min-h-full w-full flex-col items-center justify-center p-xl",
+        "flex min-h-full w-full flex-col items-center justify-center",
         className,
       )}
     >

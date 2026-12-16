@@ -34,6 +34,8 @@ export interface ShellHeaderThemeTool {
   
   toLightLabel: string;
 }
+/** @deprecated Appearance controls live exclusively in User Panel. */
+function ThemeTool(_props:Readonly<ShellHeaderThemeTool>) { return null; }
 
 export interface ShellHeaderLocaleTool {
   current: string;
@@ -80,6 +82,7 @@ export interface ShellHeaderToolsProps {
   
   label: string;
   
+  /** @deprecated Appearance is controlled exclusively by the shared User Panel. Ignored. */
   theme?: ShellHeaderThemeTool | undefined;
   
   locale?: ShellHeaderLocaleTool | undefined;
@@ -99,7 +102,6 @@ export interface ShellHeaderToolsProps {
 
 export function ShellHeaderTools({
   label,
-  theme,
   locale,
   fullscreen,
   help,
@@ -108,11 +110,10 @@ export function ShellHeaderTools({
   linkComponent,
   className,
 }: Readonly<ShellHeaderToolsProps>) {
-  if (!theme && !locale && !fullscreen && !help && !notifications && !settings)
+  if (!locale && !fullscreen && !help && !notifications && !settings)
     return null;
   return (
     <ShellToolbox label={label} className={className}>
-      {theme ? <ThemeTool {...theme} /> : null}
       {locale ? <LocaleTool {...locale} /> : null}
       {fullscreen ? <FullscreenTool {...fullscreen} /> : null}
       {help ? (
@@ -137,22 +138,6 @@ export function ShellHeaderTools({
   );
 }
 
-
-function ThemeTool({
-  current,
-  onChange,
-  toDarkLabel,
-  toLightLabel,
-}: Readonly<ShellHeaderThemeTool>) {
-  const dark = current === "dark";
-  return (
-    <ShellToolboxButton
-      icon={dark ? "moon" : "sun"}
-      label={dark ? toLightLabel : toDarkLabel}
-      onClick={() => onChange(dark ? "light" : "dark")}
-    />
-  );
-}
 
 function LocaleTool({
   current,

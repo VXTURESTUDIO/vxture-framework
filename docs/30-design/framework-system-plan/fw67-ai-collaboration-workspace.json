@@ -1,0 +1,515 @@
+{
+  "id": "FW67",
+  "date": "2026-12-15",
+  "status": "local-verified-not-user-accepted",
+  "tasksCompleted": 3,
+  "tasksRemaining": 0,
+  "precedingBatch": {
+    "id": "FW66",
+    "tasksCompleted": 2,
+    "tasksRemaining": 0
+  },
+  "framework": {
+    "root": "D:\\MyWebSite\\vxture\\vxture-framework",
+    "sha": "775b0d789e5313c6110df37f649527416a4fef20",
+    "uncommitted": true,
+    "inputs": [
+      {
+        "file": "packages/ai-framework/src/react/index.tsx",
+        "sha256": "96d99f65568c0df2864825820fce52c49224641044b30c3839954d1371e9eae2"
+      },
+      {
+        "file": "packages/ai-framework/README.md",
+        "sha256": "e63795dcb1c63a5adadc50688b13a846d37210644f88c4dfdc8b41b9c4593363"
+      },
+      {
+        "file": "packages/framework/src/auxiliary/react.tsx",
+        "sha256": "b2ae4f86254d21d20bb377fda78bc5b03bcebd231c10c9015408dfc7ff3db1e3"
+      },
+      {
+        "file": "packages/framework/src/shell/react.tsx",
+        "sha256": "7381c25e548ce5b0b225504e1330d1cd8ad6c6bcf1bf143b36fde6b533f34752"
+      },
+      {
+        "file": "tools/dev-showcase/src/ai-composition.tsx",
+        "sha256": "4d9ad6e0e687e6a3337a6e0bd868714b27f1aff8bb263f43b6c50166f7505c53"
+      },
+      {
+        "file": "tools/dev-showcase/src/product-shell.tsx",
+        "sha256": "fb6b84afe16689429a97be31d5e91ae092357f59d0363d2aec31f2562477f268"
+      },
+      {
+        "file": "examples/developer-site/app/globals.css",
+        "sha256": "61bb0b5673183b4aa08adfbacdb924196c7fe0ffd59c9bd0263c8591c3304480"
+      },
+      {
+        "file": "tests/react/ai-panel.test.tsx",
+        "sha256": "1b3bb9574702bf4a0bee69eb58ce393a1a7b0cd5005eaffdd1c21050474af565"
+      },
+      {
+        "file": "tests/react/ai-composition.test.tsx",
+        "sha256": "bf358f13a3b176c101342422b42a020e42aca7e5a3bf539b4b67bb789626ad50"
+      }
+    ]
+  },
+  "designSystem": {
+    "root": "D:\\MyWebSite\\vxture\\vxture-design-controls",
+    "sha": "6e234b00ea9d22b31b60f44667500132edef9fff",
+    "uncommitted": true,
+    "inputs": [
+      {
+        "file": "packages/design-system/src/styles/panel-surfaces.css",
+        "sha256": "5940e58fc76fe94edc0e9f56fad3bd4f60f674f5b4722358e23ad80beef7d102"
+      },
+      {
+        "file": "packages/design-system/src/components/shell/ShellChrome.tsx",
+        "sha256": "e518e080c086d2f72a932d901a97d60c97503bee82c07d48a9721e3746812890"
+      },
+      {
+        "file": "packages/design-system/src/components/shell/ShellPanelFrame.tsx",
+        "sha256": "14b2bf4a551cb56068f846ac0c1801abac5c54af0f89dc09cc5a6894ebf3aa12"
+      },
+      {
+        "file": "packages/design-ui/src/components/layout/WorkbenchLayout.tsx",
+        "sha256": "19492d77defae2f61492b443660edcb80e66f1966fd4ea365d9ac2f579512aa4"
+      },
+      {
+        "file": "packages/design-ui/tests/shell-content-region.test.tsx",
+        "sha256": "00167b21b859789271f64716ea1a3ea8d53f0249a5e2574718c682e308690490"
+      }
+    ]
+  },
+  "validation": {
+    "check": true,
+    "sourceTests": 360,
+    "reactTests": 58,
+    "hostTypes": true,
+    "dsBuild": true,
+    "uiFull": 739,
+    "systemFull": 356,
+    "styleGuard": true,
+    "packed": {
+      "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-cI6IBD",
+      "packages": [
+        {
+          "name": "@vxture/design-tokens",
+          "sha256": "73ada1ffed636639e3b433148cb912c5ab99d1dafb07630fc526f9f3f2566f61",
+          "file": "vxture-design-tokens.tgz"
+        },
+        {
+          "name": "@vxture/design-ui",
+          "sha256": "2af41f00542982c50f969d7bb561a3f0fc5c4af081c19b5c57d181de4428c4f2",
+          "file": "vxture-design-ui.tgz"
+        },
+        {
+          "name": "@vxture/design-system",
+          "sha256": "99a5a74fde07353224b95f594f6b49360fe902c870fcc291937f3517fa57ea24",
+          "file": "vxture-design-system.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework",
+          "sha256": "245f6c3b83c833d3653356bbd3f2db6234ec18cee5f2a45a1c05850cc21765ea",
+          "file": "vxturestudio-app-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "sha256": "54b3a10d706a31d4b55ddfe3fb3caf65402f3b65eef43d81b9d02288c06cc4ef",
+          "file": "vxturestudio-app-framework-server.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework",
+          "sha256": "23a96328366c66e8dd0efd3884295b5fd755fa9cb7a9aeb81c8a3ad9b08cff58",
+          "file": "vxturestudio-ai-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework-server",
+          "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+          "file": "vxturestudio-ai-framework-server.tgz"
+        }
+      ],
+      "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-zfP4Ox"
+    },
+    "browser": {
+      "surfaces": {
+        "passed": true,
+        "light": {
+          "dark": false,
+          "context": {
+            "background": "rgb(255, 255, 255)",
+            "border": "rgba(0, 0, 0, 0)",
+            "height": 37
+          },
+          "panel": {
+            "background": "rgb(255, 255, 255)"
+          },
+          "button": {
+            "background": "rgba(0, 0, 0, 0)",
+            "pressed": "true"
+          }
+        },
+        "lightHover": {
+          "dark": false,
+          "context": {
+            "background": "rgb(255, 255, 255)",
+            "border": "rgba(0, 0, 0, 0)",
+            "height": 37
+          },
+          "panel": {
+            "background": "rgb(255, 255, 255)"
+          },
+          "button": {
+            "background": "rgba(0, 0, 0, 0)",
+            "pressed": "true"
+          }
+        },
+        "dark": {
+          "dark": true,
+          "context": {
+            "background": "oklch(0.269 0 0)",
+            "border": "rgba(0, 0, 0, 0)",
+            "height": 37
+          },
+          "panel": {
+            "background": "oklch(0.269 0 0)"
+          },
+          "button": {
+            "background": "rgba(0, 0, 0, 0)",
+            "pressed": "true"
+          }
+        },
+        "closed": {
+          "background": "rgba(0, 0, 0, 0)",
+          "pressed": "false"
+        },
+        "preferenceRestored": true
+      },
+      "workspace": {
+        "passed": true,
+        "desktop": {
+          "viewport": {
+            "width": 1868,
+            "height": 893
+          },
+          "main": {
+            "x": 0,
+            "y": 48,
+            "width": 1420,
+            "height": 845,
+            "top": 48,
+            "right": 1420,
+            "bottom": 893,
+            "left": 0
+          },
+          "panel": {
+            "x": 1420,
+            "y": 48,
+            "width": 448,
+            "height": 845,
+            "top": 48,
+            "right": 1868,
+            "bottom": 893,
+            "left": 1420
+          },
+          "header": {
+            "x": 0,
+            "y": 48,
+            "width": 1420,
+            "height": 56,
+            "top": 48,
+            "right": 1420,
+            "bottom": 104,
+            "left": 0
+          },
+          "composer": {
+            "x": 1421,
+            "y": 751,
+            "width": 447,
+            "height": 142,
+            "top": 751,
+            "right": 1868,
+            "bottom": 893,
+            "left": 1421
+          },
+          "overflow": false
+        },
+        "wide": {
+          "viewport": {
+            "width": 1868,
+            "height": 893
+          },
+          "main": {
+            "x": 0,
+            "y": 48,
+            "width": 1196,
+            "height": 845,
+            "top": 48,
+            "right": 1196,
+            "bottom": 893,
+            "left": 0
+          },
+          "panel": {
+            "x": 1196,
+            "y": 48,
+            "width": 672,
+            "height": 845,
+            "top": 48,
+            "right": 1868,
+            "bottom": 893,
+            "left": 1196
+          },
+          "header": {
+            "x": 0,
+            "y": 48,
+            "width": 1196,
+            "height": 56,
+            "top": 48,
+            "right": 1196,
+            "bottom": 104,
+            "left": 0
+          },
+          "composer": {
+            "x": 1197,
+            "y": 751,
+            "width": 671,
+            "height": 142,
+            "top": 751,
+            "right": 1868,
+            "bottom": 893,
+            "left": 1197
+          },
+          "overflow": false
+        },
+        "mobile": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "main": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "panel": {
+            "x": 0,
+            "y": 101,
+            "width": 390,
+            "height": 743,
+            "top": 101,
+            "right": 390,
+            "bottom": 844,
+            "left": 0
+          },
+          "header": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "composer": {
+            "x": 0,
+            "y": 702,
+            "width": 390,
+            "height": 142,
+            "top": 702,
+            "right": 390,
+            "bottom": 844,
+            "left": 0
+          },
+          "overflow": false
+        },
+        "errors": [],
+        "checks": [
+          "full-height-canvas",
+          "sample-task-status",
+          "artifact-in-canvas",
+          "wide-narrow-draft",
+          "mobile-view-switch-same-input",
+          "new-conversation-clears-canvas"
+        ]
+      },
+      "matrix": {
+        "passed": true,
+        "dark": {
+          "panel": "oklch(0.269 0 0)",
+          "context": "oklch(0.269 0 0)",
+          "contextBorder": "rgba(0, 0, 0, 0)",
+          "headerIcon": "rgba(0, 0, 0, 0)"
+        },
+        "motion": "none",
+        "sizes": [
+          {
+            "width": 1366,
+            "main": 918,
+            "panel": 448,
+            "overflow": false
+          },
+          {
+            "width": 1024,
+            "main": 576,
+            "panel": 448,
+            "overflow": false
+          }
+        ],
+        "errors": [],
+        "checks": [
+          "dark-surface-and-icon",
+          "reduced-motion",
+          "1366-and-1024-desktop",
+          "workforce-workspace",
+          "denied-no-task-leak"
+        ]
+      }
+    }
+  },
+  "evidence": [
+    {
+      "file": "output/fw66-ds-guard.log",
+      "sha256": "b590c28ff93d3d48e3844f6d06912b45d737f888bebb41ee8761ff52f972a39c"
+    },
+    {
+      "file": "output/fw66-check.log",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "file": "output/fw66-source.log",
+      "sha256": "af66ab0db8d6911597567a6e37f6dce44725fd63fd6f1fb63d57305875f4517f"
+    },
+    {
+      "file": "output/fw66-browser-surfaces.log",
+      "sha256": "93677aba41664b76428ff027273791004fa352931f3e8921c86a73cd73c5f2c9"
+    },
+    {
+      "file": "output/fw67-ds-build.log",
+      "sha256": "34090ddc40feb8c1cacbad5cd622988e68e8cf0883fa24c35f3733891ad0ac24"
+    },
+    {
+      "file": "output/fw67-ds-layout-test.log",
+      "sha256": "adba0a7e79ce39d2baf45374cd301385a501976216ffc6bc41e8b4664f3a6442"
+    },
+    {
+      "file": "output/fw67-ds-panel-test.log",
+      "sha256": "a7dba9c54ec25399393f2305fa64c9d874d00e84fdc0e80d65d8f0a2f132bc32"
+    },
+    {
+      "file": "output/fw67-ui-tests.log",
+      "sha256": "5c48403b27a337cb93a3b8c6e2810efc3a09614f6503fbbc28230fa12cf09cb9"
+    },
+    {
+      "file": "output/fw67-system-tests.log",
+      "sha256": "54a0362615a487bf88b87ca86c0cc1f602470c48bab0c744623c8c489747b90d"
+    },
+    {
+      "file": "output/fw67-ds-guard-final.log",
+      "sha256": "b590c28ff93d3d48e3844f6d06912b45d737f888bebb41ee8761ff52f972a39c"
+    },
+    {
+      "file": "output/fw67-delivery-check.log",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "file": "output/fw67-delivery-source.log",
+      "sha256": "4b5204660f558858a1ed5cf1bae294f814ffdd7fa56ed0a01a09843aab963517"
+    },
+    {
+      "file": "output/fw67-react-final.log",
+      "sha256": "e6daf3c5a7ade74fe365526c4ef04f63e5a87843d1d3bddc1aaec06ec400c78f"
+    },
+    {
+      "file": "output/fw67-delivery-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "output/fw67-browser-workspace-final.log",
+      "sha256": "a9f52db196705fd6c481b033e3d865d79ebffbddfd675c1e1dca79754726b63b"
+    },
+    {
+      "file": "output/fw67-browser-matrix-final.log",
+      "sha256": "ff548d9425ec0b83372c748ea630376f52eb3014ed7628bc16619fb020814334"
+    },
+    {
+      "file": "output/fw67-packed-final.log",
+      "sha256": "5e920426b8dc432678e4fb222cc11ebd134687f7dae7b9fa564a8677d7ade0bd"
+    },
+    {
+      "file": "output/fw67-packed-inspection.log",
+      "sha256": "ebea4e6c1e52bcb5eeddb690a6cb662a42f5fa023d659d74c532d44f5cb31ca3"
+    },
+    {
+      "file": "output/fw67-browser-console-final.log",
+      "sha256": "365a2a34065cb8f71347b6a5183faa80f318806debdfeccdbc87c6b5fdaa1c71"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "output/playwright/fw66-light.png",
+      "sha256": "f0491a9e96fd13e815efc972b46406dab01e3f3eb310762461668c6ec03c322b"
+    },
+    {
+      "file": "output/playwright/fw66-dark.png",
+      "sha256": "2b6c9809dc4f05d225e5bb3685a8f8a53022216ffbf8ef4d2b3ef117105d9e5d"
+    },
+    {
+      "file": "output/playwright/fw67-empty.png",
+      "sha256": "1649977e1eaaebf8d23ff0b005886e4e7538095ae20f9c4212580273544ec399"
+    },
+    {
+      "file": "output/playwright/fw67-results-wide.png",
+      "sha256": "a70165d3b308c612e121f28fbc52c447b1020404e2e9f3bf53513331137e1cd9"
+    },
+    {
+      "file": "output/playwright/fw67-mobile-canvas.png",
+      "sha256": "5ede323662b65008db2b1c41f4a44d4d3b0c5e834d15cb8b3b762d191e635fc2"
+    },
+    {
+      "file": "output/playwright/fw67-mobile-conversation.png",
+      "sha256": "05235b8eb225354f5017a21aeb9e3e1fedbeced07c7d561752336e823c80f471"
+    },
+    {
+      "file": "output/playwright/fw67-dark.png",
+      "sha256": "756fc884865776777c61fe315298d814e7a4a7a2b4b636a309002a08358a6ecf"
+    }
+  ],
+  "remaining": {
+    "systemStages": 1,
+    "systemTasks": [
+      "S6-03",
+      "S6-04",
+      "S6-05",
+      "S6-06"
+    ],
+    "originalObligations": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false,
+    "rBatchesRemaining": 0
+  },
+  "boundaries": {
+    "livePlatform": false,
+    "productionAi": false,
+    "vxtplChanged": false,
+    "newCi": false,
+    "committed": false,
+    "published": false,
+    "userVisualApproval": "awaiting-user",
+    "figmaWrite": false,
+    "reference": "Owner-supplied deployed yucer/copilot screenshots; current DS/FW code used for implementation"
+  },
+  "failures": [
+    "Transient old HMR chunk syntax during DS build; fresh reload final checks clean",
+    "Initial canvas bottom64px inherited showcase focus height; use shared canvas full-height rule",
+    "First mobile assertion sampled resize animation; wait for exact target dimensions",
+    "Reduced motion assertion used duration instead of transition-property:none; corrected test without disabling its checks"
+  ]
+}

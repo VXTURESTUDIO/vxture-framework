@@ -1,5 +1,6 @@
 /** Presentation contracts only. None of these values grant API authority. */
 export * from "./access.js";
+export * from "./planes.js";
 export * from "./outcome.js";
 export * from "./configuration.js";
 export const CONTRACT_VERSION = 1 as const;
@@ -80,3 +81,7 @@ export * from "./diagnostics.js";
 export * from "./capabilities.js";
 
 export * from "./diagnostic-parsers.js";
+export * from "./workspace-home.js";
+export * from "./operations-overview.js";
+export * from "./content.js";
+export * from "./runtime-observation.js";

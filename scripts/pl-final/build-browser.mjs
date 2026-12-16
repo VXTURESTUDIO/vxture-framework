@@ -3,7 +3,7 @@ import postcss from 'postcss';
 import tailwind from '@tailwindcss/postcss';
 import {cp,mkdir,readFile,writeFile,readdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
-const root=resolve(import.meta.dirname,'../..'),record=JSON.parse(await readFile(resolve(root,'output/pl-final/d/consumer/packed.json'),'utf8')),consumer=record.directory,web=resolve(consumer,'web');await mkdir(web,{recursive:true});
+const root=resolve(import.meta.dirname,'../..'),record=JSON.parse(await readFile(resolve(root,process.env.FW_ACCEPTANCE_OUTPUT??'output/pl-final/d','consumer/packed.json'),'utf8')),consumer=record.directory,web=resolve(consumer,'web');await mkdir(web,{recursive:true});
 // Preserve public package imports: the host must execute installed tarballs, not a bundled source alias.
 const examples=resolve(root,'examples/vxtpl-integration');
 const hostEntries=(await readdir(examples)).filter(name=>name.endsWith('.ts')).map(name=>resolve(examples,name));

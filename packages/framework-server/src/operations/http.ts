@@ -30,10 +30,11 @@ export function createConfigurationHttpHandler(service:ReturnType<typeof createC
       try{body=record(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await boundedBytes(request.body,1048576))));}
       catch{throw new ConfigurationError("invalid_value");}
       exact(body,["action","level","scope","expectedRevision","requestId","values","restoreRevision","note","previewToken"]);
-      if(body.action!=="preview"&&body.action!=="apply"||!Number.isSafeInteger(body.expectedRevision)||typeof body.requestId!=="string"||typeof body.note!=="string")throw new ConfigurationError("invalid_value");
+      if(body.action!=="preview"&&body.action!=="apply"&&body.action!=="reconcile"||!Number.isSafeInteger(body.expectedRevision)||typeof body.requestId!=="string"||typeof body.note!=="string")throw new ConfigurationError("invalid_value");
       if(body.restoreRevision!==undefined&&!Number.isSafeInteger(body.restoreRevision))throw new ConfigurationError("invalid_value");
       const input:ConfigurationCommand={target:selected(body),expectedRevision:Number(body.expectedRevision),requestId:body.requestId,note:body.note,...(body.values!==undefined?{values:record(body.values) as ConfigurationValues}:{}),...(body.restoreRevision!==undefined?{restoreRevision:Number(body.restoreRevision)}:{})};
       if(body.action==="preview"){if(body.previewToken!==undefined)throw new ConfigurationError("invalid_value");return reply(200,await service.preview(input));}
+      if(body.action==="reconcile"){if(body.previewToken!==undefined)throw new ConfigurationError("invalid_value");return reply(200,await service.reconcile(input));}
       if(typeof body.previewToken!=="string")throw new ConfigurationError("invalid_value");
       return reply(200,await service.apply(input,body.previewToken));
     }catch(error){

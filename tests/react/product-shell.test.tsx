@@ -1,9 +1,35 @@
 import {render,screen,waitFor,within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {it,expect,vi} from 'vitest';
-import {ThemeProvider} from '@vxture/design-system';
+import {ThemeProvider,ContentWidthProvider} from '@vxture/design-system';
 import {ProductShell,type ProductShellProps} from '../../packages/framework/src/shell/react';
 function fixture():ProductShellProps{return {productCode:'example',plane:'customer',snapshot:{schemaVersion:1,plane:'customer',status:'authenticated',scopeKey:'customer-scope',person:{displayName:'Member'},workspace:null},mode:{id:'standard',visible:{G4:true,G5:true,G6:true,G7:true},region:null,searchConflict:'none',buttons:[]},brand:{label:'Example',logoSrc:'/logo.svg',home:'/home'},scope:{plane:'customer',label:'Org',detail:'Workspace',title:'Scope',rows:[]},catalog:[{id:'home',label:'Home',href:'/home',plane:'customer'}],activePath:'/home',onNavigate:vi.fn(),onAction:vi.fn(),buttons:{},assistant:{animatedSrc:'/a.gif',staticSrc:'/a.png',onOpen:vi.fn()},account:{onSwitchUser:vi.fn(),onSignOut:vi.fn()},locales:['en-US','fr-FR'],search:async()=>[{id:'result',label:'Result',href:'/result',plane:'customer'}],children:<h1>Content</h1>};}
+it('header assistant toggles controlled visibility and reflects both states without dispatching legacy open',async()=>{
+ const user=userEvent.setup(),props=fixture(),change=vi.fn();
+ const tree=(open:boolean)=><ThemeProvider><ProductShell {...props} assistant={{...props.assistant,open,onOpenChange:change}}/></ThemeProvider>;
+ const {rerender}=render(tree(false));const button=screen.getByRole('button',{name:'AI assistant'});
+ expect(button).toHaveAttribute('aria-pressed','false');await user.click(button);expect(change).toHaveBeenLastCalledWith(true);
+ rerender(tree(true));expect(button).toHaveAttribute('aria-pressed','true');await user.click(button);expect(change).toHaveBeenLastCalledWith(false);expect(props.assistant.onOpen).not.toHaveBeenCalled();expect(props.onNavigate).not.toHaveBeenCalled();
+});
+it('keeps the shared header and restores the width preference when returning from a full application shell',()=>{
+ const props=fixture(),sidebar={sections:[],collapsed:false,onToggle:vi.fn()};
+ const view=(shell:'workspace'|'page'|'full',width:'narrow'|'default'|'wide')=><ThemeProvider><ContentWidthProvider value={width}><ProductShell {...props} sidebar={sidebar} page={{id:'sample',kind:'workspace',shell}}/></ContentWidthProvider></ThemeProvider>;
+ const {container,rerender}=render(view('workspace','narrow'));
+ expect(container.querySelector('[data-content-width]')).toHaveAttribute('data-content-width','narrow');
+ expect(screen.getByRole('navigation',{name:'Product navigation'})).toBeInTheDocument();
+ rerender(view('page','wide'));
+ expect(screen.queryByRole('navigation',{name:'Product navigation'})).not.toBeInTheDocument();
+ expect(container.querySelector('[data-content-width]')).toHaveAttribute('data-content-width','wide');
+ expect(container.querySelector('[data-content-gutter="page"]')).toBeInTheDocument();
+ rerender(view('full','narrow'));
+ expect(container.querySelector('[data-content-width]')).toBeNull();
+ expect(container.querySelector('main > [data-slot="shell-content-region"]')).toHaveAttribute('data-inset','none');
+ expect(container.querySelector('[data-shell-content]')).toHaveAttribute('data-shell-content','canvas');
+ expect(container.querySelector('[data-slot="shell-header"]')).toBeInTheDocument();
+ rerender(view('page','narrow'));
+ expect(container.querySelector('[data-content-width]')).toHaveAttribute('data-content-width','narrow');
+ expect(screen.getByRole('heading',{name:'Content'})).toBeInTheDocument();
+});
 it('shared controls own search/IME close, assistant callbacks and product locale choices',async()=>{
  const user=userEvent.setup(),props=fixture();render(<ThemeProvider><ProductShell {...props}/></ThemeProvider>);
  await user.click(screen.getByRole('button',{name:'AI assistant'}));expect(props.assistant.onOpen).toHaveBeenCalledOnce();expect(props.onNavigate).not.toHaveBeenCalled();
@@ -14,7 +40,7 @@ it('shared controls own search/IME close, assistant callbacks and product locale
 
 it('consumes DS header, launcher and scope defaults without a duplicate header skin',async()=>{
  const user=userEvent.setup(),props=fixture();const {container}=render(<ThemeProvider><ProductShell {...props}/></ThemeProvider>);
- const header=container.querySelector('[data-slot="shell-header"]');expect(header).toHaveClass('h-header-md','bg-card','shadow-sticky');
+ const header=container.querySelector('[data-slot="shell-header"]');expect(header).toHaveClass('h-header-md','bg-background','border-stroke-subtle','shadow-none');
  expect(container.querySelector('.vx-shell-wordmark')).toBeNull();
  expect(container.querySelector('.vx-identity-product')).toBeInTheDocument();
  await user.click(screen.getByRole('button',{name:'Function Launcher'}));

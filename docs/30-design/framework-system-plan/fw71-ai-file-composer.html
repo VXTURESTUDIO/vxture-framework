@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FW71 AI file composer</title><style>body{margin:0;background:#f6f9ff;color:#243753;font:15px/1.8 Segoe UI,Microsoft YaHei,sans-serif}main{max-width:1240px;margin:auto;padding:40px 24px 80px}h1{font-size:30px}h2{font-size:21px;margin-top:36px}p{color:#51677f}a{color:#315bd8;text-decoration:none}a:hover{color:#173d9f}.table{overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:13px}td,th{border-bottom:1px solid #dce5f2;padding:12px 16px;text-align:left;vertical-align:top;min-width:110px}th{background:#edf3ff}code{overflow-wrap:anywhere;font-size:12px}nav{display:flex;gap:24px;flex-wrap:wrap}</style><main><nav><a href="/frame/overview">查看首页助手</a><a href="fw38-system-batch-register.html">全部批次</a><a href="fw71-ai-file-composer.json">精确证据</a></nav><h1>FW71 · 附件输入与对话操作行</h1>
+<p>2026-12-16。对应用户对WORKSPACE/本地样本标签、消失的上传功能、输入框重复线条和对齐的批注，并按新增要求恢复语音示意入口。</p>
+<div class="table"><table>
+<tr><td>任务</td><td>交付</td><td>状态</td></tr>
+<tr><td>FC01 标签依据</td><td>核对并解释会话plane/范围和开发BFF数据源；增加悬停说明，标签只读不授予权限</td><td>本地完成</td></tr>
+<tr><td>FC02 上传完整链路</td><td>DS文件选择、暂存附件/移除/失败/限额、文件引用草稿、提交、服务端归属校验、读取内容、消息记录、原请求恢复；产品候选授权转接</td><td>本地完成</td></tr>
+<tr><td>FC03 DS输入配方与语音示意</td><td>移除Textarea内层阴影及圆角；操作行上下对称留白，上传/技能/语音/发送同中心；语音aria-disabled且不录音</td><td>本地完成</td></tr>
+</table></div>
+<p>本批3/3，剩0项。</p>
+<p>入口<a href="/frame/overview">首页助手</a>、<a href="/frame/assistant">独立助手</a>，<a href="fw71-ai-file-composer.json">完整证据</a>。</p>
+<h2>标签不是授权开关</h2>
+<p>WORKSPACE来自用户端会话范围，运营端显示ADMIN；实际身份/空间/端由本端BFF及独立scope隔离，UI标签本身不参与权限判定。本地样本有对应开发BFF支持：development-only、loopback Host/Origin限制、HttpOnly样本cookie及空间/双端分区；生产请求返回404，不调用生产模型或工具。两者为有状态依据的只读标识，而非只有文案的功能按钮。悬停分别说明范围与未接生产模型。</p>
+<h2>文件功能与责任</h2>
+<p>DS已有FileTrigger，复用其原生文件选择、同文件重选和无隐式提交行为，附件行复用ShellPanelRow。通用AI包接受宿主上传/移除端口，上传前检查数量与大小，处理中禁发；完成后引用进入版本化Draft。仅文件也能提交，成功回执才清空；失败/未知结果保留引用，journal恢复不重传文件。历史消息保留附件元数据。异步回调检查scope/conversation，组件退出会中止请求，避免把旧文件写入新范围。</p>
+<p>Draft/SubmitCommand只携带不透明id、name、mediaType、bytes，无原文、路径、存储地址和凭证。server在接受命令、实际执行/确认前分别要求authorizeAttachments许可，核对当前归属/精确元数据/可用性。缺失回调拒绝非空文件引用。取消仍需要普通操作授权，不因附件失效被单独禁止。实际vxtpl候选与FW示例增加同一转接，均未挂载生产路由。</p>
+<p>本地样本提供真实multipart上传和移除，支持UTF-8 TXT/Markdown/CSV/JSON、最多4文件、单个256KB。请求流有硬上限，全部验证后原子存入当前样本内存；无效JSON/二进制、不支持扩展名、大小越界拒绝。已绑定任务输入不能通过暂存移除入口删除；未使用文件可移除。拒绝跨端/跨空间引用及元数据篡改。执行器读取上传的实际文本，按文件回显前4000字符；这是内容读取演示，不是模型总结或图像/PDF解析。生产上传、解析、持久存储和内容策略由产品提供，当前未实现。</p>
+<h2>输入区根因与修正</h2>
+<p>此前InputGroupTextarea仍继承Textarea的shadow-raised，与外层边框叠出一条假分隔线；block-end仅有pb-xs，导致操作行内视觉偏上。DS新增InputGroup composer外观、Textarea plain外观，移除内层阴影/圆角，操作行使用py-xs，实测上下8px。按钮统一28px，中心一致。隐藏文件input因数量上限disabled时，不再触发整个InputGroup pointer-events:none，避免上传达到限额连发送也无法点击。</p>
+<p>语音按用户明确要求只提供示意：麦克风图标、aria-disabled及“语音输入，规划中”说明。没有getUserMedia、录音、转写、权限申请或假的语音成功反馈。</p>
+<h2>验证与限制</h2>
+<p>FW check、381项源码测试、62项React测试、宿主类型通过；DS构建/样式守卫及58项针对性表单/文件选择测试通过。最新七包清洁安装无工作区链接；实际产品候选严格类型（skipLibCheck=false）及7绑定检查通过，公共SSR6项/两个server浏览器条件拒绝，以及附件/语音/DS配方/仅文件命令5项安装包检查通过。</p>
+<p>浏览器实际上传、刷新保留引用、移除、仅附件提交、确认、读取真实内容和成功后清空链路通过；8个双端/尺寸场景、运营端文件提交及暗色通过。操作行上下各8px，四按钮同中心，Textarea无可见内部阴影、边框0。语音示意aria-disabled且未申请权限。精确几何、请求元数据、截图和包哈希见JSON。本批不冒称完整DS或全部生产宿主矩阵重新运行，不把附件内容回显作为生产AI验收。</p>
+<p>首次DS旧disabled选择器断言失败，更新为只对真正输入控件失效的选择器并保留隐藏文件input反例；初次浏览器刷新后等待了已关闭面板，补为显式重新打开；box-shadow:none在Tailwind computed中序列化为多层透明零值，改为核验无可见阴影及border0，不放宽几何。失败日志保留。</p>
+<h2>全部批次</h2>
+<div class="table"><table>
+<tr><td>批次</td><td>当前状态</td><td>剩余</td></tr>
+<tr><td>S0</td><td>体系提案已交付</td><td>—</td></tr>
+<tr><td>EG01</td><td>入口门禁本地完成</td><td>0</td></tr>
+<tr><td>S1</td><td>双端身份与目录本地完成</td><td>0</td></tr>
+<tr><td>S2</td><td>外壳与面板本地完成，本次修正输入区配方</td><td>0</td></tr>
+<tr><td>S3</td><td>业务链路与公共模块本地完成</td><td>0</td></tr>
+<tr><td>S4</td><td>配置与权限分层本地完成</td><td>0</td></tr>
+<tr><td>S5</td><td>AI本地完成，本次补齐上传引用链路与语音示意</td><td>0</td></tr>
+<tr><td>S6</td><td>真实平台/双产品、实际产品采用、用户视觉、正式材料/CI/人审发布</td><td>4</td></tr>
+<tr><td>AF03</td><td>DS最终验收开放</td><td>保留</td></tr>
+<tr><td>AF06</td><td>产品候选可复验，正式采用开放</td><td>保留</td></tr>
+<tr><td>PF08</td><td>实际迁移与线上验收开放</td><td>保留</td></tr>
+<tr><td>PF09</td><td>工程准备完成，正式验收与人审发布开放</td><td>保留</td></tr>
+</table></div>
+<p>体系仍1阶段4项，与原AF03/AF06/PF08/PF09四项义务重叠，不相加。R01–R06剩0批。本批未提交、未发布、未部署或执行生产DDL；正式依赖未改变，实际产品尚未挂载FW。</p></main></html>

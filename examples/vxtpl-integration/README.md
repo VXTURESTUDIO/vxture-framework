@@ -2,6 +2,10 @@
 
 Not an installed product migration and not a publishable package. Imports use the intended published names for type/isolated integration validation only. The production product manifest stays unchanged until approved versions exist.
 
+The compatibility `src/ai-binding.ts` forwards optional `authorizeOptions(request, actor, originalSubmission)` after verifying the current identity and scope. Supply actual product mode permissions and skill availability; missing validation denies commands with options while legacy requests remain supported. The runtime repeats validation before execution and gives executors immutable `context.submission`, including during confirmation. Cancellation retains ordinary authorization but does not depend on continued skill availability. FW70 verifies this candidate and the byte-identical actual product adapter against seven clean installed tarballs; no production routes are mounted. See `docs/40-implementation/112-ai-panel-composition.md` for repeatable commands and the explicit isolated DS peer-version transformation.
+
+FW71 adds the corresponding `authorizeAttachments(request, actor, originalSubmission)` storage authorization port. Verify current file ownership, metadata and availability; missing validation denies nonempty references. The host owns upload routes, storage, parsing and retention. Cancellation remains independent of continued file availability. This is an unmounted product candidate, not an implemented production upload service.
+
 This directory holds product-owned adapters, not shared framework internals. PostgreSQL CAS uses vxtpl_ai; the application must not run the DDL. Move reviewed SQL to the next product db-init increment and grant only SELECT/INSERT/UPDATE to the product role. Product owns PostgreSQL pool, Prisma mapping, lifecycle, retention, encryption, audit and worker scheduling.
 
 planes.ts requires independent customer/workforce config and authorization accessors. ai-binding.ts revalidates App authority and product AI permissions for every runtime operation; no request body selects identity, product credential or plane. No fallback is provided for missing staff registration.

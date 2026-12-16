@@ -25,6 +25,10 @@
     "./styles/*.css"
   ],
   "exports": {
+    "./pages": {
+      "types": "./dist/pages/index.d.ts",
+      "import": "./dist/pages/index.js"
+    },
     "./shell/tools": {
       "types": "./dist/shell/tools.d.ts",
       "import": "./dist/shell/tools.js"
@@ -115,7 +119,7 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "@vxture/design-system": "17.0.0"
+    "@vxture/design-system": "18.0.0-rc.0"
   },
   "peerDependenciesMeta": {
     "@vxture/design-system": {

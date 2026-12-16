@@ -1,5 +1,7 @@
 # App / AI 边界推进批次
 
+> 本轮 Framework 系统规划与详细实施跟踪：[HTML 主入口](../30-design/framework-system-plan/index.html#overview) · [批次与进度](../30-design/framework-system-plan/index.html#tracking) · [决策记录](../30-design/framework-system-plan/index.html#records)。原 AF/PF 历史证据与主批次计数继续保留；本轮未执行统一检查。
+
 最新跨计划进度与强制交付汇报见[34-progress-and-reporting.md](34-progress-and-reporting.md)：当前AF04/AF05工程验证通过；AF主线剩AF03/AF06，加原PF08/PF09，共4个未收口执行批次。下表和专项保留阶段记录；工程验证、人审、发布、产品消费分别判定。
 
 用户已同意独立 AI 领域框架与 app-framework 命名，并明确批准 AF01。当前 AF01 审计与迁移契约；每批形成独立 review 和验证结果，不替代既有 PF 验收及发布阻断。

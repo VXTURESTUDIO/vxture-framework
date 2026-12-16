@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>fw67-ai-collaboration-workspace</title><style>body{margin:0;background:#f6f9ff;color:#243753;font:15px/1.8 Segoe UI,Microsoft YaHei,sans-serif}main{max-width:1240px;margin:auto;padding:40px 24px 80px}h1{font-size:30px}h2{font-size:21px;margin-top:36px}p{color:#51677f}a{color:#315bd8;text-decoration:none}a:hover{color:#173d9f}.table{overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:13px}td,th{border-bottom:1px solid #dce5f2;padding:12px 16px;text-align:left;vertical-align:top;min-width:110px}th{background:#edf3ff}code{overflow-wrap:anywhere;font-size:12px}nav{display:flex;gap:24px;flex-wrap:wrap}</style><main><nav><a href="/frame/assistant">查看协作空间</a><a href="fw38-system-batch-register.html">全部批次</a><a href="fw67-ai-collaboration-workspace.json">精确证据</a></nav><h1>FW67 · 助手超级模式</h1>
+<p>2026-12-15。按用户给出的yucer <code>/copilot</code> 参考，独立助手由整页对话改为协作画布与对话并排，右侧保留FW63–66已优化的组件。</p>
+<div class="table"><table>
+<tr><td>任务</td><td>交付</td><td>本地状态</td></tr>
+<tr><td>CW01 DS画布布局</td><td>扩展现有WorkbenchLayout的canvas配方；左右独立滚动、全高、448/672对话宽度，窄屏DS切换且不卸载内容</td><td>完成</td></tr>
+<tr><td>CW02 同会话工作区</td><td>AI新增AiWorkspace只读投影；当前任务、执行状态、成果引用与对话共用controller；受信任成果在画布展示</td><td>完成</td></tr>
+<tr><td>CW03 宿主贯通</td><td>App通用pageWorkspace插槽、focus画布铺满；用户/运营独立助手接入，保留返回、草稿、授权隔离和原对话组件</td><td>完成</td></tr>
+</table></div>
+<p>本批3/3，剩0项。入口 <code>/frame/assistant</code> 与 <code>/operations/frame/assistant</code>。普通页面AI面板的独立视图入口进入此模式。</p>
+<h2>责任与行为</h2>
+<p>没有重新手写产品分栏：DS扩展已有WorkbenchLayout，FW App只选择页面容器，FW AI提供无网络的任务/成果投影，产品宿主提供读取与渲染。App与AI仍不相互导入。画布可承载分析资料、草稿表单和进展；产品可替换受信任成果内容插槽。本地示例呈现既有样本任务和行动草稿，没有捏造生产数据。</p>
+<p>桌面左列占据扣除对话列后的全部宽度，对话列448/672；窄屏默认对话，通过“协作空间/对话”查看另一面，两边均保持挂载、同一输入实例。标题56px、输入贴底。上下文不恢复多行任务/页面/焦点，也不恢复独立色块。header图标无底色。</p>
+<p>同一run控制进展和成果；查看成果先走既有读取接口，成功后展示在画布而非弹窗。切换会话/撤权清除旧成果；未知结果仍查询原请求，不重发。关闭返回业务，不取消、不采用、不保存到业务对象。</p>
+<h2>验证及实际限制</h2>
+<p>FW check/源码/React/宿主类型、DS构建与全套组件测试、本地浏览器链路见同名JSON。实测1868px：画布1420+对话448，宽模式1196+672，高度845铺满header以下；1366/1024仍无文档横溢。390px通过DS视图切换，输入底边844、同一草稿及输入实例保留。</p>
+<p>本地样本链路覆盖任务提交、权威回执、左侧执行状态、读取成果在画布展示、窄屏切换、宽窄、清空新会话、暗色、减少动态效果、运营端和拒绝访问。无真实平台或生产AI验收。本轮不要求Figma写入，也没有复制yucer的生产代码；依据用户提供的参考图和当前FW/DS源码实现。</p>
+<h2>失败与纠正</h2>
+<p>- DS重建期间预览出现一次旧chunk语法错误，构建结束后重载，最终浏览器重新检查，无错误记录才作通过。</p>
+<p>- 首次审图发现画布底部多64px：旧展示宿主高度覆盖仅认full配方，遗漏focus。改为统一canvas规则，新增标题以下全高与输入底边断言。</p>
+<p>- 第一次移动端几何检查命中resize过渡中间帧，改为等尺寸稳定后再核验；不放宽目标宽高。</p>
+<p>- 初次减少动态效果断言只看duration，但DS通过transition-property:none关闭过渡。核对computed property后修正测试，不修改已有效的DS配方。</p>
+<p>- 新页面仍使用原会话控制器和授权读取；本轮没有调用生产模型或写平台数据。</p>
+<h2>全部批次</h2>
+<div class="table"><table>
+<tr><td>批次</td><td>当前状态</td></tr>
+<tr><td>S0</td><td>体系提案已交付</td></tr>
+<tr><td>EG01</td><td>入口门禁本地完成</td></tr>
+<tr><td>S1</td><td>双端身份目录本地完成</td></tr>
+<tr><td>S2</td><td>外壳与面板本地通过，本次补齐画布型工作台</td></tr>
+<tr><td>S3</td><td>业务链及公共模块本地完成</td></tr>
+<tr><td>S4</td><td>配置、角色、能力、内容、审计机制本地完成</td></tr>
+<tr><td>S5</td><td>AI连续性和协作画布本地通过</td></tr>
+<tr><td>S6</td><td>仍4项：真实平台/双产品、实际vxtpl采用、用户视觉确认、正式材料/精确CI/人审保护</td></tr>
+<tr><td>AF03</td><td>DS映射最终验收开放</td></tr>
+<tr><td>AF06</td><td>候选通过、实际vxtpl未采用</td></tr>
+<tr><td>PF08</td><td>产品迁移和线上验收未完成</td></tr>
+<tr><td>PF09</td><td>发布工程准备完成，正式验收与人审发布未完成</td></tr>
+</table></div>
+<p>FW66两项、FW67三项本地完成，合计本轮5/5、剩0；R01–R06剩0批。S6仍1阶段4项，与原四项AF/PF义务重叠、不相加。源码未提交、无新CI、无发布或vxtpl迁移。下一步本地查看效果与视觉确认。</p></main></html>

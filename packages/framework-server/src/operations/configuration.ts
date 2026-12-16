@@ -42,7 +42,7 @@ export interface ConfigurationTransaction {
   preview(target: ConfigurationTarget, token: string): Promise<ConfigurationPreview | null>;
   receipt(subject: string, requestId: string): Promise<ConfigurationReceipt | null>;
   /** CAS profile/version, receipt, audit/outbox and preview invalidation MUST commit atomically. */
-  commit(input: { readonly target: ConfigurationTarget; readonly expectedRevision: number; readonly version: ConfigurationVersion; readonly subject: string; readonly requestId: string; readonly requestHash: string; readonly authorityStamp: string }): Promise<void>;
+  commit(input: { readonly target: ConfigurationTarget; readonly expectedRevision: number; readonly version: ConfigurationVersion; readonly subject: string; readonly requestId: string; readonly requestHash: string; readonly authorityStamp: string; readonly plane?: "customer"|"workforce" }): Promise<void>;
 }
 export interface ConfigurationStore {
   /** Namespace is a verified opaque partition. Throwing work rolls back every mutation. */
@@ -86,7 +86,7 @@ export function createConfigurationService(registryInput:ConfigurationRegistry,s
     return store.transaction(before.context.partition,async tx=>{await tx.lock(t);const result=await work(tx,t,before);const after=authority(await access.resolve(t,write));if(!sameAuthority(before,after))throw new ConfigurationError("conflict");return result;});
   }
   async function planned(tx:ConfigurationTransaction,t:ConfigurationTarget,a:ConfigurationAuthority,input:ConfigurationCommand){
-    if(!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0||input.expectedRevision>=Number.MAX_SAFE_INTEGER||! /^[A-Za-z0-9_-]{8,128}$/.test(input.requestId)||typeof input.note!=="string"||input.note.length>2000||(input.values===undefined)===(input.restoreRevision===undefined))throw new ConfigurationError("invalid_value");
+    if(!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0||input.expectedRevision>=Number.MAX_SAFE_INTEGER||! /^[A-Za-z0-9_-]{8,128}$/.test(input.requestId)||typeof input.note!=="string"||!input.note.trim()||input.note.length>2000||(input.values===undefined)===(input.restoreRevision===undefined))throw new ConfigurationError("invalid_value");
     const requestHash=digest({...input,target:t,schema:registry.revision});
     const receipt=await tx.receipt(a.subject,input.requestId);
     if(receipt){if(receipt.requestHash!==requestHash)throw new ConfigurationError("conflict");return {duplicate:true as const,receipt};}
@@ -117,7 +117,18 @@ export function createConfigurationService(registryInput:ConfigurationRegistry,s
       if(! /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(previewToken))throw new ConfigurationError("invalid_value");
       return run(input.target,true,async(tx,t,a)=>{const plan=await planned(tx,t,a,input);if(plan.duplicate)return Object.freeze({revision:plan.receipt.revision,duplicate:true});const preview=await tx.preview(t,previewToken);if(!preview||preview.subject!==a.subject||preview.fingerprint!==plan.fingerprint||preview.expiresAt<=clock())throw new ConfigurationError("conflict");
         const createdAt=new Date(clock()).toISOString(),version:ConfigurationVersion={...t,revision:input.expectedRevision+1,values:plan.values,schemaRevision:registry.revision,createdAt,createdBy:a.subject,note:input.note,restoredFrom:input.restoreRevision??null};
-        await tx.commit({target:t,expectedRevision:input.expectedRevision,version,subject:a.subject,requestId:input.requestId,requestHash:plan.requestHash,authorityStamp:a.stamp});return Object.freeze({revision:version.revision,duplicate:false});});
+        await tx.commit({target:t,expectedRevision:input.expectedRevision,version,subject:a.subject,requestId:input.requestId,requestHash:plan.requestHash,authorityStamp:a.stamp,plane:a.context.plane});return Object.freeze({revision:version.revision,duplicate:false});});
+    },
+    /** Read the original commit receipt; never replay apply to discover an unknown result. */
+    reconcile(raw:ConfigurationCommand){
+      const input=command(raw);
+      if(!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0||! /^[A-Za-z0-9_-]{8,128}$/.test(input.requestId)||typeof input.note!=="string"||!input.note.trim()||input.note.length>2000||(input.values===undefined)===(input.restoreRevision===undefined))throw new ConfigurationError("invalid_value");
+      return run(input.target,false,async(tx,t,a)=>{
+        const receipt=await tx.receipt(a.subject,input.requestId);
+        if(!receipt)return null;
+        if(receipt.requestHash!==digest({...input,target:t,schema:registry.revision}))throw new ConfigurationError("conflict");
+        return Object.freeze({revision:receipt.revision,duplicate:true,recordedAt:receipt.recordedAt});
+      });
     },
     /** All execution consumers call the same evaluator; no settings-only shadow copy. */
     effective(raw:ConfigurationTarget):Promise<EffectiveConfiguration>{return run(raw,false,async(tx,t)=>effectiveConfiguration(registry,await tx.layers(t)));},

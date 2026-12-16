@@ -1,0 +1,293 @@
+{
+  "id": "HR05",
+  "date": "2026-12-15",
+  "checkedAt": "2026-12-15T07:19:40.724237+00:00",
+  "status": "local-correction-verified",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "sourceInputs": [
+    {
+      "path": "packages/framework/src/pages/WorkspaceHomePage.tsx",
+      "sha256": "392aa47725ed432e1ebdccd155269be32b58ebbc87426598e133259aa57b1ffd"
+    },
+    {
+      "path": "tools/dev-showcase/src/home-blocks-demo.tsx",
+      "sha256": "ea876571a483ef230e59d85c14cc6a805391169ab01ecc5addb14e4ca05f5ff1"
+    },
+    {
+      "path": "tests/react/workspace-home.test.tsx",
+      "sha256": "4b145f521141ca68feb754a2bc051b3c99559b71158522af7ab823f5aae0982a"
+    },
+    {
+      "path": "docs/40-implementation/110-home-block-composition.md",
+      "sha256": "34fcb5e3a209d8d29402277f48e5e09bc1776cf05dfa184454d68997f5baa892"
+    }
+  ],
+  "dsInputs": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\composite\\data\\MetricCard.tsx",
+      "sha256": "00b14399e53a3751d3bcef5c8ed1932d727082ee69899009f47f8fd73b30ac84"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\composite\\data\\MetricGrid.tsx",
+      "sha256": "d272723e9def84bc4efd86b9f24ee3e09859d1de0d6732d053ef5241e2f98227"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\tests\\metric-summary.test.tsx",
+      "sha256": "441a06e883dda94817dffc8405e432299b9f6dba534df734c2e90d093b2a0f44"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\docs\\097-home-summary-metrics.md",
+      "sha256": "a7af48c4cb02fe53111c71d5ee5e52e58b4ebb2b81096afe06707304fac27f0c"
+    }
+  ],
+  "validation": {
+    "sourceTests": 336,
+    "reactTests": 44,
+    "dsSelectedTests": 50,
+    "browser": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "Four statistics, external icons, value links, hover and focus",
+          "anatomy": {
+            "width": 1440,
+            "background": "rgba(0, 0, 0, 0)",
+            "sideBorder": "0px",
+            "links": [
+              {
+                "label": "全部工作",
+                "text": "6项",
+                "href": "/frame/work",
+                "size": "30px"
+              },
+              {
+                "label": "待执行",
+                "text": "4项",
+                "href": "/frame/work?status=ready",
+                "size": "30px"
+              },
+              {
+                "label": "进行中",
+                "text": "0项",
+                "href": "/frame/work?status=running",
+                "size": "30px"
+              },
+              {
+                "label": "已完成",
+                "text": "0项",
+                "href": "/frame/work?status=completed",
+                "size": "30px"
+              }
+            ],
+            "icons": 4,
+            "buttons": 0
+          },
+          "normal": "oklch(0.205 0 0)",
+          "hover": {
+            "color": "oklab(0.215683 -0.000754716 -0.00851566)",
+            "line": "none"
+          },
+          "focused": {
+            "active": true,
+            "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 2px, rgb(30, 81, 255) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+          }
+        },
+        {
+          "name": "Value drill-in routes to work list",
+          "url": "http://127.0.0.1:4117/frame/work"
+        },
+        {
+          "name": "3 metrics with value drill-in",
+          "details": {
+            "links": 3,
+            "icons": 3,
+            "widths": [
+              354,
+              354,
+              354
+            ]
+          }
+        },
+        {
+          "name": "3 metrics with label drill-in",
+          "details": {
+            "links": 3,
+            "icons": 3,
+            "widths": [
+              354,
+              354,
+              354
+            ]
+          }
+        },
+        {
+          "name": "4 metrics with value drill-in",
+          "details": {
+            "links": 4,
+            "icons": 4,
+            "widths": [
+              283.203125,
+              283.203125,
+              283.203125,
+              283.203125
+            ]
+          }
+        },
+        {
+          "name": "4 metrics with label drill-in",
+          "details": {
+            "links": 4,
+            "icons": 4,
+            "widths": [
+              283.203125,
+              283.203125,
+              283.203125,
+              283.203125
+            ]
+          }
+        },
+        {
+          "name": "Responsive 768",
+          "geometry": {
+            "scrollWidth": 768,
+            "viewport": 768,
+            "width": 720,
+            "count": 4
+          }
+        },
+        {
+          "name": "Responsive 390",
+          "geometry": {
+            "scrollWidth": 390,
+            "viewport": 390,
+            "width": 358,
+            "count": 4
+          }
+        }
+      ],
+      "errors": []
+    },
+    "hostSourceTypes": "passed",
+    "strictCandidateAndSevenTarballs": "passed",
+    "dsUiSystemBuilds": "passed"
+  },
+  "evidence": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-metric-links\\check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-metric-links\\test.txt",
+      "sha256": "ce45f78bdc7b5d3b614d8b3de2e8ff78be163f4f9c59167935e4ca91c10384a0"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-metric-links\\react.txt",
+      "sha256": "0f3fa7d366f3468e035f172413e05f42a704ec24cd9a862c1ce963e6b0e98ed8"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-metric-links\\host-types.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-metric-links\\browser.txt",
+      "sha256": "97b71d9029ab537e5051c9ecca99ef7615ae883a7151467bae293a13ae77c9c7"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-metric-links\\test-before-ds-ready.txt",
+      "sha256": "2bb5c1e6659f37ebb3822cd1cd4b6589bc2952e56580ad8054bec8b445e16a45"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-metric-links\\browser-first-selector.txt",
+      "sha256": "817beaa9dfc36fcfded55a4f3252932dffda0f179a0caf198714646cb849d1e9"
+    }
+  ],
+  "dsEvidence": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-metric-links\\ui-build.txt",
+      "sha256": "b2797047298ba0ec12ad497a87e51b5acacc9e259c8e03b78f1f84a154a74868"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-metric-links\\system-build.txt",
+      "sha256": "2c432fd1ef33d8b8d6f4bb5697db1a1188bd4ed61adf8fac793853faed2abc9a"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-metric-links\\ds-tests.txt",
+      "sha256": "f3a8b9263fc511529c5b2e09de9df863359bd26d88441bd96c727f1675f49b80"
+    }
+  ],
+  "packed": {
+    "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-IT3GpJ",
+    "packages": [
+      {
+        "name": "@vxture/design-tokens",
+        "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+        "file": "vxture-design-tokens.tgz"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "sha256": "b15074f4aa618aee4e0f52ab6eb6a1efba4386736cdb28131b88318d882883a6",
+        "file": "vxture-design-ui.tgz"
+      },
+      {
+        "name": "@vxture/design-system",
+        "sha256": "a44ae8338fa43cf1abf790d79e426df913a1701061573344023f85b587bb2e2c",
+        "file": "vxture-design-system.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework",
+        "sha256": "d3fac4fb99775496c8c9cf550bffa0a005aad34a03d326ad695830aa7154865a",
+        "file": "vxturestudio-app-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "sha256": "167ff67c16005d50293e7cc4a5b16e62d380a44af975846b29ab1faa56f23f8b",
+        "file": "vxturestudio-app-framework-server.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework",
+        "sha256": "569f52bf65a6f2e21bdd09c7d9d7ba5e2ee1df9d4f9545da9bbc991a78d2eb90",
+        "file": "vxturestudio-ai-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework-server",
+        "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+        "file": "vxturestudio-ai-framework-server.tgz"
+      }
+    ],
+    "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-NW9ja9"
+  },
+  "retainedFailedAttempts": [
+    "FW candidate started while DS declarations were being regenerated; fell back to installed DS17, then passed after DS completed.",
+    "Browser predicate incorrectly assumed every value had a unit span; unknown value exposed selector error; corrected to use value-row ownership."
+  ],
+  "systemStagesRemaining": 1,
+  "systemTasksRemaining": 4,
+  "originalMainBatchesRemaining": 4,
+  "limits": [
+    "No new CI, production full matrix, live platform, publication or actual product adoption.",
+    "Existing DS31 failures retained; selected50 passing is not full DS acceptance.",
+    "Previous HR04 and S6 artifacts remain historical inputs."
+  ],
+  "screenshots": [
+    {
+      "path": "48-assets/home-metric-links-desktop.png",
+      "caption": "首页：图标由外部传入，数字承担跳转",
+      "sha256": "0f0bec3f890967d08f9ef42e1d529a62df869d706d831c528ddbf74630d1a596"
+    },
+    {
+      "path": "48-assets/home-metric-links-3-labels.png",
+      "caption": "三项统计，标题链接",
+      "sha256": "c37d21eba5a1e29013340258abde262728d96352c2d3a7b3766e61f2cc432b8f"
+    },
+    {
+      "path": "48-assets/home-metric-links-4-labels.png",
+      "caption": "四项统计，标题链接",
+      "sha256": "b21d01550f062268c7d5a25d733840af04a48cbd85d8b8bb82df0c59ad12ff28"
+    },
+    {
+      "path": "48-assets/home-metric-links-390.png",
+      "caption": "窄屏开放统计条",
+      "sha256": "2e4ad73419c76c4a3e016cc754acf053d2aabe8d2e1d8c2a65f2fc2ecf087c5d"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "HR16-HR17",
+  "date": "2026-12-15",
+  "status": "local-visual-correction-verified",
+  "baseHeads": {
+    "framework": "775b0d789e5313c6110df37f649527416a4fef20",
+    "design": "6e234b00ea9d22b31b60f44667500132edef9fff"
+  },
+  "uncommitted": true,
+  "source": [
+    {
+      "path": "../vxture-design-controls/packages/design-system/src/styles/workspace.css",
+      "sha256": "ca1aef2b0638376bc74854dd927f6f3c8cd7eb417263c659ca77b31ac6d731a9"
+    },
+    {
+      "path": "packages/framework/styles/shell.css",
+      "sha256": "7284e155a50487ebb211827f9b041de0c6a2d24a06c0def535ea198159f3f04e"
+    },
+    {
+      "path": "packages/framework/styles/auxiliary.css",
+      "sha256": "adf27e78bd30ca779670660d327e58675383c7c6cfb0b587095f8ffc7561fecc"
+    }
+  ],
+  "changes": [
+    "Homepage-only ambient canvas brightened via existing DS recipe; no global background change",
+    "User subsequently requested shared header/right-panel separators use same subtle role; framework inspector and AI dock now consume DS stroke-subtle"
+  ],
+  "validation": {
+    "check": "passed",
+    "sourceTests": 336,
+    "browser": {
+      "lightCanvas": "rgb(255, 255, 255)",
+      "darkCanvas": "oklch(0.145 0 0)",
+      "glows": "primary14% at3%0%, info12% at100%8%, primary5% at82%100%; no neutral linear wash",
+      "desktop": {
+        "viewport": 1868,
+        "sections": 5,
+        "sectionX": 214,
+        "sectionWidth": 1440,
+        "bottom": 80
+      },
+      "narrow": {
+        "viewport": 390,
+        "contentWidth": 358,
+        "documentOverflow": false,
+        "sharedHeaderInternalOverflow": "unchanged"
+      },
+      "defaultWorkPage": {
+        "surface": "default",
+        "backgroundImage": "none"
+      },
+      "lightSeparators": {
+        "header": "color(srgb 0.894122 0.897407 0.908402)",
+        "ai": "color(srgb 0.894122 0.897407 0.908402)",
+        "inspector": "color(srgb 0.894122 0.897407 0.908402)"
+      },
+      "darkSeparators": {
+        "header": "color(srgb 0.136774 0.145041 0.180338)",
+        "ai": "color(srgb 0.136774 0.145041 0.180338)"
+      },
+      "consoleErrors": [],
+      "method": "CUA screenshots and read-only computed styles; theme and viewport restored; no saved screenshot artifact"
+    },
+    "dsDesignLint": "failed: inherited2 workspace motion rules,2 generated avatar raw color rules,1 scale budget; unchanged baseline lines preserved in workspace-before.css",
+    "initialAttempt": "pnpm test without DS_CANDIDATE_ROOT failed installed old DS types; corrected candidate run passed",
+    "newTests": "none for reversible CSS color selection",
+    "dsPackageBuild": "not rerun: CSS-only recipe consumed as source; Next preview compiled updated CSS successfully",
+    "newCI": false,
+    "productionMatrix": false,
+    "publish": false,
+    "actualProductAdoption": false
+  },
+  "evidence": [
+    {
+      "path": "output/home-atmosphere/check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/home-atmosphere/test.txt",
+      "sha256": "43d35d6a62e6907b7cd1fb096aa2c21560f552671bb01b0509f0f978c0a86a54"
+    },
+    {
+      "path": "output/home-atmosphere/test-candidate.txt",
+      "sha256": "3f3cc871604cc86df42c1ccc603b9c4f8a4aba742dca8013f8f2008b910a0625"
+    },
+    {
+      "path": "output/home-atmosphere/browser.json",
+      "sha256": "4d571b3c73cd92b411516a41f1a19cff2fb36f132624d0417816d5387e5f8517"
+    },
+    {
+      "path": "../vxture-design-controls/output/home-atmosphere-design-lint.txt",
+      "sha256": "31236771d1e3ca7e2179fd4d38a2912010ac4cf3907bc578b1966a6a3636e3e7"
+    }
+  ],
+  "remaining": {
+    "thisBatch": 0,
+    "S6Stages": 1,
+    "S6Tasks": 4,
+    "originalAFPF": 4,
+    "overlap": true
+  },
+  "limitations": [
+    "DS original31 failures and separate2 structural assertions remain; no claim of full DS green",
+    "No real-platform/two-product acceptance, actual vxtpl adoption, user visual approval, protected human review/release"
+  ]
+}

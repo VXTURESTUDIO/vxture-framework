@@ -1,4 +1,5 @@
 export interface ScopeLease { readonly scopeKey: string; readonly generation: number }
+export { createEntryAccessClient } from "./entry.js";
 export { createCustomerSessionClient, createWorkforceSessionClient, SessionClientError } from "./customer.js";
 export type { CustomerSessionClientOptions, AccessPresentation } from "./customer.js";
 /** Coordinates display requests only; never validates identity or grants permissions. */
@@ -40,3 +41,5 @@ export type { DiagnosticRecoveryJournal, DiagnosticRecoveryRecord } from "./diag
 
 export { createAcceptanceBrowserRuntime } from "./acceptance-runtime.js";
 export type { AcceptanceBrowserRuntimeOptions } from "./acceptance-runtime.js";
+
+export * from "./headline-rotation.js";

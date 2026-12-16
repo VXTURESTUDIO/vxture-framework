@@ -1,0 +1,250 @@
+{
+  "id": "HR15",
+  "date": "2026-12-15",
+  "status": "local-engineering-verified-awaiting-user-visual-confirmation",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "uncommitted": true,
+  "scope": "Homepage-only independent five-section composition; no DS/shared shell/gate/other business page edits",
+  "source": [
+    {
+      "path": "packages/framework/src/pages/WorkspaceHomePage.tsx",
+      "sha256": "eae4ab32f766c2cf19294f7528eeac27a50aaac690a42eaf572d7f1dd4c166d7"
+    },
+    {
+      "path": "packages/framework/src/pages/home/shared.tsx",
+      "sha256": "97de53b4f0fbccfc25a7487f4d8b45ae6a9b13eb4a608af822cd85724b133313"
+    },
+    {
+      "path": "packages/framework/src/pages/home/types.ts",
+      "sha256": "746c881a2412ce2e3aebf4de093da9e34ddc10bb1555d5c5e87ed153bffb68f6"
+    },
+    {
+      "path": "packages/framework/src/pages/home/WorkspaceBusinessPanels.tsx",
+      "sha256": "98d05d47141aa8019c57ff2decf313b0c9ac62ca8fc0aba5924f103e231301a2"
+    },
+    {
+      "path": "packages/framework/src/pages/home/WorkspaceHomeHero.tsx",
+      "sha256": "95328c80bddace96f944faefe6b42c94c6159445bbdfbdaec5b9b59d4ab130c4"
+    },
+    {
+      "path": "packages/framework/src/pages/home/WorkspaceHomeLayout.tsx",
+      "sha256": "590efc438951cc45ab9fe066a0ffcb059c18ddfcdd62f317e6e0105f4839a8f3"
+    },
+    {
+      "path": "packages/framework/src/pages/home/WorkspaceHomeLinks.tsx",
+      "sha256": "e76c324c264a346593e04fac7e9f689eb90bf28be20b3e03642175937f625b9f"
+    },
+    {
+      "path": "packages/framework/src/pages/home/WorkspaceMetrics.tsx",
+      "sha256": "b00634784f199112cbc588ce17e01d5e9bbb43b25e3b124d2c0502ed924add4a"
+    },
+    {
+      "path": "packages/framework/src/pages/home/WorkspaceRecentWork.tsx",
+      "sha256": "cb22d1e6b5adb9313dd2975cdad9bd897ca303bce66250e0cecd4527d8b7f1df"
+    },
+    {
+      "path": "packages/framework/src/pages/home/WorkspaceRecommendedAgents.tsx",
+      "sha256": "c9f35c5101256136b076e34462f5188090a38f2f2a193a795212532c4956707f"
+    },
+    {
+      "path": "tools/dev-showcase/src/workspace-home.tsx",
+      "sha256": "1c27e5d4d730d928b5ee1825c65a8d632bee04d4e83398ad09edcf6db978ce1a"
+    },
+    {
+      "path": "tools/dev-showcase/src/home-blocks-demo.tsx",
+      "sha256": "545e94b5b7e2b5bb7d798aa8afb465cfff3ed36af0a7b3b97fca069aa5677871"
+    },
+    {
+      "path": "tests/react/workspace-home.test.tsx",
+      "sha256": "cf83b4b7ec5c735f4e103133ed41c939c67d1442791064f9f0fba108af97aa3a"
+    }
+  ],
+  "validation": {
+    "check": "passed",
+    "sourceTests": 336,
+    "reactTests": 47,
+    "hostTypes": "passed",
+    "strictCandidateBuild": "passed",
+    "packedExports": 9,
+    "packedSectionCount": 5,
+    "packedMode": "Seven actual tarballs; linked external dependencies, not a clean registry install",
+    "browser": {
+      "method": "CUA read-only DOM and real UI interactions",
+      "date": "2026-12-15",
+      "desktop": {
+        "viewport": 1868,
+        "outer": {
+          "x": 166,
+          "width": 1536,
+          "padding": "24px 48px 80px"
+        },
+        "sections": [
+          {
+            "name": "introduction",
+            "x": 214,
+            "width": 1440,
+            "padding": 0
+          },
+          {
+            "name": "metrics",
+            "x": 214,
+            "width": 1440,
+            "padding": 0
+          },
+          {
+            "name": "recent-work",
+            "x": 214,
+            "width": 1440,
+            "padding": 0
+          },
+          {
+            "name": "business-insights",
+            "x": 214,
+            "width": 1440,
+            "padding": 0
+          },
+          {
+            "name": "intelligent-collaboration",
+            "x": 214,
+            "width": 1440,
+            "padding": 0
+          }
+        ],
+        "h1": 1,
+        "documentOverflow": false
+      },
+      "narrow": {
+        "viewport": 390,
+        "sections": [
+          {
+            "name": "introduction",
+            "x": 16,
+            "width": 358,
+            "padding": 0
+          },
+          {
+            "name": "metrics",
+            "x": 16,
+            "width": 358,
+            "padding": 0
+          },
+          {
+            "name": "recent-work",
+            "x": 16,
+            "width": 358,
+            "padding": 0
+          },
+          {
+            "name": "business-insights",
+            "x": 16,
+            "width": 358,
+            "padding": 0
+          },
+          {
+            "name": "intelligent-collaboration",
+            "x": 16,
+            "width": 358,
+            "padding": 0
+          }
+        ],
+        "documentOverflow": false,
+        "headerInternalOverflow": "existing shared header behavior; not modified or claimed resolved"
+      },
+      "composer": {
+        "defaultCount": 5,
+        "afterReorder": [
+          "metrics",
+          "introduction",
+          "recent-work",
+          "business-insights",
+          "intelligent-collaboration"
+        ],
+        "afterMetricOmitted": [
+          "introduction",
+          "recent-work",
+          "business-insights",
+          "intelligent-collaboration"
+        ],
+        "allSections": {
+          "x": 48,
+          "width": 1169
+        }
+      },
+      "interactions": {
+        "recentWork": "Clicked original plan link, actual detail page URL /frame/work/detail?record=plan and matching object title",
+        "agent": "Clicked Start collaboration; existing AI dock opened, no dispatch; closed afterward"
+      },
+      "consoleErrors": [],
+      "viewportReset": true,
+      "screenshots": "Top/bottom desktop and narrow screenshot visually inspected in CUA; no saved screenshot artifact this batch"
+    },
+    "newCI": false,
+    "productionMatrix": false
+  },
+  "evidence": [
+    {
+      "path": "output/home-sections/check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/home-sections/test.txt",
+      "sha256": "c2e303b055f95b8805f80921aee63c1177afc7922a51bc87af9a3fb8b4af6961"
+    },
+    {
+      "path": "output/home-sections/react.txt",
+      "sha256": "e4ae35da3f1f5b5cccd53589aa1c7715355fe7736ad2d1927f8b6f9c7890f199"
+    },
+    {
+      "path": "output/home-sections/types-final.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/home-sections/build.txt",
+      "sha256": "ac241882a3549aba7c12f96678ea8e6a6d0fd1ff746c74253c16c7c01e2824ad"
+    },
+    {
+      "path": "output/home-sections/pack.txt",
+      "sha256": "b2ff57d2cac40c3129ccaa835a3cadef562e04510c999d862f385375a78d20e9"
+    },
+    {
+      "path": "output/home-sections/pack-final.txt",
+      "sha256": "f315fe947ed2aea8d34c1a9d1d20d8ed8f3c39f5ff798b60ee4ec4624e5baa72"
+    },
+    {
+      "path": "output/home-sections/packed-verify.txt",
+      "sha256": "a99a889aafe72dca0638682769cfdeb077f637ae54218a8c56d599a748b96445"
+    },
+    {
+      "path": "output/home-sections/packed-verification.json",
+      "sha256": "438e684d98214b9b7375d5844025af581c9914934829a6e6a00bbc412317a6e7"
+    },
+    {
+      "path": "output/home-sections/browser.json",
+      "sha256": "2a31aefa67298ffc4b9b89584726360117a8c6d1ad901cb52efae468c166e035"
+    },
+    {
+      "path": "output/base-convergence/stage.json",
+      "sha256": "5a0260fa3f68908e8d3d05b2813ed291580d6d43e9d156c676539f2fff193292"
+    },
+    {
+      "path": "output/base-convergence/packed.json",
+      "sha256": "1729da7429da4516210a4eec60bee83b7aab81c68f76ffd3c89bfe6e438c84b1"
+    }
+  ],
+  "attempts": [
+    "pnpm pack:candidate failed: command does not exist; corrected to existing scripts/base-convergence/pack.mjs and passed",
+    "React harness reports jsdom navigation not implemented for preserved native modified-click links; tests passed"
+  ],
+  "remaining": {
+    "thisBatchTasks": 0,
+    "S6Stages": 1,
+    "S6Tasks": 4,
+    "originalAFPF": 4,
+    "overlap": true
+  },
+  "limitations": [
+    "Existing DS31 failures and separate2 structural assertions retained; no DS edits or new DS full suite",
+    "No platform acceptance, actual vxtpl adoption, publish or protected human review",
+    "Historical fw52 and S6 evidence preserved as earlier inputs; not upgraded to current full acceptance"
+  ]
+}

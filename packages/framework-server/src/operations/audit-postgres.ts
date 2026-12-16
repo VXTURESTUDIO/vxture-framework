@@ -34,13 +34,14 @@ export function createConfigurationAuditDrain(pool:ConfigurationPgPool,schema:st
     const db=await pool.connect();
     try{
       await db.query("BEGIN");
-      const pending=await db.query(`SELECT level,scope,revision,subject,request_id,created_at FROM ${s}.config_audit_outbox WHERE partition=$1 ORDER BY created_at,level,scope,revision LIMIT $2 FOR UPDATE SKIP LOCKED`,[partition,limit]);
+      const pending=await db.query(`SELECT level,scope,revision,subject,request_id,created_at,plane FROM ${s}.config_audit_outbox WHERE partition=$1 ORDER BY created_at,level,scope,revision LIMIT $2 FOR UPDATE SKIP LOCKED`,[partition,limit]);
       for(const r of pending.rows){
         const revision=String(r.revision),time=r.created_at instanceof Date?r.created_at.toISOString():r.created_at;
         if(typeof r.level!=="string"||!r.level.length||typeof r.scope!=="string"||!r.scope.length||typeof r.subject!=="string"||!r.subject.length||typeof r.request_id!=="string"||!r.request_id.length||typeof time!=="string"||!Number.isFinite(Date.parse(time))||! /^[1-9][0-9]{0,15}$/.test(revision)||!Number.isSafeInteger(Number(revision)))throw new AuditError("unavailable");
         const id="config:"+fingerprint([partition,r.level,r.scope,revision]);
         const event:ProductAuditEvent={id,occurredAt:new Date(time).toISOString(),subject:r.subject,action:"configuration.changed",resourceType:"configuration:"+r.level,resourceKey:r.scope,result:"succeeded",correlationId:r.request_id,revision};
-        await appendEvent(db,s,partition,"workforce",event);
+        if(r.plane!=="customer"&&r.plane!=="workforce")throw new AuditError("unavailable");
+        await appendEvent(db,s,partition,r.plane,event);
         const removed=await db.query(`DELETE FROM ${s}.config_audit_outbox WHERE partition=$1 AND level=$2 AND scope=$3 AND revision=$4`,[partition,r.level,r.scope,revision]);
         if(removed.rowCount!==1)throw new AuditError("unavailable");
       }

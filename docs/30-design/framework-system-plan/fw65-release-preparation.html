@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FW65 发布工程准备</title><style>body{margin:0;background:#f6f9ff;color:#243753;font:15px/1.8 Segoe UI,Microsoft YaHei,sans-serif}main{max-width:1240px;margin:auto;padding:40px 24px 80px}h1{font-size:30px}h2{font-size:21px;margin-top:36px}p{color:#51677f}a{color:#315bd8;text-decoration:none}a:hover{color:#173d9f}.table{overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:13px}td,th{border-bottom:1px solid #dce5f2;padding:12px 16px;text-align:left;vertical-align:top;min-width:110px}th{background:#edf3ff}code{overflow-wrap:anywhere;font-size:12px}nav{display:flex;gap:24px;flex-wrap:wrap}</style><main><nav><a href="index.html#tracking">架构跟踪</a><a href="fw38-system-batch-register.html">全部批次</a><a href="fw65-release-preparation.json">精确证据</a></nav><h1>FW65 · 发布工程准备</h1>
+<p>2026-12-15。用户要求继续批次任务，本轮推进 S6-06 仍可在 FW 仓内完成的代码准备，不迁移 vxtpl、不触发发布或代替人审。</p>
+<div class="table"><table>
+<tr><td>本批任务</td><td>交付</td><td>状态</td></tr>
+<tr><td>RP01 四包选择与依赖</td><td>发布矩阵补齐 App/AI 四包；App/AI/全部三档，各自保持 core→server；拒绝缺包、未知包和宽泛内部依赖</td><td>本地完成</td></tr>
+<tr><td>RP02 验收材料核查</td><td>实现原本缺失的 check:evidence；八类材料绑定精确提交/源码摘要/文件哈希；离线盘点明确区分缺失与已通过</td><td>本地完成</td></tr>
+<tr><td>RP03 不可变产物与管线</td><td>准备/发布共用完整选择集、版本、依赖、exports、哈希核查；工作流冻结安装、精确验收运行、审批前后预检</td><td>本地完成</td></tr>
+</table></div>
+<p>本轮 3/3 完成，剩 0 项；正式发布依然阻断。当前四包仍 private / 0.0.0，stage=planned，八项验收均false。未提交改动、正式验收包缺失；真实平台、产品采用、视觉确认、受保护精确CI和独立人审仍未完成。</p>
+<h2>实际验证与边界</h2>
+<p>发布专项包含选择、版本、依赖、包集合、路径、产物哈希、源头SHA、验收摘要、材料缺失/变更、CI归属与人工审批原规则的正负例。隔离副本使用假设版本执行真实 pnpm pack，核对四个tarball和三个选择；prepack哨兵确保打包不执行生命周期脚本。</p>
+<p>FW整体check、360项源码测试、45项发布专项和四个真实隔离tarball验证通过；证据以同名JSON中的精确输入、日志哈希和测试数量为准。正式prepare、check:evidence、publish本地拒绝属于预期阻断验证，不记作成功发布。无GitHub查询或dispatch、无新CI、无真实平台写入、无正式版本变更、无vxtpl修改。</p>
+<p>普通validation产物尚不能替代八类正式验收包。正式证据汇总仍需在真实验收完成后受审接入 <code>pl-final-validation</code>，本批只完成校验与消费方工程，不声称整条发布链路已经运行。</p>
+<h2>失败与纠正</h2>
+<p>- 首次patch试图同批删除并创建同一路径，被工具拒绝；改为原文件差异更新。</p>
+<p>- 初次离线演练通过 <code>pnpm exec</code> 进入时没有 <code>npm_execpath</code>，被固定CLI检查拒绝；改为受控 <code>pnpm test:release</code> 脚本执行。</p>
+<p>- 真实pnpm拒绝npm式 <code>pack --ignore-scripts</code>；改为pnpm配置参数，并用退出91的prepack哨兵确认被禁用。</p>
+<p>- 隔离副本未安装workspace链接，server打包无法转换workspace协议；补齐仅指向隔离核心包的本地链接，四包打包和精确版本复验通过。没有联网安装或修改正式workspace版本。</p>
+<h2>全部批次状态</h2>
+<div class="table"><table>
+<tr><td>批次</td><td>状态</td></tr>
+<tr><td>S0</td><td>体系提案已交付，持续同步</td></tr>
+<tr><td>EG01</td><td>入口门禁专项本地完成</td></tr>
+<tr><td>S1</td><td>双端身份与目录本地完成</td></tr>
+<tr><td>S2</td><td>外壳、面板、共享AI图标和开关本地通过</td></tr>
+<tr><td>S3</td><td>业务链路与公共模块本地完成</td></tr>
+<tr><td>S4</td><td>配置、角色、能力、内容、审计机制本地完成</td></tr>
+<tr><td>S5</td><td>AI连续性与共享面板本地通过</td></tr>
+<tr><td>S6</td><td>03真实平台/双产品、04vxtpl实际采用、05用户视觉确认、06发布工程/精确CI/人审保护，仍4项</td></tr>
+<tr><td>AF03</td><td>DS最终映射与验收义务开放</td></tr>
+<tr><td>AF06</td><td>候选通过，实际产品采用未完成</td></tr>
+<tr><td>PF08</td><td>产品迁移与线上验收未完成</td></tr>
+<tr><td>PF09</td><td>本轮仓内工程准备完成，正式材料/受保护CI/人审发布仍开放</td></tr>
+</table></div>
+<p>R01–R06完成6/6，剩0批；FW63/64本地完成；FW65本轮剩0项。体系剩S6一个阶段4项，原AF03/AF06/PF08/PF09四项与其重叠，不相加。装配和材料格式见 <a href="../../50-deployment/10-package-release.md">发布指南</a>。下一步应收口真实验收材料和用户视觉确认；不能通过继续增加本地通过标记关闭这些任务。</p></main></html>

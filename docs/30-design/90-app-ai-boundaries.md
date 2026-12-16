@@ -1,5 +1,7 @@
 # DS、应用框架、AI 领域框架与产品边界
 
+> 本轮 Framework 系统规划与详细实施跟踪：[HTML 主入口](framework-system-plan/index.html#overview) · [批次与进度](framework-system-plan/index.html#tracking) · [决策记录](framework-system-plan/index.html#records)。原 AF/PF 历史证据与主批次计数继续保留；本轮未执行统一检查。
+
 本决策实施平台 product_260 的 2026-12-01 修订提案；平台工作区 `D:/MyWebSite/vxture/framework-app-ai-authority`，分支 `codex/framework-app-ai-authority`。两个 PR 均须人工 review；提案不是已发布平台规范。既有接口 pin 和历史验收证据不改写。
 
 ## 包与依赖

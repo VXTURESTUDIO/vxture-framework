@@ -1,0 +1,271 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>S2 外壳与面板 · 本地交付</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f7fc;color:#253b5b;font:15px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1200px;padding:40px 24px 70px;margin:auto}h1{font-size:32px;line-height:1.5}h2{font-size:20px;margin-top:32px}p{color:#667b96}a{color:#315bd8;text-decoration:none}a:hover{color:#173d9f}.links{display:flex;gap:12px;flex-wrap:wrap}.links a{background:white;border:1px solid #cfdcf2;padding:7px 15px;border-radius:8px}.ok{display:inline-flex;border-radius:20px;padding:3px 12px;background:#e4f3e9;color:#347350}section{margin:25px 0;border:1px solid #dae4f2;border-radius:12px;padding:22px;background:linear-gradient(135deg,white,#edf3ff)}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;background:white;font-size:13px}th,td{padding:12px 15px;text-align:left;border-bottom:1px solid #e2eaf6}th{background:#eaf1fc}code{font-size:12px;overflow-wrap:anywhere}footer{font-size:12px;color:#8292a8;margin-top:30px}@media(max-width:700px){main{padding:25px 16px}h1{font-size:26px}}figure{margin:24px 0;background:white;border:1px solid #dbe4f2;border-radius:12px;overflow:hidden}figure img{display:block;width:100%}figcaption{padding:10px 18px;font-size:12px;color:#6b7b95}pre{max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}.gallery{display:grid;grid-template-columns:1fr;gap:12px}</style></head><body><main><small>FRAMEWORK / S2 SHELL &amp; PANELS / 2026.12.14</small><h1>统一外壳，<br>面板与任务各归其位。</h1><span class="ok">S2 六项本地工程完成 · 本批剩余0 · 后续4阶段24项</span><p>2026-12-14。S2 六项任务本地工程验证完成，当前剩余 0 项。体系后续为 S3–S6，4 阶段、24 项固定任务；原 AF03、AF06、PF08、PF09 仍 4 主批次，与体系阶段重叠，不相加。用户视觉确认、真实平台、产品采用和发布不由本地验证关闭。</p><p><a href="fw38-system-batch-register.html">全部批次</a> · <a href="fw36-system-experience-architecture.html">体系架构</a> · <a href="/frame/shell-lab">用户样本</a> · <a href="/operations/frame/shell-lab?inspector=1">运营样本</a> · <a href="/frame/focus">专注样本</a> · <a href="fw40-shell-and-panels.html">HTML</a> · <a href="fw40-shell-and-panels.json">机器证据</a></p><h2>六项任务与验收</h2><div class="scroll"><table><thead><tr><th>编号</th><th>交付</th><th>本地验收与边界</th></tr></thead><tbody><tr><td>S2-01</td><td>四种明确配方 public / home / workspace / focus</td><td>公共 Header64 / Footer总高48；应用Header48，无Footer；首页无侧栏；专注保留品牌账号、移除侧栏/G5、主区全高；沿用区域留白</td></tr><tr><td>S2-02</td><td>同端配置统一，Header六类浮层互斥</td><td>8路由×5面板内容/位置共40比较；导航额外React检查；Ctrl+K可替换已开面板；注销移除旧详情</td></tr><tr><td>S2-03</td><td>DS受控开合与ShellPanelPage</td><td>范围和账号内同锚点切换、返回焦点、列表内联，不再嵌套Popover；宿主负责实际范围授权</td></tr><tr><td>S2-04</td><td>GateSessionBoundary和DS恢复Dialog</td><td>Escape/遮罩/关闭按钮不能绕过；同范围保留草稿，拒绝或新scope/generation移除旧子树；晚到授权不能放行；宿主回调停读，不自动重发写入</td></tr><tr><td>S2-05</td><td>常驻检查器优先、辅助区预算分配</td><td>无检查器且宽度足够时dock，否则真正右侧Drawer；page/close维持同一内容实例；预算不来回振荡；关闭不取消任务</td></tr><tr><td>S2-06</td><td>双端内部展示与证据</td><td>301源码、38React、严格候选/七tarball/宿主类型、40面板比较、8外壳视图、26流程与几何检查、12窄屏浮层检查；最终浏览器错误0</td></tr></tbody></table></div><h2>外壳与区域的职责</h2><p>DS持有按钮、Popover、Dialog、Drawer、面板页面、焦点和视觉。FW持有外壳配方、单活动面板状态、恢复生命周期和主/检查器/辅助区域仲裁。产品提供配置、路由、身份决策、授权、数据及请求停止机制。没有引入产品凭证、ID或中心BFF。</p><p>公共页脚原先48px内容加1px上边线实际为49px，已让外框包含边线、总高最小48px。首页、业务和专注页没有Footer节点。内容只由区域容器留白，未向页面根追加左右padding。</p><p>常驻进展在原位，辅助Drawer以模态层暂时覆盖右侧，收起后原进展继续。辅助内容在容器变化时保留同一挂载实例。此处是通用辅助区域；AI嵌入、服务端任务连续性、模式组合和双端历史隔离仍属于S5。</p><h2>页面接入与本地操作</h2><p>浮动开发导航每端仅一个“外壳与面板”板块入口。进入后可从标题操作区切换工作/专注配方、常驻检查器；正文提供页面草稿、恢复模拟、范围切换、辅助容器选择与辅助草稿。内部展示不发布、不部署，不连接真实平台、不产生业务写入。现有390px Header继续内部横向滚动，本批未重新设计窄屏Header排列。</p><p>接入代码与责任详见 docs/40-implementation/105-shell-panels-and-recovery.md。正式宿主必须消费onAvailabilityChange停止请求/订阅，并在服务端继续逐请求检查权限；恢复边界是受控展示机制，不能单独承担后端授权。</p><h2>DS 回归债务：明确保留31项失败</h2><p>选定4个DS测试文件共196项：165通过、31失败。S2新增2项通过，现有ShellChrome面板测试通过。失败集中在旧Launcher语义、旧内联搜索模式、身份默认图形与字族断言。</p><p>未把HEAD当作S2前基线，因为DS原本已有大量未提交修改。测试专用Vite transform在内存移除S2受控开合和二级页行为，保留其余输入：原194项中163通过、31失败，与当前失败名称完全相同，差异0。该对照是行为重建，不是历史干净检出，不宣称DS全仓绿灯；源码、重建内容、配置及日志哈希均已保存。后续DS测试规范对齐需独立收敛，不以回退已确认视觉或放宽断言解决。</p><h2>验证、失败记录与限制</h2><p>pnpm test最终301项通过，并严格构建和生成/消费七个候选tarball；pnpm test:react最终12文件38项通过；展示宿主类型检查与pnpm check通过，库严格类型检查不放宽。没有新增CI或本批Next生产宿主构建。</p><p>首次浏览器测量落在动效中造成面板宽度/位置波动，改为等有限动效完成后再比较，未禁用产品动画或放宽误差。真实Footer49px独立修正。首次React worker启动超时、导航测试插入顺序错误、陈旧DS声明、DS未用import和基线脚本换行锚点失败全部留证，最终结果独立复验。</p><p>运行期间日志实际记录一次Next内存阈值自动重启；已等待稳定后重跑。此事实不证明上次无日志的服务退出原因。4117/3060保留运行，不能将当前可达等同长期稳定保证。</p><h2>全部批次与下一步</h2><div class="scroll"><table><thead><tr><th>阶段/专项</th><th>当前状态</th><th>剩余固定任务</th></tr></thead><tbody><tr><td>S0 体系架构</td><td>提案交付，后续变更持续同步</td><td>0</td></tr><tr><td>EG01 入口与门禁</td><td>本地工程完成，覆盖S1/S2部分、不另增阶段</td><td>0</td></tr><tr><td>S1 端身份与目录</td><td>本地工程完成</td><td>0</td></tr><tr><td>S2 外壳与面板</td><td>本地工程完成；DS既有失败另列</td><td>0</td></tr><tr><td>S3 页面工作闭环</td><td>待实施：同一对象的集合、详情、编辑、执行/结果与异常链</td><td>6</td></tr><tr><td>S4 配置与权限分层</td><td>未完成：配置版本/发布/恢复、空间与运营角色、adapter事务审计</td><td>6</td></tr><tr><td>S5 AI组合与连续性</td><td>未完成：复用S2区域基础，补嵌入、任务/历史/上下文与模式矩阵</td><td>6</td></tr><tr><td>S6 展示与统一验收</td><td>待前序：最终组合、生产/packed、真实平台与产品采用、视觉及发布前提</td><td>6</td></tr></tbody></table></div><div class="scroll"><table><thead><tr><th>原主批次</th><th>未完成义务</th></tr></thead><tbody><tr><td>AF03</td><td>DS正式发布与消费、产品DS验收、兼容清理和人工review；发布仍按原要求暂缓</td></tr><tr><td>AF06</td><td>vxtpl薄宿主采用、旧实现对账和清理、真实产品回归</td></tr><tr><td>PF08</td><td>双产品/双平面/环境的真实授权、安全、撤销恢复与设计验收</td></tr><tr><td>PF09</td><td>独立人审、私有保护、精确SHA受控审批发布及安装一致性</td></tr></tbody></table></div><p>下一阶段为S3，优先把同一个工作对象的集合—详情—编辑—执行—结果链打通，明确查询/返回/草稿/冲突/未知回执；本次不自行宣布S3已获实施批准。S2本地待办0，整体仍需用户视觉、真实平台、采用和发布证据。无提交、合并、发布或产品仓改写。</p><h2>实际页面与组合</h2><div class="gallery"><figure><a href="40-assets/scope-subpage.png"><img loading="lazy" src="40-assets/scope-subpage.png" alt="同一范围面板内切换二级内容"></a><figcaption>同一范围面板内切换二级内容</figcaption></figure><figure><a href="40-assets/persistent-inspector.png"><img loading="lazy" src="40-assets/persistent-inspector.png" alt="常驻任务进展独占检查器位置"></a><figcaption>常驻任务进展独占检查器位置</figcaption></figure><figure><a href="40-assets/inspector-and-drawer.png"><img loading="lazy" src="40-assets/inspector-and-drawer.png" alt="辅助区降级右侧模态抽屉，原检查器保留"></a><figcaption>辅助区降级右侧模态抽屉，原检查器保留</figcaption></figure><figure><a href="40-assets/dock.png"><img loading="lazy" src="40-assets/dock.png" alt="宽屏无检查器时停靠辅助内容"></a><figcaption>宽屏无检查器时停靠辅助内容</figcaption></figure><figure><a href="40-assets/recovery.png"><img loading="lazy" src="40-assets/recovery.png" alt="会话恢复锁定主任务"></a><figcaption>会话恢复锁定主任务</figcaption></figure><figure><a href="40-assets/focus-mobile.png"><img loading="lazy" src="40-assets/focus-mobile.png" alt="390px 专注外壳；现有 Header 维持内部横向滚动"></a><figcaption>390px 专注外壳；现有 Header 维持内部横向滚动</figcaption></figure></div><h2>精确输入</h2><p>FW基线 <code>775b0d789e5313c6110df37f649527416a4fef20</code>；DS基线 <code>6e234b00ea9d22b31b60f44667500132edef9fff</code>。两仓均为有既有变更的未提交工作树，证据绑定实际文件SHA256，不能将HEAD当作完整输入。</p><details><summary>展开源文件、七包与DS基线对照摘要</summary><pre>{
+  &quot;sourceInputs&quot;: [
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;packages/framework/src/shell/layout.ts&quot;,
+      &quot;sha256&quot;: &quot;c41bae9d5002c5dd094c369bdd3b33282845562ef9a9994737307b7905b365b9&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;packages/framework/src/shell/react.tsx&quot;,
+      &quot;sha256&quot;: &quot;8f771fa81f399b670585b2204c86445e5c1b3318214df94c874cfbddbf8c084d&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;packages/framework/src/shell/inspector-context.ts&quot;,
+      &quot;sha256&quot;: &quot;4dc4fb2a68d51843ac5a5fe8e4fb75bfc468567b12852edc0e0b6f7fcc559ac7&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;packages/framework/src/shell/index.ts&quot;,
+      &quot;sha256&quot;: &quot;cac303af5586abfc4d2484e9a3ce416ebf8c7df72ee4943634b8de3ce5ee415c&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;packages/framework/src/gates/session-context.ts&quot;,
+      &quot;sha256&quot;: &quot;92b543f261227cac1fc16eb7f4a3d54cf317ce004fd0edea08b38aed550ab152&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;packages/framework/src/gates/react.tsx&quot;,
+      &quot;sha256&quot;: &quot;f08bdefed2e63fd61997e9216bbe072e3f82b43001f5a774946f28f2d0ca05db&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;packages/framework/src/auxiliary/react.tsx&quot;,
+      &quot;sha256&quot;: &quot;d8e78f52cde2dbfb473d56a6b9a3bf8a56ac6ea823533701ef18ac644e3e219b&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;packages/framework/src/pages/CapabilityVerificationWorkspace.tsx&quot;,
+      &quot;sha256&quot;: &quot;e37e6cc6e63f830d16127e568d1d1fbb520308f107d685e5a96c4e76a38293dd&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;packages/framework/styles/shell.css&quot;,
+      &quot;sha256&quot;: &quot;5dcfc3d3067c0135ebdbca1dc24666920fb1b6086e9efed795b8829e804e7530&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;packages/framework/styles/gates.css&quot;,
+      &quot;sha256&quot;: &quot;3c8540f91c006e03f983a09d51a0a48535e4b3c07b51b2deb3ed8ee2dc0baa7a&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;packages/framework/styles/auxiliary.css&quot;,
+      &quot;sha256&quot;: &quot;73dbbfaf7f1d704cd4ec884892676d89940707fce3bf606d16a84639425428e0&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;tools/dev-showcase/src/shell-lab.tsx&quot;,
+      &quot;sha256&quot;: &quot;8948e7f4073bc4af7bfccc1890168ae8860f98a09e1c6a8fe8320783820a15b6&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;tools/dev-showcase/src/frame-registry.ts&quot;,
+      &quot;sha256&quot;: &quot;96e8defa60eb9aea84a17bcdd92ffd6a57d585d067af404fad332b289ccf19ac&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;tools/dev-showcase/src/frame.tsx&quot;,
+      &quot;sha256&quot;: &quot;5ec97be23b2543196776d4e63950cce1806b8f20cd2f9232f6d71232b5f25ff8&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;tools/dev-showcase/src/product-shell.tsx&quot;,
+      &quot;sha256&quot;: &quot;fc4cc52ce3b083c074b22cd90dc71deaa0b0aafa722f5384348e1b2479736c83&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;scripts/showcase/generate-catalog.mjs&quot;,
+      &quot;sha256&quot;: &quot;d179321c9f49200d0da5dcc4425eddb2fa0d42cf0f984630d878b35d4eb8a048&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;tests/shell-layout.test.mjs&quot;,
+      &quot;sha256&quot;: &quot;b2f6449b9fe98dbdb51ed33c3820f29f7a2cafd8c3cd1debbd959322e080cfc9&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;tests/react/shell-configuration.test.tsx&quot;,
+      &quot;sha256&quot;: &quot;84bfe4d2fa33b72cad4d342edd8c2fb23dfcda8e2638581c79c25e649d3a2f4c&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;framework&quot;,
+      &quot;path&quot;: &quot;tests/react/shell-recovery.test.tsx&quot;,
+      &quot;sha256&quot;: &quot;993e283969f5632c3143b9f0cd7a5e71dea0ace1bdc8a6b001dbc4143d5c4d69&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-system/src/components/shell/panel-control.ts&quot;,
+      &quot;sha256&quot;: &quot;e170cddfd12caabc29f90c7dc44a4c2104c73dc8ea27d3b7376e4e04bbf5aaac&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-system/src/components/shell/ShellLauncher.tsx&quot;,
+      &quot;sha256&quot;: &quot;de19c5fba2ef15a24c187b4735d3ff140941268f2a31a818702ccad5b05e84fc&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-system/src/components/shell/ShellSearchBox.tsx&quot;,
+      &quot;sha256&quot;: &quot;b6f7888fd9c4e5b61cc2d7d6f5ddd54250cbc6da462dd5ac9c17b600215d32c3&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-system/src/components/shell/ShellChrome.tsx&quot;,
+      &quot;sha256&quot;: &quot;f886935a337c415eb30e652b606c8880d083df5ac7f1d9595304625fcc890a9d&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-system/src/components/shell/ShellPanel.tsx&quot;,
+      &quot;sha256&quot;: &quot;905bb64030831f2afa441cf91dfde87fcb7ace9bc2b9d4e61bf682e53214222b&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-ui/src/components/base/overlay/Dialog.tsx&quot;,
+      &quot;sha256&quot;: &quot;16c77473ebdc9bc5d344c2978ac51a202e781f175c24985903c43c754a0b46db&quot;
+    },
+    {
+      &quot;repository&quot;: &quot;design-controls&quot;,
+      &quot;path&quot;: &quot;packages/design-system/tests/shell-panel-control.test.tsx&quot;,
+      &quot;sha256&quot;: &quot;5c83efae387238e42bf184d9d253c534b7a89465c801a10dd0ab0292101cad1a&quot;
+    }
+  ],
+  &quot;packed&quot;: {
+    &quot;consumer&quot;: &quot;D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-pyfTxX&quot;,
+    &quot;packages&quot;: [
+      {
+        &quot;name&quot;: &quot;@vxture/design-tokens&quot;,
+        &quot;sha256&quot;: &quot;7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84&quot;,
+        &quot;file&quot;: &quot;vxture-design-tokens.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxture/design-ui&quot;,
+        &quot;sha256&quot;: &quot;f4e7605cd17c5a3f172c4e7d253d01e65d78bc087ad1a9a8303c1a319f24fac1&quot;,
+        &quot;file&quot;: &quot;vxture-design-ui.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxture/design-system&quot;,
+        &quot;sha256&quot;: &quot;a44ae8338fa43cf1abf790d79e426df913a1701061573344023f85b587bb2e2c&quot;,
+        &quot;file&quot;: &quot;vxture-design-system.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/app-framework&quot;,
+        &quot;sha256&quot;: &quot;f266c26eb20dba23c74d4ccc94794bedb7262f651b34ee9744169c7284ee27d3&quot;,
+        &quot;file&quot;: &quot;vxturestudio-app-framework.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/app-framework-server&quot;,
+        &quot;sha256&quot;: &quot;1d81c031a5e6269f963caa6ced1b256c1dcf1a96a0502e9d9f06aa1d496d4b34&quot;,
+        &quot;file&quot;: &quot;vxturestudio-app-framework-server.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/ai-framework&quot;,
+        &quot;sha256&quot;: &quot;c95b33aeb5b44b4048fed5ba3915501f9f054e4b3249886e48e93a2121520481&quot;,
+        &quot;file&quot;: &quot;vxturestudio-ai-framework.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/ai-framework-server&quot;,
+        &quot;sha256&quot;: &quot;7bf235483eb4f7ef3311ea26d02db04380e42138a82c11d24a2f5d105a170d16&quot;,
+        &quot;file&quot;: &quot;vxturestudio-ai-framework-server.tgz&quot;
+      }
+    ],
+    &quot;stage&quot;: &quot;D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-g549l2&quot;
+  },
+  &quot;dsRegression&quot;: {
+    &quot;selectedTests&quot;: 196,
+    &quot;passed&quot;: 165,
+    &quot;failed&quot;: 31,
+    &quot;preS2ReconstructedTests&quot;: 194,
+    &quot;preS2Passed&quot;: 163,
+    &quot;preS2Failed&quot;: 31,
+    &quot;sameFailureNames&quot;: true,
+    &quot;newControlTestsPassed&quot;: 2,
+    &quot;method&quot;: &quot;Vite pre-transform removes only S2 controlled visibility/subpage behavior in memory; preserves dirty pre-S2 source. This is a behavioral reconstruction, not a clean historical checkout.&quot;,
+    &quot;failures&quot;: [
+      &quot;ShellLauncher · 分区切换器 description 给了才渲染&quot;,
+      &quot;ShellLauncher · 分区切换器 初始不开，点了才开&quot;,
+      &quot;ShellLauncher · 分区切换器 打开时触发按钮是按下态&quot;,
+      &quot;ShellLauncher · 分区切换器 每一项是 radio，当前那个 checked&quot;,
+      &quot;ShellLauncher · 分区切换器 选一项：回传 key 并收起面板&quot;,
+      &quot;ShellPanelHeader · 标识块三选一 metaRows 逐行渲染，图标可选&quot;,
+      &quot;ShellPanelHeader · 标识块三选一 三样都不给时不渲染标识块&quot;,
+      &quot;ShellPanelMeterRow · 百分比要夹紧 value 与 valueLabel 各有位置，数字读数使用原子字号&quot;,
+      &quot;ShellPanelRow · 值的单位与语气 strong：18px 纯数字，不套底色块&quot;,
+      &quot;ShellPanelSlots · 一排槽位 image badges use their own 32px default with no icon inset or circle mask&quot;,
+      &quot;ShellSearchBox · Esc 是两段式 Esc 这次按键被取消（由浮层那一层）&quot;,
+      &quot;ShellSearchBox · Esc 是两段式 其它按键不影响面板&quot;,
+      &quot;ShellSearchBox · Esc 是两段式 收起后重新敲字，面板要再开&quot;,
+      &quot;ShellSearchBox · Esc 是两段式 普通字符键不拦&quot;,
+      &quot;ShellSearchBox · Esc 是两段式 空词时 Esc 不回传任何东西&quot;,
+      &quot;ShellSearchBox · Esc 是两段式 面板已收时，再按 Esc 才清词&quot;,
+      &quot;ShellSearchBox · Esc 是两段式 面板开着时，Esc 只收面板不清词&quot;,
+      &quot;ShellSearchBox · 快捷键 shortcutKey=null 时完全不绑&quot;,
+      &quot;ShellSearchBox · 快捷键 ⌘K 聚焦到输入框&quot;,
+      &quot;ShellSearchBox · 快捷键 不带修饰键的同一个字母不触发&quot;,
+      &quot;ShellSearchBox · 快捷键 别的字母不触发&quot;,
+      &quot;ShellSearchBox · 快捷键 大小写都认&quot;,
+      &quot;ShellSearchBox · 快捷键 快捷键字母可换&quot;,
+      &quot;ShellSearchBox · 快捷键 提示片在有查询时让位&quot;,
+      &quot;ShellSearchBox · 空查询不开面板 只有空白的查询 &#x27;  &#x27; 也不开&quot;,
+      &quot;ShellSearchBox · 空查询不开面板 只有空白的查询 &#x27;\\t&#x27; 也不开&quot;,
+      &quot;ShellSearchBox · 空查询不开面板 有查询但没有结果时仍然开&quot;,
+      &quot;ShellSearchBox · 空查询不开面板 有查询就开&quot;,
+      &quot;ShellSearchBox · 空查询不开面板 空查询时面板不开&quot;,
+      &quot;ShellSearchBox · 空查询不开面板 输入时回传新查询串&quot;,
+      &quot;panel identity copy shares title-default and body-default typography&quot;
+    ]
+  },
+  &quot;evidence&quot;: [
+    {
+      &quot;path&quot;: &quot;output/s2-shell/source-tests-final.txt&quot;,
+      &quot;sha256&quot;: &quot;a987aa91c34c5e44bd9d863b67b66ea86a9390e6596883cfdd7fd59cc7ab211f&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s2-shell/react-final.txt&quot;,
+      &quot;sha256&quot;: &quot;948786dcb21ed0ad8eda0e248f397b537b03f9294899489bddcdfcc61afded8e&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s2-shell/types-final.txt&quot;,
+      &quot;sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s2-shell/browser-final.txt&quot;,
+      &quot;sha256&quot;: &quot;682fe7d8ff177084cc1a3c254a26c9c0039146aed688401887974de4c7384a1d&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s2-shell/narrow.txt&quot;,
+      &quot;sha256&quot;: &quot;93151ae417a7faecd7aaebb23f375a93cfb246feaa36904e7cabecce9d5194da&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s2-shell/screenshots.txt&quot;,
+      &quot;sha256&quot;: &quot;945c44665430aa22337b2984d0869478931ed29bf86f9aa3769da9c0de0e05e0&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s2-shell/check.txt&quot;,
+      &quot;sha256&quot;: &quot;2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/s2-shell/report-browser.txt&quot;,
+      &quot;sha256&quot;: &quot;52cacfa850eb02b4b18209b00f99c6115963785365b7951e2b034d03c20cdd17&quot;
+    }
+  ],
+  &quot;dsEvidence&quot;: [
+    {
+      &quot;path&quot;: &quot;packages/design-system/output/s2-baseline.config.ts&quot;,
+      &quot;sha256&quot;: &quot;8ded9dcacc38fb55d3da00c15630fb05cde12ba90ef1494b762995b62f6d9491&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/design-system/output/s2-current-tests.json&quot;,
+      &quot;sha256&quot;: &quot;4c3690577f0703edcd702d2466aaff831f3bf726f1bc07de942f9ec4179afabe&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/design-system/output/s2-baseline-tests.json&quot;,
+      &quot;sha256&quot;: &quot;110a3ededb2c513d7663404a4851d40c33461bab46433655b2c81c32eabda770&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/design-system/output/s2-baseline-comparison.json&quot;,
+      &quot;sha256&quot;: &quot;2b28a700d6594bf8e34cd4957bc4ded99f51e79433866cbe7050d95968f801e3&quot;
+    }
+  ]
+}</pre></details><footer>S0–S6与原AF/PF分别跟踪；本地工程、用户确认、真实平台、产品采用和发布分开验收。S1历史证据保留，当前计数以总表和本报告为准。</footer></main></body></html>

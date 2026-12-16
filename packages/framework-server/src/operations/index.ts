@@ -12,3 +12,4 @@ export * from "./role-permissions.js";
 export * from "./roles-http.js";
 export * from "./member-snapshot.js";
 export * from "./runtime.js";
+export * from "./content.js";

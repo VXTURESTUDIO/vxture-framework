@@ -8,7 +8,7 @@ import pg from '../../output/pl-final/d/tooling/node_modules/pg/lib/index.js';
 import {createPostgresProbeStore,createProbeCoordinator,probeSchemaSql,createPostgresProbeBudget,probeBudgetSchemaSql,createPostgresProbeRecovery} from '@vxturestudio/app-framework-server/integration';
 import {createPostgresUsageOutbox,usageOutboxSchemaSql,usageOutboxTransaction,createPostgresProvisioningEffects,provisioningEffectsSchemaSql,createRedisCommercialCache,createRedisProvisioningInbox,eventFingerprint} from '@vxturestudio/app-framework-server';
 import {configurationSchemaSql,productRoleSchemaSql,auditSchemaSql,createConfigurationAuditDrain,createPostgresConfigurationStore,createPostgresProductRoleStore} from '@vxturestudio/app-framework-server/operations';
-const execute=promisify(execFile),root=resolve(import.meta.dirname,'../..'),out=resolve(root,'output/pl-final/d/storage');await mkdir(out,{recursive:true});
+const execute=promisify(execFile),root=resolve(import.meta.dirname,'../..'),out=resolve(root,process.env.FW_ACCEPTANCE_OUTPUT??'output/pl-final/d','storage');await mkdir(out,{recursive:true});
 const suffix=randomUUID(),postgres='fw-d-pg-'+suffix,redis='fw-d-redis-'+suffix,schema='fw_d_'+suffix.replaceAll('-',''),started=[],cases=[];
 const docker=async(...args)=>(await execute('docker',args,{encoding:'utf8',windowsHide:true,timeout:60000,maxBuffer:4e6})).stdout.trim();
 let pool;

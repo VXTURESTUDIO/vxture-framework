@@ -1,5 +1,40 @@
 # 文档地图
 
+- [S5 AI组合与连续性](../30-design/framework-system-plan/fw43-ai-composition-and-continuity.html)：四容器、双端隔离、共创和任务恢复，336源码/40React/63浏览器；当前余S6一阶段6任务、原4主批次。
+- [AI组合接入指南](../40-implementation/108-ai-composition-and-continuity.md)：包边界、profile、单会话journal、权威恢复、DS区域、业务草稿采纳与生产职责。
+
+- [S4配置与权限分层](../30-design/framework-system-plan/fw42-configuration-and-permissions.html)：六任务、两端配置与本地角色、事务审计和326源码/38React/67浏览器/8PostgreSQL；当前余2阶段12任务、原4主批次。
+- [配置与权限接入指南](../40-implementation/107-configuration-and-permissions.md)：schema/来源、编辑器、双平面工厂、HTTP、成员/资源边界与生产宿主职责。
+
+- [S3工作对象闭环](../30-design/framework-system-plan/fw41-work-object-workflow.html)：六任务、同一对象五页面、DS复用、草稿/冲突/回执恢复及312源码/38React/46浏览器检查；当前余3阶段18任务、原4主批次。
+- [工作对象接入指南](../40-implementation/106-record-workflow.md)：纯pages入口、model/adapter/persistence、版本与原请求、内部样本和正式业务边界。
+
+- [S2 外壳与面板交付](../30-design/framework-system-plan/fw40-shell-and-panels.html)：六任务、同端面板、恢复及区域仲裁；301源码/38React与浏览器证据；DS31项既有失败明确保留。当前余4阶段24任务、原4主批次。
+- [外壳与恢复接入](../40-implementation/105-shell-panels-and-recovery.md)：DS/FW/宿主职责、范围恢复、检查器优先与稳定辅助区域。
+
+- [全部体系批次与 S1 交付](../30-design/framework-system-plan/fw38-system-batch-register.html)：S0–S6 全表、EG01 已完成专项、当前剩余3阶段/18任务及原4主批次交叉关系；S1历史证据保留；统一模块/页面目录、双端导航及本地验证。
+- [模块/页面目录接入方法](../40-implementation/104-product-page-catalog.md)：纯目录装配、投影、子页/别名/启用/显示权限与业务授权边界。
+
+- [EG01 产品入口与门禁双平面隔离](../30-design/framework-system-plan/fw37-entry-plane-isolation.html)：双端页面身份、favicon、准入投影、回调身份域、成员权限和中央撤销；294项源码、32组签名/Redis集成、68组门禁视口及9组流程通过。开发样本与正式平台边界分别记录。
+
+- [SA01 双平面与页面体系架构](../30-design/framework-system-plan/fw36-system-experience-architecture.html)：先定义用户/运营平面、端身份与favicon、业务页面分类、配置分层、导航、门禁面板及AI模式；DR01作为现状差距附录。
+
+- [DR01 页面设计逻辑逐项诊断](../30-design/framework-system-plan/fw35-page-framework-design-review.html)：逐页职责、结构差距、交互链路、DS复用与建议修正顺序；本轮仅诊断，未重构产品页面。
+
+- [HY01 开发预览水合根因](../30-design/framework-system-plan/fw34-hydration-root-cause.md)：服务端/客户端ID对照、独立复现、根Provider挂起边界及本地修复证据。
+
+- [CW03 Framework区域留白全面走查](../30-design/framework-system-plan/fw33-region-walkthrough.md)：72个页面/状态双视口、66组公共门禁、两处补漏及独立开放的开发态水合问题。
+
+- [CW02 左中右区域留白统一](../30-design/framework-system-plan/fw32-shell-region-spacing.md)：区域容器统一四周留白，页面移除外层padding，导航和验证面板共用DS规范。
+
+- [CW01 内容宽度与页面留白收敛](../30-design/framework-system-plan/fw31-content-width-convergence.md)：1440px可用内容、DS统一安全留白、双端页面/门禁/响应式矩阵。
+
+- [HC01 产品 Header 面板一致性](../30-design/framework-system-plan/fw30-header-panel-consistency.md)：产品级唯一配置、跨路由面板、认证变化与逐页对比。
+
+- [HR01 工作空间首页恢复](../30-design/framework-system-plan/fw29-workspace-home-restoration.md)：DS 首页/任务卡、FW 通用配方、本地入口与实际验证。
+
+> 本轮 Framework 系统规划与详细实施跟踪：[HTML 主入口](../30-design/framework-system-plan/index.html#overview) · [批次与进度](../30-design/framework-system-plan/index.html#tracking) · [决策记录](../30-design/framework-system-plan/index.html#records)。原 AF/PF 历史证据与主批次计数继续保留；本轮未执行统一检查。
+
 - [AF03受控迁移](../30-design/96-af03-controlled-migration.md)、[执行清单](../70-workplan/33-af03-controlled-shell.md)、[验证与发布阻断](../60-operations/94-af03-verification.md)：候选实现与正式消费分开记录。
 
 - [AF02 AI契约与状态机](../30-design/95-af02-ai-contracts.md)、[执行清单](../70-workplan/32-af02-ai-contracts.md)、[验证范围](../60-operations/93-af02-verification.md)：纯契约实现，不是AI完整功能。
@@ -73,3 +108,9 @@
 - [AF05 AI服务端机制](../40-implementation/92-af05-ai-server.md)：原子命令/执行围栏/事件/确认取消/对账与产品端口。
 - [AF05验证](../60-operations/96-af05-verification.md)：真实SQLite/进程退出/HTTP/SSE、packed、浏览器、反例与最终head退出。
 - [AF06产品迁移](../70-workplan/37-af06-vxtpl-migration.md)：基线、PostgreSQL/双平面候选与未完成迁移及发布阻断。
+
+- [109 系统统一验收与复验](../40-implementation/109-system-acceptance.md)
+
+- [110 首页板块组合与重点统计](../40-implementation/110-home-block-composition.md)
+
+- [111 产品运营工作台装配](../40-implementation/111-operations-workspaces.md)

@@ -1,0 +1,722 @@
+{
+  "id": "FW62",
+  "date": "2026-12-15",
+  "status": "local-complete-not-product-adopted",
+  "framework": {
+    "root": "D:\\MyWebSite\\vxture\\vxture-framework",
+    "sha": "775b0d789e5313c6110df37f649527416a4fef20",
+    "uncommitted": true,
+    "inputs": [
+      {
+        "file": "packages/framework/src/contracts/operations-overview.ts",
+        "sha256": "32ab114eb5c0d5871613b56361f6ecc445d7f482ab05330e036ff9fa3568f9e6"
+      },
+      {
+        "file": "packages/framework/src/contracts/capabilities.ts",
+        "sha256": "a7f1ba22827239371eada573fa2ef4bc1d76aad28432413b0e186c4c2198aeca"
+      },
+      {
+        "file": "packages/framework/src/contracts/content.ts",
+        "sha256": "11a21118d09de5af6eab4269c8e0236a0973fed342d0ba2c5a4be4abca7a94d7"
+      },
+      {
+        "file": "packages/framework/src/contracts/runtime-observation.ts",
+        "sha256": "2997c49bf006709d6afbfd1fc4b8e4f352146b4aa22baa7e5ecc80569e780d9e"
+      },
+      {
+        "file": "packages/framework/src/pages/OperationsOverviewPage.tsx",
+        "sha256": "cbb0d952bba26b7677cc8039dc029875008f576a0e640a83671c6ee054a5be65"
+      },
+      {
+        "file": "packages/framework/src/pages/OperationsWorkspacePage.tsx",
+        "sha256": "b23aa582f1afee1568cae63dbd6fc0dbdb9c87f97403ce3d9c8ac970ddea051a"
+      },
+      {
+        "file": "packages/framework/src/pages/ProductCapabilitiesPage.tsx",
+        "sha256": "41b0d432b15a21459259695faa77115ebfe2afe132feb93786296a4eb738a22b"
+      },
+      {
+        "file": "packages/framework/src/pages/ProductContentWorkspace.tsx",
+        "sha256": "327e5e6baaeebf83c85135856b90d9bc0bde0f6324b19ac7df30f71e1eca8737"
+      },
+      {
+        "file": "packages/framework/src/pages/ProductAuditWorkspace.tsx",
+        "sha256": "892029555889e208c09e569efe88c2f7fffb0720a71ba9f1e81663604210183a"
+      },
+      {
+        "file": "packages/framework/src/pages/ProductRuntimePage.tsx",
+        "sha256": "c378498037e758fccde4fbeba903b474d8a48a9aa643ad33ae0f5f533a7fdd2d"
+      },
+      {
+        "file": "packages/framework/src/pages/ProductSupportPages.tsx",
+        "sha256": "6792cae5626ef4c81bea0b103f056817875a98a46ba7c9a3f05fc8d2594cad7b"
+      },
+      {
+        "file": "packages/framework-server/src/operations/content.ts",
+        "sha256": "6994e8ca22c4581040ec9a7d7095adac0dff35d0761a9fd766c5d793d8e403f4"
+      },
+      {
+        "file": "packages/framework/src/shell/preference-bootstrap.ts",
+        "sha256": "3ee05911016a1879e99ea14935b8eb26442c61207506a4fdff5356d8d6ecba35"
+      },
+      {
+        "file": "packages/framework/src/shell/preferences-react.tsx",
+        "sha256": "6c822459ad74281607a694e122aae99922dfc5da8fc5d767f0099665cccb912e"
+      },
+      {
+        "file": "packages/framework/src/shell/react.tsx",
+        "sha256": "c18f965c119275528f0d2b923b5c38a99f598e7b868f8c728a0a5c5f924abee9"
+      },
+      {
+        "file": "tools/dev-showcase/src/operations-overview.tsx",
+        "sha256": "33585ecc5fece13cbc58a9c32f525502c55467538eb6d39abbbc7037ef49da93"
+      },
+      {
+        "file": "tools/dev-showcase/src/product-capabilities.tsx",
+        "sha256": "9fa63bed8c47228e08e7fbdc5afd1769908eb5415f48fe7853d21d2dfaa2e6cd"
+      },
+      {
+        "file": "tools/dev-showcase/src/product-content.tsx",
+        "sha256": "977dc4d61b4f751b0ed5bcb9bc76c132ad115404f69b10830225b12a530fab86"
+      },
+      {
+        "file": "tools/dev-showcase/src/operations-monitoring.tsx",
+        "sha256": "4f26337c6f3cb7d26d10626787cd658ebaf2d2b54c832b0766c017e48656ebe5"
+      },
+      {
+        "file": "tools/dev-showcase/src/product-support.tsx",
+        "sha256": "da602ba861d9991caae5eb7fb39afd4583a279bcda0344309f1d354474f6a88b"
+      },
+      {
+        "file": "tools/dev-showcase/src/governance-server.ts",
+        "sha256": "be1a92682e97b6219301e21b14f691034ec088bf295a3ca8bc2176d411881dd8"
+      },
+      {
+        "file": "tools/dev-showcase/src/governance-model.ts",
+        "sha256": "6ecbc48655c19eb23c58a866c6aec98800ed0575552aa6b0280003e756b987f0"
+      },
+      {
+        "file": "tools/dev-showcase/src/governance-pages.tsx",
+        "sha256": "3e209e1677fbfe1bdaef9ed0e32bfb1059ac3ba36b76bb2417751cffae56157f"
+      },
+      {
+        "file": "tools/dev-showcase/src/frame.tsx",
+        "sha256": "969f60d5b1d10ea40fa4c056aafe54508a8396ed040871661fa26a76cbe052cf"
+      },
+      {
+        "file": "scripts/showcase/source-config.mjs",
+        "sha256": "f39394fc3e83030e3c18bd527aa01ce4b756b850e3be67f7315df01a40de7159"
+      },
+      {
+        "file": "scripts/base-convergence/stage.mjs",
+        "sha256": "a190629b9aa04595ec398b3846170d1d8c2db143589dc2728483a1aa1e538709"
+      },
+      {
+        "file": "scripts/fw-refinement/verify-browser.js",
+        "sha256": "32d0af8937ec3b0a81a7f21c31ef0c0d9d77e984038b9f180ef06625cd8f9902"
+      },
+      {
+        "file": "vitest.config.mts",
+        "sha256": "a0b2c71414822349156b473f85d23cc0e1e3f1741e767de1d34c060f643690d1"
+      },
+      {
+        "file": "packages/framework/src/contracts/index.ts",
+        "sha256": "294831ef97514865b423ca94f28ca76a492cda070a962a53c0bfd9147ddfb7b6"
+      },
+      {
+        "file": "packages/framework/src/pages/react.ts",
+        "sha256": "e3f2d108dcd15fa8dd48dbdebfcb70ca3851e51aebef8d0289ec388bc338538e"
+      },
+      {
+        "file": "packages/framework-server/src/operations/index.ts",
+        "sha256": "a42104bd4400a76a7871db36f1823bb39713eea2e55d659cfa88c51cd5e31680"
+      },
+      {
+        "file": "examples/developer-site/next.config.mjs",
+        "sha256": "743389c5b4d4602a9f08a964bf8d5cb2ffddfd343ffae614d076fde83419ae7f"
+      },
+      {
+        "file": "tools/dev-showcase/src/work-server.ts",
+        "sha256": "33fcf76483f0959768cb113c04b6079ec1dd55c9abf8871173c9142d823e1ec3"
+      }
+    ]
+  },
+  "designSystem": {
+    "root": "D:\\MyWebSite\\vxture\\vxture-design-controls",
+    "sha": "6e234b00ea9d22b31b60f44667500132edef9fff",
+    "uncommitted": true,
+    "inputs": [
+      {
+        "file": "packages/design-ui/src/components/composite/structure/PanelCard.tsx",
+        "sha256": "331c2efac5d8eb41b56ff8dbf23fed0c47ce71ce32a4647384fd8043237a6b8e"
+      },
+      {
+        "file": "packages/design-ui/src/components/layout/ShellLayout.tsx",
+        "sha256": "db14b76177abe8ae64dac13698181908b916abdbe957e5b1cf4ea148c9aa77c5"
+      },
+      {
+        "file": "packages/design-ui/src/icons/iconRegistry.ts",
+        "sha256": "53035104525e509a2708ee5d17c8525debab88f99ed879dee78d1dfd2795c9ee"
+      },
+      {
+        "file": "packages/design-system/src/theme/contentWidth.tsx",
+        "sha256": "209b1af2f63dd4a6086f9c2a82ad596808f48ee0173174ca892336f7fe01d322"
+      },
+      {
+        "file": "packages/design-system/src/theme/content-width-values.ts",
+        "sha256": "95ce24966c48251b0686ff07c7bff94ab3ca60d7454715205bb73df8023b4169"
+      },
+      {
+        "file": "packages/design-system/src/server.ts",
+        "sha256": "6e50781b4db45ffa2fef17c377f6f57dea93a1ca8333000b0a7d1bf958e2c06c"
+      },
+      {
+        "file": "packages/design-system/src/components/shell/ShellPanel.tsx",
+        "sha256": "0f11af7deb356d8eb04cb5c662f2cabe854ad4e74e15ebed4f8dc21b2411c0dd"
+      },
+      {
+        "file": "packages/design-system/src/components/shell/ShellHeaderParts.tsx",
+        "sha256": "87dc123e38eebc5b9fa500c82af46ce7e5909e8f19cbb71affaa458b355f6a41"
+      },
+      {
+        "file": "packages/design-system/src/styles/brand.css",
+        "sha256": "f556dabae877b35a36c5061d133553aa25da31a684b4be364832b8ff93db628d"
+      },
+      {
+        "file": "packages/design-system/src/styles/workspace.css",
+        "sha256": "5e358756c6a6e26cf994bf9b373a235836d6a0d63b75e38d7d0dabdfe4317595"
+      },
+      {
+        "file": "packages/design-tokens/src/styles/semantic/workspace-semantic.css",
+        "sha256": "38fe3791e58e106e175bdd90edbc60c3d61beffcedd21121818f7133f20481e3"
+      },
+      {
+        "file": "packages/design-tokens/src/styles/tokens.css",
+        "sha256": "d23a231eb4ca1bb56354b51c0d96095967b78eb0da197e41ce30a957baf62868"
+      },
+      {
+        "file": "packages/design-ui/assets/identity/user/default.svg",
+        "sha256": "cd12c505d04cb55a8e3c174d1519aecf84a717e0b67234a49f920c8e04c19ff6"
+      },
+      {
+        "file": "packages/design-ui/src/components/base/display/default-avatar.generated.ts",
+        "sha256": "8793fb57ff8988c36c2ec9063a06220e834ef596a5053b405e32d5b903d589a4"
+      },
+      {
+        "file": "scripts/guardrails/check-design-system.mjs",
+        "sha256": "4de83dd1532c1e802f853000d33e1e73c4cbc9dc63eb9aa7e53824042b954070"
+      },
+      {
+        "file": "packages/design-system/tests/shell-boot-search.test.tsx",
+        "sha256": "e4a0c2cfc5fb33b20d5c9ad8ba9a469962aa3e20e2b52312e92c82d8c50d04a5"
+      },
+      {
+        "file": "packages/design-system/tests/shell-panel.test.tsx",
+        "sha256": "dad9d8a117765a8d25b117b6a678337cd2cac91023cf88c0aebdf9e6cea312ca"
+      },
+      {
+        "file": "packages/design-system/tests/shell-chrome.test.tsx",
+        "sha256": "0cfd1543eecfd392e3203126c591394530a364e47387f5cddabf82d121f9e078"
+      },
+      {
+        "file": "packages/design-system/tests/agent-avatar.test.tsx",
+        "sha256": "6bbc2b4deaae91322726bd410dbb4f68b2d4c00b2c4fd4e9bdee22d4f935339d"
+      },
+      {
+        "file": "packages/design-system/tests/shell-toolbox.test.tsx",
+        "sha256": "6080a1dd28661be85e1a7d6733fe5d77cb995af146136b92961c14ebd2791a55"
+      },
+      {
+        "file": "packages/design-system/tests/controlled-shell.test.tsx",
+        "sha256": "fbad790c7c7ec98fd89e80576e444d65ff0dd034df6661cdfbf791104368c2b9"
+      },
+      {
+        "file": "packages/design-system/tests/identity-info.test.tsx",
+        "sha256": "3b69d99cc8055872bd419374ba677886fd1e0f4e56d80b5ec3aae2e159a70ddc"
+      },
+      {
+        "file": "packages/design-system/tests/shell-header-parts.test.tsx",
+        "sha256": "047d9487d653648c5d90c10d852e16ff0f6a3b1313e14af9ca444b0d015abf5f"
+      },
+      {
+        "file": "packages/design-system/tests/content-width.test.tsx",
+        "sha256": "aecf3e2b1aa2f0db9e7aeab8c8971796e1957fbc82425b38da2bc0c3b08ac75d"
+      },
+      {
+        "file": "packages/design-ui/tests/structure-panels.test.tsx",
+        "sha256": "ff4e273fadcbb987ea4dbfc1a62c03b86a84cf27ee53d43c22da2116c2c62089"
+      },
+      {
+        "file": "packages/design-ui/tests/feedback-family.test.tsx",
+        "sha256": "249e8c26de7bdf8aef58caeb8d6a42bb9c51671aff1a2beaf07cbf3959b2a4c4"
+      }
+    ]
+  },
+  "batches": [
+    {
+      "id": "R01",
+      "state": "local-complete",
+      "verification": "passed"
+    },
+    {
+      "id": "R02",
+      "state": "local-complete",
+      "verification": "passed"
+    },
+    {
+      "id": "R03",
+      "state": "local-complete",
+      "verification": "passed"
+    },
+    {
+      "id": "R04",
+      "state": "local-complete",
+      "verification": "passed"
+    },
+    {
+      "id": "R05",
+      "state": "local-complete",
+      "verification": "passed"
+    },
+    {
+      "id": "R06",
+      "state": "local-complete",
+      "verification": "passed"
+    }
+  ],
+  "external": {
+    "platformLive": "not-run",
+    "vxtplAdoption": "not-started",
+    "newCI": "none",
+    "humanReview": "pending",
+    "release": "not-run"
+  },
+  "earlierFailures": [
+    "Initial type-check: icon names and exact optional props; fixed",
+    "Transient candidate build while DS dist rebuilt resolved installed old declarations; not counted as pass",
+    "First geometry-only browser matrix accepted 102px content on 390px; rejected after visual inspection",
+    "Second browser matrix geometry corrected but HMR SyntaxError/ChunkLoadError retained as failed",
+    "DS first full suite: system40/UI3 failures, many obsolete interaction/visual assertions; updated against current approved behavior without reverting UI",
+    "Local content request401 during development server restart; preserved in browser logs",
+    "Guardrail mutation self-test and preview run concurrently caused HMR errors; final clean run after confirmed restoration passed",
+    "Supplemental link test read URL before client navigation completed; fixed waitForURL then all5 passed",
+    "Prettier trailing semicolon rejected by CLI run-code; removed only call argument terminator",
+    "Width probe timed out during mutation-triggered reload; clean first-width run passed"
+  ],
+  "counts": {
+    "internalBatchesCompleted": 6,
+    "internalBatchesRemaining": 0,
+    "openS6TopLevelTasks": 4,
+    "originalObligations": 4,
+    "additive": false
+  },
+  "validation": {
+    "check": "passed",
+    "sourceTests": 340,
+    "reactTests": 53,
+    "hostTypes": "passed",
+    "dsSystemTests": 355,
+    "dsUiTests": 737,
+    "dsLayoutAdditional": 43,
+    "dsStyleGuardrail": "passed",
+    "tokenGuardrail": "passed",
+    "serverEntryErrors": 0,
+    "guardrailMutationTests": 13,
+    "browser": {
+      "scope": "local development samples; no live platform writes",
+      "checks": [
+        {
+          "name": "content-save-preview-publish",
+          "passed": true
+        },
+        {
+          "name": "overview-content-and-audit-same-source",
+          "published": "2",
+          "passed": true
+        },
+        {
+          "name": "audit-details-and-authorized-export",
+          "filename": "product-audit.csv",
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/operations/frame/overview",
+          "width": 1868,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 1440,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/operations/frame/capabilities",
+          "width": 1868,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 1440,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/operations/frame/content",
+          "width": 1868,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 1440,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/operations/frame/runtime",
+          "width": 1868,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 1440,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/operations/frame/audit",
+          "width": 1868,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 1440,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/operations/frame/help",
+          "width": 1868,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 1440,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/frame/activity",
+          "width": 1868,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 1440,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/frame/help",
+          "width": 1868,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 1440,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/operations/frame/overview",
+          "width": 390,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 310,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/operations/frame/capabilities",
+          "width": 390,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 310,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/operations/frame/content",
+          "width": 390,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 310,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/operations/frame/runtime",
+          "width": 390,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 310,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/operations/frame/audit",
+          "width": 390,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 310,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/operations/frame/help",
+          "width": 390,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 310,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/frame/activity",
+          "width": 390,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 310,
+          "passed": true
+        },
+        {
+          "name": "page-layout",
+          "href": "/frame/help",
+          "width": 390,
+          "overflow": false,
+          "header": 48,
+          "footers": 0,
+          "h1": 1,
+          "content": 310,
+          "passed": true
+        }
+      ],
+      "errors": [],
+      "http": [],
+      "passed": true
+    },
+    "firstWidth": {
+      "viewport": 2440,
+      "readings": [
+        {
+          "width": 1920,
+          "attribute": "default",
+          "boot": "1920px"
+        },
+        {
+          "width": 1920,
+          "attribute": "wide",
+          "boot": "1920px"
+        }
+      ],
+      "actual": 1920,
+      "passed": true
+    },
+    "links": {
+      "checks": [
+        {
+          "name": "capability-to-focused-configuration",
+          "passed": true
+        },
+        {
+          "name": "activity-to-same-work-record",
+          "passed": true
+        },
+        {
+          "name": "help-article-to-content",
+          "passed": true
+        },
+        {
+          "name": "overview-denied-no-data",
+          "passed": true
+        },
+        {
+          "name": "runtime-independent-probes",
+          "unknown": 5,
+          "passed": true
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    "packedConsumer": {
+      "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-Qewg8c",
+      "packages": [
+        {
+          "name": "@vxture/design-tokens",
+          "sha256": "73ada1ffed636639e3b433148cb912c5ab99d1dafb07630fc526f9f3f2566f61",
+          "file": "vxture-design-tokens.tgz"
+        },
+        {
+          "name": "@vxture/design-ui",
+          "sha256": "0b1bfaece478769526df40150dd2065a4735b23435c61db7378cb44c51190786",
+          "file": "vxture-design-ui.tgz"
+        },
+        {
+          "name": "@vxture/design-system",
+          "sha256": "d20a848fe01041c6a345deecd6aafa7b8b537618f37a17e28bc051537e9f7bc8",
+          "file": "vxture-design-system.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework",
+          "sha256": "dd77ea570abd26951387787991cbd4c3daa61b49b4ac142bd10d39d669f94876",
+          "file": "vxturestudio-app-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "sha256": "54b3a10d706a31d4b55ddfe3fb3caf65402f3b65eef43d81b9d02288c06cc4ef",
+          "file": "vxturestudio-app-framework-server.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework",
+          "sha256": "569f52bf65a6f2e21bdd09c7d9d7ba5e2ee1df9d4f9545da9bbc991a78d2eb90",
+          "file": "vxturestudio-ai-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework-server",
+          "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+          "file": "vxturestudio-ai-framework-server.tgz"
+        }
+      ],
+      "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-BNIK66"
+    }
+  },
+  "logs": [
+    {
+      "repo": "framework",
+      "file": "output/r06-delivery-check.log",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "repo": "framework",
+      "file": "output/r06-delivery-source.log",
+      "sha256": "42e5f931dd3eba90c3ffe9879d3f14f1de6397a222c1722faec07bc6c40b3100"
+    },
+    {
+      "repo": "framework",
+      "file": "output/r06-delivery-react.log",
+      "sha256": "31a3406e881488c761193a9c3220938ffe8b4a34ef33e82b20f627ddc4910115"
+    },
+    {
+      "repo": "framework",
+      "file": "output/r06-delivery-host-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "repo": "framework",
+      "file": "output/r06-browser-clean.log",
+      "sha256": "9d480bb03ee60347e444524f9f8b44cc5c4fc2ad751272eab3fa85fd066af36a"
+    },
+    {
+      "repo": "framework",
+      "file": "output/r06-first-width-clean.log",
+      "sha256": "32883ed000230088516386f26ecb1708f2cfc2d265f55413e52730afdb208c4b"
+    },
+    {
+      "repo": "framework",
+      "file": "output/r06-links-final.log",
+      "sha256": "50c187d63a09a7f9c737905b599aa4541966e9f8c97ecf53f9c2bc791bd2d872"
+    },
+    {
+      "repo": "designSystem",
+      "file": "output/r06-system-final.log",
+      "sha256": "fa19f490bea1096a13e3bfc3b8d4cd11212d8f7688015bff93de351da388e9e6"
+    },
+    {
+      "repo": "designSystem",
+      "file": "output/r06-ui-final.log",
+      "sha256": "69c86f9e88a779782fdacd6460711a475440313b22d7ec1bba6e6a0988778529"
+    },
+    {
+      "repo": "designSystem",
+      "file": "output/r06-ds-geometry-tests.log",
+      "sha256": "bfe93dffce8d5c18d7ddedeb21feda8bd1acac8fce528f59056b12eda5de6a3d"
+    },
+    {
+      "repo": "designSystem",
+      "file": "output/r06-delivery-lint.log",
+      "sha256": "94954b2738eeabd649f72265ad5e9c3e77abfed7e5d44a0da547f994e91f721f"
+    },
+    {
+      "repo": "designSystem",
+      "file": "output/r06-token-guardrails.log",
+      "sha256": "88469dd66fb18f360311fff88cc5bc26699df50346073321d82f51acf2b8d87e"
+    },
+    {
+      "repo": "designSystem",
+      "file": "output/r06-server-entry.log",
+      "sha256": "666bbac74b39cd8ea2cfe2ac7f47db3868863edfd514a46e81bead1082532c6b"
+    },
+    {
+      "repo": "designSystem",
+      "file": "output/r06-guardrail-selftest.log",
+      "sha256": "364949f2dd8d45ca82a3bd45ccd347d17ea02cb24f26996584a06c65729c180b"
+    },
+    {
+      "repo": "designSystem",
+      "file": "output/r06-ds-ui-delivery-build.log",
+      "sha256": "bf322151eb78f8916fb9446df0692b88405213cd7e6fec00978d1f52d9f00fdd"
+    },
+    {
+      "repo": "designSystem",
+      "file": "output/r06-ds-system-delivery-build.log",
+      "sha256": "820af4ab32aeeeedecf62b1ed7555800196f95648b6d5b9d37feaa90673a10ad"
+    }
+  ],
+  "additionalSources": [
+    {
+      "file": "tests/product-content.test.mjs",
+      "sha256": "894a6f25141de8e834b77af6339b257b2fec719be5f8f806162024485ecd5347"
+    },
+    {
+      "file": "tests/operations-workspace.test.mjs",
+      "sha256": "b0dfbdba9cda69edba13cd185891a0c436418cd260ee8d1af943f74a5f2e211e"
+    },
+    {
+      "file": "tests/preference-bootstrap.test.mjs",
+      "sha256": "70eac1c3f5b810797db62554b4d2503ba06b1241ee9931c3b52dc5a7b1a9237b"
+    },
+    {
+      "file": "tests/react/operations-overview.test.tsx",
+      "sha256": "695d30bdceb5a001263515c2dd9dba53ea610b9e48ea3700565a770b87a0f1fe"
+    },
+    {
+      "file": "tests/react/product-content.test.tsx",
+      "sha256": "1ade8243135fe7cd7de0bb51810829c862f54b0b726fe58251f0b346fd805895"
+    },
+    {
+      "file": "scripts/fw-refinement/verify-first-width.js",
+      "sha256": "8671840d038f6f8ed52d01bd5b1057aee8fd8fc854f3f465bc7b39db5ea103ac"
+    },
+    {
+      "file": "scripts/fw-refinement/verify-links.js",
+      "sha256": "83f4f56f22c51a7441bdc22ef13c425df8bae1a67c21b9d63b2c442e5fc3ac3b"
+    }
+  ],
+  "reportSha256": "c3240e58d53bcc411014f4d11c968b73f8a73cd8ea857aedc04cc4a406c88c99"
+}

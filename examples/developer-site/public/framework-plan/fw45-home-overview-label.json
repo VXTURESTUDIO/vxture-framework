@@ -1,0 +1,109 @@
+{
+  "id": "HR02",
+  "date": "2026-12-15",
+  "status": "local-correction-verified",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "source": {
+    "path": "tools/dev-showcase/src/workspace-home.tsx",
+    "sha256": "b24833be03fd691f705aa2d55df40e369214099e99a104b4cc34ef3209dd0351"
+  },
+  "scope": "Use existing DS HeroBanner eyebrow slot for work overview/year. Remove greeting, user name, sun icon and right-hand daily date. No DS implementation, typography or layout changes.",
+  "browser": {
+    "checks": [
+      {
+        "width": 1579,
+        "meta": "工作总览Y2026",
+        "title": "把计划变成今天的行动",
+        "yearX": 157.5,
+        "labelX": 93.5,
+        "time": 0,
+        "overflow": false,
+        "art": true,
+        "passed": true
+      },
+      {
+        "width": 390,
+        "meta": "工作总览Y2026",
+        "title": "把计划变成今天的行动",
+        "yearX": 104,
+        "labelX": 40,
+        "time": 0,
+        "overflow": false,
+        "art": true,
+        "passed": true
+      },
+      {
+        "id": "refresh-retains-overview-label",
+        "passed": true
+      }
+    ],
+    "errors": [],
+    "consoleErrors": [],
+    "passed": true
+  },
+  "hostTypes": "passed",
+  "sourceTests": 336,
+  "systemStagesRemaining": 1,
+  "systemTasksRemaining": 4,
+  "originalMainBatchesRemaining": 4,
+  "s6Evidence": "Prior S6 report and review zip remain immutable historical inputs; this host source change is a subsequent visual correction, not a fresh complete S6 matrix.",
+  "evidence": [
+    {
+      "path": "output/home-overview-refinement/check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/home-overview-refinement/test.txt",
+      "sha256": "ea8608d439e00375aa7eba5469f4e69521ba1006fa0fdeafaae783204ff97543"
+    },
+    {
+      "path": "output/home-overview-refinement/host-types.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/home-overview-refinement/browser.txt",
+      "sha256": "2681ac93aacf82e4b2041ab86b3339726ec0ad209e068fd85a78393bd1494655"
+    }
+  ],
+  "packed": {
+    "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-AsbrBb",
+    "packages": [
+      {
+        "name": "@vxture/design-tokens",
+        "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+        "file": "vxture-design-tokens.tgz"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "sha256": "f4e7605cd17c5a3f172c4e7d253d01e65d78bc087ad1a9a8303c1a319f24fac1",
+        "file": "vxture-design-ui.tgz"
+      },
+      {
+        "name": "@vxture/design-system",
+        "sha256": "a44ae8338fa43cf1abf790d79e426df913a1701061573344023f85b587bb2e2c",
+        "file": "vxture-design-system.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework",
+        "sha256": "a6f743ae422d8bb984fd62238f663bd034508df4e29a39db3648345ff29c77d1",
+        "file": "vxturestudio-app-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "sha256": "167ff67c16005d50293e7cc4a5b16e62d380a44af975846b29ab1faa56f23f8b",
+        "file": "vxturestudio-app-framework-server.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework",
+        "sha256": "569f52bf65a6f2e21bdd09c7d9d7ba5e2ee1df9d4f9545da9bbc991a78d2eb90",
+        "file": "vxturestudio-ai-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework-server",
+        "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+        "file": "vxturestudio-ai-framework-server.tgz"
+      }
+    ],
+    "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-KxXPc8"
+  }
+}

@@ -1,37 +1,116 @@
 "use client";
-import { InternalGovernanceCheck } from "./InternalGovernanceCheck.js";
-import type { OperationsDiagnosticsAdapter } from "./OperationsDiagnosticsPage.js";
-import { useState } from "react";
+import type { ReactNode } from "react";
+import {
+  ViewLayout,
+  ViewHeader,
+  DataTable,
+  EmptyState,
+} from "@vxture/design-system";
 import type { ProductCapabilityDefinition } from "../contracts/capabilities.js";
-import { ViewHeader, SectionHeader, Card, CardContent, Button, StatusBadge, Input, NativeSelect, EmptyState, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@vxture/design-system";
-export type OperationsConfigurationSection="general"|"capabilities"|"runtime"|"versions";
-export type OperationsWorkspaceView="overview"|"capabilities"|"content"|"configuration"|"permissions"|"audit";
-const pages={permissions:{title:"\u6743\u9650\u7ba1\u7406",description:"\u7ba1\u7406\u672c\u4ea7\u54c1\u4e1a\u52a1\u89d2\u8272\u3001\u6743\u9650\u52a8\u4f5c\u548c\u8d44\u6e90\u8303\u56f4\uff0c\u4e0e\u5e73\u53f0\u8fd0\u8425\u51c6\u5165\u8d44\u683c\u6c42\u4ea4\u96c6\u3002"},overview:{title:"\u8fd0\u8425\u6982\u89c8",description:"\u805a\u7126\u4ea7\u54c1\u80fd\u529b\u3001\u5185\u5bb9\u4e0e\u914d\u7f6e\uff0c\u638c\u63e1\u5f53\u524d\u8fd0\u884c\u98ce\u9669\u548c\u5f85\u529e\u3002"},capabilities:{title:"\u4ea7\u54c1\u80fd\u529b",description:"\u7ba1\u7406\u4ea7\u54c1\u9762\u5411\u7528\u6237\u7684\u4e1a\u52a1\u80fd\u529b\u3001\u542f\u7528\u72b6\u6001\u3001\u529f\u80fd\u5165\u53e3\u4e0e\u914d\u7f6e\u5173\u8054\u3002"},content:{title:"\u4ea7\u54c1\u5185\u5bb9",description:"\u7edf\u4e00\u7ba1\u7406\u4ea7\u54c1\u5185\u5bb9\u3001\u7248\u672c\u548c\u53d1\u5e03\u8bb0\u5f55\u3002"},configuration:{title:"\u4ea7\u54c1\u914d\u7f6e",description:"\u6309\u4f5c\u7528\u8303\u56f4\u7ba1\u7406\u914d\u7f6e\uff0c\u9884\u89c8\u5dee\u5f02\u540e\u53d1\u5e03\u751f\u6548\u3002"},audit:{title:"\u64cd\u4f5c\u5ba1\u8ba1",description:"\u8ffd\u8e2a\u4ea7\u54c1\u64cd\u4f5c\u3001\u914d\u7f6e\u53d8\u66f4\u548c\u6267\u884c\u7ed3\u679c\u3002"}};
-const configGroups=[{id:"general",title:"\u57fa\u7840\u8bbe\u7f6e",description:"\u4ea7\u54c1\u5c55\u793a\u3001\u754c\u9762\u8bed\u8a00\u4e0e\u9ed8\u8ba4\u884c\u4e3a",rows:[["\u4ea7\u54c1\u540d\u79f0","\u7531\u4ea7\u54c1\u54c1\u724c\u7ed1\u5b9a\u63d0\u4f9b"],["\u9ed8\u8ba4\u8bed\u8a00","\u7531\u504f\u597d\u4e0e\u8bed\u8a00\u76ee\u5f55\u63d0\u4f9b"],["\u5185\u5bb9\u5bbd\u5ea6","\u7ee7\u627f\u7528\u6237\u504f\u597d"]]},{id:"capabilities",title:"\u80fd\u529b\u8bbe\u7f6e",description:"\u6a21\u578b\u3001\u5de5\u5177\u548c\u4e1a\u52a1\u80fd\u529b\u7684\u4ea7\u54c1\u914d\u7f6e",rows:[["\u6a21\u578b\u8def\u7531","\u7531\u6388\u6743\u6a21\u578b\u76ee\u5f55\u63d0\u4f9b"],["\u5de5\u5177\u76ee\u5f55","\u7531Runos\u80fd\u529b\u76ee\u5f55\u63d0\u4f9b"],["\u5f00\u653e\u6761\u4ef6","\u7531\u4ea7\u54c1\u52a8\u4f5c\u4e0e\u8d44\u6e90\u6743\u9650\u51b3\u5b9a"]]},{id:"runtime",title:"\u8fd0\u884c\u7b56\u7565",description:"\u8bf7\u6c42\u65f6\u9650\u3001\u4e8b\u4ef6\u6062\u590d\u548c\u89c2\u6d4b\u7b56\u7565",rows:[["\u6267\u884c\u8d85\u65f6","\u7531\u80fd\u529b\u5408\u540c\u7ea6\u675f"],["\u672a\u77e5\u7ed3\u679c","\u539f\u4efb\u52a1\u5bf9\u8d26\uff0c\u7981\u6b62\u76f2\u91cd\u8dd1"],["\u4e8b\u4ef6\u6295\u9012","\u56fa\u5b9a\u4e1a\u52a1\u5e42\u7b49\u952e"]]},{id:"versions",title:"\u7248\u672c\u8bb0\u5f55",description:"\u9884\u89c8\u3001\u53d1\u5e03\u548c\u56de\u6eda\u7684\u5b8c\u6574\u5386\u53f2",rows:[]}];
-/** Product-operations workspace: shared DS layouts, product authority and data stay in adapters.
- * No sample records are presented as published content, configured routes or audit events.
- */
-export function OperationsWorkspacePage({view,navigate,capabilities,configurationSection="general",diagnosticsAdapter}:{view:OperationsWorkspaceView;navigate:(view:string)=>void;capabilities?:readonly ProductCapabilityDefinition[];configurationSection?:OperationsConfigurationSection;diagnosticsAdapter?:OperationsDiagnosticsAdapter}){
- const modules=capabilities??[];
- const page=pages[view];const [query,setQuery]=useState(""),[category,setCategory]=useState("all"),[selected,setSelected]=useState<string|null>(null);
- const section=configurationSection;
- const group=configGroups.find(g=>g.id===section)??configGroups[0]!;
- const filtered=modules.filter(m=>(category==="all"||m.category===category)&&[m.label,m.description,...m.dependencies].join(" ").toLowerCase().includes(query.toLowerCase()));
- return <div className="flex w-full min-w-0 flex-col gap-xl"><ViewHeader title={view==="configuration"?group.title:page.title} description={view==="configuration"?group.description:page.description} action={view==="overview"?<Button variant="outline" onClick={()=>navigate("integration")}>{"\u68c0\u67e5\u5e73\u53f0\u63a5\u5165"}</Button>:view==="configuration"?<StatusBadge tone="neutral">{"\u5c1a\u65e0\u751f\u6548\u7248\u672c"}</StatusBadge>:undefined} />
- {view==="overview"?<><div className="grid grid-cols-2 gap-lg xl:grid-cols-4">{[{label:"\u4ea7\u54c1\u80fd\u529b",value:capabilities?String(modules.length):"\u2014",detail:"\u4ea7\u54c1\u4e1a\u52a1\u80fd\u529b\u76ee\u5f55",href:"capabilities"},{label:"\u5df2\u53d1\u5e03\u5185\u5bb9",value:"\u2014",detail:"\u7b49\u5f85\u5185\u5bb9\u6570\u636e\u6e90",href:"content"},{label:"\u751f\u6548\u914d\u7f6e",value:"\u2014",detail:"\u7b49\u5f85\u914d\u7f6e\u5b58\u50a8\u63a5\u5165",href:"config-general"},{label:"\u8fd0\u884c\u98ce\u9669",value:"\u2014",detail:"\u7b49\u5f85\u8fd0\u884c\u89c2\u6d4b",href:"runtime"}].map(m=><Card key={m.label}><CardContent className="flex flex-col gap-sm"><div className="flex items-center justify-between gap-md"><p className="text-body text-muted-foreground">{m.label}</p><Button variant="ghost" onClick={()=>navigate(m.href)}>{"\u67e5\u770b"}</Button></div><p className="text-heading-xl">{m.value}</p><p className="text-body-small text-muted-foreground">{m.detail}</p></CardContent></Card>)}</div><div className="grid grid-cols-1 items-start gap-xl xl:grid-cols-2"><div className="flex flex-col gap-lg"><SectionHeader title={"\u63a5\u5165\u5f85\u529e"} level={2} /><Card className="overflow-hidden py-0"><CardContent className="p-0"><div className="divide-y divide-dashed divide-border">{[{title:"\u5b8c\u6210\u5e73\u53f0\u7ed1\u5b9a",description:"\u8fde\u63a5\u8eab\u4efd\u3001\u5546\u4e1a\u6743\u76ca\u4e0e\u751f\u547d\u5468\u671f\u901a\u9053",href:"integration"},{title:"\u6838\u5bf9\u80fd\u529b\u76ee\u5f55",description:"\u6838\u5bf9\u4ea7\u54c1\u63d0\u4f9b\u7684\u4e1a\u52a1\u529f\u80fd\u3001\u5165\u53e3\u4e0e\u6743\u9650\u52a8\u4f5c",href:"capabilities"},{title:"\u5efa\u7acb\u914d\u7f6e\u57fa\u7ebf",description:"\u767b\u8bb0\u914d\u7f6e\u6765\u6e90\u4e0e\u9996\u4e2a\u751f\u6548\u7248\u672c",href:"config-general"}].map(t=><div key={t.title} className="flex items-center justify-between gap-lg"><div className="flex min-w-0 flex-col gap-2xs"><p className="text-title-default">{t.title}</p><p className="text-body-small text-muted-foreground">{t.description}</p></div><Button variant="outline" onClick={()=>navigate(t.href)}>{"\u524d\u5f80"}</Button></div>)}</div></CardContent></Card></div><div className="flex flex-col gap-lg"><SectionHeader title={"\u8fd1\u671f\u53d8\u66f4"} level={2} action={<Button variant="ghost" onClick={()=>navigate("audit")}>{"\u5168\u90e8\u8bb0\u5f55"}</Button>} /><Card><CardContent><EmptyState title={"\u6682\u65e0\u53d8\u66f4\u8bb0\u5f55"} description={"\u63a5\u5165\u4ea7\u54c1\u5ba1\u8ba1\u540e\uff0c\u96c6\u4e2d\u5c55\u793a\u914d\u7f6e\u53d1\u5e03\u3001\u5185\u5bb9\u66f4\u65b0\u548c\u6743\u9650\u53d8\u66f4\u3002"} /></CardContent></Card></div></div></>:null}
- {view==="capabilities"?<>
-  <Card appearance="brand"><CardContent className="flex flex-col gap-lg"><SectionHeader title={"\u4ea7\u54c1\u4e1a\u52a1\u80fd\u529b"} description={"\u7ba1\u7406\u672c\u4ea7\u54c1\u9762\u5411\u7528\u6237\u63d0\u4f9b\u7684\u529f\u80fd\u3001\u4e1a\u52a1\u6d41\u7a0b\u4e0e\u667a\u80fd\u670d\u52a1\u3002"} level={2} divider={false} /><div className="grid grid-cols-1 gap-lg lg:grid-cols-3">{[{title:"\u80fd\u529b\u5b9a\u4e49",description:"\u540d\u79f0\u3001\u7528\u9014\u3001\u5206\u7c7b\u3001\u7248\u672c\u53ca\u529f\u80fd\u5165\u53e3"},{title:"\u8fd0\u884c\u914d\u7f6e",description:"\u542f\u7528\u72b6\u6001\u3001\u670d\u52a1\u4f9d\u8d56\u4e0e\u4ea7\u54c1\u914d\u7f6e\u5173\u8054"},{title:"\u6743\u9650\u58f0\u660e",description:"\u4e1a\u52a1\u52a8\u4f5c\u4e0e\u8d44\u6e90\u8981\u6c42\uff0c\u7531\u5e73\u53f0\u8d44\u683c\u548c\u4ea7\u54c1\u6388\u6743\u5171\u540c\u7ea6\u675f"}].map(item=><div key={item.title} className="flex flex-col gap-sm"><p className="text-title-default">{item.title}</p><p className="text-body-small text-muted-foreground">{item.description}</p></div>)}</div></CardContent></Card>
-  {capabilities&&modules.length?<>
-  <div className="flex flex-wrap items-center gap-md"><div className="min-w-0 flex-1"><Input aria-label={"\u641c\u7d22\u4ea7\u54c1\u80fd\u529b"} placeholder={"\u641c\u7d22\u80fd\u529b\u540d\u79f0\u3001\u8bf4\u660e\u6216\u4f9d\u8d56"} value={query} onChange={e=>setQuery(e.target.value)} /></div><NativeSelect aria-label={"\u80fd\u529b\u5206\u7c7b"} value={category} onChange={e=>setCategory(e.target.value)}><option value="all">{"\u5168\u90e8\u5206\u7c7b"}</option>{[...new Set(modules.map(m=>m.category))].map(c=><option key={c} value={c}>{c}</option>)}</NativeSelect></div>
-  <Card appearance="brand" className="overflow-hidden py-0"><CardContent className="p-0"><Table><TableHeader><TableRow>{["\u80fd\u529b\u540d\u79f0","\u4e1a\u52a1\u5206\u7c7b","\u7248\u672c","\u542f\u7528\u72b6\u6001","\u64cd\u4f5c"].map(label=><TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader><TableBody>{filtered.map(m=><TableRow key={m.id}><TableCell><div className="flex flex-col gap-2xs"><span className="text-title-default">{m.label}</span><span className="text-body-small text-muted-foreground">{m.description}</span></div></TableCell><TableCell>{m.category}</TableCell><TableCell>{m.version}</TableCell><TableCell><StatusBadge tone={m.state==="enabled"?"success":"neutral"}>{m.state==="enabled"?"\u5df2\u542f\u7528":m.state==="disabled"?"\u5df2\u505c\u7528":"\u8349\u7a3f"}</StatusBadge></TableCell><TableCell><Button variant="ghost" onClick={()=>setSelected(m.id)}>{"\u67e5\u770b\u5b9a\u4e49"}</Button></TableCell></TableRow>)}</TableBody></Table>{!filtered.length&&<EmptyState title={"\u6ca1\u6709\u5339\u914d\u7684\u4e1a\u52a1\u80fd\u529b"} description={"\u8bf7\u8c03\u6574\u641c\u7d22\u6216\u5206\u7c7b\u3002"} />}</CardContent></Card>
-  {modules.filter(m=>m.id===selected).map(m=><Card appearance="brand" key={m.id}><CardContent className="flex flex-col gap-lg"><SectionHeader title={m.label} description={m.description} level={3} action={<Button variant="ghost" onClick={()=>setSelected(null)}>{"\u6536\u8d77"}</Button>} /><div className="grid grid-cols-1 gap-lg lg:grid-cols-3">{[{label:"\u529f\u80fd\u5165\u53e3",values:m.entryPoints},{label:"\u4e1a\u52a1\u6743\u9650\u52a8\u4f5c",values:m.permissionActions},{label:"\u670d\u52a1\u4f9d\u8d56",values:m.dependencies}].map(group=><div key={group.label} className="flex flex-col gap-sm"><p className="text-title-default">{group.label}</p>{group.values.length?group.values.map(value=><p key={value} className="break-words text-body-small text-muted-foreground">{value}</p>):<p className="text-body-small text-muted-foreground">{"\u672a\u58f0\u660e"}</p>}</div>)}</div><div><Button variant="outline" onClick={()=>navigate("config-general")}>{"\u4ea7\u54c1\u914d\u7f6e"}</Button></div></CardContent></Card>)}
-  </>:<Card appearance="brand"><CardContent><EmptyState title={capabilities?"\u5c1a\u672a\u767b\u8bb0\u4ea7\u54c1\u80fd\u529b":"\u4ea7\u54c1\u80fd\u529b\u76ee\u5f55\u5c1a\u672a\u63a5\u5165"} description={"\u7531\u5177\u4f53\u4ea7\u54c1\u63d0\u4f9b\u4e1a\u52a1\u80fd\u529b\u5b9a\u4e49\u3002\u6846\u67b6\u63d0\u4f9b\u7edf\u4e00\u7ba1\u7406\u7ed3\u6784\uff0c\u5b9e\u9645\u80fd\u529b\u5185\u5bb9\u968f\u4ea7\u54c1\u53d8\u5316\u3002"} /></CardContent></Card>}
- </>:null}
- {view==="configuration"?<div className="flex min-w-0 flex-col gap-lg">{section==="versions"?<Card><CardContent><EmptyState title={"\u6682\u65e0\u914d\u7f6e\u7248\u672c"} description={"\u8fde\u63a5\u914d\u7f6e\u5b58\u50a8\u540e\uff0c\u67e5\u770b\u53d1\u5e03\u4eba\u3001\u53d8\u66f4\u5dee\u5f02\u4e0e\u5386\u53f2\u6062\u590d\u8bb0\u5f55\u3002"} /></CardContent></Card>:<><Card className="overflow-hidden py-0"><CardContent className="p-0"><Table><TableHeader><TableRow><TableHead>{"\u914d\u7f6e\u9879\u76ee"}</TableHead><TableHead>{"\u914d\u7f6e\u6765\u6e90"}</TableHead><TableHead>{"\u5f53\u524d\u503c"}</TableHead></TableRow></TableHeader><TableBody>{group.rows.map(([label,source])=><TableRow key={label}><TableCell>{label}</TableCell><TableCell>{source}</TableCell><TableCell><StatusBadge tone="neutral">{"\u5c1a\u672a\u8bfb\u53d6"}</StatusBadge></TableCell></TableRow>)}</TableBody></Table></CardContent></Card><p className="text-body-small text-muted-foreground">{"\u63a5\u5165\u914d\u7f6eSchema\u4e0e\u5b58\u50a8\u540e\u624d\u80fd\u7f16\u8f91\u3002\u4fee\u6539\u9700\u5148\u9884\u89c8\u5dee\u5f02\uff0c\u518d\u6309\u7248\u672c\u53d1\u5e03\uff0c\u51b2\u7a81\u65f6\u91cd\u65b0\u8bfb\u53d6\u3002"}</p><div className="flex justify-end gap-sm"><Button variant="outline" disabled>{"\u9884\u89c8\u5dee\u5f02"}</Button><Button disabled>{"\u53d1\u5e03\u914d\u7f6e"}</Button></div></>}</div>:null}
- {view==="permissions"?<><Card appearance="brand"><CardContent><EmptyState title={"\u4e1a\u52a1\u89d2\u8272\u76ee\u5f55\u5c1a\u672a\u63a5\u5165"} description={"\u7531\u672c\u4ea7\u54c1\u58f0\u660e\u89d2\u8272\u3001\u6743\u9650\u52a8\u4f5c\u4e0e\u8d44\u6e90\u8303\u56f4\uff1b\u5e73\u53f0\u51c6\u5165\u8d44\u683c\u4ecd\u7531\u5e73\u53f0\u63d0\u4f9b\uff0c\u672c\u5730\u89d2\u8272\u4e0d\u80fd\u6269\u5927\u5e73\u53f0\u6388\u6743\u3002"} /></CardContent></Card><InternalGovernanceCheck id="permissions.read" adapter={diagnosticsAdapter} /></>:null}
- {view==="configuration"&&<InternalGovernanceCheck id="configuration.read" adapter={diagnosticsAdapter} />}
- {view==="audit"&&<InternalGovernanceCheck id="audit.read" adapter={diagnosticsAdapter} />}
- {view==="content"?<><div className="flex flex-wrap items-center gap-md"><div className="min-w-0 flex-1"><Input aria-label={"\u641c\u7d22\u4ea7\u54c1\u5185\u5bb9"} placeholder={"\u641c\u7d22\u6807\u9898\u6216\u5185\u5bb9\u6807\u8bc6"} value={query} onChange={e=>setQuery(e.target.value)} /></div><NativeSelect aria-label={"\u53d1\u5e03\u72b6\u6001"} value={category} onChange={e=>setCategory(e.target.value)}><option value="all">{"\u5168\u90e8\u72b6\u6001"}</option><option value="draft">{"\u8349\u7a3f\u5185\u5bb9"}</option><option value="published">{"\u5df2\u53d1\u5e03"}</option><option value="archived">{"\u5df2\u5f52\u6863"}</option></NativeSelect><Button disabled>{"\u65b0\u5efa\u5185\u5bb9"}</Button></div><Card><CardContent><EmptyState title={"\u5185\u5bb9\u6570\u636e\u6e90\u5c1a\u672a\u63a5\u5165"} description={"\u5185\u5bb9\u63a5\u5165\u540e\uff0c\u5728\u6b64\u7ba1\u7406\u8349\u7a3f\u3001\u9884\u89c8\u3001\u53d1\u5e03\u7248\u672c\u4e0e\u5f52\u6863\u3002\u4ea7\u54c1\u4e13\u5c5e\u5185\u5bb9\u6a21\u578b\u7531\u4ea7\u54c1\u5b9a\u4e49\u3002"} action={<Button variant="outline" onClick={()=>navigate("config-general")}>{"\u67e5\u770b\u4ea7\u54c1\u914d\u7f6e"}</Button>} /></CardContent></Card><SectionHeader title={"\u53d1\u5e03\u6d41\u7a0b"} level={2} /><div className="grid grid-cols-1 gap-lg lg:grid-cols-3">{[{title:"\u5185\u5bb9\u8349\u7a3f",description:"\u7f16\u8f91\u4ea7\u54c1\u5185\u5bb9\u5e76\u4fdd\u5b58\u72ec\u7acb\u8349\u7a3f\u3002"},{title:"\u9884\u89c8\u5ba1\u6838",description:"\u6838\u5bf9\u5185\u5bb9\u5c55\u793a\u3001\u6743\u9650\u4e0e\u53d1\u5e03\u8303\u56f4\u3002"},{title:"\u7248\u672c\u53d1\u5e03",description:"\u4fdd\u7559\u53d1\u5e03\u8bb0\u5f55\uff0c\u652f\u6301\u8ffd\u6eaf\u4e0e\u5386\u53f2\u6062\u590d\u3002"}].map(s=><Card key={s.title}><CardContent className="flex flex-col gap-sm"><p className="text-title-default">{s.title}</p><p className="text-body text-muted-foreground">{s.description}</p></CardContent></Card>)}</div></>:null}
- {view==="audit"?<><div className="flex flex-wrap items-end gap-md"><div className="min-w-0 flex-1"><Input aria-label={"\u641c\u7d22\u5ba1\u8ba1\u8bb0\u5f55"} placeholder={"\u641c\u7d22\u64cd\u4f5c\u3001\u8d44\u6e90\u6216\u5173\u8054\u6807\u8bc6"} value={query} onChange={e=>setQuery(e.target.value)} /></div><NativeSelect aria-label={"\u64cd\u4f5c\u7ed3\u679c"} value={category} onChange={e=>setCategory(e.target.value)}><option value="all">{"\u5168\u90e8\u7ed3\u679c"}</option><option value="succeeded">{"\u64cd\u4f5c\u6210\u529f"}</option><option value="failed">{"\u64cd\u4f5c\u5931\u8d25"}</option><option value="denied">{"\u6743\u9650\u62d2\u7edd"}</option><option value="unknown">{"\u7ed3\u679c\u672a\u77e5"}</option></NativeSelect><Button variant="outline" disabled>{"\u5bfc\u51fa\u8bb0\u5f55"}</Button></div><Card className="overflow-hidden py-0"><CardContent className="p-0"><Table><TableHeader><TableRow><TableHead>{"\u53d1\u751f\u65f6\u95f4"}</TableHead><TableHead>{"\u64cd\u4f5c\u4eba\u5458"}</TableHead><TableHead>{"\u64cd\u4f5c\u52a8\u4f5c"}</TableHead><TableHead>{"\u76ee\u6807\u8d44\u6e90"}</TableHead><TableHead>{"\u64cd\u4f5c\u7ed3\u679c"}</TableHead><TableHead>{"\u5173\u8054\u6807\u8bc6"}</TableHead></TableRow></TableHeader></Table><EmptyState title={"\u5ba1\u8ba1\u6570\u636e\u6e90\u5c1a\u672a\u63a5\u5165"} description={"\u8fde\u63a5\u5ba1\u8ba1\u5b58\u50a8\u540e\uff0c\u6309\u4eba\u5458\u3001\u8d44\u6e90\u3001\u52a8\u4f5c\u548c\u65f6\u95f4\u8ffd\u8e2a\u4ea7\u54c1\u53d8\u66f4\u3002\u5bfc\u51fa\u9075\u5faa\u5f53\u524d\u5458\u5de5\u6743\u9650\u8303\u56f4\u3002"} /></CardContent></Card><p className="text-body-small text-muted-foreground">{"\u672a\u77e5\u7ed3\u679c\u4fdd\u7559\u539f\u59cb\u5173\u8054\u6807\u8bc6\uff0c\u5148\u5bf9\u8d26\u540e\u5904\u7406\uff1b\u5ba1\u8ba1\u8bb0\u5f55\u4e0d\u53ef\u4f5c\u4e3a\u91cd\u590d\u6267\u884c\u4e1a\u52a1\u64cd\u4f5c\u7684\u4f9d\u636e\u3002"}</p></>:null}
- </div>;
+import type { OperationsOverviewAdapter } from "../contracts/operations-overview.js";
+import type { OperationsDiagnosticsAdapter } from "./OperationsDiagnosticsPage.js";
+import { OperationsOverviewPage } from "./OperationsOverviewPage.js";
+import {
+  ProductCapabilitiesPage,
+  type ProductCapabilitiesAdapter,
+} from "./ProductCapabilitiesPage.js";
+import {
+  ProductAuditWorkspace,
+  type ProductAuditAdapter,
+} from "./ProductAuditWorkspace.js";
+export type OperationsConfigurationSection =
+  "general" | "capabilities" | "runtime" | "versions";
+export type OperationsWorkspaceView =
+  | "overview"
+  | "capabilities"
+  | "content"
+  | "configuration"
+  | "permissions"
+  | "audit";
+const titles = {
+  overview: "\u8fd0\u8425\u6982\u89c8",
+  capabilities: "\u4ea7\u54c1\u80fd\u529b",
+  content: "\u4ea7\u54c1\u5185\u5bb9",
+  configuration: "\u4ea7\u54c1\u914d\u7f6e",
+  permissions: "\u8fd0\u8425\u6743\u9650",
+  audit: "\u64cd\u4f5c\u5ba1\u8ba1",
+};
+/** Compatibility assembly. Prefer independent workspaces; missing ports expose no fake actions. */
+export function OperationsWorkspacePage({
+  view,
+  navigate,
+  capabilities,
+  overviewAdapter,
+  capabilitiesAdapter,
+  auditAdapter,
+  workspaces,
+}: {
+  view: OperationsWorkspaceView;
+  navigate: (view: string) => void;
+  /** Legacy read-only declarations; these are not effective runtime states. */
+  capabilities?: readonly ProductCapabilityDefinition[];
+  configurationSection?: OperationsConfigurationSection;
+  /** @deprecated Integration verification belongs to OperationsDiagnosticsPage. */
+  diagnosticsAdapter?: OperationsDiagnosticsAdapter;
+  overviewAdapter?: OperationsOverviewAdapter;
+  capabilitiesAdapter?: ProductCapabilitiesAdapter;
+  auditAdapter?: ProductAuditAdapter;
+  workspaces?: Partial<Record<OperationsWorkspaceView, ReactNode>>;
+}) {
+  if (workspaces?.[view]) return <>{workspaces[view]}</>;
+  if (view === "overview" && overviewAdapter)
+    return (
+      <OperationsOverviewPage adapter={overviewAdapter} navigate={navigate} />
+    );
+  if (view === "capabilities" && capabilitiesAdapter)
+    return (
+      <ProductCapabilitiesPage
+        adapter={capabilitiesAdapter}
+        onConfigure={(d) =>
+          navigate("config-capabilities?capability=" + encodeURIComponent(d.id))
+        }
+        onEntry={navigate}
+      />
+    );
+  if (view === "audit" && auditAdapter)
+    return <ProductAuditWorkspace adapter={auditAdapter} />;
+  return (
+    <ViewLayout>
+      <ViewHeader
+        title={titles[view]}
+        icon={view === "capabilities" ? "squares-four" : "settings"}
+      />
+      {view === "capabilities" && capabilities ? (
+        <DataTable
+          rows={capabilities}
+          rowKey={(r) => r.id}
+          columns={[
+            {
+              id: "name",
+              header: "\u80fd\u529b\u5b9a\u4e49",
+              cell: (r) => r.label,
+            },
+            {
+              id: "category",
+              header: "\u4e1a\u52a1\u5206\u7c7b",
+              cell: (r) => r.category,
+            },
+            {
+              id: "version",
+              header: "\u5b9a\u4e49\u7248\u672c",
+              cell: (r) => r.version,
+            },
+          ]}
+          empty={<EmptyState title={"\u6682\u65e0\u80fd\u529b\u5b9a\u4e49"} />}
+        />
+      ) : (
+        <EmptyState
+          title={"\u8be5\u5de5\u4f5c\u53f0\u5c1a\u672a\u88c5\u914d"}
+          description={
+            "\u8bf7\u7531\u4ea7\u54c1\u7ed1\u5b9a\u5bf9\u5e94\u7684\u6570\u636e\u3001\u6743\u9650\u4e0e\u5b58\u50a8\u9002\u914d\u5668\u3002"
+          }
+        />
+      )}
+    </ViewLayout>
+  );
 }

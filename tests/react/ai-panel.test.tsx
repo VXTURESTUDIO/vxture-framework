@@ -1,0 +1,52 @@
+import { useState } from 'react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { expect, it, vi } from 'vitest';
+import { ThemeProvider, Button } from '@vxture/design-system';
+import { AiPanel, AiWorkspace,type AiExecutionControls,type AiAttachmentControls } from '../../packages/ai-framework/src/react';
+import type {AiExecutionOptions} from '../../packages/ai-framework/src/contracts';
+import { createAiController } from '../../packages/ai-framework/src/controller';
+
+const scope = {productId:'test',deploymentId:'local',plane:'customer' as const,key:'space',generation:1};
+const attachmentConfig=(upload:AiAttachmentControls['upload'],remove=vi.fn(async()=>{})):AiAttachmentControls=>({accept:'.txt,.md',maxFiles:4,maxBytes:262144,labels:{upload:'Upload files',uploading:'Uploading files',remove:'Remove file',failed:'Upload failed',limit:'File limit',hint:'Text files only'},upload,remove});
+it('uploads real selected files before allowing a file-only submission and never edits the prompt',async()=>{
+ const controller=createAiController(scope),submit=vi.fn(),user=userEvent.setup(),uploaded={id:'uploaded',name:'notes.txt',mediaType:'text/plain',bytes:5};let resolve!:(files:readonly typeof uploaded[])=>void;
+ const upload=vi.fn(()=>new Promise<readonly typeof uploaded[]>(r=>{resolve=r;}));const {container}=render(<ThemeProvider><AiPanel controller={controller} agentName="Agent" now={1} createIntent={()=>'files-intent'} attachments={attachmentConfig(upload)} voicePlaceholder={{label:'Voice input, planned',hint:'Not implemented'}} onSubmit={submit}/></ThemeProvider>);
+ const file=new File(['hello'],'notes.txt',{type:'text/plain'});await user.upload(container.querySelector('input[type=file]')!,file);expect(upload).toHaveBeenCalledWith([file],expect.any(AbortSignal));expect(screen.getByRole('status')).toHaveTextContent('Uploading files');expect(screen.getByRole('button',{name:'Send message'})).toBeDisabled();await act(async()=>resolve([uploaded]));expect(screen.getByRole('textbox',{name:'Message'})).toHaveValue('');expect(await screen.findByRole('button',{name:'Remove file: notes.txt'})).toBeEnabled();await user.click(screen.getByRole('button',{name:'Voice input, planned'}));expect(submit).not.toHaveBeenCalled();await user.click(screen.getByRole('button',{name:'Send message'}));expect(submit.mock.calls[0][0].command).toMatchObject({text:'',attachments:[uploaded]});expect(screen.getByRole('button',{name:'Upload files'})).toBeDisabled();
+});
+it('failed uploads preserve text, enforce file limits and remove through the host before updating references',async()=>{
+ const controller=createAiController(scope),user=userEvent.setup(),upload=vi.fn(async()=>{throw Error();}),remove=vi.fn(async()=>{}),file={id:'one',name:'ready.txt',mediaType:'text/plain',bytes:5};controller.edit('Keep draft');controller.setAttachments([file]);const {container}=render(<ThemeProvider><AiPanel controller={controller} agentName="Agent" now={1} createIntent={()=>'files'} attachments={attachmentConfig(upload,remove)} onSubmit={vi.fn()}/></ThemeProvider>);
+ await user.upload(container.querySelector('input[type=file]')!,new File(['try'],'failed.txt',{type:'text/plain'}));expect(await screen.findByRole('alert')).toHaveTextContent('Upload failed');expect(screen.getByRole('textbox',{name:'Message'})).toHaveValue('Keep draft');expect(controller.getSnapshot().draft.attachments).toEqual([file]);await user.click(screen.getByRole('button',{name:'Remove file: ready.txt'}));await waitFor(()=>expect(controller.getSnapshot().draft.attachments).toEqual([]));expect(remove).toHaveBeenCalledWith(file,expect.any(AbortSignal));await user.upload(container.querySelector('input[type=file]')!,new File(['x'.repeat(262145)],'large.txt',{type:'text/plain'}));expect(await screen.findByRole('alert')).toHaveTextContent('File limit');expect(upload).toHaveBeenCalledTimes(1);
+});
+it('confirmation mode and skill picker change request settings, not prompt text, and lock after submission',async()=>{
+ const controller=createAiController(scope),submit=vi.fn(),user=userEvent.setup();
+ function Fixture(){const [value,onChange]=useState<AiExecutionOptions>({confirmationMode:'ask_always',skillIds:[]});const config:AiExecutionControls={value,onChange,modes:[{value:'ask_always',label:'Ask each',description:'Each action'},{value:'autonomous',label:'Autonomous',description:'Authorized actions'}],skills:[{id:'summarize',label:'Summarize',description:'Read current material'}],labels:{mode:'Confirmation mode',skills:'Skills',search:'Search skills',empty:'No skills',clear:'Clear skills'}};return <ThemeProvider><AiPanel controller={controller} execution={config} agentName="Agent" now={1} createIntent={()=>'settings-intent'} onSubmit={submit}/></ThemeProvider>;}
+ render(<Fixture/>);await user.click(screen.getByRole('button',{name:'Confirmation mode: Ask each'}));await user.click(await screen.findByRole('menuitemradio',{name:/Autonomous/}));expect(screen.getByRole('button',{name:'Confirmation mode: Autonomous'})).toBeEnabled();await waitFor(()=>expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+ await user.click(screen.getByRole('button',{name:'Skills',exact:true}));await user.click(await screen.findByRole('checkbox',{name:'Summarize'}));await user.keyboard('{Escape}');await waitFor(()=>expect(screen.queryByRole('checkbox')).not.toBeInTheDocument());
+ const input=screen.getByRole('textbox',{name:'Message'});expect(input).toHaveValue('');await user.type(input,'Keep this prompt');await user.click(screen.getByRole('button',{name:'Send message'}));expect(submit.mock.calls[0][0].command).toMatchObject({text:'Keep this prompt',options:{confirmationMode:'autonomous',skillIds:['summarize']}});expect(screen.getByRole('button',{name:'Skills',exact:true})).toBeDisabled();expect(screen.getByRole('button',{name:'Confirmation mode: Autonomous'})).toBeDisabled();
+});
+it('workspace projects current task and products without execution and clears all content on revoked access',()=>{
+ const controller=createAiController(scope),open=vi.fn();
+ const {rerender}=render(<ThemeProvider><AiWorkspace controller={controller} onArtifact={open}/></ThemeProvider>);
+ expect(screen.getByText('Your work will stay here')).toBeInTheDocument();
+ act(()=>controller.installRun(controller.currentToken(),{schemaVersion:1,scope,conversationId:'c',runId:'r',revision:1,status:'succeeded',lastSeq:0,cursor:null,modelCompleted:true,cancellation:'none',confirmation:null,messages:[{id:'m',revision:1,role:'user',state:'complete',text:'Review current delivery'}],artifacts:[{id:'a',revision:1,state:'ready',title:'Action plan',reference:'plan:r'}]}));
+ expect(screen.getByText('Review current delivery')).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:/Action plan/}));expect(open).toHaveBeenCalledWith('plan:r');
+ rerender(<ThemeProvider><AiWorkspace controller={controller} artifactContent={<p>Trusted artifact content</p>}/></ThemeProvider>);expect(screen.getByText('Trusted artifact content')).toBeInTheDocument();
+ act(()=>controller.setAccess('denied'));expect(screen.queryByText('Trusted artifact content')).not.toBeInTheDocument();expect(screen.queryByText('Review current delivery')).not.toBeInTheDocument();
+});
+it('compact shared chrome and integrated composer retain IME, newline and unknown-result protection',()=>{
+  const controller=createAiController(scope), submit=vi.fn();
+  const {container}=render(<ThemeProvider><AiPanel controller={controller} agentName="Agent" now={1} createIntent={()=>'intent'} onSubmit={submit}
+    contextLabel="Current record" headerLeadingActions={<Button aria-label="Widen">Width</Button>}/></ThemeProvider>);
+  expect(screen.getByRole('heading',{level:2,name:'Agent'}).closest('[data-slot=shell-panel-toolbar]')).toBeTruthy();
+  expect(container.querySelector('[data-slot=shell-panel-context]')).toHaveTextContent('Current record');
+  const input=screen.getByRole('textbox',{name:'Message'}), send=screen.getByRole('button',{name:'Send message'});
+  expect(input.closest('[data-slot=input-group]')).toContainElement(send);
+  expect(send).not.toHaveTextContent('Send message');
+  fireEvent.change(input,{target:{value:'Keep draft'}});
+  fireEvent.compositionStart(input);fireEvent.keyDown(input,{key:'Enter'});expect(submit).not.toHaveBeenCalled();fireEvent.compositionEnd(input);
+  fireEvent.keyDown(input,{key:'Enter',shiftKey:true});expect(submit).not.toHaveBeenCalled();
+  fireEvent.keyDown(input,{key:'Enter'});expect(submit).toHaveBeenCalledTimes(1);expect(send).toBeDisabled();
+  act(()=>controller.unknown(submit.mock.calls[0][0].token,'submit'));
+  expect(input).toHaveValue('Keep draft');expect(input).toBeDisabled();fireEvent.click(send);expect(submit).toHaveBeenCalledTimes(1);
+});

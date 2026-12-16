@@ -1,9 +1,14 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AgentAvatar, Banner, Button, Card, Icon, Input, Popover, PopoverContent, PopoverTrigger,
-  ShellPanelRow, ShellPanelSection, StatusBadge, Textarea } from '@vxture/design-system';
+  ShellPanelRow, ShellPanelSection, ShellPanelToolbar, ShellPanelContext, StatusBadge,
+  InputGroup, InputGroupTextarea, InputGroupAddon, InputGroupButton, ViewLayout, PanelCard, EmptyState, DetailList, DetailRow } from '@vxture/design-system';
 import { terminal, type Message, type RunStatus, type SubmitCommand, type CancelCommand, type ConfirmationCommand } from '../contracts/index.js';
 import type { AiController, AiCommandLease } from '../controller/index.js';
+import {AiAttachmentComposer,AiAttachmentRows,type AiAttachmentControls} from './attachment-controls.js';
+export type {AiAttachmentControls} from './attachment-controls.js';
+import {AiModeMenu,AiSkillPicker,type AiExecutionControls} from './execution-controls.js';
+export type {AiExecutionControls} from './execution-controls.js';
 
 export interface AiPanelLabels {
   readonly title:string; readonly history:string; readonly historySearch:string; readonly historyEmpty:string; readonly historyUnavailable:string;
@@ -13,14 +18,25 @@ export interface AiPanelLabels {
   readonly recover:string; readonly disconnected:string; readonly recoveryRequired:string; readonly modelCompleted:string;
   readonly approve:string; readonly reject:string; readonly expired:string; readonly confirmation:string; readonly confirming:string;
   readonly cancel:string; readonly cancelling:string; readonly artifact:string; readonly newMessages:string;
-  readonly sample:string; readonly moreHistory:string; readonly unsent:string;
+  readonly sample:string; readonly sampleHint?:string; readonly moreHistory:string; readonly unsent:string; readonly moreActions?:string;
   readonly roles:Readonly<Record<Message['role'],string>>; readonly statuses:Readonly<Record<RunStatus,string>>;
 }
 export const EN_AI_LABELS:AiPanelLabels=Object.freeze({title:'Assistant',history:'Task history',historySearch:'Search tasks',historyEmpty:'No tasks yet',historyUnavailable:'Task history unavailable',loading:'Loading',newConversation:'New conversation',context:'Discussion focus',noContext:'No page context',greeting:'What shall we work on?',greetingHint:'Describe your goal, or continue a task from history.',input:'Message',send:'Send message',submitUnknown:'Submission outcome unknown. Check the original intent before sending again.',submitFailed:'Message was not committed. Your draft is preserved.',denied:'AI access unavailable',revalidating:'Checking current access',recover:'Check status',disconnected:'Connection interrupted; the task may still be running.',recoveryRequired:'Reconciliation required before further actions.',modelCompleted:'Response generated; the task is still running.',approve:'Approve',reject:'Reject',expired:'Confirmation expired',confirmation:'Review operation',confirming:'Confirmation submitted',cancel:'Request cancellation',cancelling:'Cancellation requested',artifact:'Open artifact',newMessages:'New messages',sample:'Sample data',moreHistory:'Load more tasks',unsent:'Save or explicitly discard the draft before switching tasks.',roles:{user:'You',assistant:'Assistant',tool:'Tool result',system:'Notice'},statuses:{queued:'Queued',running:'Running','awaiting-confirmation':'Awaiting confirmation',cancelling:'Cancelling',succeeded:'Completed',partial:'Partially completed',failed:'Failed',cancelled:'Cancelled','outcome-unknown':'Outcome unknown'}});
 export interface AiPanelProps {
   readonly controller:AiController; readonly labels?:AiPanelLabels; readonly agentName:string;
   readonly contextLabel?:string; readonly contextActions?:ReactNode; readonly headerActions?:ReactNode;
+  /** Host-owned execution policy/control, never a cosmetic model-mode switch. */
+  readonly headerStatus?:ReactNode;
+  readonly headerLeadingActions?:ReactNode;
+  /** Host-authorized catalog; selections are frozen into the next submitted command. */
+  readonly execution?:AiExecutionControls;
+  readonly attachments?:AiAttachmentControls;
+  readonly voicePlaceholder?:{readonly label:string;readonly hint:string};
   readonly composerTools?:ReactNode; readonly sample?:boolean;
+  /** Host journal preserves each conversation draft before switching. */
+  readonly preserveDrafts?:boolean;
+  readonly busy?:boolean;
+  readonly artifactStates?:Readonly<Record<string,string>>;
   /** Product-reviewed operation details/diff; never model-supplied executable markup. */
   readonly confirmationDetails?:ReactNode;
   readonly now:number; readonly createIntent:()=>string;
@@ -44,10 +60,11 @@ export function AiPanel(props:AiPanelProps) {
 function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
   const {controller,labels:l}=props,state=useSyncExternalStore(controller.subscribe,controller.getSnapshot,controller.getSnapshot);
   const {run,draft}=state, snapshot=run?.snapshot;
+  const [attachmentBusy,setAttachmentBusy]=useState(false);
   const [historyOpen,setHistoryOpen]=useState(false),[filter,setFilter]=useState(''),[bottom,setBottom]=useState(true),[switchWarning,setSwitchWarning]=useState(false);
   const transcript=useRef<HTMLDivElement>(null),end=useRef<HTMLDivElement>(null),input=useRef<HTMLTextAreaElement>(null),composing=useRef(false);
   const ready=state.access==='ready', unresolved=!!run&&(!terminal(run.snapshot.status)||run.sync!=='current');
-  const locked=!ready||['submitting','outcome-unknown'].includes(draft.status),sendDisabled=locked||unresolved||!draft.text.trim()||draft.context!=='current';
+  const locked=!ready||!!props.busy||['submitting','outcome-unknown'].includes(draft.status),sendDisabled=locked||unresolved||attachmentBusy||(!draft.text.trim()&&!draft.attachments?.length)||draft.context!=='current';
   const following=useRef(true);
   useEffect(()=>{if(following.current)end.current?.scrollIntoView({block:'nearest'});},[snapshot?.revision]);
   const dispatch=<T extends SubmitCommand|CancelCommand|ConfirmationCommand,>(kind:'submit'|'cancel'|'confirmation',action:()=>AiCommandLease<T>,callback:(lease:AiCommandLease<T>)=>void|Promise<void>)=>{
@@ -55,15 +72,16 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
     try { void Promise.resolve(callback(lease)).catch(()=>{try{controller.unknown(lease.token,kind);}catch{/* A matching receipt may already have settled. */}}); }
     catch {try{controller.unknown(lease.token,kind);}catch{/* No re-dispatch. */}}
   };
-  const send=()=>{if(!sendDisabled)dispatch('submit',()=>controller.beginSubmission(props.createIntent()),props.onSubmit);};
-  const canSwitch=()=>{if(draft.text||unresolved||locked){setSwitchWarning(true);return false;}setSwitchWarning(false);return true;};
+  const send=()=>{if(!sendDisabled)dispatch('submit',()=>controller.beginSubmission(props.createIntent(),props.execution?.value),props.onSubmit);};
+  const canSwitch=()=>{if((draft.text||draft.attachments?.length)&&!props.preserveDrafts||unresolved||locked||attachmentBusy){setSwitchWarning(true);return false;}setSwitchWarning(false);return true;};
   const confirmation=snapshot?.confirmation,expired=!!confirmation&&props.now>=confirmation.expiresAt;
-  const confirmationDisabled=!ready||run?.sync!=='current'||run?.confirmationRequest!=='none'||run?.cancelRequest!=='none'||expired;
+  const confirmationDisabled=!ready||!!props.busy||run?.sync!=='current'||run?.confirmationRequest!=='none'||run?.cancelRequest!=='none'||expired;
   const finishScroll=()=>{end.current?.scrollIntoView({block:'nearest'});following.current=true;setBottom(true);};
+  const composerActions=<>{ready&&props.execution&&<AiSkillPicker config={props.execution} disabled={locked||unresolved||attachmentBusy}/>}{ready&&props.composerTools}{props.voicePlaceholder&&<Button type="button" variant="ghost" size="icon-sm" aria-label={props.voicePlaceholder.label} aria-disabled="true" title={props.voicePlaceholder.hint} onClick={event=>event.preventDefault()}><Icon name="microphone" size="sm"/></Button>}<InputGroupButton className="ml-auto" type="submit" variant="default" size="icon-sm" aria-label={l.send} title={l.send} disabled={sendDisabled}><Icon name="arrow-up" size="sm"/></InputGroupButton></>;
   return <section className="vx-ai-panel" aria-label={l.title} data-ai-plane={state.scope.plane} data-sample={props.sample||undefined}>
-    <header className="vx-ai-header">
-      <div className="vx-ai-identity"><AgentAvatar size="xl" running={snapshot?.status==='running'}/><h2 className="text-label">{props.agentName}</h2>{props.sample&&<StatusBadge icon={false}>{l.sample}</StatusBadge>}</div>
-      <div className="vx-ai-controls">
+    <ShellPanelToolbar title={props.agentName} overflowLabel={l.moreActions??'More actions'} lead={<AgentAvatar size="md" state={snapshot&&!terminal(snapshot.status)?'working':'completed'}/>}
+      titleAside={<>{props.execution&&<AiModeMenu config={props.execution} disabled={locked||unresolved}/>}{props.headerStatus}</>} actions={<>
+        {props.headerLeadingActions}
         <Button variant="ghost" size="icon-default" aria-label={l.newConversation} disabled={!ready||locked||unresolved} onClick={()=>{if(canSwitch()){if(props.onNewConversation)props.onNewConversation();else controller.selectConversation(null);}}}><Icon name="plus" size="sm"/></Button>
         <Popover open={historyOpen} onOpenChange={v=>{setHistoryOpen(v);if(v)props.onHistory?.();}}>
           <PopoverTrigger  render={<Button variant="ghost" size="icon-default" aria-label={l.history} disabled={!ready}><Icon name="list" size="sm"/></Button>} />
@@ -77,36 +95,67 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
             {props.hasMoreHistory&&props.onMoreHistory&&<Button variant="ghost" onClick={props.onMoreHistory}>{l.moreHistory}</Button>}
           </PopoverContent>
         </Popover>{props.headerActions}
-      </div>
-    </header>
-    <div className="vx-ai-context"><Icon name="map-pin" size="sm"/><span className="text-body-small" title={props.contextLabel}>{l.context}: {props.contextLabel||l.noContext}</span>{props.contextActions}</div>
+      </>}/>
+    <ShellPanelContext lead={<Icon name="map-pin" size="sm"/>} title={props.contextLabel} actions={<>{props.contextActions}{props.sample&&<StatusBadge title={l.sampleHint??l.sample} icon={false}>{l.sample}</StatusBadge>}</>}>{l.context}: {props.contextLabel||l.noContext}</ShellPanelContext>
     {!ready?<div className="vx-ai-body"><Banner tone="warning" title={state.access==='denied'?l.denied:l.revalidating}/></div>:<>
       <div ref={transcript} role="log" aria-label={l.title} aria-live="off" className="vx-ai-transcript" onScroll={()=>{const el=transcript.current;if(el){const value=el.scrollHeight-el.scrollTop-el.clientHeight<32;following.current=value;setBottom(value);}}}>
         {switchWarning&&<Banner tone="warning" title={l.unsent}/>}
         {!snapshot?.messages.length&&<div className="vx-ai-greeting"><Icon name="sparkles" size="lg"/><h3 className="text-heading-3">{l.greeting}</h3><p className="text-body text-muted-foreground">{l.greetingHint}</p></div>}
-        {snapshot?.messages.map(message=><article key={message.id} data-ai-role={message.role} className="vx-ai-message"><p className="text-label-small text-muted-foreground">{message.role==='assistant'?props.agentName:l.roles[message.role]}</p><div className="text-body vx-ai-message-content">{props.renderMessage?props.renderMessage(message):message.text}</div></article>)}
+        {snapshot?.messages.map(message=><article key={message.id} data-ai-role={message.role} className="vx-ai-message"><p className="text-label-small text-muted-foreground">{message.role==='assistant'?props.agentName:l.roles[message.role]}</p><div className="text-body vx-ai-message-content">{props.renderMessage?props.renderMessage(message):message.text}</div>{!!message.attachments?.length&&<AiAttachmentRows files={message.attachments}/>}</article>)}
         {run&&run.sync!=='current'&&<Banner tone="warning" title={run.sync==='disconnected'?l.disconnected:l.recoveryRequired}/>}
         {draft.status==='outcome-unknown'&&<Banner tone="warning" title={l.submitUnknown}/>}
         {draft.status==='failed'&&<Banner tone="warning" title={l.submitFailed}/>}
         {snapshot?.modelCompleted&&snapshot.status==='running'&&<p className="text-body-small text-muted-foreground">{l.modelCompleted}</p>}
         {snapshot&&<div className="vx-ai-run" role="status"><StatusBadge icon={false} tone={snapshot.status==='failed'?'danger':snapshot.status==='succeeded'?'success':'neutral'}>{l.statuses[snapshot.status]}</StatusBadge>
-          {props.onCancel&&!terminal(snapshot.status)&&snapshot.status!=='outcome-unknown'&&<Button variant="outline" disabled={run?.sync!=='current'||run.cancelRequest!=='none'||snapshot.cancellation!=='none'||run.confirmationRequest!=='none'} onClick={()=>dispatch('cancel',()=>controller.beginCancel(props.createIntent()),props.onCancel!)}>{run?.cancelRequest==='requested'?l.cancelling:l.cancel}</Button>}
+          {props.onCancel&&!terminal(snapshot.status)&&snapshot.status!=='outcome-unknown'&&<Button variant="outline" disabled={!!props.busy||run?.sync!=='current'||run.cancelRequest!=='none'||snapshot.cancellation!=='none'||run.confirmationRequest!=='none'} onClick={()=>dispatch('cancel',()=>controller.beginCancel(props.createIntent()),props.onCancel!)}>{run?.cancelRequest==='requested'?l.cancelling:l.cancel}</Button>}
         </div>}
         {confirmation?.state==='pending'&&<Card><div className="vx-ai-confirmation"><h3 className="text-label">{l.confirmation}</h3><p className="text-body">{confirmation.summary}</p>{props.confirmationDetails}<p className="text-body-small text-muted-foreground">{expired?l.expired:run?.confirmationRequest==='submitting'?l.confirming:''}</p><div className="vx-ai-controls">
           <Button disabled={confirmationDisabled||!props.onConfirm} onClick={()=>dispatch('confirmation',()=>controller.beginConfirmation('approve',props.now),props.onConfirm!)}>{l.approve}</Button>
           <Button variant="outline" disabled={confirmationDisabled||!props.onConfirm} onClick={()=>dispatch('confirmation',()=>controller.beginConfirmation('reject',props.now),props.onConfirm!)}>{l.reject}</Button>
         </div></div></Card>}
-        {!!snapshot?.artifacts.length&&<ShellPanelSection>{snapshot.artifacts.map(a=><ShellPanelRow key={a.id} label={a.title} value={a.state} disabled={!props.onArtifact||!a.reference||!['ready','partial'].includes(a.state)} onClick={()=>{if(a.reference&&['ready','partial'].includes(a.state))props.onArtifact?.(a.reference);}}/>)}</ShellPanelSection>}
+        {!!snapshot?.artifacts.length&&<ShellPanelSection>{snapshot.artifacts.map(a=><ShellPanelRow key={a.id} label={a.title} value={props.artifactStates?.[a.state]??a.state} disabled={!props.onArtifact||!a.reference||!['ready','partial'].includes(a.state)} onClick={()=>{if(a.reference&&['ready','partial'].includes(a.state))props.onArtifact?.(a.reference);}}/>)}</ShellPanelSection>}
         <div ref={end}/>
       </div>
       {!bottom&&<Button variant="secondary" onClick={finishScroll}>{l.newMessages}</Button>}
       {props.onRecover&&(run?.sync!=='current'&&!!run||draft.status==='outcome-unknown')&&<Button variant="outline" onClick={props.onRecover}>{l.recover}</Button>}
     </>}
     <form className="vx-ai-composer" onSubmit={e=>{e.preventDefault();send();}}>
-      <Textarea ref={input} aria-label={l.input} placeholder={l.input} value={ready?draft.text:''} disabled={locked} maxLength={32768} onChange={e=>controller.edit(e.target.value)} rows={3}
+      <InputGroup appearance="composer" aria-label={l.input}>
+      <InputGroupTextarea ref={input} aria-label={l.input} placeholder={l.input} value={ready?draft.text:''} disabled={locked} maxLength={32768} onChange={e=>controller.edit(e.target.value)} rows={3}
         onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={()=>{composing.current=false;}}
         onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!composing.current&&!e.nativeEvent.isComposing){e.preventDefault();send();}}}/>
-      <div className="vx-ai-composer-actions">{ready&&props.composerTools}<span/><Button type="submit" disabled={sendDisabled}><Icon name="arrow-up" size="sm"/>{l.send}</Button></div>
+      {props.attachments?<AiAttachmentComposer controller={controller} config={props.attachments} disabled={locked||unresolved} onBusy={setAttachmentBusy}>{composerActions}</AiAttachmentComposer>:<InputGroupAddon align="block-end">{composerActions}</InputGroupAddon>}
+      </InputGroup>
     </form>
   </section>;
+}
+/** Compact run reference; opening a view never sends, resumes or cancels the task. */
+export function AiTaskReference({controller,onOpen,labels=EN_AI_LABELS}:{readonly controller:AiController;readonly onOpen:()=>void;readonly labels?:AiPanelLabels}){
+ const state=useSyncExternalStore(controller.subscribe,controller.getSnapshot,controller.getSnapshot),run=state.run?.snapshot;
+ if(!run||state.access!=='ready')return null;
+ return <Button type="button" variant="ghost" onClick={onOpen}><AgentAvatar size="sm" state={!terminal(run.status)?'working':'completed'}/>{labels.statuses[run.status]}</Button>;
+}
+
+export interface AiWorkspaceLabels {
+ readonly emptyTitle:string;readonly emptyDescription:string;readonly progress:string;readonly task:string;readonly focus:string;
+ readonly noTask:string;readonly artifacts:string;readonly noArtifacts:string;
+}
+const EN_WORKSPACE_LABELS:AiWorkspaceLabels={emptyTitle:'Your work will stay here',emptyDescription:'Review analysis, drafts and task progress here while continuing the discussion alongside.',progress:'Execution progress',task:'Current task',focus:'Discussion focus',noTask:'No task created',artifacts:'Work products',noArtifacts:'Work products will appear when this task produces them.'};
+/** A read-only projection of the same controller. Product renderers own artifact content. */
+export function AiWorkspace({controller,labels=EN_WORKSPACE_LABELS,panelLabels=EN_AI_LABELS,contextLabel,artifactContent,onArtifact,artifactStates}:{
+ readonly controller:AiController;readonly labels?:AiWorkspaceLabels;readonly panelLabels?:AiPanelLabels;readonly contextLabel?:string;
+ readonly artifactContent?:ReactNode;readonly onArtifact?:(reference:string)=>void;readonly artifactStates?:Readonly<Record<string,string>>;
+}){
+ const state=useSyncExternalStore(controller.subscribe,controller.getSnapshot,controller.getSnapshot),run=state.run?.snapshot;
+ if(state.access!=='ready')return <Banner tone="warning" title={state.access==='denied'?panelLabels.denied:panelLabels.revalidating}/>;
+ if(!run)return <EmptyState variant="inline" icon="squares-four" title={labels.emptyTitle} description={labels.emptyDescription}/>;
+ return <ViewLayout>
+  <PanelCard title={labels.progress} icon="clock" titleSuffix={<StatusBadge icon={false} tone={run.status==='failed'?'danger':run.status==='succeeded'?'success':'neutral'}>{panelLabels.statuses[run.status]}</StatusBadge>}>
+   <DetailList><DetailRow label={labels.task}>{(run.messages.find(message=>message.role==='user')?.text||run.messages.find(message=>message.role==='user')?.attachments?.[0]?.name||labels.noTask)}</DetailRow><DetailRow label={labels.focus}>{contextLabel??panelLabels.noContext}</DetailRow></DetailList>
+   {state.run?.sync!=='current'&&<Banner tone="warning" title={state.run?.sync==='disconnected'?panelLabels.disconnected:panelLabels.recoveryRequired}/>}
+  </PanelCard>
+  <PanelCard title={labels.artifacts} icon="file-text">
+   {artifactContent??(run.artifacts.length?<ShellPanelSection>{run.artifacts.map(item=><ShellPanelRow key={item.id} label={item.title} value={artifactStates?.[item.state]??item.state} disabled={!onArtifact||!item.reference||!['ready','partial'].includes(item.state)} onClick={()=>{if(item.reference&&['ready','partial'].includes(item.state))onArtifact?.(item.reference);}}/>)}</ShellPanelSection>:<p className="text-body-small text-muted-foreground">{labels.noArtifacts}</p>)}
+  </PanelCard>
+ </ViewLayout>;
 }
