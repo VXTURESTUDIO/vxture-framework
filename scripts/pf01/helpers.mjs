@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFile, readdir, mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { readFile, readdir, mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, relative, isAbsolute } from 'node:path';
 
@@ -80,7 +80,7 @@ export async function inputDigest() {
 }
 export async function getConsumer() {
   const record = JSON.parse(await readFile(resolve(output, 'packed.json'), 'utf8'));
-  const inside = relative(output, record.consumer);
+  const inside = relative(await realpath(output), await realpath(record.consumer));
   assert.ok(inside && !inside.startsWith('..') && !isAbsolute(inside), 'Consumer must remain within this task output');
   assert.equal(record.buildDigest, await buildDigest(), 'Packed evidence is stale; run pnpm test:packed');
   assert.equal(record.inputDigest, await inputDigest(), 'Consumer/checker input evidence is stale');
@@ -89,7 +89,7 @@ export async function getConsumer() {
 }
 export async function installConsumer(artifacts, dependencies = {}, { offline = false } = {}) {
   await mkdir(output, { recursive: true });
-  const directory = await mkdtemp(resolve(output, 'consumer-'));
+  const directory = await mkdtemp(resolve(await realpath(output), 'consumer-'));
   const local = Object.fromEntries(artifacts.map(item => [item.name, `file:${item.path.replaceAll('\\', '/')}`]));
   const workspace = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
   await write(directory, 'package.json', JSON.stringify({ private: true, type: 'module',

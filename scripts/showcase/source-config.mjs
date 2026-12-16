@@ -18,14 +18,16 @@ export function configureSourceWebpack(config) {
       aliases[name + '$'] = existsSync(target) ? target : target.replace(/\.ts$/, '.tsx');
     }
   }
-  aliases['@vxture/design-system$'] = resolve(designRoot, 'packages/design-system/src/client.ts');
-  aliases['@vxture/design-system/server$'] = resolve(designRoot, 'packages/design-system/src/server.ts');
-  aliases['@vxture/design-system/styles'] = resolve(designRoot, 'packages/design-system/src/styles');
-  aliases['@vxture/design-system/assets'] = resolve(designRoot, 'packages/design-system/assets');
-  aliases['@vxture/design-ui$'] = resolve(designRoot, 'packages/design-ui/src/index.ts');
-  aliases['@vxture/design-ui/styles$'] = resolve(designRoot, 'packages/design-ui/src/styles/recipes.ts');
-  aliases['@vxture/design-tokens$'] = resolve(designRoot, 'packages/design-tokens/src/index.ts');
-  aliases['@vxture/design-tokens/styles'] = resolve(designRoot, 'packages/design-tokens/src/styles');
+  if (process.env.NODE_ENV === 'development' && existsSync(resolve(designRoot, 'packages/design-system/src/client.ts'))) {
+    aliases['@vxture/design-system$'] = resolve(designRoot, 'packages/design-system/src/client.ts');
+    aliases['@vxture/design-system/server$'] = resolve(designRoot, 'packages/design-system/src/server.ts');
+    aliases['@vxture/design-system/styles'] = resolve(designRoot, 'packages/design-system/src/styles');
+    aliases['@vxture/design-system/assets'] = resolve(designRoot, 'packages/design-system/assets');
+    aliases['@vxture/design-ui$'] = resolve(designRoot, 'packages/design-ui/src/index.ts');
+    aliases['@vxture/design-ui/styles$'] = resolve(designRoot, 'packages/design-ui/src/styles/recipes.ts');
+    aliases['@vxture/design-tokens$'] = resolve(designRoot, 'packages/design-tokens/src/index.ts');
+    aliases['@vxture/design-tokens/styles'] = resolve(designRoot, 'packages/design-tokens/src/styles');
+  }
   aliases['@vxture-internal/dev-showcase$'] = resolve(workspaceRoot, process.env.NODE_ENV === 'development' ? 'tools/dev-showcase/src/index.tsx' : 'tools/dev-showcase/src/disabled.tsx');
   // Preserve Next's layer-specific React aliases (RSC, SSR and browser).
   // Overriding these with node_modules/react breaks the renderer's dispatcher.

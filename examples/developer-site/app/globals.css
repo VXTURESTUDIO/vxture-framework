@@ -1,7 +1,6 @@
 @import "tailwindcss" source(none);
-@import "../../../../vxture-design-controls/packages/design-system/src/styles/globals.css";
-@import "../../../../vxture-design-controls/packages/design-system/src/styles/fonts.css";
-@import "../../../../vxture-design-controls/packages/design-system/src/styles/brand.css";
+@import "@vxture/design-system/styles/globals.css";
+@import "@vxture/design-system/styles/fonts.css";
 @import "../../../packages/framework/styles/shell.css";
 @import "../../../packages/framework/styles/gates.css";
 @import "../../../packages/ai-framework/styles/panel.css";

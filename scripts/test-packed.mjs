@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir, realpath, mkdir, mkdtemp, writeFile, access } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { isAbsolute, relative, resolve } from 'node:path';
 import { root, output, run, pnpm, digest, buildDigest, inputDigest, installConsumer, write } from './pf01/helpers.mjs';
 import { assertPackageSafety } from './pf03/package-policy.mjs';
 
@@ -63,7 +63,12 @@ const consumer = await installConsumer(artifacts, {
   ...Object.fromEntries(fixtureDependencies.map(key => [key, deps[key]])),
   jose: serverManifest.dependencies.jose,
 });
-for (const item of artifacts) assert.ok((await realpath(resolve(consumer, 'node_modules', item.name))).startsWith(consumer), 'Consumer resolved workspace sources');
+const consumerPath = await realpath(consumer);
+for (const item of artifacts) {
+  const packagePath = await realpath(resolve(consumer, 'node_modules', item.name));
+  const inside = relative(consumerPath, packagePath);
+  assert.ok(inside && !isAbsolute(inside) && !inside.startsWith('..'), 'Consumer resolved workspace sources');
+}
 await write(consumer, 'ssr.mjs', `
 import assert from 'node:assert/strict';
 import React from 'react';

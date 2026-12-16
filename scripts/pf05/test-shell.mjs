@@ -34,7 +34,8 @@ try{
     const brand=header.querySelector('.vx-identity-product'),ai=header.querySelector('[data-group="G7"] button'),avatar=header.querySelector('[data-group="G9"] button');
     const ref=document.querySelector('[data-ds-references]'),brandRef=ref.querySelector('.vx-identity-product');
     const size=e=>e?{w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height}:null;
-    return{groups:[...header.querySelectorAll('[data-group], [data-slot="header-divider"]')].map(e=>e.getAttribute('data-group')??'G3'),gap:style.gap,launcher:size(launcher),glyph:size(glyph),brand:size(brand.querySelector('img')),brandRef:size(brandRef.querySelector('img')),ai:size(ai),aiRef:size(ref.querySelector('button[aria-label="DS assistant reference"]')),avatar:size(avatar),word:getComputedStyle(brand).fontSize,wordRef:getComputedStyle(brandRef).fontSize,underline:getComputedStyle(brand).textDecorationLine,overflow:document.documentElement.scrollWidth>innerWidth,safe:getComputedStyle(document.querySelector('.vx-shell-content')).paddingBottom};
+    const region=document.querySelector('.vx-shell-main > [data-content-gutter="page"][data-safe-bottom]');
+    return{groups:[...header.querySelectorAll('[data-group], [data-slot="header-divider"]')].map(e=>e.getAttribute('data-group')??'G3'),gap:style.gap,launcher:size(launcher),glyph:size(glyph),brand:size(brand.querySelector('img')),brandRef:size(brandRef.querySelector('img')),ai:size(ai),aiRef:size(ref.querySelector('button[aria-label="DS assistant reference"]')),avatar:size(avatar),word:getComputedStyle(brand).fontSize,wordRef:getComputedStyle(brandRef).fontSize,underline:getComputedStyle(brand).textDecorationLine,overflow:document.documentElement.scrollWidth>innerWidth,safe:region?getComputedStyle(region).paddingBottom:null};
   });}
   function check(m,mode){
     assert.equal(m.gap,'16px');
