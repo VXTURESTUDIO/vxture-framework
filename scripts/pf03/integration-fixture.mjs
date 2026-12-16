@@ -185,14 +185,25 @@ export async function createIntegrationFixture(library, options = {}) {
       if(options.writes&&['/usage/consume','/provisioning/ack','/platform/provisioning'].includes(url.pathname)){
         const send=(status,body)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(body));};
         assert.equal(payload.mode,'service');assert.equal(payload.sub,undefined);
-        if(url.pathname==='/platform/provisioning'){assert.equal(payload.scope,'provisioning:read');assert.equal(payload.workspace_id,undefined);return send(200,{items:state.provisioningItems,nextCursor:state.provisioningCursor});}
+        if(url.pathname==='/platform/provisioning'){
+          assert.equal(payload.scope,'provisioning:read');
+          assert.equal(payload.workspace_id,undefined);
+          return send(200,{release_channel:'stable',applicable:true,items:state.provisioningItems,nextCursor:state.provisioningCursor});
+        }
         assert.equal(payload.scope,'tool:vxture');let text='';for await(const chunk of req)text+=chunk;const body=JSON.parse(text);assert.equal(body.product,product);assert.equal(body.workspace_id,payload.workspace_id);
         if(url.pathname==='/usage/consume'){
           counters.consumes=(counters.consumes??0)+1;assert.equal(body.intent,'report');assert.equal(typeof body.amount,'string');const key=JSON.stringify([product,body.workspace_id,body.idempotency_key]);const fingerprint=JSON.stringify(body);let receipt=usageReceipts.get(key);if(receipt&&receipt.fingerprint!==fingerprint)return send(409,{});const replayed=Boolean(receipt);
           if(!receipt){receipt={fingerprint,body:{event_id:randomUUID(),gated:state.usageFault==='gated',consumed:Number(body.amount),remaining_total:1,per_pool_breakdown:[]}};usageReceipts.set(key,receipt);counters.usageFacts=(counters.usageFacts??0)+1;}
           if(state.usageFault==='drop'){res.destroy();return;}if(state.usageFault==='malformed')return send(200,{secret:'PRIVATE_CANARY'});return send(200,{...receipt.body,replayed});
         }
-        counters.acks=(counters.acks??0)+1;assert.equal(body.status,'ready');assert.ok(body.detail.seq>=1);const key=JSON.stringify([product,body.workspace_id,body.delivery_id]);const replayed=ackReceipts.has(key);const ack=ackReceipts.get(key)??{workspace_id:body.workspace_id,product,acked_at:new Date().toISOString()};ackReceipts.set(key,ack);
+        counters.acks=(counters.acks??0)+1;
+        assert.equal(body.status,'ready');
+        assert.ok(Number.isSafeInteger(body.seq)&&body.seq>=1);
+        assert.equal(body.release_channel,'stable');
+        const key=JSON.stringify([product,body.workspace_id,body.seq,body.delivery_id]);
+        const replayed=ackReceipts.has(key);
+        const ack=ackReceipts.get(key)??{workspace_id:body.workspace_id,product,acked_at:new Date().toISOString(),binding:'bound',seq:body.seq,current_seq:body.seq,release_channel:'stable'};
+        ackReceipts.set(key,ack);
         if(state.ackFault==='drop'){res.destroy();return;}if(state.ackFault==='product')return send(200,{...ack,product:'wrong',replayed});return send(200,{...ack,replayed});
       }
       if (payload.mode !== 'obo'  || !payload.sub || !payload.org_id || !payload.workspace_id || payload.scope !== 'tool:vxture') throw Error();
