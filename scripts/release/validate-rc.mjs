@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { releaseProfile } from './channels.mjs';
@@ -29,11 +29,13 @@ for (const [category, checks] of Object.entries(groups)) {
 }
 // Test the actual product adapter against an installed tarball consumer, never the FW workspace.
 const packed = JSON.parse(await readFile(resolve(root, 'output/pf01/packed.json'), 'utf8'));
+const hostOutput = await mkdtemp(resolve(root, 'output/rc-product-'));
 const result = spawnSync(process.execPath, [resolve(product, 'scripts/framework-migration/verify-vt02.mjs')], { cwd: product, encoding: 'utf8', windowsHide: true, timeout: 180000,
-  env: { ...process.env, FW_INSTALLED_CONSUMER: packed.consumer, VT02_OUTPUT: 'output/rc-acceptance' } });
+  env: { ...process.env, FW_INSTALLED_CONSUMER: packed.consumer, VT02_OUTPUT: hostOutput } });
 await writeFile(resolve(output, 'candidate-host.log'), (result.stdout ?? '') + (result.stderr ?? ''));
 assert.equal(result.status, 0, 'Actual product candidate validation failed');
-const host = JSON.parse(await readFile(resolve(product, 'output/rc-acceptance/candidate.json'), 'utf8'));
+releaseSourceState(product, productSha);
+const host = JSON.parse(await readFile(resolve(hostOutput, 'candidate.json'), 'utf8'));
 assert.equal(host.passed, true); assert.equal(host.typecheck?.sourceAliases, false); assert.ok(host.checks?.length > 0 && host.checks.every(check => check.passed === true));
 const hostBytes = JSON.stringify({ productSha, frameworkSha: sha, scope: 'synthetic-host-not-production', result: host });
 const hostPath = 'output/release/acceptance/candidate-host.json'; await writeFile(resolve(root, hostPath), hostBytes);
