@@ -13,7 +13,9 @@ const names=['@types/node','@types/react','@types/react-dom','typescript','react
 const consumer=await installConsumer(packed.artifacts,Object.fromEntries(names.map(k=>[k,deps[k]])));
 await writeShellFixture(consumer);await mkdir(resolve(consumer,'public'),{recursive:true});
 await writeFile(resolve(consumer,'public/logo.svg'),'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="#555" stroke-width="2"/><path d="M5 8L16 29L27 8" fill="none" stroke="#555" stroke-width="3"/></svg>');
-for(const suffix of ['gif','png'])await copyFile(resolve(root,'node_modules/@vxture/design-system/assets/agent/agent-32.'+suffix),resolve(consumer,'public/agent.'+suffix));
+for (const [source, target] of [['default-animated.gif', 'agent.gif'], ['default-static.png', 'agent.png']]) {
+  await copyFile(resolve(root,'node_modules/@vxture/design-system/assets/identity/agent',source),resolve(consumer,'public',target));
+}
 const next=resolve(consumer,'node_modules/next/dist/bin/next');run(process.execPath,[next,'build'],consumer);
 const reservation=createServer();await new Promise(yes=>reservation.listen(0,'127.0.0.1',yes));const port=reservation.address().port;await new Promise(yes=>reservation.close(yes));
 const server=spawn(process.execPath,[next,'start','--hostname','127.0.0.1','--port',String(port)],{cwd:consumer,windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,NEXT_TELEMETRY_DISABLED:'1'}});

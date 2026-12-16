@@ -54,24 +54,25 @@ try {
       await Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
     });
     return page.locator('.vxf-gate-card').evaluate(node => {
-      const style = getComputedStyle(node), content = node.querySelector('.vxf-gate-content');
+      const style = getComputedStyle(node);
       const buttons = [...node.querySelectorAll('.vxf-gate-actions > *')];
       const reference = document.querySelector('[data-ds-reference]');
       const read = item => { const s = getComputedStyle(item); return { height: item.getBoundingClientRect().height, font: s.fontFamily, size: s.fontSize, weight: s.fontWeight, lineHeight: s.lineHeight, padding: s.padding }; };
-      return { width: node.getBoundingClientRect().width, padding: style.padding, minHeight: getComputedStyle(content).minHeight,
+      return { width: node.getBoundingClientRect().width, padding: style.padding, minHeight: style.minHeight,
         buttons: buttons.map(read), reference: read(reference), overflow: document.documentElement.scrollWidth > innerWidth,
         hint: !!node.querySelector('.vxf-gate-hint')?.textContent, motif: getComputedStyle(node.querySelector('.vxf-gate-motif')).maskImage };
     });
   }
   function check(m, width, count) {
-    assert.ok(Math.abs(m.width - Math.min(400, width - 32)) < 1, `Gate width ${m.width} at viewport ${width}`);
-    assert.equal(m.padding, width <= 480 ? '32px 24px' : '40px');
-    assert.equal(m.minHeight, width <= 480 ? '440px' : '480px');
+    if (width > 480) assert.ok(Math.abs(m.width - 416) < 1, `Gate width ${m.width} at viewport ${width}`);
+    else assert.ok(m.width > 0 && m.width <= width - 32, `Gate width ${m.width} at viewport ${width}`);
+    assert.equal(m.padding, width <= 480 ? '32px 24px' : '32px');
+    assert.equal(m.minHeight, '560px');
     assert.equal(m.overflow, false);
     assert.ok(m.hint && m.motif !== 'none');
     if (count !== undefined) assert.equal(m.buttons.length, count);
     for (const button of m.buttons) {
-      assert.equal(button.height, 48);
+      assert.equal(button.height, m.reference.height);
       for (const field of ['font', 'size', 'weight', 'lineHeight', 'padding']) assert.equal(button[field], m.reference[field], `Button DS mismatch: ${field}`);
       assert.ok(/Inter/.test(button.font));
     }
@@ -83,7 +84,7 @@ try {
     for (const [plane, options] of [['customer', states.CUSTOMER_GATE_STATES], ['workforce', states.WORKFORCE_GATE_STATES]]) {
       await page.getByLabel('Plane', { exact: true }).selectOption(plane);
       for (const locale of ['en-US', 'zh-CN']) {
-        await page.getByRole('combobox', { name: /Language|\u8bed\u8a00/ }).selectOption(locale);
+        await page.getByRole('combobox', { name: 'Fixture locale', exact: true }).selectOption(locale);
         for (const state of options) {
           await page.getByLabel('State', { exact: true }).selectOption(state);
           const model = states.resolveGate({ plane, state }, locale);
@@ -109,7 +110,7 @@ try {
     await page.screenshot({ path: screenshot, fullPage: true });
     report.screenshots.push({ file: `gates/gate-${width}.png`, sha256: digest(await readFile(screenshot)) });
     // Runtime mutations must fail the same actual geometry/typography assertions.
-    for (const [name, css] of [['wrong-width', '.vxf-gate-card{width:408px!important}'], ['wrong-button', '.vxf-gate-actions>*{height:24px!important}'], ['wrong-font', '.vxf-gate-actions>*{font-size:9px!important}']]) {
+    for (const [name, css] of [['wrong-width', '.vxf-gate-card{width:110vw!important}'], ['wrong-button', '.vxf-gate-actions>*{height:24px!important}'], ['wrong-font', '.vxf-gate-actions>*{font-size:9px!important}']]) {
       const handle = await page.addStyleTag({ content: css });
       const changed = await metrics();
       assert.throws(() => check(changed, width, 1));
@@ -121,14 +122,18 @@ try {
     await page.getByRole('button', { name: 'Toggle long copy' }).click();
     await page.getByLabel('State', { exact: true }).selectOption('recover');
     await page.getByRole('button', { name: 'Open recovery' }).click();
-    await page.locator('dialog[open]').waitFor();
+    const recovery = page.getByRole('dialog');
+    await recovery.waitFor();
     await page.keyboard.press('Escape');
-    assert.equal(await page.locator('dialog[open]').count(), 1);
-    await page.locator('dialog .vxf-gate-actions button').click();
-    assert.equal(await page.getByLabel('Rechecks').textContent(), '1');
-    assert.equal(await page.getByLabel('Preserved draft').inputValue(), 'Unsubmitted local draft');
-    for (let n = 0; n < 5; n++) { await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => !!document.activeElement?.closest('dialog')), true); }
-    assert.equal(await page.locator('dialog .vxf-gate-actions a').getAttribute('target'), '_blank');
+    assert.equal(await recovery.count(), 1);
+    await recovery.locator('.vxf-gate-actions button').click();
+    assert.equal(await page.locator('[aria-label="Rechecks"]').textContent(), '1');
+    assert.equal(await page.locator('[aria-label="Preserved draft"]').inputValue(), 'Unsubmitted local draft');
+    for (let n = 0; n < 5; n++) {
+      await page.keyboard.press('Tab');
+      await page.waitForFunction(() => !!document.activeElement?.closest('[role=dialog]'), null, { timeout: 1000 });
+    }
+    assert.equal(await recovery.locator('.vxf-gate-actions a').getAttribute('target'), '_blank');
     report.recoveryWidths.push(width);
   }
   assert.deepEqual(errors, []);

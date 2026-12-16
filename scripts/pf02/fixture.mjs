@@ -34,6 +34,7 @@ const props={selection,locale,productName:long?'Long product identity '.repeat(6
 return <><div className="flex flex-wrap gap-4 p-4" data-fixture-controls>
 <NativeSelect aria-label="Plane" value={selection.plane} onChange={e=>setSelection({plane:e.target.value as 'customer'|'workforce',state:'signin'})}><option value="customer">Customer</option><option value="workforce">Workforce</option></NativeSelect>
 <NativeSelect aria-label="State" value={selection.state} onChange={e=>setSelection({...selection,state:e.target.value} as GateSelection)}>{states.map(state=><option key={state}>{state}</option>)}</NativeSelect>
+<NativeSelect aria-label="Fixture locale" value={locale} onChange={e=>setLocale(e.target.value as GateLocale)}><option value="en-US">English</option><option value="zh-CN">Chinese</option></NativeSelect>
 <Button onClick={()=>setRecovery(true)}>Open recovery</Button><Button onClick={()=>setLong(v=>!v)}>Toggle long copy</Button>
 <Input aria-label="Preserved draft" defaultValue="Unsaved work"/><output aria-label="Rechecks">{count}</output>
 <Button size="xl" lang={locale} data-ds-reference>DS reference</Button>

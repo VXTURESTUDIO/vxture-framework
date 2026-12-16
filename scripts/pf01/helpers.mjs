@@ -94,7 +94,13 @@ export async function installConsumer(artifacts, dependencies = {}, { offline = 
   const workspace = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
   await write(directory, 'package.json', JSON.stringify({ private: true, type: 'module',
     dependencies: { ...dependencies, ...local }, pnpm: { overrides: { ...workspace.pnpm.overrides, ...local } } }, null, 2));
-  await write(directory, '.npmrc', 'registry=https://registry.npmjs.org/\nauto-install-peers=false\n');
+  const usesDesignRegistry = Object.keys(dependencies).some(
+    name => name.startsWith('@vxture/') && !Object.hasOwn(local, name),
+  );
+  const designRegistry = usesDesignRegistry
+    ? '@vxture:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}\n'
+    : '';
+  await write(directory, '.npmrc', 'registry=https://registry.npmjs.org/\nauto-install-peers=false\n' + designRegistry);
   // Frozen workspace installation does not populate registry resolution metadata.
   // Public fixture dependencies may resolve online on a clean runner; private
   // packages remain pinned to local tarballs through both dependencies and overrides.

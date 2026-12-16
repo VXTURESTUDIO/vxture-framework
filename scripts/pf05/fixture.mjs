@@ -35,7 +35,7 @@ account={{onSwitchUser:()=>setAction('switch-'+plane),onSignOut:()=>setAction('l
 region={<Input aria-label="Document name" value={draft} onChange={e=>setDraft(e.target.value)}/>} regionCompact={<Input aria-label="Compact document name" value={draft} onChange={e=>setDraft(e.target.value)}/>}
 search={async(q,{signal})=>{await new Promise(r=>setTimeout(r,q==='slow'?300:30));if(signal.aborted)return[];return catalog.filter(d=>d.label.toLowerCase().includes(q.toLowerCase()));}}
 {...(sidebar?{sidebar:{sections,collapsed,onToggle:()=>setCollapsed(v=>!v)}}:{})}
-copyright="Framework fixture" legalLinks={[{label:'Privacy',href:'/privacy'}]}>
+>
 <h1 className="text-heading-1">{plane==='customer'?'Customer workspace':'Product operations'}</h1><p className="text-body">Product content stays independent of shell modes.</p><div style={{height:short?'0px':'1200px'}}/><output aria-label="Action result">{action}</output>
 </ProductShell>
 <div data-ds-references style={{position:'fixed',left:'-10000px',top:0,width:400}}><ShellIconButton icon="app-grid" label="DS launcher reference" iconClassName="size-icon-lg"/><ShellPanelSurface><ShellPanelHeader title={title} lead="icon" icon="buildings"/><ShellPanelSection><ShellPanelRow label="AI credits" value="Unknown"/></ShellPanelSection></ShellPanelSurface><ShellUserPanel user={{displayName:empty?'Member':plane==='customer'?'Fixture Customer':'Fixture Employee'}}/><ShellSidebarFrame mode="expanded"><ShellSidebarNav sections={sections} collapsed={false} onToggleCollapsed={()=>{}} isActive={()=>false} storageKeyPrefix="pf05-reference"/></ShellSidebarFrame></div></>;
