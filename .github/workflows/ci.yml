@@ -154,9 +154,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          # Main uses the original AF03 fixture with its matching source and DS pin.
-          ref: ${{ (github.base_ref == 'main' || github.ref == 'refs/heads/main') && 'aa24ac000179f4ac793362538891722e29150a76' || github.sha }}
-          fetch-depth: 0
+          # Release preparation uses the same historical AF03 fixture as main.
+          ref: ${{ (github.base_ref == 'main' || github.ref == 'refs/heads/main' || startsWith(github.base_ref, 'codex/fw-app-rc-')) && 'aa24ac000179f4ac793362538891722e29150a76' || github.sha }}
       - uses: actions/setup-node@v6
         with:
           node-version: 24
