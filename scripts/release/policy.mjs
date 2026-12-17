@@ -125,15 +125,24 @@ function assertPackablePackages(policy, packages, channel, selection) {
   return selected;
 }
 
-export function assertPrivateAppRcPreparation(policy, packages, channel, selection, env) {
+function assertPrivateRcPreparation(policy, packages, channel, selection, env, pair) {
   assert.equal(channel, 'rc', 'Private preparation requires the RC channel');
-  assert.equal(selection, 'app', 'Private preparation requires the App package pair');
+  assert.equal(selection, pair, 'Private preparation requires the ' + (pair === 'ai' ? 'AI' : 'App') + ' package pair');
+  const job = 'prepare-' + pair + '-rc';
   assert.equal(env.GITHUB_ACTIONS, 'true');
   assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch');
   assert.equal(env.GITHUB_REF, 'refs/heads/main');
   assert.equal(env.GITHUB_WORKFLOW_REF?.toLowerCase(),
-    policy.repository.toLowerCase() + '/.github/workflows/prepare-app-rc.yml@refs/heads/main',
+    policy.repository.toLowerCase() + '/.github/workflows/' + job + '.yml@refs/heads/main',
     'Private preparation requires the dedicated main workflow');
-  assert.equal(env.GITHUB_JOB, 'prepare-app-rc');
+  assert.equal(env.GITHUB_JOB, job);
   return assertPackablePackages(policy, packages, channel, selection);
+}
+
+export function assertPrivateAppRcPreparation(policy, packages, channel, selection, env) {
+  return assertPrivateRcPreparation(policy, packages, channel, selection, env, 'app');
+}
+
+export function assertPrivateAiRcPreparation(policy, packages, channel, selection, env) {
+  return assertPrivateRcPreparation(policy, packages, channel, selection, env, 'ai');
 }
