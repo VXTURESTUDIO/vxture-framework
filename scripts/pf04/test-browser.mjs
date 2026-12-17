@@ -42,9 +42,10 @@ try {
   await staff.getByLabel('Draft').fill('staff-only-draft'); await staff.getByRole('button', { name: 'Save', exact: true }).click();
   assert.equal(await customer.evaluate(() => window.fixtureClient.readDraft('conversation')), '');
   const secondTab = await context.newPage(); await secondTab.goto(f.staff.base + '/operations'); await secondTab.locator('#status').filter({ hasText: 'authenticated' }).waitFor();
-  f.state.centralValid = false;
+  f.state.workforceCentralValid = false;
   await Promise.all([staff, secondTab].map(tab => tab.locator('#status').filter({ hasText: 'anonymous' }).waitFor()));
-  assert.equal(await customer.locator('#status').textContent(), 'authenticated'); f.state.centralValid = true;
+  assert.equal(await customer.evaluate(async () => (await window.fixtureClient.read()).status), 'authenticated');
+  f.state.workforceCentralValid = true;
   passed.push('central-revocation-two-staff-tabs-customer-unaffected');
   await staff.getByRole('link', { name: 'Sign in' }).click(); await staff.locator('#status').filter({ hasText: 'authenticated' }).waitFor();
   assert.equal(await staff.evaluate(() => window.fixtureClient.readDraft('conversation')), '');

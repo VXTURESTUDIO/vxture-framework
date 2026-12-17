@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { waitForRedis } from './wait-for-redis.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { randomUUID, createHash } from 'node:crypto';
@@ -16,7 +17,7 @@ try {
   await docker('run', '--detach', '--name', name, '--network', 'none', '--read-only', '--cap-drop', 'ALL', '--user', '999:999',
     '--entrypoint', 'redis-server', image, '--save', '', '--appendonly', 'no'); started = true;
   const command = async (...args) => JSON.parse(await docker('exec', name, 'redis-cli', '--json', ...args));
-  assert.equal(await command('PING'), 'PONG');
+  await waitForRedis(command);
   const cache = createRedisCommercialCache({ eval: (script, keys, args) => command('EVAL', script, String(keys.length), ...keys, ...args) });
   const key = 'fixture:c2';
   assert.equal(await cache.readOrReserve(key, 'loading:a', 45), 'loading:a');
