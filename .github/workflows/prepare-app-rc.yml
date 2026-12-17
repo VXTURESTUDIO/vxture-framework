@@ -63,7 +63,7 @@ jobs:
       - name: Prepare the exact App RC pair
         env:
           NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
-        run: pnpm release:prepare
+        run: pnpm release:prepare --private-app-rc
       - name: Recheck source and acceptance
         env:
           GH_TOKEN: ${{ github.token }}

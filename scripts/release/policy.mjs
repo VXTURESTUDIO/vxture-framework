@@ -106,6 +106,10 @@ export function assertReleaseReady(policy, packages, channel = 'stable', selecti
   assert.equal(approval?.stage, 'ready', 'Framework implementation is not approved for release');
   assert.deepEqual(Object.keys(approval.readiness).sort(), [...profile.acceptance].sort(), 'Release evidence matrix is incomplete');
   for (const [key, value] of Object.entries(approval.readiness)) assert.equal(value, true, `Missing release acceptance: ${key}`);
+  return assertPackablePackages(policy, packages, channel, selection);
+}
+
+function assertPackablePackages(policy, packages, channel, selection) {
   const selected = selectReleasePackages(policy, packages, selection);
   assert.equal(packages.length, policy.packages.length, 'Package matrix differs');
   for (const [index, manifest] of packages.entries()) {
@@ -118,4 +122,18 @@ export function assertReleaseReady(policy, packages, channel = 'stable', selecti
     assert.equal(manifest.publishConfig?.registry, 'https://npm.pkg.github.com');
     assert.ok(manifest.exports && Object.keys(manifest.exports).length, 'Public exports are missing');
   }
+  return selected;
+}
+
+export function assertPrivateAppRcPreparation(policy, packages, channel, selection, env) {
+  assert.equal(channel, 'rc', 'Private preparation requires the RC channel');
+  assert.equal(selection, 'app', 'Private preparation requires the App package pair');
+  assert.equal(env.GITHUB_ACTIONS, 'true');
+  assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch');
+  assert.equal(env.GITHUB_REF, 'refs/heads/main');
+  assert.equal(env.GITHUB_WORKFLOW_REF?.toLowerCase(),
+    policy.repository.toLowerCase() + '/.github/workflows/prepare-app-rc.yml@refs/heads/main',
+    'Private preparation requires the dedicated main workflow');
+  assert.equal(env.GITHUB_JOB, 'prepare-app-rc');
+  return assertPackablePackages(policy, packages, channel, selection);
 }

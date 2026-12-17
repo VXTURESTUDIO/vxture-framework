@@ -5,7 +5,8 @@
 控制仓的只读产物验证和合成包写权限隔离已完成。私有 FW main 可以在
 `rc-validation` 运行 App RC 工程验收，再通过 `prepare-app-rc` 生成
 私有产物。准备任务两次核对当前主干、合入 PR、同提交 CI 与指定验收
-运行和 attempt。打包仍受仓内版本和就绪策略约束，且没有包写权限。
+运行和 attempt。该只读任务用同一提交的完整验收证据和包版本校验作为
+打包条件，任务没有包写权限。
 归档 `fw-app-rc-<SHA>` 供控制仓校验。PR 预审归档继续使用不同格式。
 正式发布另经 `vxture/framework-release-control` 的保护规则、产物校验
 及实际人工审批。现有 FW 原生发布工作流的保护检查保留。
@@ -13,7 +14,8 @@
 App 两份源码 manifest 将 RC 版本固定为 `1.0.0-rc.0`，继续使用已发布的
 DS `18.0.0-rc.0`。GitHub 源码仓与 registry 包可见性独立于 npm manifest
 的 `private` 打包标记。版本进入源码不提升 release policy 的就绪标记。
-正式打包仍要求本仓已核准的 readiness 和同一提交的完整验收索引。
+FW 原生 `release-framework` 的打包和发布仍要求本仓已核准的 readiness
+和同一提交的完整验收索引。
 
 ## RP03 · 正式 DS RC 与 FW 发布工作流
 

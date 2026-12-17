@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { releaseProfile, assertChannelVersion, RC_ACCEPTANCE, RC_DEFERRED } from '../scripts/release/channels.mjs';
-import { assertReleaseReady, assertAcceptanceRun, assertFrameworkDryRun } from '../scripts/release/policy.mjs';
+import { assertReleaseReady, assertAcceptanceRun, assertFrameworkDryRun, assertPrivateAppRcPreparation } from '../scripts/release/policy.mjs';
 import { verifyReleaseEvidence, digest } from '../scripts/release/evidence.mjs';
 import { verifyReleaseArtifacts } from '../scripts/release/artifacts.mjs';
 import { resolve } from 'node:path';
@@ -16,6 +16,26 @@ test('App RC can validate while AI packages remain private bootstrap; stable rem
   assert.throws(() => assertReleaseReady(ready, rcPackages, 'rc', 'all'), /Private bootstrap/);
   assert.throws(() => assertReleaseReady(ready, rcPackages, 'stable', 'app'), /not approved/);
   for (const key of RC_ACCEPTANCE) assert.throws(() => assertReleaseReady({ ...ready, prerelease: { ...ready.prerelease, readiness: { ...ready.prerelease.readiness, [key]: false } } }, rcPackages, 'rc', 'app'));
+});
+test('only the dedicated read-only main job can prepare a planned App RC', () => {
+  const env = {
+    GITHUB_ACTIONS: 'true',
+    GITHUB_EVENT_NAME: 'workflow_dispatch',
+    GITHUB_REF: 'refs/heads/main',
+    GITHUB_WORKFLOW_REF: policy.repository + '/.github/workflows/prepare-app-rc.yml@refs/heads/main',
+    GITHUB_JOB: 'prepare-app-rc',
+  };
+  const planned = { ...policy, prerelease: { ...policy.prerelease, stage: 'planned' } };
+  assert.deepEqual(assertPrivateAppRcPreparation(planned, rcPackages, 'rc', 'app', env).map(item => item.name),
+    rcPackages.slice(0, 2).map(item => item.name));
+  assert.throws(() => assertReleaseReady(planned, rcPackages, 'rc', 'app'), /not approved/);
+  assert.throws(() => assertPrivateAppRcPreparation(policy, rcPackages, 'stable', 'app', env), /RC channel/);
+  assert.throws(() => assertPrivateAppRcPreparation(policy, rcPackages, 'rc', 'all', env), /App package pair/);
+  assert.throws(() => assertPrivateAppRcPreparation(policy, rcPackages, 'rc', 'app', {}));
+  assert.throws(() => assertPrivateAppRcPreparation(policy, rcPackages, 'rc', 'app',
+    { ...env, GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF.replace('prepare-app-rc.yml', 'release.yml') }), /dedicated main workflow/);
+  const bootstrap = rcPackages.map((pkg, index) => index === 0 ? { ...pkg, private: true } : pkg);
+  assert.throws(() => assertPrivateAppRcPreparation(policy, bootstrap, 'rc', 'app', env), /Private bootstrap/);
 });
 test('RC and stable versions cannot borrow tags or malformed SemVer', () => {
   assertChannelVersion('1.0.0-rc.0', 'rc'); assertChannelVersion('1.0.0', 'stable');
@@ -63,7 +83,7 @@ test('private App RC preparation has read permissions and uses the same evidence
   assert.ok(!workflow.includes('packages: write') && !workflow.includes('environment:'));
   const guard = 'run: node scripts/release/verify-app-rc-preparation.mjs';
   assert.equal(workflow.split(guard).length - 1, 2);
-  const pack = workflow.indexOf('run: pnpm release:prepare');
+  const pack = workflow.indexOf('run: pnpm release:prepare --private-app-rc');
   assert.ok(pack > workflow.indexOf(guard) && pack < workflow.lastIndexOf(guard));
   assert.ok(workflow.includes('fw-app-rc-${{ github.sha }}'));
   assert.ok(workflow.includes('EXPECTED_ACCEPTANCE_RUN_ATTEMPT: ${{ inputs.acceptance_run_attempt }}'));
