@@ -15,6 +15,7 @@
     "release:preflight": "node scripts/release/preflight.mjs",
     "release:validate-rc": "node scripts/release/validate-rc.mjs",
     "release:prepare": "node scripts/release/prepare.mjs",
+    "release:prepare-app-review": "node scripts/release/prepare-app-review.mjs",
     "release:publish": "node scripts/release/publish.mjs",
     "release:audit": "node scripts/release/audit.mjs",
     "release:rehearse-app": "node scripts/release/rehearse-app.mjs",
