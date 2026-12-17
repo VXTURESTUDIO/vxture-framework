@@ -1,0 +1,80 @@
+name: prepare-app-rc
+
+on:
+  workflow_dispatch:
+    inputs:
+      acceptance_run_id:
+        description: Successful App RC acceptance for this exact FW main commit
+        type: string
+        required: true
+      acceptance_run_attempt:
+        description: Exact successful acceptance attempt
+        type: string
+        required: true
+
+permissions: {}
+concurrency:
+  group: framework-prepare-app-rc-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  prepare-app-rc:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+    env:
+      FRAMEWORK_RELEASE_CHANNEL: rc
+      FRAMEWORK_RELEASE_PACKAGES: app
+      ACCEPTANCE_RUN_ID: ${{ inputs.acceptance_run_id }}
+      EXPECTED_ACCEPTANCE_RUN_ATTEMPT: ${{ inputs.acceptance_run_attempt }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
+      - name: Verify merged source and acceptance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/verify-app-rc-preparation.mjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - name: Install frozen dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: framework-release-acceptance-rc-app-${{ github.sha }}
+          run-id: ${{ inputs.acceptance_run_id }}
+          github-token: ${{ github.token }}
+          path: output/release/
+      - name: Browser tooling
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Prepare the exact App RC pair
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm release:prepare
+      - name: Recheck source and acceptance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/verify-app-rc-preparation.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-app-rc-${{ github.sha }}
+          path: |
+            output/release/manifest.json
+            output/release/acceptance.json
+            output/release/acceptance/
+            output/release/*.tgz
+          if-no-files-found: error
+          retention-days: 7

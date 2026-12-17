@@ -1,0 +1,132 @@
+{
+  "name": "@vxturestudio/app-framework",
+  "version": "1.0.0-rc.0",
+  "private": false,
+  "description": "Vxture product application framework",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "styles"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VXTURESTUDIO/vxture-framework.git",
+    "directory": "packages/framework"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "types": "./dist/contracts/index.d.ts",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "sideEffects": [
+    "./styles/*.css"
+  ],
+  "exports": {
+    "./pages": {
+      "types": "./dist/pages/index.d.ts",
+      "import": "./dist/pages/index.js"
+    },
+    "./shell/tools": {
+      "types": "./dist/shell/tools.d.ts",
+      "import": "./dist/shell/tools.js"
+    },
+    "./shell/preferences": {
+      "types": "./dist/shell/preferences.d.ts",
+      "import": "./dist/shell/preferences.js"
+    },
+    ".": {
+      "types": "./dist/contracts/index.d.ts",
+      "import": "./dist/contracts/index.js"
+    },
+    "./contracts": {
+      "types": "./dist/contracts/index.d.ts",
+      "import": "./dist/contracts/index.js"
+    },
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "import": "./dist/client/index.js"
+    },
+    "./gates": {
+      "types": "./dist/gates/index.d.ts",
+      "import": "./dist/gates/index.js"
+    },
+    "./gates/react": {
+      "types": "./dist/gates/react.d.ts",
+      "import": "./dist/gates/react.js"
+    },
+    "./styles/gates.css": "./styles/gates.css",
+    "./shell": {
+      "types": "./dist/shell/index.d.ts",
+      "import": "./dist/shell/index.js"
+    },
+    "./shell/react": {
+      "types": "./dist/shell/react.d.ts",
+      "import": "./dist/shell/react.js"
+    },
+    "./styles/shell.css": "./styles/shell.css",
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./resources": {
+      "types": "./dist/resources/index.d.ts",
+      "import": "./dist/resources/index.js"
+    },
+    "./resources/react": {
+      "types": "./dist/resources/react.d.ts",
+      "import": "./dist/resources/react.js"
+    },
+    "./mutations": {
+      "types": "./dist/mutations/index.d.ts",
+      "import": "./dist/mutations/index.js"
+    },
+    "./auxiliary/react": {
+      "types": "./dist/auxiliary/react.d.ts",
+      "import": "./dist/auxiliary/react.js"
+    },
+    "./styles/auxiliary.css": "./styles/auxiliary.css",
+    "./pages/react": {
+      "types": "./dist/pages/react.d.ts",
+      "import": "./dist/pages/react.js"
+    },
+    "./shell/tools/react": {
+      "types": "./dist/shell/tools-react.d.ts",
+      "import": "./dist/shell/tools-react.js"
+    },
+    "./shell/preferences/react": {
+      "types": "./dist/shell/preferences-react.d.ts",
+      "import": "./dist/shell/preferences-react.js"
+    },
+    "./shell/preferences/bootstrap": {
+      "types": "./dist/shell/preference-bootstrap.d.ts",
+      "import": "./dist/shell/preference-bootstrap.js"
+    },
+    "./shell/sidebar/react": {
+      "types": "./dist/shell/sidebar-react.d.ts",
+      "import": "./dist/shell/sidebar-react.js"
+    },
+    "./actions": {
+      "types": "./dist/actions/index.d.ts",
+      "import": "./dist/actions/index.js"
+    },
+    "./actions/react": {
+      "types": "./dist/actions/react.d.ts",
+      "import": "./dist/actions/react.js"
+    }
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "@vxture/design-system": "18.0.0-rc.0"
+  },
+  "peerDependenciesMeta": {
+    "@vxture/design-system": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  }
+}

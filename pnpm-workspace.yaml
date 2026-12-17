@@ -1,0 +1,7 @@
+packages:
+  - packages/framework
+  - packages/framework-server
+  - packages/ai-framework
+  - packages/ai-framework-server
+  - tools/dev-showcase
+onlyBuiltDependencies: []

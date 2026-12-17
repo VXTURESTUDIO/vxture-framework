@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FW74 DS preview closure</title><style>body{margin:0;background:#f6f9ff;color:#243753;font:15px/1.8 Segoe UI,Microsoft YaHei,sans-serif}main{max-width:1240px;margin:auto;padding:40px 24px 80px}h1{font-size:30px}h2{font-size:21px;margin-top:36px}p{color:#51677f}a{color:#315bd8;text-decoration:none}a:hover{color:#173d9f}.table{overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:13px}td,th{border-bottom:1px solid #dce5f2;padding:12px 16px;text-align:left;vertical-align:top;min-width:110px}th{background:#edf3ff}code{overflow-wrap:anywhere;font-size:12px}nav{display:flex;gap:24px;flex-wrap:wrap}</style><main><h1>FW74 · DS 间距、配方与预览收口</h1>
+<p>2026-12-16。本批 3/3 本地完成，剩余 0。</p>
+<h2>完成范围</h2>
+<p>- DS 注册 `px-sidebar-inner` 与 `py-sidebar-inner`，统一消费既有 sidebar inner inset token，确保样式会实际生成。</p>
+<p>- `MetricCard` 与 `WorkCard` 复用 `interactive` 焦点配方，保持链接交互并统一至当前 3px 焦点环；更新过期的2px类名断言。</p>
+<p>- 新增 HeroBanner、WorkCard、StageProgress、HotFire、ShellPanelFrame 五个实际预览条目；ShellBrandIdentity 由 ShellChrome 条目明确覆盖。Preview provenance/coverage 检查扫描105条目，通过112组件、1个合理排除，无豁免。</p>
+<p>- 为面板预览提供真实的开关和宽度交互，演示标题栏、上下文、内联草稿及关闭后的 inert。StageProgress 可重置、推进及到达完成状态；WorkCard 有真实页面锚点；HeroBanner 真实导航。</p>
+<h2>验证</h2>
+<p>- DS build、check-design-system、check-component-classes、preview coverage、design-preview TypeScript 均通过。</p>
+<p>- DS 本批相关17项UI测试通过；FW check、381项源码、62项React、宿主类型检查通过。</p>
+<p>- Framework 七包离线候选独立安装通过，无workspace links；因产品包现有对DS 17.0.0的peer声明，隔离候选转换为17.1.0，源码清单未改。</p>
+<p>- 浏览器通过1868px/390px、暗色、HeroBanner导航、WorkCard两个状态及导航、进度0/25/100、图标素材下载、面板448/672展开关闭、关闭态inert、草稿保留；未见运行时错误。截图在 `output/playwright/fw74-*`，JSON含哈希。</p>
+<p>第一次独立测试选择了一个已经迁移到 `metric-summary.test.tsx` 的旧断言文件，其2个断言仍要求已废弃的2px ring；按现行共享DS配方更新为3px后通过。第一次预览使用了重启前残留的Next dev生成CSS，dock动态宽度没有装载；确认CSS入口源文件正确后重启本地预览服务，重新执行全部交互与样式验证通过。初次预览路由直接首次编译耗时超过CLI导航限时，服务完成编译后再次导航成功。favicon的404为预览应用既有资源，不影响页面渲染，最终样例无pageerror。</p>
+<h2>记录边界</h2>
+<p>FW74/73均有源码改动但未提交，未进行新CI、合并、发布、线上改动或实际产品采用。FW73关闭两项类名错误与六个预览缺项；S6外部/产品/人工交付仍4项。正式包发布、第三方CJS测试、vxtpl消费和Yucer接入仍开放。</p>
+<p><a href="/pattern">本地DS预览</a> · <a href="/frame/assistant">共享页面留白示例</a> · <a href="/components#metric-summary">行内摘要示例</a> · <a href="fw38-system-batch-register.html">系统批次表</a> · <a href="fw74-shared-preview-closure.json">精确证据</a></p>
+<h2>全部批次</h2>
+<div class="table"><table>
+<tr><td>批次</td><td>状态</td><td>剩余</td></tr>
+<tr><td>S0 体系架构</td><td>提案已交付</td><td>0</td></tr>
+<tr><td>S1 端身份与目录</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S2 外壳与面板</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S3 页面工作闭环</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S4 配置与权限</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S5 整体实施</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S6 整体验收</td><td>外部/产品/视觉/CI人审开放</td><td>4</td></tr>
+<tr><td>EG01 双面门禁</td><td>本地完成</td><td>0</td></tr>
+<tr><td>AF03</td><td>开放</td><td>与S6重叠</td></tr>
+<tr><td>AF06</td><td>开放</td><td>与S6重叠</td></tr>
+<tr><td>PF08</td><td>开放</td><td>与S6重叠</td></tr>
+<tr><td>PF09</td><td>开放</td><td>与S6重叠</td></tr>
+</table></div>
+<p>FW74剩余0；主体系剩1阶段4项。原AF/PF与S6重叠不相加。当前本地DS类名/预览覆盖遗留为0。后续转向实际产品消费与S6外部交付链路。</p></main></html>

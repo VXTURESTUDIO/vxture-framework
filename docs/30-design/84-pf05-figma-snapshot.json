@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "fileKey": "2dlR42seWXdkTOrbqOJqNj",
+  "board": "168:7289",
+  "scope": "Desktop Header mode reference; responsive panels, preferences and interactions require browser evidence",
+  "sourceComponent": "13:79",
+  "temporaryCaptureRemoved": "173:2",
+  "headers": [
+    { "id": "168:7365", "plane": "customer", "mode": "standard", "width": 1440, "height": 48 },
+    { "id": "168:7474", "plane": "customer", "mode": "focused", "width": 1440, "height": 48 },
+    { "id": "168:7583", "plane": "customer", "mode": "editor", "width": 1440, "height": 48 },
+    { "id": "168:7692", "plane": "customer", "mode": "editor-search", "width": 1440, "height": 48 },
+    { "id": "168:7801", "plane": "workforce", "mode": "standard", "width": 1440, "height": 48 },
+    { "id": "168:7910", "plane": "workforce", "mode": "focused", "width": 1440, "height": 48 },
+    { "id": "168:8019", "plane": "workforce", "mode": "editor", "width": 1440, "height": 48 },
+    { "id": "168:8128", "plane": "workforce", "mode": "editor-search", "width": 1440, "height": 48 }
+  ]
+}

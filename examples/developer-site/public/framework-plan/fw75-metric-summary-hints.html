@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FW75 MetricSummary hints</title><style>body{margin:0;background:#f6f9ff;color:#243753;font:15px/1.8 Segoe UI,Microsoft YaHei,sans-serif}main{max-width:1240px;margin:auto;padding:40px 24px 80px}h1{font-size:30px}h2{font-size:21px;margin-top:36px}p{color:#51677f}a{color:#315bd8;text-decoration:none}a:hover{color:#173d9f}.table{overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:13px}td,th{border-bottom:1px solid #dce5f2;padding:12px 16px;text-align:left;vertical-align:top;min-width:110px}th{background:#edf3ff}code{overflow-wrap:anywhere;font-size:12px}nav{display:flex;gap:24px;flex-wrap:wrap}</style><main><h1>FW75 · 统计说明能力与 Yucer 接入审计</h1>
+<p>2026-12-16。本地 DS 能力 3/3 完成，剩余 0。产品源码采用尚未开始，原因是候选 DS 尚无可安装版本。</p>
+<h2>DS 交付</h2>
+<p>`MetricSummaryItem.hint` 提供逐项说明提示。导航链接保持原 anchor，筛选保持原 button/aria-pressed；两者焦点时和鼠标悬停均打开共享 Tooltip，aria-describedby 关联说明。只读统计传 hint 时也可通过键盘聚焦。Tooltip 文案由产品本地化传入，不改变数值或权限逻辑。</p>
+<p>DS 构建与生成类型、设计系统守卫、类名/焦点配方检查、完整预览覆盖（112项/1合理排除）、预览类型检查通过；新增及相关UI测试4/4通过。design-ui tsc 通过。构建与测试首轮曾因并发启动worker未能启动；停止并行后测试4项全部通过。完整UI包类型检查另揭示 Drawer 测试少传一个必需 onClose；补齐了测试输入，未改变Drawer运行实现，类型检查通过。</p>
+<p>浏览器预览在“执行中 6 项”展示并验证相应tooltip；点击筛选、键盘焦点仍工作。截图见 `output/playwright/fw75-summary-hint.png`。</p>
+<h2>Yucer 消费审计</h2>
+<p>最新 `origin/main` 是 `9415f3c5e93ab68d29ee6b87c22947f8a3d0672d`，新建工作分支 `codex/metric-summary-strategy`，工作树干净。最新策略摘要在 `StrategyModuleSummary`；数据和筛选本身已经具备，但当前 `@vxture/design-ui@14.1.0` 无 `MetricSummary` 导出。FW75候选仍处于 DS `14.1.0` 未发布工作树，伞包 `17.1.0` 也未变更/发布。</p>
+<p>因此本批没有把尚不存在于安装包的import写进产品、没有锁文件造版本、没有手写替代组件。接线待 DS 正式版本包含该导出后进行。Yucer策略页产品映射保持：Total→all、Active→active、Draft→draft、Accepted→accepted、History→history；value及hint用现有 i18n 和 `strategyModuleSummary` 计算；accepted=null时只读并显示未知，history=0时不渲染；保留 `useSummaryFilter` 路由内筛选及激活态。</p>
+<p>下一依赖是发布候选 DS 包并更新 Yucer lockfile。此操作涉及Registry/CI发布审批，不属于已完成的本地实现范围。发布通过后再在上述Yucer分支实施真实产品接线、类型/页面浏览器验证和独立PR。</p>
+<h2>本地记录</h2>
+<p>- <a href="/pattern#c-MetricSummary">本地交互预览</a></p>
+<p>- <a href="https://local.invalid/08-inline-metric-explanations.md">DS API说明</a></p>
+<p>- <a href="fw73-shared-canvas-spacing.html">FW73留白修正</a></p>
+<p>- <a href="fw74-shared-preview-closure.html">FW74预览与侧栏收口</a></p>
+<p>- <a href="fw38-system-batch-register.html">系统批次总表</a></p>
+<p>- <a href="fw75-metric-summary-hints.json">本批机器证据</a></p>
+<p>源码仍有未提交修改，基线FW `775b0d789e5313c6110df37f649527416a4fef20`、DS `6e234b00ea9d22b31b60f44667500132edef9fff`。没有CI、提交、发布、Yucer页面改动、合并或产品采用。</p>
+<h2>全部批次</h2>
+<div class="table"><table>
+<tr><td>批次</td><td>状态</td><td>剩余</td></tr>
+<tr><td>S0 体系架构</td><td>提案已交付</td><td>0</td></tr>
+<tr><td>S1 端身份与目录</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S2 外壳与面板</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S3 页面工作闭环</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S4 配置与权限</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S5 整体实施</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S6 整体验收</td><td>外部/产品/人工与发布开放</td><td>4</td></tr>
+<tr><td>EG01 双面门禁</td><td>本地完成</td><td>0</td></tr>
+<tr><td>AF03</td><td>开放</td><td>与S6重叠</td></tr>
+<tr><td>AF06</td><td>开放</td><td>与S6重叠</td></tr>
+<tr><td>PF08</td><td>开放</td><td>与S6重叠</td></tr>
+<tr><td>PF09</td><td>开放</td><td>与S6重叠</td></tr>
+</table></div>
+<p>FW75 DS本地任务剩余0；产品接入依赖可发布的DS新版本。主体系仍1阶段4项，与原AF/PF重叠不相加。</p></main></html>

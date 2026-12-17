@@ -1,0 +1,50 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": [
+      "node",
+      "react"
+    ],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "jsx": "react-jsx",
+    "paths": {
+      "@vxturestudio/ai-framework/contracts": [
+        "../../packages/ai-framework/dist/contracts/index.d.ts"
+      ],
+      "@vxturestudio/app-framework-server": [
+        "../../packages/framework-server/dist/index.d.ts"
+      ],
+      "@vxturestudio/ai-framework-server": [
+        "../../packages/ai-framework-server/dist/index.d.ts"
+      ],
+      "@vxturestudio/ai-framework/*": [
+        "../../packages/ai-framework/dist/*"
+      ],
+      "@vxturestudio/app-framework/*": [
+        "../../packages/framework/dist/*"
+      ],
+      "@vxturestudio/app-framework-server/*": [
+        "../../packages/framework-server/dist/*/index.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "acceptance-binding.ts",
+    "acceptance-server.ts",
+    "acceptance-browser.ts",
+    "identity.ts",
+    "product-server.ts",
+    "persistent-product-server.ts",
+    "offline-storage-fixture.ts",
+    "offline-protocol-service.ts",
+    "offline-product-host.ts",
+    "offline-intelligent-service.ts"
+  ]
+}

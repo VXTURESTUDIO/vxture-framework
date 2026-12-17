@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FW72 MetricSummary</title><style>body{margin:0;background:#f6f9ff;color:#243753;font:15px/1.8 Segoe UI,Microsoft YaHei,sans-serif}main{max-width:1240px;margin:auto;padding:40px 24px 80px}h1{font-size:30px}h2{font-size:21px;margin-top:36px}p{color:#51677f}a{color:#315bd8;text-decoration:none}a:hover{color:#173d9f}.table{overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:13px}td,th{border-bottom:1px solid #dce5f2;padding:12px 16px;text-align:left;vertical-align:top;min-width:110px}th{background:#edf3ff}code{overflow-wrap:anywhere;font-size:12px}nav{display:flex;gap:24px;flex-wrap:wrap}</style><main><h1>FW73 · 协作画布与页面留白统一</h1>
+<p>2026-12-16。本批 3/3 本地完成，剩余 0；用户视觉确认、真实平台、实际产品采用与发布验收仍开放。</p>
+<h2>修正与根因</h2>
+<p>协作空间标题栏与正文原本分别由 ShellPanelToolbar 和 ShellContentRegion 固定设置 24px 留白，绕开了页面的 ContentWidthContainer。现保留固定标题栏、独立滚动正文，但两个区域都装配同一个 DS 页面容器：默认有效内容 1440px，外框 1536px（含左右48px），窄屏1200px、宽屏1920px有效内容，继续服从个人偏好。</p>
+<p>引入共享可用列容器 vx-page-viewport：按实际列宽调整左右48/24/16px，适用于导航栏和助手占用空间后的剩余列。画布与普通业务页均接入；工具栏取消二次padding，虚线与内容边界对齐，常驻高度56px；正文沿用页面上下与底部安全区域。没有新增个人偏好或产品单页覆盖。</p>
+<p>MetricSummary 原来给每个按钮和只读项设置32px最小高度，导致整行被撑高。现继承默认正文行高，实测22px；段落也是22px。筛选按钮、链接、零值、未知值、选中与键盘焦点仍保留。</p>
+<h2>本批任务</h2>
+<div class="table"><table>
+<tr><td>任务</td><td>状态</td></tr>
+<tr><td>标题栏/画布接入统一页面容器与三档宽度</td><td>本地完成</td></tr>
+<tr><td>按导航与助手展开后的可用列宽统一留白</td><td>本地完成</td></tr>
+<tr><td>摘要行高修正、工程/浏览器/打包验证</td><td>本地完成</td></tr>
+</table></div>
+<h2>验证</h2>
+<p>DS build、语义风格检查通过；UI7项、内容宽度7项测试通过。FW check、381项源码、62项React、宿主类型检查通过；七包独立安装通过。浏览器覆盖1868/1600/1300/390px、三档个人偏好、宽窄助手切换、草稿保留、普通业务页导航+助手展开、统计行高/键盘/窄屏/暗色。所有精确几何、截图与文件哈希见JSON。</p>
+<p>默认宽度在足够宽的协作列中实测外框1536px、有效内容1440px；标题栏与正文完全对齐。可用列宽降到852px时留白24px，390px时16px。统计单行从32px降到22px。</p>
+<p>首次新增内容宽度测试误填1080px，改为权威常量1200px后通过。首次React测试发现独立AuxiliaryHost没有ContentWidthProvider时抛错，补充只在缺少外层provider时使用共享默认provider，保留原有独立消费契约，最终62项通过。首次几何脚本在动画中取样，加入稳定宽度等待后重验通过。</p>
+<p>DS全量类名2项与预览覆盖6项历史失败此批未修复，继续下一批FW74收口。未重验生产全矩阵、CI或发布。源码基线FW775b0d789e5313c6110df37f649527416a4fef20、DS6e234b00ea9d22b31b60f44667500132edef9fff，均为未提交候选，精确文件哈希见JSON。</p>
+<p><a href="/frame/assistant">查看协作页</a> · <a href="/components#metric-summary">查看统计行</a> · <a href="fw38-system-batch-register.html">全部批次</a> · <a href="fw73-shared-canvas-spacing.json">证据</a></p>
+<h2>全部批次</h2>
+<div class="table"><table>
+<tr><td>批次</td><td>状态</td><td>剩余</td></tr>
+<tr><td>S0 体系架构</td><td>提案已交付</td><td>0</td></tr>
+<tr><td>S1 端身份与目录</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S2 外壳与面板</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S3 页面工作闭环</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S4 配置与权限</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S5 整体实施</td><td>本地完成</td><td>0</td></tr>
+<tr><td>S6 整体验收</td><td>开放</td><td>4</td></tr>
+<tr><td>EG01 双面门禁</td><td>本地完成</td><td>0</td></tr>
+<tr><td>AF03</td><td>开放</td><td>与S6重叠</td></tr>
+<tr><td>AF06</td><td>开放</td><td>与S6重叠</td></tr>
+<tr><td>PF08</td><td>开放</td><td>与S6重叠</td></tr>
+<tr><td>PF09</td><td>开放</td><td>与S6重叠</td></tr>
+</table></div>
+<p>本批剩0；体系剩1阶段4项，与原AF/PF义务重叠不相加。下一批FW74共享基础检查：缺失侧栏工具类、旧组件预览、最终检查与证据，共3项，当前待执行。</p></main></html>

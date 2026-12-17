@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "product-operations-context-m2-source",
+  "status": "source-reviewed-production-unverified",
+  "reviewedOn": "2026-12-01",
+  "authorityDocument": "https://vxturestudio.feishu.cn/wiki/H1SswJnHyitBhgk6egVcV0Rxngc",
+  "authoritySection": "M2 implementation correction takes precedence over P1 historical proposal",
+  "platform": {
+    "repository": "vxture-platform/vxture-platform",
+    "commit": "615ef15027bd500a117267a736a3bb60b0d946c5",
+    "path": "bff/auth-bff/src/routers/product-operations.router.ts",
+    "sha256Lf": "480f4f22f21e7e9a0f1063362b1f2654eceb27b5d1ec94066867d1f6f59ceebd"
+  },
+  "method": "POST",
+  "path": "/oidc/operations/context",
+  "responseKeys": [
+    "product_id",
+    "environment",
+    "cost_subject_id",
+    "enabled",
+    "ready",
+    "execution_available",
+    "quotas",
+    "resource_availability"
+  ],
+  "rejectedProposalPath": "/oidc/operations/cost-context",
+  "consumerSource": "worker-execution",
+  "credential": "subject_token XOR task_grant_id; server-held confidential workforce client",
+  "productionVerified": false
+}

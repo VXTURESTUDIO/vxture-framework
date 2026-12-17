@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "live": "not-run",
+  "scope": "Read-only resource context and paged usage/costs. Source audit is not deployment verification.",
+  "platformHead": "7cd31f61fe69cf7d633cd1617fbe9c89eb3ae7f6",
+  "sources": [
+    {
+      "path": "bff/auth-bff/src/routers/product-operations.router.ts",
+      "lfSha256": "480f4f22f21e7e9a0f1063362b1f2654eceb27b5d1ec94066867d1f6f59ceebd"
+    },
+    {
+      "path": "services/commerce/subscription/src/types/operations-cost.types.ts",
+      "lfSha256": "0d1604339bc1426a0342e93abd3ee331ed3183b1488fc1d3a51e3572d77f58cf"
+    },
+    {
+      "path": "services/commerce/subscription/src/service/operations-cost.service.ts",
+      "lfSha256": "00ac48cf11bebc7fb591bb0a5bb5cdf3c386d0e627d25284cd9949d458af5f9e"
+    },
+    {
+      "path": "services/commerce/subscription/src/repository/operations-report.repository.ts",
+      "lfSha256": "e939cdf14e040bbb2a56cd51188370300c61f28719dc982f67c18779c03da9da"
+    }
+  ],
+  "customerSource": "C2 from verified OBO workspace/product; no generic customer history endpoint confirmed",
+  "operationsPaths": [
+    "/oidc/operations/context",
+    "/oidc/operations/usage/query",
+    "/oidc/operations/costs/query"
+  ],
+  "permissions": [
+    "resources.read",
+    "usage.read",
+    "costs.read"
+  ],
+  "mutations": false
+}

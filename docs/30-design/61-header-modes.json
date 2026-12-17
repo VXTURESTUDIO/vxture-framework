@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 2,
+  "status": "design-contract-not-rendered",
+  "authority": "platform/product_260 section11; owner 2026-11-30",
+  "groupOrder": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G7",
+    "G8",
+    "G9"
+  ],
+  "persistentGroups": [
+    "G1",
+    "G2",
+    "G3",
+    "G9"
+  ],
+  "configurableGroups": [
+    "G4",
+    "G5",
+    "G6",
+    "G7"
+  ],
+  "spacing": {
+    "betweenGroups": 16,
+    "withinGroup": 8,
+    "withinActions": 4
+  },
+  "identity": {
+    "launcherOuter": 32,
+    "launcherIcon": 24,
+    "logo": 32,
+    "ai": 32,
+    "avatar": 32
+  },
+  "search": {
+    "idle": "icon",
+    "expanded": "inline",
+    "navigation": "collapse-to-icon",
+    "close": "restore-page-configuration-and-focus",
+    "customRegionConflict": [
+      "replace-region-preserve-state",
+      "search-disabled"
+    ]
+  },
+  "region": {
+    "allowedGroups": [
+      "G4",
+      "G5",
+      "G6",
+      "G7"
+    ],
+    "maxRegions": 1,
+    "singleLine": true,
+    "contiguous": true,
+    "overlap": "explicitly-hidden-only",
+    "overflow": [
+      "collapse",
+      "horizontal-scroll",
+      "compact-variant"
+    ],
+    "stateOwner": "product"
+  },
+  "modes": [
+    {
+      "id": "standard",
+      "visible": {
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "region": null,
+      "searchConflict": "none",
+      "buttons": [
+        {
+          "id": "notifications",
+          "labelKey": "header.notifications",
+          "functionKey": "notifications"
+        },
+        {
+          "id": "help",
+          "labelKey": "header.help",
+          "functionKey": "help"
+        }
+      ]
+    },
+    {
+      "id": "focused",
+      "visible": {
+        "G4": true,
+        "G5": false,
+        "G6": true,
+        "G7": false
+      },
+      "region": null,
+      "searchConflict": "none",
+      "buttons": [
+        {
+          "id": "save",
+          "labelKey": "header.save",
+          "functionKey": "save"
+        },
+        {
+          "id": "more",
+          "labelKey": "header.more",
+          "functionKey": "more"
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "visible": {
+        "G4": false,
+        "G5": false,
+        "G6": false,
+        "G7": false
+      },
+      "region": {
+        "from": "G4",
+        "to": "G7",
+        "componentKey": "editor-toolbar",
+        "overflow": "collapse"
+      },
+      "searchConflict": "search-disabled",
+      "buttons": [
+        {
+          "id": "share",
+          "labelKey": "header.share",
+          "functionKey": "share"
+        },
+        {
+          "id": "more",
+          "labelKey": "header.more",
+          "functionKey": "more"
+        }
+      ]
+    },
+    {
+      "id": "editor-search",
+      "visible": {
+        "G4": false,
+        "G5": false,
+        "G6": true,
+        "G7": false
+      },
+      "region": {
+        "from": "G4",
+        "to": "G5",
+        "componentKey": "document-breadcrumb",
+        "overflow": "compact-variant"
+      },
+      "searchConflict": "replace-region-preserve-state",
+      "buttons": [
+        {
+          "id": "save",
+          "labelKey": "header.save",
+          "functionKey": "save"
+        },
+        {
+          "id": "more",
+          "labelKey": "header.more",
+          "functionKey": "more"
+        }
+      ]
+    }
+  ],
+  "acceptance": [
+    "standard-all-nine",
+    "explicit-visibility-not-data-driven",
+    "no-header-sign-in",
+    "search-focus-return",
+    "navigation-accessible-when-collapsed",
+    "restore-configured-mode",
+    "ime-enter-safe",
+    "region-single-line",
+    "no-region-visible-group-overlap",
+    "region-dirty-state-preserved",
+    "narrow-all-required-actions-reachable",
+    "ds-typography-density-text-preferences",
+    "plane-does-not-change"
+  ],
+  "buttonGroup": {
+    "group": "G8",
+    "kind": "button-group",
+    "gap": 4,
+    "configurable": "buttons-and-functions",
+    "allowArbitraryContent": false
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "HR22",
+  "date": "2026-12-15",
+  "status": "local-verified",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "uncommitted": true,
+  "change": "Remove all user/workforce plane badges inside shared GateCard; keep workforce header ADMIN only",
+  "files": [
+    {
+      "path": "packages/framework/src/gates/react.tsx",
+      "sha256": "253b854af3c000affc2d9603eec52c40f4ec3b975d35f9a894b82908638c6e9b"
+    },
+    {
+      "path": "output/gate-plane-label/types-final.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/gate-plane-label/check-final.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/gate-plane-label/test-final.txt",
+      "sha256": "608e7efb314af56f4f19e4960c253ce18454658b54310ecd39249d5d2702fe5d"
+    }
+  ],
+  "validation": {
+    "types": "passed",
+    "check": "passed",
+    "sourceTests": 336,
+    "browser": {
+      "customerChecking": {
+        "badge": false,
+        "busy": true
+      },
+      "workforceRecover": {
+        "cardLabels": 0,
+        "headerAdmin": true
+      },
+      "workforceLanding": {
+        "cardLabels": 0,
+        "headerAdmin": true
+      },
+      "consoleErrors": []
+    }
+  },
+  "batches": {
+    "S0": "proposal delivered",
+    "EG01": "local complete",
+    "S1": "local complete",
+    "S2": "local complete; DS failures retained",
+    "S3": "local complete",
+    "S4": "local complete",
+    "S5": "local complete",
+    "S6": "4 acceptance tasks open",
+    "AF03": "open",
+    "AF06": "open",
+    "PF08": "open",
+    "PF09": "open"
+  },
+  "remaining": {
+    "batch": 0,
+    "S6Stages": 1,
+    "S6Tasks": 4,
+    "originalAFPF": 4,
+    "overlap": true
+  },
+  "limitations": [
+    "No new CI, publish, product adoption or platform writes",
+    "DS existing failures retained"
+  ]
+}

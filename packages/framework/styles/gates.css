@@ -1,0 +1,45 @@
+/* Adapted from vxtpl access/gate.css; framework geometry, DS visual primitives. */
+/* Public-page geometry follows Yucer 67404d5c; DS owns color and type. */
+.vxf-gate-page { position: relative; isolation: isolate; display: flex; flex-direction: column; min-block-size: 100dvh; overflow-x: clip; color: var(--foreground); background: var(--background); }
+.vxf-gate-page p { margin: 0; }
+.vxf-gate-chrome { box-sizing: border-box; inline-size: 100%; max-inline-size: 1536px; margin-inline: auto; padding-inline: 0; display: flex; align-items: center; justify-content: space-between; }
+.vxf-gate-header { inline-size: 100%; flex: 0 0 64px; display: flex; background: transparent; }
+.vxf-gate-header-trailing, .vxf-gate-public-links { display: flex; align-items: center; gap: var(--space-sm); }
+.vxf-gate-main { box-sizing: border-box; flex: 1; display: flex; align-items: center; inline-size: calc(100% - 96px); max-inline-size: 1440px; margin-inline: auto; padding-block: 40px; }
+.vxf-gate-inner { inline-size: 100%; min-inline-size: 0; margin-inline: auto; display: flex; flex-direction: column; align-items: center; gap: 32px; }
+.vxf-gate-positioning { color: var(--primary-text, var(--primary)); font: var(--body-small-font-weight) var(--body-small-font-size) / var(--body-small-line-height) var(--body-small-font-family); letter-spacing: var(--label-small-letter-spacing); text-align: center; }
+.vxf-gate-description { padding-block-start: 16px; display: grid; gap: 10px; text-align: center; font: var(--body-font-weight) var(--body-font-size) / var(--body-line-height) var(--body-font-family); }
+.vxf-gate-description p + p { color: var(--muted-foreground); font: var(--body-small-font-weight) var(--body-small-font-size) / var(--body-small-line-height) var(--body-small-font-family); letter-spacing: var(--body-small-letter-spacing); }
+.vxf-gate-footer { box-sizing: border-box; min-block-size: var(--spacing-header-md); inline-size: 100%; flex: none; display: flex; background: color-mix(in srgb, var(--card) 12%, transparent); border-block-start: 1px solid color-mix(in srgb, var(--border) 50%, transparent); color: var(--muted-foreground); font: var(--body-small-font-weight) var(--body-small-font-size) / var(--body-small-line-height) var(--body-small-font-family); }
+.vxf-gate-footer .vxf-gate-chrome { padding-block: var(--space-sm); gap: var(--space-md); flex-wrap: wrap; }
+.vxf-gate-footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
+.vxf-gate-footer a:hover { color: var(--primary-text, var(--primary)); }
+.vxf-gate-backdrop { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.vxf-gate-glow { position: absolute; inset: 0; background: radial-gradient(120% 78% at 50% -12%, color-mix(in srgb, var(--primary) 17%, transparent), transparent 62%); }
+.vxf-gate-wave { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 55%; inline-size: 100%; }
+.vxf-gate-card { box-sizing: border-box; inline-size: min(100%, 416px); min-block-size: 560px; display: grid; padding: 32px; border: 1px solid var(--primary-border-soft, var(--border)); border-radius: 14px; background: color-mix(in srgb, var(--card) 12%, transparent); backdrop-filter: blur(3px); box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--foreground); }
+/* The outer border-box owns the 416 x 560 minimum recipe; content can grow. */
+.vxf-gate-content { min-block-size: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 24px; text-align: center; position: relative; isolation: isolate; }
+.vxf-gate-content :is(p,h1,h2) { margin: 0; }
+.vxf-gate-heading { display: grid; gap: var(--space-md); justify-items: center; }
+.vxf-gate-heading :is(h1,h2) { font: var(--heading-xl-font-weight) var(--heading-xl-font-size) / var(--heading-xl-line-height) var(--heading-xl-font-family); letter-spacing: var(--display-xs-letter-spacing); overflow-wrap: anywhere; text-wrap: balance; }
+.vxf-gate-welcome { color: var(--muted-foreground); font: var(--label-small-font-weight) var(--label-small-font-size) / var(--label-small-line-height) var(--label-small-font-family); letter-spacing: var(--label-small-letter-spacing); overflow-wrap: anywhere; }
+.vxf-gate-motif { position: absolute; inset-inline-start: 50%; inset-block-start: 169px; transform: translate(-50%, -50%) scale(.8, 1.08); inline-size: min(100%, 280px); block-size: 155px; opacity: .52; z-index: -1; pointer-events: none; background: var(--primary); mask: url('./entry-motif.svg') center / contain no-repeat; }
+.vxf-gate-core { display: flex; flex-direction: column; justify-content: flex-end; gap: 24px; }
+/* Spare space stays above the identity; longer content can grow the whole card. */
+.vxf-gate-core > :first-child { margin-block-start: auto; }
+.vxf-gate-core > * { flex: none; }
+.vxf-gate-identity { padding: var(--space-md); text-align: start; background: color-mix(in srgb, var(--primary-muted) 45%, transparent); border: 1px solid var(--primary-border-soft, var(--border)); border-radius: var(--radius); }
+/* Identity and actual actions form one bottom-aligned group; spare room stays above. */
+.vxf-gate-actions { display: grid; gap: calc(var(--vx-spacing) * 3); }
+.vxf-gate-actions > * { white-space: normal; overflow-wrap: anywhere; }
+.vxf-gate-hint { display: grid; justify-items: center; gap: 8px; box-sizing: border-box; padding-block-start: 16px; border-block-start: 1px dashed var(--border); color: var(--muted-foreground); font: var(--body-small-font-weight) var(--body-small-font-size) / var(--body-small-line-height) var(--body-small-font-family); letter-spacing: var(--body-small-letter-spacing); text-wrap: pretty; }
+.vxf-gate-recovery { inline-size: min(calc(100% - 32px), 416px); max-block-size: calc(100dvh - 32px - env(safe-area-inset-bottom, 0px)); padding: 0; border: 0; overflow: auto; background: transparent; color: var(--foreground); }
+.vxf-gate-recovery::backdrop { background: color-mix(in srgb, var(--foreground) 42%, transparent); backdrop-filter: blur(12px); }
+.vxf-gate-recovery .vxf-gate-card { inline-size: 100%; }
+[data-session-boundary], [data-protected-content] { min-height: 0; min-width: 0; height: 100%; }
+[data-protected-content][hidden] { display: none; }
+@media (max-width: 480px) {
+  .vxf-gate-card { padding: 32px 24px; }
+  .vxf-gate-motif { inset-block-start: 149px; inline-size: min(100%, 244px); block-size: 136px; }
+}

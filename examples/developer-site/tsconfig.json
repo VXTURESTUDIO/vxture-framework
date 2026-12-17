@@ -1,0 +1,64 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "preserve",
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@vxturestudio/app-framework": [
+        "../../packages/framework/src/contracts/index.ts"
+      ],
+      "@vxturestudio/app-framework/*": [
+        "../../packages/framework/src/*"
+      ],
+      "@vxturestudio/ai-framework": [
+        "../../packages/ai-framework/src/contracts/index.ts"
+      ],
+      "@vxturestudio/ai-framework/*": [
+        "../../packages/ai-framework/src/*"
+      ],
+      "@vxturestudio/ai-framework-server": [
+        "../../packages/ai-framework-server/src/index.ts"
+      ],
+      "@vxturestudio/ai-framework-server/*": [
+        "../../packages/ai-framework-server/src/*"
+      ],
+      "@vxturestudio/app-framework-server": [
+        "../../packages/framework-server/src/index.ts"
+      ],
+      "@vxturestudio/app-framework-server/operations": [
+        "../../packages/framework-server/src/operations/index.ts"
+      ],
+      "@vxture-internal/dev-showcase": [
+        "../../tools/dev-showcase/src/index.tsx"
+      ]
+    },
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "incremental": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

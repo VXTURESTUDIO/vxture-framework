@@ -1,0 +1,189 @@
+"use client";
+import { AppSidebarNav } from "./sidebar-react.js";
+import { ShellInspectorContext, ShellRegionContext } from "./inspector-context.js";
+import { ProtectedInteractionContext } from "../gates/session-context.js";
+export { useShellInspectorTarget } from "./inspector-context.js";
+import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
+import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Icon, ContentWidthProvider, ContentWidthContainer, ShellContentRegion, useOptionalContentWidth, ShellAgentButton, ShellSearchBox, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Badge, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
+  ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellUserMenu, ShellPreferencePanel,
+  ShellPanelPage, ShellSidebarFrame, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellLauncherGroup } from "@vxture/design-system";
+import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
+import type { DisplayPreferences } from "./preferences.js";
+import { safeShellHref, validateHeaderMode, validateShellDestinations, shellRecipe, nextShellPanel, type ShellPanelKey, type HeaderMode, type ShellDestination, type ProductPageKind, type ProductShellRecipe } from "./index.js";
+
+export interface ProductShellScope {
+  readonly switcher?: { readonly label: string; readonly render: (complete: () => void) => ReactNode };
+  readonly resources?: ResourcePanelProps;
+  readonly logoSrc?: string;
+  readonly kind?: "organization" | "personal";
+  readonly panel?: Omit<ShellResourcePanelProps, "header" | "className">;
+  readonly plane: Plane; readonly label: string; readonly detail: string; readonly title: string;
+  readonly rows: readonly { readonly id: string; readonly label: string; readonly value: string; readonly description?: string }[];
+  readonly links?: readonly ShellDestination[];
+}
+export interface ProductShellProps {
+  readonly productCode: string; readonly plane: Plane; readonly snapshot: SessionSnapshot; readonly mode: HeaderMode;
+  readonly brand: { readonly label: string; readonly tag?: string; readonly logoSrc: string; readonly home: string; readonly tier?: string | null };
+  readonly launcherGroups?: ReadonlyArray<ShellLauncherGroup>;
+  readonly scope: ProductShellScope; readonly catalog: readonly ShellDestination[]; readonly activePath: string;
+  readonly onNavigate: (href: string) => void; readonly onAction: (functionKey: string) => void;
+  readonly buttons: Readonly<Record<string, { readonly label: string; readonly icon: IconName; readonly disabled?: boolean }>>;
+  readonly assistant: { readonly open?: boolean; readonly onOpenChange?: (open: boolean) => void; readonly onOpen?: () => void; readonly href?: string; readonly animatedSrc?: string; readonly staticSrc: string };
+  readonly account: { readonly user?: ShellUserMenuUser; readonly extras?: ReactNode; readonly links?: readonly { readonly key: string; readonly label: string; readonly href: string; readonly icon?: IconName }[];
+    readonly onSwitchUser: () => void; readonly onSignOut: () => void; readonly onSignIn?: () => void };
+  readonly region?: ReactNode; readonly regionCompact?: ReactNode; readonly children?: ReactNode;
+  readonly page?: { readonly id: string; readonly kind: ProductPageKind; readonly shell: ProductShellRecipe };
+  /** Product translates its own catalog/content; preferences carry no identity or authority. */
+  readonly onPreferencesChange?: (value: DisplayPreferences) => void;
+  readonly locales?: readonly string[];
+  readonly sidebar?: { readonly sections: ShellNavSection[]; readonly collapsed: boolean; readonly onToggle: () => void };
+  readonly search?: (query: string, context: { readonly signal: AbortSignal; readonly plane: Plane; readonly scopeKey: string | null }) => Promise<readonly ShellDestination[]>;
+}
+
+/** The host configures identity and header panels once for the product session. */
+export type ProductShellPageProps = Pick<ProductShellProps,
+  "activePath" | "mode" | "sidebar" | "region" | "regionCompact" | "onAction" | "children" | "page">;
+export type ProductShellConfiguration = Omit<ProductShellProps, keyof ProductShellPageProps>;
+const ProductShellConfigurationContext = createContext<ProductShellConfiguration | null>(null);
+export function ProductShellConfigurationProvider({ configuration, children }: {
+  readonly configuration: ProductShellConfiguration; readonly children: ReactNode;
+}) {
+  return <ProductShellConfigurationContext.Provider value={configuration}>{children}</ProductShellConfigurationContext.Provider>;
+}
+/** Route content cannot override session-owned panels, catalog or account actions. */
+export function ProductShellPage(props: ProductShellPageProps) {
+  const configuration = useContext(ProductShellConfigurationContext);
+  if (!configuration) throw new Error("ProductShellPage requires a product shell configuration provider");
+  return <ProductShell {...props} {...configuration} />;
+}
+function asset(raw: string) {
+  if (!raw || /[\u0000-\u001f\\]/.test(raw)) throw new Error("Invalid shell asset");
+  const u = new URL(raw, "https://product.invalid"); if (!['http:', 'https:', 'data:'].includes(u.protocol) || u.username || u.password || u.protocol === 'data:' && !/^data:image\/(?:svg\+xml|png|gif);/.test(raw)) throw new Error("Invalid shell asset");
+  return raw;
+}
+function externalOrLocal(raw: string): string {
+  if (raw.startsWith('/')) return safeShellHref(raw);
+  const url = new URL(raw); if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid shell link'); return url.href;
+}
+const tiers: Record<string, string> = { free: "FREE", starter: "STARTER", pro: "PRO", business: "BIZ", enterprise: "ENT" };
+/** Framework owns composition only; DS owns controls, panels, typography and preference sizing. */
+export function ProductShell(props: ProductShellProps) {
+  const blocked = useContext(ProtectedInteractionContext);
+  const [inspectorTarget, setInspectorTarget] = useState<HTMLElement | null>(null);
+  const [auxiliaryTarget, setAuxiliaryTarget] = useState<HTMLElement | null>(null);
+  const [inspectorIds, setInspectorIds] = useState<readonly string[]>([]);
+  const registerInspector = useCallback((id: string, active: boolean) => setInspectorIds(old => active ? old.includes(id) ? old : [...old, id] : old.includes(id) ? old.filter(value => value !== id) : old), []);
+  const [available, setAvailable] = useState(0);
+  const [dockInspector,setDockInspector]=useState(true);
+  useEffect(()=>{const query=window.matchMedia('(min-width: 1024px)'),update=()=>setDockInspector(query.matches);update();query.addEventListener('change',update);return()=>query.removeEventListener('change',update);},[]);
+  const { plane, scope, catalog, onNavigate } = props;
+  const recipe = shellRecipe(props.page?.shell ?? "workspace");
+  const ambient = recipe.recipe === "home" || recipe.recipe === "focus";
+  const mode = !recipe.sidebar ? { ...props.mode, visible: { ...props.mode.visible, G5: false } } : props.mode;
+  const snapshot = parseSessionSnapshot(props.snapshot); validateHeaderMode(mode);
+  const authenticated = snapshot.status === 'authenticated';
+  if (props.page && (!['home','workspace','page','full','focus'].includes(props.page.shell) || props.page.shell === 'home' && (props.page.kind !== 'home' || props.sidebar))) throw new Error('Invalid page shell recipe');
+  if (snapshot.plane !== plane || scope.plane !== plane || !/^[a-z][a-z0-9_-]{0,31}$/.test(props.productCode)) throw new Error("Shell identity plane mismatch");
+  validateShellDestinations(catalog, plane); validateShellDestinations(scope.links ?? [], plane);
+  if (props.launcherGroups) {
+    const seen = new Set<string>();
+    for (const group of props.launcherGroups) for (const item of group.items) {
+      if (seen.has(item.key) || !catalog.some(destination => destination.id === item.key)) throw new Error('Launcher item is outside the product catalog');
+      seen.add(item.key);
+    }
+  }
+  if (props.sidebar) validateShellDestinations(props.sidebar.sections.flatMap((section, si) => section.items.map((item, ii) => ({ id: `${si}-${ii}`, label: item.label, href: item.href, plane }))), plane);
+  validateShellDestinations([{ id: 'home', label: 'Home', href: props.brand.home, plane }], plane);
+  if (props.assistant.href) validateShellDestinations([{ id: 'ai', label: 'AI', href: props.assistant.href, plane }], plane);
+  if (mode.region && props.region === undefined) throw new Error("Header region content required");
+  if (mode.region?.overflow === 'compact-variant' && props.regionCompact === undefined) throw new Error('Compact Header region content required');
+  const theme = useTheme();
+  const widthPreference = useOptionalContentWidth();
+  const [localWidth, setLocalWidth] = useState<"narrow" | "default" | "wide">("default");
+  const key = `vx-shell:${props.productCode}:${plane}`;
+  const locales = props.locales ?? ['en-US'];
+  if (!locales.length || locales.some(code => !/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(code))) throw new Error('Invalid shell locale catalog');
+  const localeKey = locales.join(',');
+  const [locale, setLocale] = useState("en-US");
+  const width = widthPreference?.value ?? localWidth, setWidth = widthPreference?.setValue ?? setLocalWidth;
+  const [panel, setPanel] = useState<ShellPanelKey | null>(null);
+  const subpageReturn = useRef<HTMLButtonElement>(null);
+  const [panelPage, setPanelPage] = useState<"scope" | "account" | null>(null);
+  const changePanel = (key: ShellPanelKey, open: boolean) => { setPanel(old => nextShellPanel(old, key, open, blocked)); if (open || panel === key) setPanelPage(null); };
+  const navigationOpen = !blocked && panel === "navigation";
+  const setNavigationOpen = (open: boolean) => changePanel("navigation", open);
+  const scopeSwitcher = () => scope.switcher ? <ShellPanelPage title={scope.switcher.label} backLabel={word('Back', '\u8fd4\u56de')} onBack={() => { setPanelPage(null); requestAnimationFrame(() => subpageReturn.current?.focus()); }}>{scope.switcher.render(() => { setPanelPage(null); setPanel(null); })}</ShellPanelPage> : undefined;
+  const [query, setQuery] = useState(""), [results, setResults] = useState<readonly ShellDestination[]>([]), [searchState, setSearchState] = useState("idle");
+  const [atBottom, setAtBottom] = useState(false), [canScroll, setCanScroll] = useState(false);
+  const [regionExpanded, setRegionExpanded] = useState(false);
+  const main = useRef<HTMLElement>(null);
+  useEffect(() => { const node = main.current; if (!node) return; const update = () => setAvailable(node.getBoundingClientRect().width + (node.parentElement?.querySelector(".vx-shell-auxiliary")?.getBoundingClientRect().width ?? 0)); const observer = new ResizeObserver(update); observer.observe(node); update(); return () => observer.disconnect(); }, []);
+  const generation = useRef(0);
+  const preferenceCallback = useRef(props.onPreferencesChange); preferenceCallback.current = props.onPreferencesChange;
+  useEffect(() => { preferenceCallback.current?.(Object.freeze({ mode:theme.mode, density:theme.density, fontSize:theme.fontSize, locale, contentWidth: width })); }, [theme.mode, theme.density, theme.fontSize, locale, width]);
+  const zh = locale === "zh-CN", word = (en: string, cn: string) => zh ? cn : en;
+  useEffect(() => { setLocale(locales[0]!); try { const saved = JSON.parse(localStorage.getItem(key) ?? '{}'); if (locales.includes(saved.locale)) setLocale(saved.locale); } catch {} }, [key, localeKey]);
+  const remember = (nextLocale: string, nextWidth: typeof width) => { setLocale(nextLocale); if (nextWidth !== width) setWidth(nextWidth); try { localStorage.setItem(key, JSON.stringify({ locale: nextLocale })); } catch {} };
+  const closeSearch = () => { setQuery(''); setResults([]); generation.current++; };
+  useEffect(() => { closeSearch(); setPanel(null); setPanelPage(null); }, [props.activePath, plane, snapshot.status, snapshot.scopeKey, mode.id, blocked]);
+  useEffect(() => {
+    if (!query.trim()) { setResults([]); setSearchState('idle'); return; }
+    const controller = new AbortController(), current = ++generation.current;
+    setSearchState('loading');
+    const task = Promise.resolve().then(() => props.search ? props.search(query, { signal: controller.signal, plane, scopeKey: snapshot.scopeKey }) : catalog.filter(d => d.label.toLowerCase().includes(query.toLowerCase())));
+    void task.then(items => { if (!controller.signal.aborted && current === generation.current) { validateShellDestinations(items, plane); setResults(items.slice(0, 20)); setSearchState('ready'); } }).catch(() => { if (!controller.signal.aborted && current === generation.current) { setResults([]); setSearchState('unavailable'); } });
+    return () => { controller.abort(); generation.current++; };
+  }, [query, snapshot.scopeKey, plane, props.search, catalog]);
+  useEffect(() => { const el = main.current; if (!el) return; const update = () => { setCanScroll(el.scrollHeight > el.clientHeight + 1); setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight <= 2); }; const observer = new ResizeObserver(update); observer.observe(el); if (el.firstElementChild) observer.observe(el.firstElementChild); el.addEventListener('scroll', update); update(); return () => { observer.disconnect(); el.removeEventListener('scroll', update); }; }, [props.children]);
+  const navigate = (href: string) => { if (blocked) return; closeSearch(); setPanel(null); setPanelPage(null); onNavigate(safeShellHref(href)); };
+  const preferences = <ShellPreferencePanel locale={locale} locales={[...locales]} theme={theme.mode} density={theme.density} fontSize={theme.fontSize}
+    showDensity showFontSize showContentWidth contentWidth={width} onLocaleChange={v => { if (locales.includes(v)) remember(v, width); }} onContentWidthChange={v => remember(locale, v)}
+    onThemeChange={theme.setMode} onDensityChange={theme.setDensity} onFontSizeChange={theme.setFontSize}
+    labels={zh ? { title:'\u504f\u597d\u8bbe\u7f6e',locale:'\u8bed\u8a00',theme:'\u4e3b\u9898',density:'\u5bc6\u5ea6',fontSize:'\u5b57\u53f7',contentWidth:'\u5185\u5bb9\u5bbd\u5ea6',themeOptions:{system:'\u7cfb\u7edf',light:'\u6d45\u8272',dark:'\u6df1\u8272'},densityOptions:{compact:'\u7d27\u51d1',default:'\u9ed8\u8ba4',comfortable:'\u5bbd\u677e'},fontSizeOptions:{small:'\u8f83\u5c0f',default:'\u9ed8\u8ba4',large:'\u8f83\u5927'},contentWidthOptions:{narrow:'\u7a84\u5c4f',default:'\u9ed8\u8ba4',wide:'\u5bbd\u5c4f'}} : {title:'Preferences',locale:'Language',theme:'Appearance',density:'Density',fontSize:'Font size',contentWidth:'Content width'}} />;
+  const navigation = <ShellPanelSection>{catalog.map(d => <ShellPanelRow key={d.id} label={d.label} active={props.activePath === d.href} onClick={() => navigate(d.href)} />)}</ShellPanelSection>;
+  const menu = <Popover open={navigationOpen} onOpenChange={open => { if (open) closeSearch(); setNavigationOpen(open); }}><PopoverTrigger  render={<ShellIconButton icon="list" label={word('Product navigation', '\u4ea7\u54c1\u5bfc\u822a')} />} /><ShellPanelContent aria-label={word('Navigation destinations', '\u5bfc\u822a\u76ee\u5f55')}>{navigation}</ShellPanelContent></Popover>;
+  const routeLinks = (props.account.links ?? []).map(link => ({ ...link, href: externalOrLocal(link.href) }));
+  const tier = plane === 'workforce' ? 'ADMIN' : props.brand.tier ? tiers[props.brand.tier] ?? '\u2014' : '\u2014';
+  const region = mode.region ? <div data-shell-region data-overflow={mode.region.overflow} data-expanded={regionExpanded}>
+    {mode.region.overflow === 'collapse' && <div data-region-toggle><ShellIconButton icon="settings" label="Page tools" active={regionExpanded} onClick={() => setRegionExpanded(v => !v)} /></div>}
+    <div data-region-wide>{props.region}</div>{mode.region.overflow === 'compact-variant' && <div data-region-compact>{props.regionCompact}</div>}
+  </div> : null;
+  return <ContentWidthProvider value={width} onValueChange={setWidth} bootstrap={widthPreference?.bootstrap ?? false} {...(widthPreference ? {limits:widthPreference.limits} : {})}><div className="vx-product-shell vx-shell-surface" data-surface={ambient ? "ambient" : "default"} data-plane={plane} data-page={props.page?.id} data-page-kind={props.page?.kind} data-shell-recipe={recipe.recipe} data-width={width} data-mode={mode.id} lang={locale}>
+    <ShellHeader surface={ambient ? "ambient" : "background"} className="vx-product-header" leading={<>
+      <div data-group="G1" ><ShellLauncher open={!blocked && panel === "launcher"} onOpenChange={open => changePanel("launcher", open)} buttonLabel={word('Function Launcher', '\u529f\u80fd Launcher')} panelLabel="Launcher catalog" items={(props.launcherGroups ? catalog.slice(0,1) : catalog).map(d => ({key:d.id,label:d.label,icon:'squares-four',active:d.href===props.activePath}))} {...(props.launcherGroups?{groups:props.launcherGroups}:{})} onSelect={id => {const target=catalog.find(d=>d.id===id);if(target)navigate(target.href);}} /></div>
+      <div data-group="G2" className="vx-shell-brand"><ShellProductBrand recipe="application" href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} {...(props.brand.tag?{tag:props.brand.tag}:{})} /><StatusBadge tone="brand" icon={false}>{tier}</StatusBadge></div>
+      <ShellHeaderDivider />
+      {mode.region?.from === 'G4' && region}
+      {authenticated && mode.visible.G4 && <div data-group="G4" ><ShellResourceMenu open={!blocked && panel === "scope"} onOpenChange={open => changePanel("scope", open)} panelPage={panelPage === "scope" ? scopeSwitcher() : undefined}
+        trigger={{icon:'buildings',ariaLabel:word('Current scope','\u5f53\u524d\u8303\u56f4'),label:scope.label||word('Organization','\u7ec4\u7ec7'),contextLabel:scope.detail||word('Pending','\u5f85\u540c\u6b65')}}
+        header={{title:scope.title||word('Details pending','\u8be6\u60c5\u5f85\u540c\u6b65'),lead:scope.logoSrc?'logo':'icon',icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{avatarSrc:asset(scope.logoSrc)}:{}),titleAside:scope.kind?<Badge>{scope.kind==='organization'?word('Organization','\u7ec4\u7ec7'):word('Personal','\u4e2a\u4eba')}</Badge>:undefined,metaRows:[{key:'detail',content:scope.detail||word('Pending','\u5f85\u540c\u6b65')}]}}
+        resources={scope.panel?.resources??[]}
+        resourcesTitle={scope.panel?.resourcesTitle}
+        summary={scope.panel?scope.panel.summary:<>{scope.resources && snapshot.status==='authenticated' && scope.resources.report.plane===plane && scope.resources.report.scopeKey===snapshot.scopeKey && <ResourcePanel {...scope.resources} />}{scope.rows.length>0 && <ShellPanelSection>{scope.rows.map(row=><ShellPanelRow key={row.id} label={row.label} value={row.value} description={row.description}/>)}</ShellPanelSection>}</>}
+        actions={<>{scope.panel?scope.panel.actions:scope.links?.map(link=><ShellPanelRow key={link.id} icon="buildings" label={link.label} onClick={()=>navigate(link.href)}/>)}{scope.switcher && <ShellPanelRow ref={subpageReturn} data-panel-page-trigger icon="arrow-left-right" label={scope.switcher.label} chevron onClick={() => setPanelPage("scope")} />}</>}
+      /></div>}
+    </>} center={<>
+      {mode.region?.from === 'G5' && region}
+      {mode.visible.G5 && <div data-group="G5" className="vx-shell-navigation"><nav aria-label="Product navigation">{catalog.map(d => <Button key={d.id} variant={d.href===props.activePath?'secondary':'ghost'} nativeButton={false} render={<a href={d.href} aria-current={d.href===props.activePath?'page':undefined} onClick={e=>{e.preventDefault();navigate(d.href);}}>{d.label}</a>}/>)}</nav></div>}
+    </>} trailing={<ShellHeaderActions>
+      <div className="vx-shell-mobile-navigation">{mode.visible.G5 && menu}</div>
+      {mode.region?.from === 'G6' && region}
+      {mode.visible.G6 && <div data-group="G6" className="vx-shell-search"><ShellSearchBox open={!blocked && panel === "search"} onOpenChange={open => changePanel("search", open)} query={query} onQueryChange={value => { setNavigationOpen(false); setQuery(value); }} loading={searchState === 'loading'} labels={{placeholder:word('Search', '\u641c\u7d22'),empty:searchState === 'unavailable'?word('Search unavailable','\u641c\u7d22\u6682\u4e0d\u53ef\u7528'):word('No results','\u65e0\u7ed3\u679c'),loading:word('Searching','\u641c\u7d22\u4e2d'),resultsLabel:word('Search results','\u641c\u7d22\u7ed3\u679c')}} initialGroups={[{key:'common',heading:word('Common destinations','\u5e38\u7528\u5165\u53e3'),items:catalog.slice(0,6).map(item=>({key:item.id,label:item.label,icon:'squares-four' as IconName,onSelect:()=>navigate(item.href)}))}]} groups={[{key:'destinations',heading:word('Pages','\u9875\u9762'),items:results.map(result=>({key:result.id,label:result.label,onSelect:()=>navigate(result.href)}))}]} /></div>}
+      {mode.region?.from === 'G7' && region}
+      {mode.visible.G7 && <div data-group="G7"><ShellAgentButton label={word('AI assistant', 'AI \u52a9\u624b')} active={!blocked && !!props.assistant.open} running {...(props.assistant.animatedSrc?{animatedSrc:asset(props.assistant.animatedSrc)}:{})} staticSrc={asset(props.assistant.staticSrc)} disabled={!props.assistant.onOpenChange && !props.assistant.onOpen && !props.assistant.href} onClick={() => { if (blocked) return; setPanel(null); if (props.assistant.onOpenChange) props.assistant.onOpenChange(!props.assistant.open); else if (props.assistant.onOpen) props.assistant.onOpen(); else if (props.assistant.href) navigate(props.assistant.href); }} /></div>}
+      <div data-group="G8"><FullscreenProvider><ShellIconGroup label={word('Tools', '\u5de5\u5177')} spacing="actions">
+        <ShellLocaleSwitcher open={!blocked && panel === "locale"} onOpenChange={open => changePanel("locale", open)} currentLocale={locale} locales={locales} buttonLabel={word('Language', '\u8bed\u8a00')} panelLabel={word('Choose language', '\u9009\u62e9\u8bed\u8a00')} onLocaleChange={value => { if (locales.includes(value)) remember(value, width); }} />
+        <ShellFullscreenToggle targetId={`${props.productCode}-shell`} getTargetElement={() => document.documentElement} enterLabel={word('Full screen', '\u5168\u5c4f')} exitLabel={word('Exit full screen', '\u9000\u51fa\u5168\u5c4f')} />
+        {mode.buttons.map(b => { const view = props.buttons[b.labelKey]; if (!view) throw new Error('Missing Header button label'); return <ShellIconButton key={b.id} icon={view.icon} label={view.label} disabled={view.disabled ?? false} onClick={() => props.onAction(b.functionKey)} />; })}</ShellIconGroup></FullscreenProvider></div>
+      <div data-group="G9" >{authenticated ? <ShellUserMenu open={!blocked && panel === "account"} onOpenChange={open => changePanel("account", open)} user={{ displayName: snapshot.person?.displayName || word('Member', '\u7528\u6237'), ...props.account.user }} openLabel={word('Account menu', '\u8d26\u53f7\u83dc\u5355')} online={false} extras={props.account.extras} settings={preferences} links={routeLinks}
+        actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: props.account.onSwitchUser }, { key: 'logout', icon: 'sign-out', label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: props.account.onSignOut }]} /> : <Button onClick={props.account.onSignIn ?? props.account.onSwitchUser}>{word('Sign in', '\u767b\u5f55')}</Button>}</div>
+    </ShellHeaderActions>} />
+    <ShellRegionContext.Provider value={{ auxiliaryTarget, inspector: inspectorIds.length > 0, inspectorDocked:dockInspector, available, registerInspector }}><div className="vx-shell-body" data-shell-content={recipe.content}>{recipe.sidebar && props.sidebar && <ShellSidebarFrame mode={props.sidebar.collapsed ? 'collapsed' : 'expanded'}><AppSidebarNav sections={props.sidebar.sections} collapsed={props.sidebar.collapsed} onToggleCollapsed={props.sidebar.onToggle} isActive={href => href === props.activePath} namespace={`${key}:sidebar-groups`} /></ShellSidebarFrame>}
+      <main ref={main} className="vx-shell-main vx-page-viewport vx-scrollbar-hidden" tabIndex={-1}><ShellInspectorContext.Provider value={dockInspector?inspectorTarget:undefined}>{recipe.content === "canvas"
+        ? <ShellContentRegion inset="none" className="vx-shell-content h-full">{props.children}</ShellContentRegion>
+        : <ContentWidthContainer gutter="page" className="vx-shell-content">{props.children}</ContentWidthContainer>}</ShellInspectorContext.Provider></main>
+      <div ref={setInspectorTarget} className="vx-shell-inspector" /><div ref={setAuxiliaryTarget} className="vx-shell-auxiliary" /></div></ShellRegionContext.Provider>
+    <ShellScrollFeedback visible={canScroll} atEnd={atBottom} endLabel={word('End of page', '\u5df2\u5230\u9875\u9762\u5e95\u90e8')} scrollLabel={word('More content below', '\u4e0b\u65b9\u8fd8\u6709\u5185\u5bb9')} />
+  </div></ContentWidthProvider>;
+}

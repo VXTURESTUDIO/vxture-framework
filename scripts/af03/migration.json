@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "dsRepository": "https://github.com/vxture/vxture-design.git",
+  "dsCommit": "3e3977501bc0f7ff211cc54b992d08af3f7f8b78",
+  "scope": [
+    "O08 public brand/actions",
+    "O09 DS search/AI/scroll visuals",
+    "O12 assistant callback (partial)"
+  ],
+  "files": [
+    {
+      "path": "packages/framework/src/shell/react.tsx",
+      "sourceSha256": "fb1dc3f9932e53fc1e9d29d1624be40a7f313d8811e7e0e43714ce869a4871eb",
+      "resultSha256": "3532849523a41ced389ff0b6d3dc0e7f9daab5a42817cc81eb0a6b33f93b8a8f",
+      "edits": [
+        {
+          "before": "import { Icon, Input, Popover,",
+          "after": "import { ShellAgentButton, ShellSearchField, ShellSearchResults, ShellScrollFeedback, Popover,"
+        },
+        {
+          "before": "readonly assistant: { readonly href?: string;",
+          "after": "readonly assistant: { readonly onOpen?: () => void; readonly href?: string;"
+        },
+        {
+          "before": "className=\"min-w-0 flex-1 shrink\" logoClassName=\"size-icon-xl\" labelClassName=\"vx-shell-wordmark min-w-0 shrink truncate\"",
+          "after": "truncate className=\"min-w-0 flex-1 shrink\" logoClassName=\"size-icon-xl\" labelClassName=\"vx-shell-wordmark\""
+        },
+        {
+          "before": "        {searchOpen && <div className=\"vx-shell-search-field\" role=\"search\"><Input ref={input} aria-label=\"Product search\" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); closeSearch(); } if (e.key === 'Enter' && !e.nativeEvent.isComposing && results[0]) navigate(results[0].href); }} /><ShellIconButton icon=\"x\" label=\"Close search\" onClick={() => closeSearch()} /></div>}</div>}",
+          "after": "        {searchOpen && <div className=\"vx-shell-search-field\"><ShellSearchField ref={input} label=\"Product search\" closeLabel=\"Close search\" value={query} onChange={setQuery} onClose={() => closeSearch()} onSubmit={() => { if (results[0]) navigate(results[0].href); }} /></div>}</div>}"
+        },
+        {
+          "before": "      {mode.visible.G7 && <div data-group=\"G7\"><button className=\"vx-shell-ai\" type=\"button\" aria-label={word('AI assistant', 'AI \\u52a9\\u624b')} disabled={!props.assistant.href} onClick={() => { if (props.assistant.href) navigate(props.assistant.href); }}><img src={asset(reduced ? props.assistant.staticSrc : props.assistant.animatedSrc)} alt=\"\" width={32} height={32} /></button></div>}",
+          "after": "      {mode.visible.G7 && <div data-group=\"G7\"><ShellAgentButton label={word('AI assistant', 'AI \\u52a9\\u624b')} size=\"xl\" running animatedSrc={asset(props.assistant.animatedSrc)} staticSrc={asset(props.assistant.staticSrc)} disabled={!props.assistant.onOpen && !props.assistant.href} onClick={() => { if (props.assistant.onOpen) props.assistant.onOpen(); else if (props.assistant.href) navigate(props.assistant.href); }} /></div>}"
+        },
+        {
+          "before": "<ShellIconGroup label=\"Product actions\">",
+          "after": "<ShellIconGroup label=\"Product actions\" spacing=\"actions\">"
+        },
+        {
+          "before": "    {searchOpen && <div className=\"vx-shell-search-results\" aria-live=\"polite\"><ShellPanelSection title={searchState === 'loading' ? 'Searching' : searchState === 'unavailable' ? 'Search unavailable' : 'Search results'}>{results.map(r => <ShellPanelRow key={r.id} label={r.label} onClick={() => navigate(r.href)} />)}</ShellPanelSection></div>}",
+          "after": "    {searchOpen && <div className=\"vx-shell-search-results\"><ShellSearchResults title={searchState === 'loading' ? 'Searching' : searchState === 'unavailable' ? 'Search unavailable' : 'Search results'} items={results} onSelect={id => { const result = results.find(r => r.id === id); if (result) navigate(result.href); }} /></div>}"
+        },
+        {
+          "before": "    {canScroll && <div className=\"vx-shell-scroll-indicator\" aria-live=\"polite\">{atBottom ? <><span aria-hidden=\"true\" />{word('End of page', '\\u5df2\\u5230\\u9875\\u9762\\u5e95\\u90e8')}<span aria-hidden=\"true\" /></> : <button type=\"button\" aria-label=\"Scroll down\" onClick={() => main.current?.scrollBy({ top: main.current.clientHeight * .7, behavior: reduced ? 'instant' : 'smooth' })}><Icon name=\"chevron-down\" size=\"sm\" /></button>}</div>}",
+          "after": "    <ShellScrollFeedback visible={canScroll} atEnd={atBottom} endLabel={word('End of page', '\\u5df2\\u5230\\u9875\\u9762\\u5e95\\u90e8')} scrollLabel=\"Scroll down\" onScroll={() => main.current?.scrollBy({ top: main.current.clientHeight * .7, behavior: reduced ? 'instant' : 'smooth' })} />"
+        }
+      ]
+    },
+    {
+      "path": "packages/framework/styles/shell.css",
+      "sourceSha256": "e80aad0b708a3656aceacc3795c0b4093142ff3feb1cd6714aad2f2848aadac6",
+      "resultSha256": "8f982d5dad25e7f3fe51d7bb6971229047aaa9fbc3b8f914865d3b38b8554e07",
+      "edits": [
+        {
+          "before": ".vx-product-header [data-group=\"G2\"] .vx-brand-lockup { min-width:0; }\n",
+          "after": ""
+        },
+        {
+          "before": ".vx-product-header .vx-brand-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }\n",
+          "after": ""
+        },
+        {
+          "before": ".vx-product-header .vx-brand-mark { flex:none; }\n",
+          "after": ""
+        },
+        {
+          "before": ".vx-product-header .vx-brand-lockup,.vx-product-header .vx-brand-lockup:hover,.vx-product-header nav a,.vx-product-header nav a:hover { text-decoration:none; }\n",
+          "after": ".vx-product-header nav a,.vx-product-header nav a:hover { text-decoration:none; }\n"
+        },
+        {
+          "before": ".vx-product-header [data-group=\"G8\"] > [role=\"group\"] { gap:4px; }\n",
+          "after": ""
+        },
+        {
+          "before": ".vx-shell-search-field input { min-width:0; }\n",
+          "after": ""
+        },
+        {
+          "before": ".vx-shell-ai { display:grid; place-items:center; width:32px; height:32px; padding:0; flex:none; border:0; background:transparent; border-radius:var(--radius-md); cursor:pointer; }\n",
+          "after": ""
+        },
+        {
+          "before": ".vx-shell-ai img { display:block; width:32px; height:32px; }\n",
+          "after": ""
+        },
+        {
+          "before": ".vx-shell-ai:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }\n",
+          "after": ""
+        },
+        {
+          "before": ".vx-shell-ai:disabled { opacity:.5; cursor:default; }\n",
+          "after": ""
+        },
+        {
+          "before": ".vx-shell-scroll-indicator { position:fixed; inset-inline:0; bottom:8px; pointer-events:none; display:flex; justify-content:center; align-items:center; gap:8px; color:var(--muted-foreground); font:var(--body-small-font-weight) var(--body-small-font-size)/var(--body-small-line-height) var(--body-small-font-family); letter-spacing:var(--body-small-letter-spacing); }\n",
+          "after": ""
+        },
+        {
+          "before": ".vx-shell-scroll-indicator > span { width:24px; height:1px; background:var(--border); }\n",
+          "after": ""
+        },
+        {
+          "before": ".vx-shell-scroll-indicator > button { pointer-events:auto; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); padding:8px; }\n",
+          "after": ""
+        },
+        {
+          "before": ".vx-shell-search-field { display:flex; gap:8px; align-items:center; width:280px; }",
+          "after": ".vx-shell-search-field { width:280px; }"
+        },
+        {
+          "before": "var(--shell-sidebar-safe-inset)",
+          "after": "calc(var(--vx-spacing) * 20)"
+        }
+      ]
+    }
+  ]
+}

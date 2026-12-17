@@ -1,0 +1,65 @@
+name: prepare-app-rc-review
+
+on:
+  pull_request:
+    branches: [main, codex/fw-app-rc-preparation]
+    paths:
+      - '.github/workflows/prepare-app-rc-review.yml'
+      - 'scripts/release/prepare-app-review.mjs'
+      - 'release-candidate.json'
+      - 'package.json'
+      - 'packages/framework/**'
+      - 'packages/framework-server/**'
+      - 'pnpm-lock.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-app-rc-review:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VXTPL_CANDIDATE_ROOT: ${{ github.workspace }}/output/vxtpl-source
+      VXTPL_CANDIDATE_SHA: 43aaa3471b2d87743e84b8304c0d765ce172db7b
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - uses: actions/checkout@v6
+        with:
+          repository: vxture/vx-agent-vxtpl
+          ref: refs/heads/main
+          fetch-depth: 0
+          path: output/vxtpl-source
+          persist-credentials: false
+      - name: Checkout exact product candidate
+        working-directory: output/vxtpl-source
+        run: |
+          [[ "$VXTPL_CANDIDATE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          git rev-list --first-parent HEAD | grep -Fx -- "$VXTPL_CANDIDATE_SHA" > /dev/null
+          git checkout --detach "$VXTPL_CANDIDATE_SHA"
+      - name: Install frozen dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build and check the private review bundle
+        id: review
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm release:prepare-app-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-app-rc-review-${{ github.sha }}
+          path: ${{ steps.review.outputs.review_directory }}
+          if-no-files-found: error
+          retention-days: 7

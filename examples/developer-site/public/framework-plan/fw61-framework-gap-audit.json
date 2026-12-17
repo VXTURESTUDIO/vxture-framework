@@ -1,0 +1,115 @@
+{
+  "id": "FW61",
+  "date": "2026-12-15",
+  "kind": "static-source-audit",
+  "sourceSha": "775b0d789e5313c6110df37f649527416a4fef20",
+  "uncommittedInputs": true,
+  "runtimeChanged": false,
+  "newValidation": false,
+  "adoptionStarted": false,
+  "recommendedInternalBatches": [
+    {
+      "id": "R01",
+      "status": "proposed-not-started",
+      "label": "运营概览"
+    },
+    {
+      "id": "R02",
+      "status": "proposed-not-started",
+      "label": "能力管理"
+    },
+    {
+      "id": "R03",
+      "status": "proposed-not-started",
+      "label": "内容管理"
+    },
+    {
+      "id": "R04",
+      "status": "proposed-not-started",
+      "label": "观测审计"
+    },
+    {
+      "id": "R05",
+      "status": "proposed-not-started",
+      "label": "用户支持"
+    },
+    {
+      "id": "R06",
+      "status": "proposed-not-started",
+      "label": "一致验收"
+    }
+  ],
+  "counts": {
+    "internalBatchesProposed": 6,
+    "internalBatchesCompleted": 0,
+    "openS6TopLevelTasks": 4,
+    "stagesWithFollowUp": [
+      "S2",
+      "S3",
+      "S4",
+      "S6"
+    ],
+    "openOriginalObligations": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false
+  },
+  "sources": [
+    {
+      "file": "packages/framework/src/pages/OperationsWorkspacePage.tsx",
+      "sha256": "327c6ad8cd86f094474cebbda77da69fa6823526bf82097c57bce7d31eda028a"
+    },
+    {
+      "file": "packages/framework/src/contracts/capabilities.ts",
+      "sha256": "710f179245c11a7c7ce0671bceab5657f526f614f4b672872a5929a7079a645f"
+    },
+    {
+      "file": "tools/dev-showcase/src/frame.tsx",
+      "sha256": "c60ce2b9adee56f8cd9df590e305539672c5a7da8edaa002336c280f9ca99cd6"
+    },
+    {
+      "file": "tools/dev-showcase/src/frame-registry.ts",
+      "sha256": "1392a61a1b000e781679980738bb8803f7c5584cb1db89445d611708199f73b1"
+    },
+    {
+      "file": "tools/dev-showcase/src/governance-pages.tsx",
+      "sha256": "8b7b8b313e0ba2c103bdee595ce56db662be4b8caac452ba5f76f23640b426ee"
+    },
+    {
+      "file": "tools/dev-showcase/src/governance-server.ts",
+      "sha256": "62a6c56f213b1de78e961aa3d4c74b8902438071f84231afcc38115bd348879a"
+    },
+    {
+      "file": "packages/framework/src/pages/OperationsDiagnosticsPage.tsx",
+      "sha256": "f3e550125a1cb803924e2f18319e6a6fcbff578e52fa98725f677249a8ea89d4"
+    },
+    {
+      "file": "packages/framework-server/src/operations/audit.ts",
+      "sha256": "803b6059a1e5ae31b87d671f3ad27854547785f91bcb38a5625495efacc286df"
+    },
+    {
+      "file": "packages/framework-server/src/operations/audit-http.ts",
+      "sha256": "2cb29181124722b036ad0701c727978e01d6c54c6537e46eb2a8d24f188b424e"
+    },
+    {
+      "file": "packages/framework-server/src/operations/runtime.ts",
+      "sha256": "f79e8a3b65453ad8d6c4aa4eb1969d92e800b5b436f8b9ed2fe105e6987e9bc0"
+    },
+    {
+      "file": "examples/developer-site/app/api/operations/diagnostics/route.ts",
+      "sha256": "24ab8e84fa9eb4ed8b3cb6b06e37c4667eac20daa5897e3413c655cfe5dc9a3b"
+    },
+    {
+      "file": "scripts/release/prepare.mjs",
+      "sha256": "767bbeda8d7808b77c1f77c02aa7b0b8c9988f1944dbe4cea6b60815c4a50f51"
+    },
+    {
+      "file": "release-policy.json",
+      "sha256": "bea7394811ea03fff7d7867c233f0a7ecf7a1170384d33b0c30d3c763ab78764"
+    }
+  ],
+  "reportSha256": "3ed03213b5741097057916e1654e1ed47bf4d52f89bd05303f4f2563c19dd887"
+}

@@ -1,0 +1,36 @@
+{
+  "repository": "VXTURESTUDIO/vxture-framework",
+  "visibility": "private",
+  "stage": "planned",
+  "environment": "package-release",
+  "allowedRef": "refs/heads/main",
+  "reviewerIds": [163819449],
+  "approvalMode": "single-maintainer",
+  "requiredChecks": ["quality-gate"],
+  "packages": [
+    { "directory": "packages/framework", "name": "@vxturestudio/app-framework" },
+    { "directory": "packages/framework-server", "name": "@vxturestudio/app-framework-server" },
+    { "directory": "packages/ai-framework", "name": "@vxturestudio/ai-framework" },
+    { "directory": "packages/ai-framework-server", "name": "@vxturestudio/ai-framework-server" }
+  ],
+  "prerelease": {
+    "stage": "planned",
+    "readiness": {
+      "frameworkImplementation": false,
+      "packedConsumers": false,
+      "productIsolation": false,
+      "browserServerBoundary": false,
+      "candidateHostAcceptance": false
+    }
+  },
+  "readiness": {
+    "frameworkImplementation": false,
+    "packedConsumers": false,
+    "productIsolation": false,
+    "browserServerBoundary": false,
+    "figmaParity": false,
+    "vxtplAcceptance": false,
+    "realPlatformAcceptance": false,
+    "userVisualAcceptance": false
+  }
+}

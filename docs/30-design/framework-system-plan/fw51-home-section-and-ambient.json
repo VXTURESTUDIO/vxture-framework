@@ -1,0 +1,243 @@
+{
+  "id": "HR09-HR13",
+  "status": "local-implementation-and-browser-correction-verified",
+  "date": "2026-12-15",
+  "checkedAt": "2026-12-15T08:52:59.257296+00:00",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "sourceInputs": [
+    {
+      "path": "packages/framework/src/shell/react.tsx",
+      "sha256": "28c7c51123fa6434d13c10637c510e41892e46025d9af96947c043526adb882b"
+    },
+    {
+      "path": "packages/framework/src/pages/WorkspaceHomePage.tsx",
+      "sha256": "02053403b59fa23966c74be5ca2744b952bc3571421719ecf691e8a0c98466b8"
+    },
+    {
+      "path": "tools/dev-showcase/src/workspace-home.tsx",
+      "sha256": "a8e5183988d3a9f531348ca502905e01c99a2ba1ed060d46cd9ffa2d2edaed98"
+    },
+    {
+      "path": "docs/40-implementation/110-home-block-composition.md",
+      "sha256": "92e5d8efe6baed4b86d4f9c2b03bce759338c94dace38a5c64a32f011de6d34e"
+    }
+  ],
+  "dsInputs": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-system\\src\\theme\\contentWidth.tsx",
+      "sha256": "86a62841f4369da6dd250bbffe3cfb4dd03d07644e85fde1c075df9b07508f8c"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-system\\src\\styles\\workspace.css",
+      "sha256": "f440ea483dddddfd4177f7f890dfe64023176fc22ab37a821ffc9ab26b7b9a0b"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\layout\\ShellLayout.tsx",
+      "sha256": "c89b72fed7331b6e595b4c5cbe0ae760d76959bee1a20ba539e33cc7e82aee77"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\composite\\structure\\Section.tsx",
+      "sha256": "03ee773890450902fff0092038c550b5e667c87ca1383ee80c47c824a3881603"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-system\\tests\\content-width.test.tsx",
+      "sha256": "856bec44907be32eff827c5e40afb7a18413c7414ab4407e5159116a51ce7137"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\tests\\structure-family.test.tsx",
+      "sha256": "15891a714d65ed926d60e3744892b3226b8742f0945a25444df91242a54f1afe"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\docs\\098-home-entry-and-safe-area.md",
+      "sha256": "858677b48be97a5fb0a77d55699ed0d06ed362e4647c04d822a375ab21a57aa2"
+    }
+  ],
+  "validation": {
+    "sourceTests": 336,
+    "reactTests": 46,
+    "hostSourceTypes": "passed",
+    "dsSelectedStructure": {
+      "total": 66,
+      "passed": 64,
+      "failed": 2,
+      "names": [
+        "SectionHeader: desktop actions and title share row; narrow actions wrap",
+        "SectionHeader: no-icon two-column old grid assertion"
+      ],
+      "notes": "Untouched SectionHeader old grid assertions; not part of the historical S2-selected31. Kept separate, not called all-green."
+    },
+    "dsWidthTests": 5,
+    "dsBuilds": "passed",
+    "strictCandidateSevenTarballs": "passed",
+    "browser": {
+      "method": "CUA read-only geometry and screenshots on user tab plus temporary real browser tab; manual records from actual tool output",
+      "defaultDesktop": {
+        "viewport": 1868,
+        "outerX": 166,
+        "outerWidth": 1536,
+        "contentX": 214,
+        "contentWidth": 1440,
+        "leftPadding": 48,
+        "rightPadding": 48,
+        "headerBorderWidth": 1,
+        "headerBorderColor": "color(srgb 0.781101 0.811954 0.923872)",
+        "headerSurface": "ambient",
+        "headerShadow": "transparent-zero-shadow"
+      },
+      "widthChoices": {
+        "viewport": 2200,
+        "narrow": {
+          "outer": 1296,
+          "content": 1200
+        },
+        "default": {
+          "outer": 1536,
+          "content": 1440
+        },
+        "wide": {
+          "outer": 2016,
+          "content": 1920
+        },
+        "gutter": 48,
+        "resetTo": "default"
+      },
+      "mobile": {
+        "viewport": 390,
+        "documentWidth": 390,
+        "outer": 390,
+        "content": 358,
+        "gutter": 16,
+        "bottomSafe": 80,
+        "applicationError": false
+      },
+      "sectionRhythm": {
+        "titles": [
+          "工作进展",
+          "值得关注",
+          "相关智能体"
+        ],
+        "gap": 16,
+        "headingHeight": 26,
+        "headerHeight": 26,
+        "descriptions": 0,
+        "headerBottomPadding": 0,
+        "businessCardAppearance": "brand",
+        "agentCardAppearance": "default",
+        "netContent": 1440,
+        "bottomSafe": 80
+      },
+      "ambient": {
+        "primary": 9,
+        "info": 8,
+        "transparentHeader": true,
+        "noPageLocalPaint": true,
+        "businessPage": {
+          "surface": "default",
+          "header": "background"
+        }
+      },
+      "freshTemporaryTabConsoleErrors": [],
+      "serviceRecovery": {
+        "observed": "Server is approaching the used memory threshold, restarting...",
+        "readySeconds": 68.5,
+        "compileSeconds": 29.6,
+        "recoveredHTTP": 200,
+        "limitations": "Existing user tab retained a connection failure document; fresh tab loaded normally. Does not prove permanent dev-process reliability."
+      }
+    }
+  },
+  "evidence": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-container-final\\check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-container-final\\test.txt",
+      "sha256": "6089c932bb2a212bd1f8b05a903ab524f31d8c839a986818459ad0e4386a3bba"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-container-final\\react.txt",
+      "sha256": "f59a312a27bf09bdc0d0d8a05a6a620a2b587c98a7831287efff1cd2da5c3c5b"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-container-final\\host-types.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-container-final\\browser-observations.json",
+      "sha256": "9586510f9563a70589065d0b5be4e80c42ed574e9300f2ea53110375cda872a1"
+    }
+  ],
+  "dsEvidence": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-container-final\\ui-build.txt",
+      "sha256": "a23c523e66a9d638ca2d90f4a959c3870309f5956279b17e3cb419b8331afdcd"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-container-final\\system-build.txt",
+      "sha256": "4b7bdb002b0053d361377630af43c5a3cde29d81c0b6603d0302ec4090515e08"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-container-final\\ds-tests.txt",
+      "sha256": "d392b1cd63e45ce8e34eec552c9ed7f555e8afed443e24afebed3b49e7e61398"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-container-final\\width-tests.txt",
+      "sha256": "bdf5a7415c9a8096121d69fc8b1d9233dced74c4f38652b38404ce7ece83b3f2"
+    }
+  ],
+  "packed": {
+    "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-tiJQZP",
+    "packages": [
+      {
+        "name": "@vxture/design-tokens",
+        "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+        "file": "vxture-design-tokens.tgz"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "sha256": "1c949e157405f64e8fee54d2bc4cdb08704fe76a5f5545a5ab7d1470fedfcf6e",
+        "file": "vxture-design-ui.tgz"
+      },
+      {
+        "name": "@vxture/design-system",
+        "sha256": "0707125818f372a2f608f9f0d72e953a3bf6cec13f2467305662df9e031cff4c",
+        "file": "vxture-design-system.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework",
+        "sha256": "af3c4f76c02d53ef7c6b7b064fabc135fdae77d751a723e9330d924cd7189b7a",
+        "file": "vxturestudio-app-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "sha256": "167ff67c16005d50293e7cc4a5b16e62d380a44af975846b29ab1faa56f23f8b",
+        "file": "vxturestudio-app-framework-server.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework",
+        "sha256": "569f52bf65a6f2e21bdd09c7d9d7ba5e2ee1df9d4f9545da9bbc991a78d2eb90",
+        "file": "vxturestudio-ai-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework-server",
+        "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+        "file": "vxturestudio-ai-framework-server.tgz"
+      }
+    ],
+    "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-X5lnuj"
+  },
+  "remaining": {
+    "S6Stages": 1,
+    "S6Tasks": 4,
+    "originalAFPF": 4,
+    "countsOverlap": true
+  },
+  "limits": [
+    "No new CI, production full matrix, platform writes, publication or actual product adoption",
+    "Historical DS31 failures retained separately from current structure2 failures",
+    "One layout.js SyntaxError during rebuild recovered after stable reload; original script bytes not captured",
+    "Memory threshold dev restart observed, not declared permanently solved",
+    "Historical fw50 evidence retained at its old point"
+  ]
+}

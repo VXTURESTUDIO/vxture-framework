@@ -1,0 +1,129 @@
+{
+  "id": "FW66",
+  "date": "2026-12-15",
+  "status": "local-verified-not-user-accepted",
+  "tasksCompleted": 2,
+  "tasksRemaining": 0,
+  "designSystem": {
+    "root": "D:\\MyWebSite\\vxture\\vxture-design-controls",
+    "sha": "6e234b00ea9d22b31b60f44667500132edef9fff",
+    "uncommitted": true,
+    "inputs": [
+      {
+        "file": "packages/design-system/src/styles/panel-surfaces.css",
+        "sha256": "5940e58fc76fe94edc0e9f56fad3bd4f60f674f5b4722358e23ad80beef7d102"
+      },
+      {
+        "file": "packages/design-system/src/components/shell/ShellChrome.tsx",
+        "sha256": "e518e080c086d2f72a932d901a97d60c97503bee82c07d48a9721e3746812890"
+      },
+      {
+        "file": "packages/design-system/src/components/shell/ShellPanelFrame.tsx",
+        "sha256": "14b2bf4a551cb56068f846ac0c1801abac5c54af0f89dc09cc5a6894ebf3aa12"
+      },
+      {
+        "file": "packages/design-ui/src/components/layout/WorkbenchLayout.tsx",
+        "sha256": "19492d77defae2f61492b443660edcb80e66f1966fd4ea365d9ac2f579512aa4"
+      },
+      {
+        "file": "packages/design-ui/tests/shell-content-region.test.tsx",
+        "sha256": "00167b21b859789271f64716ea1a3ea8d53f0249a5e2574718c682e308690490"
+      }
+    ]
+  },
+  "validation": {
+    "check": true,
+    "sourceTests": 360,
+    "styleGuard": true,
+    "browser": {
+      "passed": true,
+      "light": {
+        "dark": false,
+        "context": {
+          "background": "rgb(255, 255, 255)",
+          "border": "rgba(0, 0, 0, 0)",
+          "height": 37
+        },
+        "panel": {
+          "background": "rgb(255, 255, 255)"
+        },
+        "button": {
+          "background": "rgba(0, 0, 0, 0)",
+          "pressed": "true"
+        }
+      },
+      "lightHover": {
+        "dark": false,
+        "context": {
+          "background": "rgb(255, 255, 255)",
+          "border": "rgba(0, 0, 0, 0)",
+          "height": 37
+        },
+        "panel": {
+          "background": "rgb(255, 255, 255)"
+        },
+        "button": {
+          "background": "rgba(0, 0, 0, 0)",
+          "pressed": "true"
+        }
+      },
+      "dark": {
+        "dark": true,
+        "context": {
+          "background": "oklch(0.269 0 0)",
+          "border": "rgba(0, 0, 0, 0)",
+          "height": 37
+        },
+        "panel": {
+          "background": "oklch(0.269 0 0)"
+        },
+        "button": {
+          "background": "rgba(0, 0, 0, 0)",
+          "pressed": "true"
+        }
+      },
+      "closed": {
+        "background": "rgba(0, 0, 0, 0)",
+        "pressed": "false"
+      },
+      "preferenceRestored": true
+    },
+    "laterCompleteVerification": "FW67 UI739/System356"
+  },
+  "sourceEvidence": [
+    {
+      "file": "output/fw66-ds-guard.log",
+      "sha256": "b590c28ff93d3d48e3844f6d06912b45d737f888bebb41ee8761ff52f972a39c"
+    },
+    {
+      "file": "output/fw66-check.log",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "file": "output/fw66-source.log",
+      "sha256": "af66ab0db8d6911597567a6e37f6dce44725fd63fd6f1fb63d57305875f4517f"
+    },
+    {
+      "file": "output/fw66-browser-surfaces.log",
+      "sha256": "93677aba41664b76428ff027273791004fa352931f3e8921c86a73cd73c5f2c9"
+    }
+  ],
+  "remaining": {
+    "systemStages": 1,
+    "systemTasks": [
+      "S6-03",
+      "S6-04",
+      "S6-05",
+      "S6-06"
+    ],
+    "originalObligations": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false,
+    "rBatchesRemaining": 0
+  },
+  "publication": false
+}

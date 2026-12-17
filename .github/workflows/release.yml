@@ -1,0 +1,118 @@
+name: release-framework
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Validate immutable package artifacts only
+        type: boolean
+        default: true
+        required: true
+      dry_run_id:
+        description: Successful same-main dry-run whose packages will be published
+        type: string
+        required: false
+      packages:
+        description: Dependency-complete App pair, AI pair, or all four packages
+        type: choice
+        options: [app, ai, all]
+        default: app
+        required: true
+      acceptance_run_id:
+        description: Successful exact-main validation matching channel and package selection
+        type: string
+        required: true
+      channel:
+        description: RC integration or fully accepted stable release
+        type: choice
+        options: [rc, stable]
+        default: rc
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: framework-package-release
+  cancel-in-progress: false
+env:
+  FRAMEWORK_RELEASE_CHANNEL: ${{ inputs.channel }}
+  FRAMEWORK_RELEASE_PACKAGES: ${{ inputs.packages }}
+  ACCEPTANCE_RUN_ID: ${{ inputs.acceptance_run_id }}
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && github.ref_protected && inputs.dry_run
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - name: Verify repository and human approval protection
+        env:
+          FW_RELEASE_AUDIT_TOKEN: ${{ secrets.FW_RELEASE_AUDIT_TOKEN }}
+          FW_CHECKS_TOKEN: ${{ github.token }}
+        run: node scripts/release/preflight.mjs
+      - name: Install frozen build and acceptance dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: framework-release-acceptance-${{ inputs.channel }}-${{ inputs.packages }}-${{ github.sha }}
+          run-id: ${{ inputs.acceptance_run_id }}
+          github-token: ${{ github.token }}
+          path: output/release/
+      - run: node scripts/check-repository.mjs
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Prepare validated tarballs
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm release:prepare
+      - uses: actions/upload-artifact@v4
+        with:
+          name: framework-packages-${{ inputs.channel }}-${{ inputs.packages }}-${{ github.sha }}
+          path: output/release/
+          if-no-files-found: error
+  publish:
+    if: github.ref == 'refs/heads/main' && github.ref_protected && !inputs.dry_run
+    runs-on: ubuntu-24.04
+    environment: package-release
+    permissions:
+      contents: read
+      packages: write
+      actions: read
+      checks: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxturestudio'
+      - name: Recheck protection at approval boundary
+        env:
+          FW_RELEASE_AUDIT_TOKEN: ${{ secrets.FW_RELEASE_AUDIT_TOKEN }}
+          FW_CHECKS_TOKEN: ${{ github.token }}
+          FW_DRY_RUN_ID: ${{ inputs.dry_run_id }}
+          FW_VERIFY_DRY_RUN: 'true'
+        run: node scripts/release/preflight.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: framework-packages-${{ inputs.channel }}-${{ inputs.packages }}-${{ github.sha }}
+          run-id: ${{ inputs.dry_run_id }}
+          github-token: ${{ github.token }}
+          path: output/release/
+      - name: Publish only validated artifacts
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: node scripts/release/publish.mjs

@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FW68 AI execution controls</title><style>body{margin:0;background:#f6f9ff;color:#243753;font:15px/1.8 Segoe UI,Microsoft YaHei,sans-serif}main{max-width:1240px;margin:auto;padding:40px 24px 80px}h1{font-size:30px}h2{font-size:21px;margin-top:36px}p{color:#51677f}a{color:#315bd8;text-decoration:none}a:hover{color:#173d9f}.table{overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:13px}td,th{border-bottom:1px solid #dce5f2;padding:12px 16px;text-align:left;vertical-align:top;min-width:110px}th{background:#edf3ff}code{overflow-wrap:anywhere;font-size:12px}nav{display:flex;gap:24px;flex-wrap:wrap}</style><main><nav><a href="/frame/assistant">查看助手</a><a href="fw38-system-batch-register.html">全部批次</a><a href="fw68-ai-execution-controls.json">精确证据</a></nav><h1>FW68 · 助手执行设置与画布修正</h1>
+<p>2026-12-15。对应用户指出的四处问题：确认模式丢失、技能入口丢失、画布标题缩进与分隔、空态尺寸。此前把可执行设置随布局调整删掉是遗漏，本批恢复功能与请求链路。</p>
+<div class="table"><table>
+<tr><td>任务</td><td>交付</td><td>本地状态</td></tr>
+<tr><td>EC01 确认模式</td><td>助手名称后提供逐项确认、风险确认、自主执行；严格请求契约、原始设置锁定、服务端两次授权核对、强制确认优先</td><td>完成</td></tr>
+<tr><td>EC02 技能选择</td><td>输入区技能搜索、多选、清空；本地三技能有不同实际输出；设置进入命令、恢复日志与执行器，处理中不可修改</td><td>完成</td></tr>
+<tr><td>EC03 画布结构</td><td>DS workspace标题配方统一24/16px内距、56px头部及浅虚线；DS Empty按内容宽度；桌面、窄屏、暗色与交互链路核验</td><td>完成</td></tr>
+</table></div>
+<p>本批3/3，本地剩0。入口<a href="/frame/assistant">独立助手</a>，<a href="/frame/overview">普通页面助手</a>。精确输入、日志和包哈希见<a href="fw68-ai-execution-controls.json">JSON</a>。</p>
+<h2>能力与边界</h2>
+<p>确认策略不是权限。宿主下发允许的模式、技能目录与可信风险分类；带options的命令要求authorizeOptions明确许可，提交与执行前均核对。mandatory确认优先，自主模式不能扩大权限。取消仍受普通授权保护，模式/技能撤回不会单独阻止取消。未知结果查询原请求，不能用新选择重派旧意图。</p>
+<p>本地行动拆解、资料总结、交付核对使用确定性样本输出，均经真实本地BFF及权威状态转换；未接生产模型或生产技能服务。生产宿主还须接入真实目录、授权、风险政策及执行器。旧无options命令继续有效，新设置按当前验证范围保存在sessionStorage，不新增全局显示偏好。</p>
+<p>本次复用DS DropdownMenu、Popover、Field、Checkbox、Input、ShellPanelToolbar、Empty和已有WorkbenchLayout。DS负责布局配方，FW负责通用设置契约、状态和装配，宿主负责能力目录与执行。没有另手写一套产品布局。</p>
+<h2>尺寸与布局依据</h2>
+<p>1868×893视口：全局header48px，下方工作台845px；对话列448px，画布1420px。加宽对话672px时画布1196px。画布标题56px，标题与正文桌面左侧均24px；窄屏16px。空态实测348×136，靠左显示，不占满整行。两列独立滚动，窄屏切换视图但保持草稿。当前画布整体采用全宽工作配方，不套首页1536外框。</p>
+<h2>验证</h2>
+<p>FW check、367项源码测试、59项React测试、宿主类型、候选构建及七包检查。DS本次构建、样式守卫与1项针对性标题栏测试通过；FW67的739/UI、356/system为前批基线，本次未冒充重新运行全套DS矩阵。</p>
+<p>浏览器走通：三模式菜单选择并收起；技能搜索、多选、提示词保持原样；逐项确认后完成；风险确认低风险直行、高风险待确认；自主执行本地授权样本；实际请求options与两技能成果一致；刷新恢复设置；390px不横溢、输入贴底、画布16px；暗色、普通停靠助手与运营助手共用组件。浏览器检查结果与实测尺寸见JSON。</p>
+<h2>失败与纠正</h2>
+<p>- 最初图标名caret-down不在DS目录，改为现有chevron-down；失败构建日志保留。</p>
+<p>- 模式菜单选中项后仍展开，增加受控收起，并由React与真实浏览器验证。</p>
+<p>- 初次浏览器任务因开发服务重启出现连接拒绝，内存样本会话失效后返回401；刷新重新引导后从头走通。此为开发样本的内存边界，未宣称已解决所有预览稳定性问题。</p>
+<p>- 初次菜单数量检查早于弹层挂载，改为等待可见再核对；首次动效中截图过淡，保留并补拍动画完成截图。</p>
+<h2>全部批次</h2>
+<div class="table"><table>
+<tr><td>批次</td><td>当前状态</td></tr>
+<tr><td>S0</td><td>体系提案已交付</td></tr>
+<tr><td>EG01</td><td>入口门禁本地完成</td></tr>
+<tr><td>S1</td><td>双端身份与目录本地完成</td></tr>
+<tr><td>S2</td><td>外壳与面板本地完成，本批修正画布标题与空态</td></tr>
+<tr><td>S3</td><td>业务对象闭环及公共模块本地完成</td></tr>
+<tr><td>S4</td><td>配置与权限分层本地完成</td></tr>
+<tr><td>S5</td><td>AI框架本地完成，本批补齐执行设置与技能链路</td></tr>
+<tr><td>S6</td><td>开放4项：真实平台/双产品验收、vxtpl实际采用、用户视觉确认、正式材料/精确CI/人审与受保护发布</td></tr>
+<tr><td>AF03</td><td>DS映射最终验收开放</td></tr>
+<tr><td>AF06</td><td>本地候选通过，实际vxtpl采用开放</td></tr>
+<tr><td>PF08</td><td>实际产品迁移与线上验收开放</td></tr>
+<tr><td>PF09</td><td>发布工程准备完成，正式验收与人审发布开放</td></tr>
+</table></div>
+<p>本批剩0，R01–R06剩0批；体系仍1阶段4项，与原AF03/AF06/PF08/PF09四项义务重叠，不相加。输入为FW775b0d7/DS6e234b0上的未提交修改；无新CI、发布、真实平台写入或vxtpl迁移。下一步由用户查看本地视觉效果；真实产品采用按S6独立验收。</p></main></html>

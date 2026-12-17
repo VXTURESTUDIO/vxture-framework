@@ -1,0 +1,16 @@
+{
+  "name": "vxtpl-integration-candidate",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Unpublished product adapter candidate; never a registry replacement",
+  "devDependencies": {
+    "jose": "5.10.0"
+  },
+  "peerDependencies": {
+    "@vxturestudio/app-framework": "0.0.0",
+    "@vxturestudio/app-framework-server": "0.0.0",
+    "@vxturestudio/ai-framework": "0.0.0",
+    "@vxturestudio/ai-framework-server": "0.0.0"
+  }
+}

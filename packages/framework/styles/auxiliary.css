@@ -1,0 +1,9 @@
+/* Application region geometry; controls and overlays use DS. */
+.vx-auxiliary-host{display:flex;flex:1;min-width:0;min-height:0;height:100%;overflow:hidden}
+.vx-auxiliary-primary{flex:1;min-width:0;min-height:0;overflow:auto}.vx-auxiliary-primary[hidden]{display:none}
+.vx-auxiliary-host[data-presentation=page]>.vx-auxiliary-region[data-open=true]{flex:1;border-inline-start:0}
+.vx-auxiliary-content{flex:1;min-height:0;min-width:0;overflow:auto}.vx-auxiliary-content-mount{height:100%;min-height:0;min-width:0}
+
+.vx-auxiliary-host[data-presentation=embedded]{border-block:1px solid var(--border);background:var(--background)}
+.vx-auxiliary-host[data-presentation=embedded]>.vx-auxiliary-primary{min-width:var(--container-page-sm)}
+.vx-auxiliary-host[data-presentation=embedded]>.vx-auxiliary-region{flex:none}

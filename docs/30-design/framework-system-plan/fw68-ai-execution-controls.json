@@ -1,0 +1,412 @@
+{
+  "id": "FW68",
+  "date": "2026-12-15",
+  "status": "local-verified-not-user-accepted",
+  "tasksCompleted": 3,
+  "tasksRemaining": 0,
+  "framework": {
+    "sha": "775b0d789e5313c6110df37f649527416a4fef20",
+    "uncommitted": true,
+    "inputs": [
+      {
+        "file": "packages/ai-framework/src/contracts/execution-options.ts",
+        "sha256": "a81b285292961e78acc9bb09100e2d54c163e08cdbe1c058dbfa1755d0b9aa20"
+      },
+      {
+        "file": "packages/ai-framework/src/contracts/commands.ts",
+        "sha256": "38cab91f499dd0e26c2d37ae615a97da5c9dfb29b3b5bb11ea498f1b6843f281"
+      },
+      {
+        "file": "packages/ai-framework/src/contracts/draft.ts",
+        "sha256": "75f5c17614b5fc874e14e2043b577685e19ed37f33fbc63f68e28d7ed2114626"
+      },
+      {
+        "file": "packages/ai-framework/src/contracts/index.ts",
+        "sha256": "ec3c2f71a5f9d92eede41567271d2eba8e2ca58e4743879ee331895fe5b52153"
+      },
+      {
+        "file": "packages/ai-framework/src/controller/index.ts",
+        "sha256": "dd96452ffe49104b782f2879e2db9eb0e8f92ebea94f84f8f05280ece7d35465"
+      },
+      {
+        "file": "packages/ai-framework/src/react/execution-controls.tsx",
+        "sha256": "a9bd41caaa8fcbb4c75bb9919e302b9b7a9f8b7e5df08c2c7ee77752d26a6cd5"
+      },
+      {
+        "file": "packages/ai-framework/src/react/index.tsx",
+        "sha256": "273931788a732a6b4dc7c5ca20d3d51560a3904b4d83266ec72668b3e392f65d"
+      },
+      {
+        "file": "packages/ai-framework/README.md",
+        "sha256": "b244f61d17bcf91366d393d3cfab61265c48f221d4120265ec8f742cdf37c6d6"
+      },
+      {
+        "file": "packages/ai-framework-server/src/types.ts",
+        "sha256": "941a1d54776f1f1ae27304a6c2110850526b09c2f79484138395139e3617cc1b"
+      },
+      {
+        "file": "packages/ai-framework-server/src/runtime.ts",
+        "sha256": "ebd084101e094640abeb7c205e8ce0008e65c8f2fbdc91e4a7af6990f1320d1a"
+      },
+      {
+        "file": "packages/ai-framework-server/README.md",
+        "sha256": "ee51e17e16d8c89c4a4981603c54539386ca4a75a42bdc062ca0b68c3be71307"
+      },
+      {
+        "file": "packages/framework/src/auxiliary/react.tsx",
+        "sha256": "b2ae4f86254d21d20bb377fda78bc5b03bcebd231c10c9015408dfc7ff3db1e3"
+      },
+      {
+        "file": "tools/dev-showcase/src/ai-execution.ts",
+        "sha256": "5b202fae9ebee7bf5275efd91c27b31f74b13771fce5ff17972a849274b69166"
+      },
+      {
+        "file": "tools/dev-showcase/src/ai-server.ts",
+        "sha256": "2b9225cf77b7c6727983e1c606c9a92fb01a5deeb3818e5c281947801d72600e"
+      },
+      {
+        "file": "tools/dev-showcase/src/ai-composition.tsx",
+        "sha256": "6b62cfd921c472f4c95b20f7825496d2587ccaa130386ea87aceb5cf921bdf3b"
+      },
+      {
+        "file": "tests/ai-execution-options.test.mjs",
+        "sha256": "4ca9c077ca382c06058cfb34b28a321f7abd0d837d81d4f562e4783c0c1cd930"
+      },
+      {
+        "file": "tests/react/ai-panel.test.tsx",
+        "sha256": "fc25d3435558878f4777316d654135c54323ad46ac4106ad0ad6a296631a94d4"
+      },
+      {
+        "file": "tests/showcase-ai.test.mjs",
+        "sha256": "6147140b9ab88fb89f85fe1ae2c2c11241ebeb03ed4cf070afbac5ba20c2a35d"
+      }
+    ]
+  },
+  "designSystem": {
+    "sha": "6e234b00ea9d22b31b60f44667500132edef9fff",
+    "uncommitted": true,
+    "inputs": [
+      {
+        "file": "packages/design-system/src/components/shell/ShellPanelFrame.tsx",
+        "sha256": "abb27295ce5379b78fddf52b72e445809c17be8e5b7945d9d380ac8a3d590dc4"
+      },
+      {
+        "file": "packages/design-system/src/styles/panel-surfaces.css",
+        "sha256": "b0bac01735039d265abf89a57dcc7971d7dba910a06040e3ac609e75665e0feb"
+      }
+    ]
+  },
+  "validation": {
+    "check": true,
+    "sourceTests": 367,
+    "reactTests": 59,
+    "hostTypes": {
+      "exitCode": 0,
+      "command": "pnpm exec tsc --noEmit --pretty false -p output/r06-host-tsconfig.json",
+      "skipLibCheck": true
+    },
+    "dsBuild": true,
+    "dsStyleGuard": true,
+    "dsFocusedTests": 1,
+    "dsFullMatrixRerun": false,
+    "previousBatchDsBaseline": {
+      "batch": "FW67",
+      "ui": 739,
+      "system": 356
+    },
+    "packed": {
+      "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-6ML1AG",
+      "packages": [
+        {
+          "name": "@vxture/design-tokens",
+          "sha256": "73ada1ffed636639e3b433148cb912c5ab99d1dafb07630fc526f9f3f2566f61",
+          "file": "vxture-design-tokens.tgz"
+        },
+        {
+          "name": "@vxture/design-ui",
+          "sha256": "2af41f00542982c50f969d7bb561a3f0fc5c4af081c19b5c57d181de4428c4f2",
+          "file": "vxture-design-ui.tgz"
+        },
+        {
+          "name": "@vxture/design-system",
+          "sha256": "d4096b3450ff9634e33e3531c2ae2bddc78264bea8e4bd3a2401d4e5916b203f",
+          "file": "vxture-design-system.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework",
+          "sha256": "245f6c3b83c833d3653356bbd3f2db6234ec18cee5f2a45a1c05850cc21765ea",
+          "file": "vxturestudio-app-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "sha256": "54b3a10d706a31d4b55ddfe3fb3caf65402f3b65eef43d81b9d02288c06cc4ef",
+          "file": "vxturestudio-app-framework-server.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework",
+          "sha256": "5a12fb408aeece33afcf4a93804fd13b1158d57a6ac9c869bc31fce61d9e1991",
+          "file": "vxturestudio-ai-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework-server",
+          "sha256": "8a014c442c1b9a9422e6db04bae929d020e4daf061b35c20bd6a238d997c7346",
+          "file": "vxturestudio-ai-framework-server.tgz"
+        }
+      ],
+      "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-skKpMh"
+    },
+    "packedInspection": {
+      "passed": true,
+      "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-6ML1AG",
+      "checks": [
+        "pure-options-import",
+        "mandatory-confirmation",
+        "public-controls-types",
+        "executor-original-submission",
+        "host-option-validator",
+        "ds-workspace-toolbar",
+        "seven-tarballs"
+      ]
+    },
+    "browser": {
+      "flow": {
+        "passed": true,
+        "geometry": {
+          "main": {
+            "x": 0,
+            "y": 48,
+            "width": 1420,
+            "height": 845,
+            "top": 48,
+            "right": 1420,
+            "bottom": 893,
+            "left": 0
+          },
+          "panel": {
+            "x": 1420,
+            "y": 48,
+            "width": 448,
+            "height": 845,
+            "top": 48,
+            "right": 1868,
+            "bottom": 893,
+            "left": 1420
+          },
+          "header": {
+            "x": 0,
+            "y": 48,
+            "width": 1420,
+            "height": 56,
+            "top": 48,
+            "right": 1420,
+            "bottom": 104,
+            "left": 0
+          },
+          "indent": "24px",
+          "border": "dashed",
+          "empty": {
+            "x": 24,
+            "y": 128,
+            "width": 348,
+            "height": 136,
+            "top": 128,
+            "right": 372,
+            "bottom": 264,
+            "left": 24
+          },
+          "overflow": false
+        },
+        "requests": [
+          {
+            "confirmationMode": "ask_always",
+            "skillIds": [
+              "summarize",
+              "checklist"
+            ]
+          }
+        ],
+        "errors": [],
+        "checks": [
+          "header-alignment",
+          "compact-empty",
+          "three-mode-menu",
+          "menu-closes",
+          "skill-search-multiselect",
+          "prompt-preserved",
+          "locked-options",
+          "confirmation",
+          "selected-skills-output",
+          "inline-result"
+        ]
+      },
+      "matrix": {
+        "passed": true,
+        "modes": [
+          {
+            "label": "风险确认",
+            "confirm": false,
+            "completed": true
+          },
+          {
+            "label": "风险确认",
+            "confirm": true,
+            "completed": true
+          },
+          {
+            "label": "自主执行",
+            "confirm": false,
+            "completed": true
+          }
+        ],
+        "mobile": {
+          "viewport": 390,
+          "overflow": false,
+          "composer": {
+            "x": 0,
+            "y": 706,
+            "width": 390,
+            "height": 138,
+            "top": 706,
+            "right": 390,
+            "bottom": 844,
+            "left": 0
+          }
+        },
+        "mobileIndent": "16px",
+        "settingsReload": true,
+        "errors": []
+      },
+      "hosts": {
+        "passed": true,
+        "dock": true,
+        "workforce": true,
+        "planeSettingsIsolated": true,
+        "errors": []
+      }
+    }
+  },
+  "evidence": [
+    {
+      "file": "output/fw68-ds-build.log",
+      "sha256": "64edc3e6cb1ed21bab912fdbc7888ae565e108940756bd3d0378c85fbdcd780b"
+    },
+    {
+      "file": "output/fw68-ds-guard.log",
+      "sha256": "b590c28ff93d3d48e3844f6d06912b45d737f888bebb41ee8761ff52f972a39c"
+    },
+    {
+      "file": "output/fw68-ds-tests.log",
+      "sha256": "d131c2bc53b3533e8bd2062ad73a00539c3ceb8cb7540a487964c0ab5b434636"
+    },
+    {
+      "file": "output/fw68-check-final.log",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "file": "output/fw68-source-final.log",
+      "sha256": "b7cb54d605de61bacce677f244b004641fc3a970da081deff0d8e038d5b76be8"
+    },
+    {
+      "file": "output/fw68-react-final.log",
+      "sha256": "5c62a4cbffd9a11eebf6b28374e822966c0e63aa4324347830e634400b909a98"
+    },
+    {
+      "file": "output/fw68-host-types-delivery.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "output/fw68-packed-final.log",
+      "sha256": "e723f45e07e2a4304e75119386e70f6bcce689c377b578b5d9c0120273984742"
+    },
+    {
+      "file": "output/fw68-packed-inspection.log",
+      "sha256": "4e2e9d99fe5105ffe0d87b90642bb28c1a9760cd7d73429a93459d02bb590cf0"
+    },
+    {
+      "file": "output/fw68-browser-flow-final.log",
+      "sha256": "ec50b37cdca72747578ad24f2c2368adf031c39ebe716744893cbb6cb807d502"
+    },
+    {
+      "file": "output/fw68-browser-matrix.log",
+      "sha256": "8530f7b300cadef3ef923b5ff7a8c9dedc4c7eb4766b1520e18b0d7fd6bdc238"
+    },
+    {
+      "file": "output/fw68-browser-hosts.log",
+      "sha256": "b28a0e253ccf04cc87d40954f8ecb10a1aeea3bcb7c1a1d2ec5970ea1b3aabc5"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "output/playwright/fw68-mode-menu-final.png",
+      "sha256": "0bd7c7d2caeab7d350821d504624e2862aeb7d4461b00dac4d09eac3e8cc17dc"
+    },
+    {
+      "file": "output/playwright/fw68-skill-picker.png",
+      "sha256": "51bb80e651195051f5263e28c639e6ee3d8e1c213d0c4aeeb83dd46d9b92d46d"
+    },
+    {
+      "file": "output/playwright/fw68-confirmation.png",
+      "sha256": "9c78f589c46494294bba9da9e5cb81fe0179235d5d779fa98701d3ebaca2bfe8"
+    },
+    {
+      "file": "output/playwright/fw68-results.png",
+      "sha256": "8b4b16a5361dbc7598419e39559ddff905e22401707e7b2a14c5a2da625e14e5"
+    },
+    {
+      "file": "output/playwright/fw68-mobile-menu.png",
+      "sha256": "a2dface1105c6dd99012a5408a307e6ab2797c57c7296b5fd227966b2307b4af"
+    },
+    {
+      "file": "output/playwright/fw68-mobile-skills.png",
+      "sha256": "ca6f9a96ee53177262d95e918ea8c786642f9294b5c4bc2946d77a8f7e296fdf"
+    },
+    {
+      "file": "output/playwright/fw68-mobile-canvas.png",
+      "sha256": "42dd0d030ac1265001d65ae168f61f0b1f2eb7691b57ba8ce80e0d4d09c449c7"
+    },
+    {
+      "file": "output/playwright/fw68-dark.png",
+      "sha256": "b942be82e5fb983af0104b9f9bef5e468b4bd17a2103566de314d494be65ce44"
+    },
+    {
+      "file": "output/playwright/fw68-dock.png",
+      "sha256": "a60bc8d7a768bbbefc238db524850e8fd31bd18712395bf4e29f5d471310a8be"
+    }
+  ],
+  "remaining": {
+    "systemStages": 1,
+    "systemTasks": [
+      "S6-03",
+      "S6-04",
+      "S6-05",
+      "S6-06"
+    ],
+    "originalObligations": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false,
+    "internalBatchesRemaining": 0
+  },
+  "boundaries": {
+    "livePlatform": false,
+    "productionAi": false,
+    "vxtplChanged": false,
+    "newCi": false,
+    "committed": false,
+    "published": false,
+    "userVisualApproval": "awaiting-user",
+    "figmaWrite": false,
+    "reference": "Owner screenshots plus local yucer autonomy policy source; no claim of deployed component source retrieval"
+  },
+  "failures": [
+    "Invalid caret-down icon replaced with existing chevron-down",
+    "Mode radio selection originally kept menu open; controlled close now verified",
+    "Development preview restarted during first flow, invalidating its in-memory sample session; fresh bootstrap and complete flow passed",
+    "Initial menu count sampled before portal mount; wait for visible items before assertion",
+    "Initial menu screenshot captured entering opacity; final screenshot captured completed animation",
+    "Initial tarball inspection assumed per-component DS declaration path; corrected to actual bundled dist/index.d.ts"
+  ]
+}

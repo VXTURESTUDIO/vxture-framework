@@ -1,0 +1,784 @@
+{
+  "schemaVersion": 1,
+  "batch": "S3",
+  "status": "local-engineering-verified",
+  "date": "2026-12-14",
+  "checkedAt": "2026-12-14T04:08:11.482295+00:00",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "dirtyWorkingTree": true,
+  "dsBaseHead": "6e234b00ea9d22b31b60f44667500132edef9fff",
+  "currentBatchTasksRemaining": 0,
+  "systemStagesRemaining": 3,
+  "systemTasksRemaining": 18,
+  "originalMainBatchesRemaining": 4,
+  "tasks": [
+    {
+      "id": "S3-01",
+      "name": "同一业务样本与路由",
+      "status": "local-complete"
+    },
+    {
+      "id": "S3-02",
+      "name": "集合与查询",
+      "status": "local-complete"
+    },
+    {
+      "id": "S3-03",
+      "name": "详情及返回",
+      "status": "local-complete"
+    },
+    {
+      "id": "S3-04",
+      "name": "编辑/校验/冲突",
+      "status": "local-complete"
+    },
+    {
+      "id": "S3-05",
+      "name": "执行/进展/结果与未知恢复",
+      "status": "local-complete"
+    },
+    {
+      "id": "S3-06",
+      "name": "DS复用及完整异常链验证",
+      "status": "local-complete"
+    }
+  ],
+  "sourceInputs": [
+    {
+      "path": "packages/framework/package.json",
+      "sha256": "d3449d97ed6dacf1968d0c4ff287e0e96b1358d405fb7b9fceed39d97aa33e61"
+    },
+    {
+      "path": "packages/framework/src/pages/index.ts",
+      "sha256": "62522b9f7c39fe97bbf9c9972970ffa642fd573440e47bb9b754a281ae4205a7"
+    },
+    {
+      "path": "packages/framework/src/pages/workflow.ts",
+      "sha256": "d4ae9ee1896823934a1cb70a133ae8554f0676af68176c7913efe46f614912e3"
+    },
+    {
+      "path": "tools/dev-showcase/src/work-model.ts",
+      "sha256": "d578f069ea658cabf2986c755372827ea309254e57b2e99ed94882b24f41e3c1"
+    },
+    {
+      "path": "tools/dev-showcase/src/work-client.ts",
+      "sha256": "c32394b8f593a7159037181d35cdafd9b5d2872432913fafbb8b6e4302a4c755"
+    },
+    {
+      "path": "tools/dev-showcase/src/work-server.ts",
+      "sha256": "4787a4cf942408ebdd442abed6f4002ced716660aff1054abd211ade0f7a5755"
+    },
+    {
+      "path": "tools/dev-showcase/src/work-pages.tsx",
+      "sha256": "a8e1cbbdaa2ed6419093170c2dea721c4eb9abf778e900cf3eb353a2962ff7b4"
+    },
+    {
+      "path": "tools/dev-showcase/src/workspace-home.tsx",
+      "sha256": "be5f34a32e2212955f5e885b65d77e77b63b29e431e2fe52ca9f9cdde67e1c6f"
+    },
+    {
+      "path": "tools/dev-showcase/src/frame.tsx",
+      "sha256": "e778ece33cf9cf00c2c9be6ff06039b8d403fb5f8231d3e6ea8b30930f57f043"
+    },
+    {
+      "path": "tools/dev-showcase/src/frame-registry.ts",
+      "sha256": "6ee573c7b9aa256f6828af330a877ba8cc289bc2a1c05269a7445a606ddc94ed"
+    },
+    {
+      "path": "examples/developer-site/app/api/dev/work/route.ts",
+      "sha256": "19c792d600e8d691950dc3c65e803fcc3e06054da72a854fd7d9ccd8de85aa1a"
+    },
+    {
+      "path": "scripts/showcase/generate-catalog.mjs",
+      "sha256": "b1619a178bb0b2ba32f34fb1b212d88b2feb9fe523187fca8817692bcc340758"
+    },
+    {
+      "path": "tests/record-workflow.test.mjs",
+      "sha256": "14be88ab624614ff52c1dc7ac75d6cc85b4159ff839787819ccf21e08d6d4db2"
+    },
+    {
+      "path": "tests/showcase-work.test.mjs",
+      "sha256": "4c5aecc739a5d406afdc9e6bd3e57b1420869d1a1559b934f4c41a7ae7a4641d"
+    },
+    {
+      "path": "docs/40-implementation/106-record-workflow.md",
+      "sha256": "bea91acd1548c2cb71fcbbdd27f1edcb2791b2ee0d0438e9b80c07958c91a1bd"
+    }
+  ],
+  "dependencySources": [
+    {
+      "repository": "design-controls",
+      "path": "packages/design-ui/src/components/composite/data/FilterBar.tsx",
+      "sha256": "493f1199fc5bbe815315ad3056bbad9b15d7110028d0587d5fedf9e9fdae8b2c"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-ui/src/components/composite/data/DataTable.tsx",
+      "sha256": "cec4402c7b161d9c17a93650b7b9fc0a0597e2b984bc071af663abc11f957274"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-ui/src/components/composite/data/TableTitleCell.tsx",
+      "sha256": "ea0cf8882e532f33b690d004e29e71e4d605214d8cf14d85a6934f603cd4b1f7"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-ui/src/components/composite/structure/DetailList.tsx",
+      "sha256": "c63cc9bc2eb8092cca29a91940ce2f422dc5cbda04c00f08b2501276ee2bca30"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-ui/src/components/composite/structure/SectionHeader.tsx",
+      "sha256": "92193c53106872aa25cf96310493588768cc80cf3e28e21f52fc740cf4227dad"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-ui/src/components/base/form/NativeSelect.tsx",
+      "sha256": "70419102e87d4c66c8fe68a1dcf3dfaafa88219bdb5b2b91740d2652ead4460f"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-ui/src/components/layout/WorkbenchLayout.tsx",
+      "sha256": "a184e9592f9d8c219149d61c96baef18f92df2f2862d3889f7f420ef66641ba9"
+    }
+  ],
+  "validation": {
+    "check": "passed",
+    "sourceTests": 312,
+    "newCoordinatorCases": 10,
+    "newFixtureServerCases": 1,
+    "reactTests": 38,
+    "strictCandidateBuild": "passed",
+    "sourceHostTypes": "passed-explicit-aliases-skipLibCheck-true",
+    "browserChecks": 47,
+    "browser": {
+      "checks": [
+        {
+          "id": "home-same-six-records",
+          "passed": true
+        },
+        {
+          "id": "detail-list-query-retained",
+          "passed": true
+        },
+        {
+          "id": "field-validation-no-request",
+          "passed": true
+        },
+        {
+          "id": "save-once-committed",
+          "passed": true
+        },
+        {
+          "id": "draft-survives-refresh",
+          "passed": true
+        },
+        {
+          "id": "discard-cancel-retains-draft",
+          "passed": true
+        },
+        {
+          "id": "discard-explicit-restores-server",
+          "passed": true
+        },
+        {
+          "id": "return-restores-query",
+          "passed": true
+        },
+        {
+          "id": "return-restores-page",
+          "passed": true
+        },
+        {
+          "id": "execute-confirmation-shows-version",
+          "passed": true
+        },
+        {
+          "id": "cancel-does-not-execute",
+          "passed": true
+        },
+        {
+          "id": "result-matches-saved-input",
+          "passed": true
+        },
+        {
+          "id": "result-refresh-no-replay",
+          "passed": true
+        },
+        {
+          "id": "conflict-draft-retained",
+          "passed": true
+        },
+        {
+          "id": "conflict-explicit-rebase-save",
+          "passed": true
+        },
+        {
+          "id": "lost-save-auto-reconciles-once",
+          "passed": true
+        },
+        {
+          "id": "lost-execution-auto-reconciles-once",
+          "passed": true
+        },
+        {
+          "id": "execution-refresh-no-replay",
+          "passed": true
+        },
+        {
+          "id": "failure-is-not-success",
+          "passed": true
+        },
+        {
+          "id": "read-empty",
+          "passed": true
+        },
+        {
+          "id": "read-denied",
+          "passed": true
+        },
+        {
+          "id": "read-unavailable",
+          "passed": true
+        },
+        {
+          "id": "read-missing",
+          "passed": true
+        },
+        {
+          "id": "workspace-isolation",
+          "passed": true
+        },
+        {
+          "id": "return-original-workspace",
+          "passed": true
+        },
+        {
+          "id": "mobile-/frame/work",
+          "passed": true,
+          "detail": {
+            "overflow": false,
+            "footer": false,
+            "header": 48
+          }
+        },
+        {
+          "id": "mobile-/frame/work/detail?record=plan",
+          "passed": true,
+          "detail": {
+            "overflow": false,
+            "footer": false,
+            "header": 48
+          }
+        },
+        {
+          "id": "mobile-/frame/work/edit?record=plan",
+          "passed": true,
+          "detail": {
+            "overflow": false,
+            "footer": false,
+            "header": 48
+          }
+        },
+        {
+          "id": "mobile-/frame/work/result?record=plan&request=bb33699b-f9f2-454c-8179-3a107100b99b",
+          "passed": true,
+          "detail": {
+            "overflow": false,
+            "footer": false,
+            "header": 48
+          }
+        },
+        {
+          "id": "mobile-/frame/work/result?record=notes&request=5c6c8d4d-facf-4675-b37f-ee9952640285&scenario=failed",
+          "passed": true,
+          "detail": {
+            "overflow": false,
+            "footer": false,
+            "header": 48
+          }
+        },
+        {
+          "id": "operations-keeps-own-plane",
+          "passed": true
+        },
+        {
+          "id": "work-route-not-in-operations-catalog",
+          "passed": true
+        },
+        {
+          "id": "no-script-or-hydration-errors",
+          "passed": true,
+          "detail": []
+        },
+        {
+          "id": "only-expected-negative-http",
+          "passed": true,
+          "detail": [
+            {
+              "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=conflict",
+              "status": 412
+            },
+            {
+              "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=unknown",
+              "status": 503
+            },
+            {
+              "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=unknown",
+              "status": 503
+            },
+            {
+              "url": "http://127.0.0.1:4117/api/dev/work?operation=list&workspace=organization-default&scenario=denied&q=&status=all&sort=updated&page=1&pageSize=3",
+              "status": 403
+            },
+            {
+              "url": "http://127.0.0.1:4117/api/dev/work?operation=list&workspace=organization-default&scenario=unavailable&q=&status=all&sort=updated&page=1&pageSize=3",
+              "status": 503
+            },
+            {
+              "url": "http://127.0.0.1:4117/api/dev/work?operation=read&workspace=organization-default&scenario=normal&record=absent",
+              "status": 404
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "httpErrors": [
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=conflict",
+          "status": 412
+        },
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=unknown",
+          "status": 503
+        },
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=unknown",
+          "status": 503
+        },
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=list&workspace=organization-default&scenario=denied&q=&status=all&sort=updated&page=1&pageSize=3",
+          "status": 403
+        },
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=list&workspace=organization-default&scenario=unavailable&q=&status=all&sort=updated&page=1&pageSize=3",
+          "status": 503
+        },
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=read&workspace=organization-default&scenario=normal&record=absent",
+          "status": 404
+        }
+      ],
+      "commands": [
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=normal",
+          "request": {
+            "id": "plan",
+            "revision": "1",
+            "requestId": "833b911b-60ca-4cf2-b5fb-622081bec212",
+            "kind": "save"
+          },
+          "draft": {
+            "title": "本周计划 · S3更新",
+            "description": "理清目标与优先级，安排接下来的行动。",
+            "actions": "确认本周目标\n完成设计评审\n核对交付清单"
+          }
+        },
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=normal",
+          "request": {
+            "id": "plan",
+            "revision": "2",
+            "requestId": "bb33699b-f9f2-454c-8179-3a107100b99b",
+            "kind": "execute"
+          }
+        },
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=conflict",
+          "request": {
+            "id": "review",
+            "revision": "1",
+            "requestId": "220d591b-b358-489e-b9c9-1719f2914196",
+            "kind": "save"
+          },
+          "draft": {
+            "title": "冲突后的草稿",
+            "description": "归集完成事项，保留下一次继续的线索。",
+            "actions": "整理交付事项\n记录后续行动"
+          }
+        },
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=conflict",
+          "request": {
+            "id": "review",
+            "revision": "2",
+            "requestId": "4c2ebdc7-6372-4855-ab98-d49d7259d9cf",
+            "kind": "save"
+          },
+          "draft": {
+            "title": "冲突后的草稿",
+            "description": "归集完成事项，保留下一次继续的线索。",
+            "actions": "整理交付事项\n记录后续行动"
+          }
+        },
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=unknown",
+          "request": {
+            "id": "draft",
+            "revision": "1",
+            "requestId": "23f75458-d914-4c77-8881-19e58d27120c",
+            "kind": "save"
+          },
+          "draft": {
+            "title": "回执丢失但仅保存一次",
+            "description": "保留思路，从已有大纲继续。",
+            "actions": "补充方案大纲"
+          }
+        },
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=unknown",
+          "request": {
+            "id": "brief",
+            "revision": "1",
+            "requestId": "d0f558cd-9850-4ad9-b388-2d633220fac2",
+            "kind": "execute"
+          }
+        },
+        {
+          "url": "http://127.0.0.1:4117/api/dev/work?operation=command&workspace=organization-default&scenario=failed",
+          "request": {
+            "id": "notes",
+            "revision": "1",
+            "requestId": "5c6c8d4d-facf-4675-b37f-ee9952640285",
+            "kind": "execute"
+          }
+        }
+      ],
+      "outcome": {
+        "resultPath": "/frame/work/result?record=plan&request=bb33699b-f9f2-454c-8179-3a107100b99b",
+        "failurePath": "/frame/work/result?record=notes&request=5c6c8d4d-facf-4675-b37f-ee9952640285&scenario=failed"
+      },
+      "passed": true
+    },
+    "supplement": {
+      "checks": [
+        {
+          "id": "loading-is-visible",
+          "passed": true
+        },
+        {
+          "id": "no-request-does-not-imply-running",
+          "passed": true
+        },
+        {
+          "id": "title-hover-no-underline",
+          "passed": true
+        },
+        {
+          "id": "single-region-1440",
+          "passed": true,
+          "detail": {
+            "width": 1440,
+            "left": 0,
+            "right": 0
+          }
+        },
+        {
+          "id": "legacy-alias-/frame/list",
+          "passed": true
+        },
+        {
+          "id": "legacy-alias-/frame/detail",
+          "passed": true
+        },
+        {
+          "id": "legacy-alias-/frame/edit",
+          "passed": true
+        },
+        {
+          "id": "inspector-56-and-title14",
+          "passed": true,
+          "detail": {
+            "header": 56,
+            "innerTitle": "14px"
+          }
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    "visual": {
+      "checks": [
+        {
+          "id": "desktop-filterbar-one-row",
+          "passed": true,
+          "detail": [
+            {
+              "x": 1212,
+              "y": 193,
+              "width": 192,
+              "height": 32
+            },
+            {
+              "x": 1456,
+              "y": 193,
+              "width": 128,
+              "height": 32
+            },
+            {
+              "x": 1594,
+              "y": 193,
+              "width": 128,
+              "height": 32
+            }
+          ]
+        },
+        {
+          "id": "conflict-actions-in-heading",
+          "passed": true
+        },
+        {
+          "id": "rebase-action-still-commits",
+          "passed": true
+        },
+        {
+          "id": "mobile-filterbar-no-overflow",
+          "passed": true
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    "explicitRequestRoute": {
+      "checks": [
+        {
+          "id": "explicit-request-does-not-reuse-previous-success",
+          "passed": true
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    "packedPublicEntry": {
+      "passed": true,
+      "entry": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-32vrjK\\node_modules\\@vxturestudio\\app-framework\\dist\\pages\\index.js",
+      "inputs": [
+        "output/base-convergence/packed-32vrjK/node_modules/@vxturestudio/app-framework/dist/pages/workflow.js",
+        "output/base-convergence/packed-32vrjK/node_modules/@vxturestudio/app-framework/dist/pages/index.js"
+      ],
+      "tarballs": [
+        {
+          "name": "@vxture/design-tokens",
+          "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+          "file": "vxture-design-tokens.tgz"
+        },
+        {
+          "name": "@vxture/design-ui",
+          "sha256": "f4e7605cd17c5a3f172c4e7d253d01e65d78bc087ad1a9a8303c1a319f24fac1",
+          "file": "vxture-design-ui.tgz"
+        },
+        {
+          "name": "@vxture/design-system",
+          "sha256": "a44ae8338fa43cf1abf790d79e426df913a1701061573344023f85b587bb2e2c",
+          "file": "vxture-design-system.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework",
+          "sha256": "c04555127639be064630d86e6ab6e4dc573c98af6164c1cea32ace66c493d8be",
+          "file": "vxturestudio-app-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "sha256": "1d81c031a5e6269f963caa6ced1b256c1dcf1a96a0502e9d9f06aa1d496d4b34",
+          "file": "vxturestudio-app-framework-server.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework",
+          "sha256": "c95b33aeb5b44b4048fed5ba3915501f9f054e4b3249886e48e93a2121520481",
+          "file": "vxturestudio-ai-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework-server",
+          "sha256": "7bf235483eb4f7ef3311ea26d02db04380e42138a82c11d24a2f5d105a170d16",
+          "file": "vxturestudio-ai-framework-server.tgz"
+        }
+      ],
+      "checks": [
+        "pure-public-entry",
+        "query-route",
+        "packed-list-detail-execution",
+        "receipt-journal-cleared",
+        "no-react-ds-or-server-runtime-imports"
+      ]
+    },
+    "productionHostBuild": "not-run-in-S3",
+    "newCI": null
+  },
+  "packed": {
+    "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-32vrjK",
+    "packages": [
+      {
+        "name": "@vxture/design-tokens",
+        "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+        "file": "vxture-design-tokens.tgz"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "sha256": "f4e7605cd17c5a3f172c4e7d253d01e65d78bc087ad1a9a8303c1a319f24fac1",
+        "file": "vxture-design-ui.tgz"
+      },
+      {
+        "name": "@vxture/design-system",
+        "sha256": "a44ae8338fa43cf1abf790d79e426df913a1701061573344023f85b587bb2e2c",
+        "file": "vxture-design-system.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework",
+        "sha256": "c04555127639be064630d86e6ab6e4dc573c98af6164c1cea32ace66c493d8be",
+        "file": "vxturestudio-app-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "sha256": "1d81c031a5e6269f963caa6ced1b256c1dcf1a96a0502e9d9f06aa1d496d4b34",
+        "file": "vxturestudio-app-framework-server.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework",
+        "sha256": "c95b33aeb5b44b4048fed5ba3915501f9f054e4b3249886e48e93a2121520481",
+        "file": "vxturestudio-ai-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework-server",
+        "sha256": "7bf235483eb4f7ef3311ea26d02db04380e42138a82c11d24a2f5d105a170d16",
+        "file": "vxturestudio-ai-framework-server.tgz"
+      }
+    ],
+    "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-3sPx8U"
+  },
+  "evidence": [
+    {
+      "path": "output/s3-workflow/source-tests-final.txt",
+      "sha256": "699c41cd4d5f923c0e656c385d8977b966e78a224518fb49a2df5f433534e41a"
+    },
+    {
+      "path": "output/s3-workflow/react-final.txt",
+      "sha256": "fe16617066edab2dd8d1e31cf0fdff221a139418793dc7e0cdcd3d6200ee27f6"
+    },
+    {
+      "path": "output/s3-workflow/types-final.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/s3-workflow/browser-final.txt",
+      "sha256": "357a204356db9e020eb4e64f45059066d53eac542a48586957a23e8eada1b6ec"
+    },
+    {
+      "path": "output/s3-workflow/supplement-final.txt",
+      "sha256": "435ae05d38b3600f03bf66918af03a131acc520d3f66a77a93f98d2e79abe1c1"
+    },
+    {
+      "path": "output/s3-workflow/visual-final.txt",
+      "sha256": "3d4cb1b0eaf24e790a081d585d29a3242b43e6f785d2afcd9bd76359533c0d38"
+    },
+    {
+      "path": "output/s3-workflow/request-route.txt",
+      "sha256": "04a014ac3191cd92bff0792550b9be7a59f88e673e6e4c8077bbb764d0705132"
+    },
+    {
+      "path": "output/s3-workflow/packed-entry.json",
+      "sha256": "9a1a58d96727098e0ab7604b9b20687b24732a8fb327ab343d7a369b365586a1"
+    },
+    {
+      "path": "output/s3-workflow/packed-entry.txt",
+      "sha256": "0200f35dabe0a31c09f65d0611ca603df457cbc152cf21cd42de94153283c77a"
+    },
+    {
+      "path": "output/s3-workflow/sample-server-first.txt",
+      "sha256": "c6e24e9200e948ab27a9bb9ebd1679d9d6c6c490516e7286aed12b80cfe7291e"
+    },
+    {
+      "path": "output/s3-workflow/check-before-report.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/s3-workflow/check-final.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/s3-workflow/report-browser.txt",
+      "sha256": "99ba10396fb559106bbdc01548eadce483ef779969bce83343b324434c170949"
+    }
+  ],
+  "failedAttempts": [
+    {
+      "path": "output/s3-workflow/types-first.txt",
+      "reason": "StatusBadge uses danger, not destructive; Map generic inference fixed without relaxing strict."
+    },
+    {
+      "path": "output/s3-workflow/browser-first.txt",
+      "reason": "Scope choice is a DS radio; the test used a button selector. 23 checks passed before the selector timeout."
+    },
+    {
+      "path": "output/s3-workflow/browser-second.txt",
+      "reason": "JSX quoted labels do not decode unicode escapes; repaired to JS string expressions."
+    },
+    {
+      "path": "output/s3-workflow/visual-first-failed.txt",
+      "reason": "NativeSelect width belongs to wrapperClassName; inner width left wrapper full-width. Corrected using existing DS API."
+    }
+  ],
+  "carriedDebt": [
+    {
+      "batch": "S2",
+      "report": "fw40-shell-and-panels.html",
+      "item": "31 existing DS selected regression failures matched pre-S2 behavior reconstruction; no DS implementation change or fresh DS full-suite claim in S3."
+    }
+  ],
+  "boundaries": [
+    "development-fixture-not-platform-authority",
+    "no-production-product-data",
+    "sample-memory-store-not-production-durability",
+    "real-business-transaction-and-permission-adapter-required",
+    "no-production-queue-model-or-paid-call",
+    "no-new-CI-commit-merge-or-publication"
+  ],
+  "remainingAcceptance": [
+    "user-visual-confirmation",
+    "real-platform-and-product-adoption",
+    "human-review-and-controlled-publication"
+  ],
+  "screenshots": [
+    {
+      "path": "41-assets/home.png",
+      "sha256": "87d7b1d1f1c8e5c7337b1d6d81aa0fc0e03534ca4b7c7d5f06079f329b5e7d1d"
+    },
+    {
+      "path": "41-assets/collection.png",
+      "sha256": "e55eaa6911562efc73b8d6bb12506745455c9a871b9d70b377324c8d75326362"
+    },
+    {
+      "path": "41-assets/detail.png",
+      "sha256": "cff482ea1473a40381d6e8dba0aeb11f3451c9a8a9d4c684a4b17c789658066c"
+    },
+    {
+      "path": "41-assets/conflict.png",
+      "sha256": "f575a6d1ede7ab495248fd4dc3212c0e4a3faaab41a016c2f994679d83511705"
+    },
+    {
+      "path": "41-assets/execution.png",
+      "sha256": "610712c20a36a5e3193870352ae3d80adf2c2b0c9eff0d46c21755f90b55ba81"
+    },
+    {
+      "path": "41-assets/result.png",
+      "sha256": "a86921e7d9efb36e9ec2ec201b6aab852bd9e535cb64fb88d8a881df9f11396d"
+    },
+    {
+      "path": "41-assets/edit-mobile.png",
+      "sha256": "97b71dcec081ccd665c891c2577231b7d5b6fb4a18b1c748a68450515fd28969"
+    },
+    {
+      "path": "41-assets/collection-mobile.png",
+      "sha256": "251be0f7e9ecbe4a10259d165f6b0b3f4fc8b4add18a4c39ec9df9f2725c80a7"
+    }
+  ]
+}

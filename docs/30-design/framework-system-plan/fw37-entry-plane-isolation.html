@@ -1,0 +1,187 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EG01 · 产品入口与门禁双平面隔离</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;background:#f4f7fc;color:#24334b;font:15px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}a{color:#315bd8;text-decoration:none}a:hover{color:#183b9f}header{padding:54px max(24px,calc((100vw - 1440px)/2));background:radial-gradient(ellipse at 95% 0,#fff2dc,transparent 50%),linear-gradient(115deg,#e9efff,#f8faff);border-bottom:1px solid #dce5f5}.eyebrow{font-size:12px;color:#5874ac;letter-spacing:2px}h1{font-size:36px;line-height:1.35;letter-spacing:-1px;margin:16px 0}header p{color:#657590;max-width:950px}header nav{display:flex;gap:12px;flex-wrap:wrap}.action{display:inline-flex;border:1px solid #cad8f1;padding:7px 15px;border-radius:8px;background:#fff}.action.admin{border-color:#e6c68e;color:#8c5d10}.status{display:inline-flex;border-radius:20px;padding:3px 12px;background:#e3f2eb;color:#25704e;font-size:12px}main{max-width:1440px;margin:auto;padding:30px 24px 70px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:42px}aside nav{position:sticky;top:28px;display:grid;gap:9px;font-size:13px}aside a{color:#687995;padding:4px 0}article{min-width:0}h2{font-size:20px;margin:38px 0 16px;line-height:1.5;color:#1c3154}p{margin:12px 0;color:#596b85}code{font:12px/1.6 Consolas,monospace;background:#e9eef7;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}.table-wrap{overflow:auto;border:1px solid #dbe4f2;border-radius:10px;background:white;margin:18px 0}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:1px solid #e6ecf5}th{color:#456185;background:#edf3fb}td:first-child{min-width:120px;color:#243d64}tr:last-child td{border:0}.verification{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.verification div{border:1px solid #dce5f4;border-radius:10px;padding:17px;background:linear-gradient(135deg,white,#eef3ff)}.verification b{display:block;font-size:27px;font-weight:650;color:#375ed4}.verification span{font-size:12px;color:#7688a5}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:16px}figure{margin:0;border:1px solid #dce5f4;border-radius:9px;background:white;overflow:hidden}figure img{display:block;width:100%;height:auto}figure.narrow img{max-height:470px;width:auto;margin:auto}figcaption{padding:10px 16px;border-top:1px solid #e6ecf5;font-size:12px;color:#6881a6}details{background:#fff;border:1px solid #dce5f4;border-radius:9px;padding:16px}summary{cursor:pointer;color:#46658e}pre{max-height:480px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#566b88}footer{border-top:1px solid #dce5f4;margin-top:35px;padding-top:20px;font-size:12px;color:#8291a8}@media(max-width:900px){main{display:block}aside nav{position:static;display:flex;flex-wrap:wrap;margin-bottom:24px;gap:12px}.verification{grid-template-columns:1fr 1fr}.gallery{grid-template-columns:1fr}h1{font-size:28px}header{padding:30px 24px}}</style></head><body><header><div class="eyebrow">FRAMEWORK / ENTRY &amp; ACCESS / EG01</div><h1>入口清楚区分，权限独立判定。</h1><span class="status">本仓实现与本地工程验证通过 · 2026-12-13</span><p>同一套公共页配方，两套清楚的端身份。用户工作空间与产品运营互不借用会话、回跳路径和授权；视觉提示与服务端判断一起落实。</p><nav><a class="action" href="/frame/landing">打开用户入口</a><a class="action admin" href="/operations/frame/landing">打开 ADMIN 入口</a><a class="action" href="/framework-architecture.html#tracking">返回批次跟踪</a></nav></header><main><aside><nav><a href="#section-1">两端明确区分</a><a href="#section-2">EG01 任务清单</a><a href="#section-3">服务端与接口审计</a><a href="#section-4">开发预览与正式能力分开</a><a href="#section-5">验证与失败记录</a><a href="#section-6">交付边界与后续</a><a href="#visual">双端实际截图</a><a href="#evidence">输入与证据</a></nav></aside><article><section class="verification"><div><b>294</b><span>源码测试通过</span></div><div><b>32</b><span>签名认证 / Redis 场景</span></div><div><b>68</b><span>门禁与入口视口组合</span></div><div><b>0</b><span>最终浏览器错误</span></div></section><p>日期：2026-12-13。承接 <a href="fw36-system-experience-architecture.html">SA01 系统架构</a>；本批只落实产品入口、门禁及其服务端准入链路，不把 SA01 的全部目录、业务页面、配置或 AI 任务标记完成。</p><p><a href="fw37-entry-plane-isolation.html">HTML 交付与检查记录</a> · <a href="index.html#tracking">架构跟踪入口</a> · <a href="fw37-entry-plane-isolation.json">机器记录</a></p><h2 id="section-1">两端明确区分</h2><div class="table-wrap"><table><thead><tr><th>项目</th><th>用户面 customer</th><th>产品运营面 workforce</th></tr></thead><tbody><tr><td>本地入口</td><td><code>/frame/landing</code></td><td><code>/operations/frame/landing</code></td></tr><tr><td>页面身份</td><td>用户工作台、全局统一账号、组织/工作空间</td><td>ADMIN · 产品运营、内部员工账号、本产品运营范围</td></tr><tr><td>浏览器身份</td><td>页面 · 产品；DS 产品 favicon</td><td>ADMIN · 页面 · 产品；DS 运营 favicon</td></tr><tr><td>正式认证路由</td><td><code>/auth/*</code></td><td><code>/operations/auth/*</code></td></tr><tr><td>正式准入读取</td><td><code>/api/access</code></td><td><code>/api/operations/access</code></td></tr><tr><td>准入前提</td><td>用户身份、工作空间、产品使用权、权益</td><td>Workforce 身份、本产品运营资格</td></tr><tr><td>具体业务操作</td><td>继续执行产品业务授权与范围校验</td><td>继续执行产品本地动作/资源权限与修订校验</td></tr><tr><td>不具备的权力</td><td>不能因空间管理身份进入运营面</td><td>不能管理平台租户、销售、订阅和席位；不自动访问用户业务数据</td></tr></tbody></table></div><p>端身份不只用颜色区分。公共页 Header 保持运营 ADMIN 标识，卡片增加常驻端标签、专用欢迎词与账号说明；用户和运营门禁分别提供拒绝文案。蓝色产品与橙色运营 favicon 复用 DS 已登记资源，不绘制或复制新的主资源。</p><p>保持现有公共页配方：Header 64px、Footer 48px、chrome 1536px、主内容 1440px；桌面卡片 416×560 最小尺寸，窄屏随可用宽度缩小，内容不足以容纳时才撑高。账号摘要及动作仍底部对齐。本批使用 DS <code>StatusBadge</code> 等现有组件，未手写替代视觉组件或调整卡片几何。</p><h2 id="section-2">EG01 任务清单</h2><div class="table-wrap"><table><thead><tr><th>任务</th><th>本仓交付</th><th>状态</th></tr></thead><tbody><tr><td>EG01-01 端与路径边界</td><td>统一 plane 定义、路由归属、返回地址与门禁目的地校验</td><td>已实现</td></tr><tr><td>EG01-02 页面可辨认</td><td>用户/运营 favicon、标题、ADMIN、端标签、账号说明及门禁文案</td><td>已实现</td></tr><tr><td>EG01-03 同一准入投影</td><td>服务端新鲜事实生成 decision；客户端严格解析、平面核对及晚到响应围栏</td><td>已实现</td></tr><tr><td>EG01-04 后台复核</td><td>身份域、回调落库前验证、独立会话、成员权限与中央撤销检查</td><td>已实现</td></tr><tr><td>EG01-05 开发入口贯通</td><td>独立同源服务端样本、双端登录/退出和回跳；禁止浏览器存储自行放行</td><td>已实现</td></tr><tr><td>EG01-06 工程与视觉检查</td><td>单元、实际签名 IdP/Redis 集成、双视口门禁、英文及详细证据</td><td>本地通过；结果与摘要见下文及机器记录</td></tr></tbody></table></div><h2 id="section-3">服务端与接口审计</h2><div class="table-wrap"><table><thead><tr><th>链路</th><th>结果与修正</th></tr></thead><tbody><tr><td>宿主绑定</td><td>一实例固定一个 plane；构造时拒绝用户端混入 workforce authority/policy/writes/resource/history，也拒绝运营端混入 customer 适配。绑定 generation 检查继续执行。</td></tr><tr><td>URL/回跳</td><td>对本地路径统一规范化，识别编码后的 operations 段；拒绝编码分隔符、重复转义、跨端、API 返回目标和认证循环。旧兼容构造器与 preferred bound 装配共用同一规则。</td></tr><tr><td>OIDC</td><td>原有 Discovery/JWKS、签名、aud、PKCE、nonce、浏览器绑定和一次性 state 继续保留。补用户域复核，拒绝员工主体、错误 userType/realm、委托 act/mode；员工保持 opr/operator/openid/roles/jti/sid 与无租户上下文约束。</td></tr><tr><td>兼容性</td><td>用户旧 token 缺省 realm/userType 仍允许，以已验证 issuer/audience 和会话绑定为前提；明确声明错误身份域则拒绝。未擅自改变平台 token 契约或要求不存在的端点。</td></tr><tr><td>回调落库</td><td>即使使用自定义可信 OIDC adapter，也先复核 subject/sid/expiry/身份域及注册 audience，再检查中央会话，最后才存储并设置 Cookie。失败无登录成功 Cookie。</td></tr><tr><td>会话</td><td>维持按产品/plane/绑定 namespace 的 Redis 会话、刷新锁、撤销墓碑及 Cookie。错误端 Cookie 即使重命名也不成为合法另一端会话；路径和请求 origin 复核后才返回上下文。</td></tr><tr><td>中央撤销</td><td>preferred 注册装配使用已有 <code>/oidc/session/status</code>；旧客户兼容装配补接同一检查。客户 SSE 心跳现在也通过 serverContext 重核中央状态。被撤销不返回受保护内容。</td></tr><tr><td>入口事实</td><td><code>/api/access</code> 和 <code>/api/operations/access</code> 保留兼容字段，增加严格 <code>decision</code> 投影；拒绝请求 query 选择主体。用户空间/席位/权益与运营资格分开判断。</td></tr><tr><td>业务授权</td><td>entry decision 只用于页面准入显示，不作为 API 凭证。用户 UI/data 权益两个轴继续区分；运营 requirePermission 继续核对本地动作、资源、审计及 authority revision。</td></tr><tr><td>成员读取</td><td>members 读取也必须有 <code>members.read</code>，通过 staffRead 在读取前后复核资格/权限/会话与修订；平台 owner/member 资格不能替代本地动作授权。</td></tr><tr><td>读取围栏</td><td>通用 resolver 在返回受保护查询值前后比较 scope/generation/authority revision；变化则丢弃值。写操作继续要求业务事务内的权限围栏，此查询机制不声称解决写事务原子性。</td></tr><tr><td>客户端</td><td>严格允许字段、plane、scope、generation 和 revision；跨端/畸形/HTTP403 中伪造 allowed 均失败关闭。限制响应体 8192 字节、10 秒超时、禁止跳转；清除/取消/新读取后丢弃晚到结果。</td></tr><tr><td>门禁选择</td><td>新增用户 permission-required，不误用员工权限说明；运营不出现订阅/席位/工作空间动作。共 19 种用户状态与 13 种运营状态。</td></tr><tr><td>退出与恢复</td><td>返回地址固定在本端；退出同源检查、先删会话再清 Cookie；另一平面会话不随当前端样本退出清除。恢复后重读服务端 decision，不从 localStorage/sessionStorage 授权。</td></tr></tbody></table></div><p>直接使用 <code>createBoundPlaneApp</code> 的自定义适配仍承担可信协议实现；其 customer.central 可选是旧适配兼容点。推荐 <code>createRegisteredPlaneApp</code> 已装配中央检查，旧 <code>createCustomerApp</code> 也已补接。框架不持有具体产品身份、注册信息或密钥，产品宿主提供独立可信端口。</p><h2 id="section-4">开发预览与正式能力分开</h2><p>本地 <code>/api/dev/entry</code>、<code>/api/operations/dev/entry</code> 是仅开发、仅 4117 loopback 的样本路由。服务端保留随机不透明样本 ID，两端使用不同 HttpOnly/SameSite=Strict Cookie；没有平台 token、员工账户或业务授权。生产环境返回 404。固定允许的 Host 与 Origin 必须匹配，忽略 forwarded headers；外站、混合 localhost/127.0.0.1 origin 或错误 fetch-site 请求均拒绝。</p><p>样本不再使用 sessionStorage 的 sample-active 字符串作为准入依据。Next 开发热更新曾重建模块级 Map，造成切到另一端时原样本失效；现把同一进程的无权威样本存储放在专用 global Symbol 下，重载不丢会话，重启进程仍会清空。正式会话继续由宿主 Redis 管理。</p><p><code>/frame/*</code> 的业务直达场景仍是用于检查视觉的 fixtures；本批没有把整个展示站伪装成有真实账号保护的产品，也没有关闭这些人工检查入口。实际 RP/业务门控在单元与签名 HTTP/真实 Redis 集成环境中单独验证。外部平台真实身份和产品部署验收不由本地样本替代。</p><h2 id="section-5">验证与失败记录</h2><p>本地最终结果：<code>pnpm check</code>、严格候选构建与 <code>pnpm test</code> 通过，294 项源码测试全部成功；两个平面的签名 IdP / 真实 Redis 集成共 32 组（用户 17、运营 15）通过。19 种用户门禁、13 种运营门禁及两种入口在 1868px / 390px 两个视口共 68 组检查全部通过，桌面卡片均为 416×560px；9 组登录、回跳、伪造存储、退出隔离、外站拒绝及中英文流程通过，最终检查窗口内浏览器错误为 0。</p><p>内部展示站源码类型检查通过，使用当前 DS 候选与显式公共入口 alias，沿用展示检查的 skipLibCheck=true；框架库候选构建仍使用严格声明检查。实际生成并消费七个本地候选 tarball，产物 SHA256 全部保留。没有运行本次改动的远端 CI、正式产品生产构建或真实平台账号验收。</p><p>最终具体数量、SHA256、日志、产物目录和浏览器结果见机器记录及 HTML。基于 FW HEAD <code>775b0d789e5313c6110df37f649527416a4fef20</code> 的未提交工作树；HEAD 不能代表当前输入，需结合文件摘要。DS 使用当前本地候选产物，正式依赖 DS17 的 pin 不变。</p><p>保留首次失败：DS dist 陈旧导致候选构建失败后重建；本轮早期文档资源目录不符合编号规则后修正为 35-assets；独立展示类型检查补齐 alias 后通过（Next 自身声明的检查使用既有 skipLibCheck=true 展示配置，库候选仍严格检查）；测试 fixture 错误复用变更后的 claims 已修正；Next 把 __dev 视为私有路由导致404，改为 dev；localhost 与127.0.0.1内部地址差异导致403、预览重启中请求断开、开发模块重载使样本丢失，均保留原失败输出并重新验证。不将旧失败或旧 CI 描述为本次通过。</p><h2 id="section-6">交付边界与后续</h2><p>本批目标是本仓入口、门禁及通用服务端机制。工程实现、实际本地验证、用户视觉确认、真实平台验收、正式产品采用和发布分别记账。本轮不提交、不开新 PR、不执行 CI、合并、发布或产品迁移；已有大量未提交工作保留。</p><p>SA01 的模块目录、全部页面类型、配置分层与 AI 仲裁仍按 S1–S6 后续范围执行，不能因 EG01 完成就标记全部完成。原 AF03、AF06、PF08、PF09 仍为 4 个主批次；真实平台/产品采用和人工发布门禁未被消除。推荐下一步围绕两端模块/页面目录与统一外壳策略继续，而不是继续增加互不关联的页面。</p><section id="visual"><h2>本地实景 · 两端同规范，不同身份</h2><p>直接打开页面检查；下面是本批最终桌面与窄屏截图。开发导航在截图中暂时隐藏，不影响产品布局。</p><div class="gallery"><figure><a href="37-assets/customer-landing-1868.png"><img loading="lazy" src="37-assets/customer-landing-1868.png" alt="用户公共入口"></a><figcaption>用户公共入口</figcaption></figure><figure><a href="37-assets/workforce-landing-1868.png"><img loading="lazy" src="37-assets/workforce-landing-1868.png" alt="ADMIN 产品运营入口"></a><figcaption>ADMIN 产品运营入口</figcaption></figure><figure class="narrow"><a href="37-assets/customer-gate-permission-required-390.png"><img loading="lazy" src="37-assets/customer-gate-permission-required-390.png" alt="用户权限门禁 · 窄屏"></a><figcaption>用户权限门禁 · 窄屏</figcaption></figure><figure class="narrow"><a href="37-assets/workforce-gate-permission-required-390.png"><img loading="lazy" src="37-assets/workforce-gate-permission-required-390.png" alt="运营权限门禁 · 窄屏"></a><figcaption>运营权限门禁 · 窄屏</figcaption></figure></div></section><section id="evidence"><h2>精确输入与证据</h2><p>基线 HEAD：<code>775b0d789e5313c6110df37f649527416a4fef20</code>。当前是未提交工作树，不将基线 SHA 冒充本次完整改动。</p><p>七个候选包目录：<code>D:\MyWebSite\vxture\vxture-framework\output\base-convergence\packed-lUG7Av</code>；完整包与文件 SHA256 见 <a href="fw37-entry-plane-isolation.json">机器记录</a>。</p><details><summary>查看本地检查与文件摘要</summary><pre>{
+  &quot;sourceInputs&quot;: [
+    {
+      &quot;path&quot;: &quot;packages/framework/src/contracts/planes.ts&quot;,
+      &quot;sha256&quot;: &quot;a090521677ca982644cea44adf072589a9cbf45787b81b68f5fa05d371589deb&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/contracts/access.ts&quot;,
+      &quot;sha256&quot;: &quot;64bcbc2ac8d676dbae7796ad4d4f78d44a2a2e285469bfcae001caef7dfec516&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/contracts/index.ts&quot;,
+      &quot;sha256&quot;: &quot;f264a7b5f12317404ad313996b17d4719b360c75955bb1a2f55418abe1d8f91f&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/client/entry.ts&quot;,
+      &quot;sha256&quot;: &quot;1034897dcf9b8f73569ac8ebe725bf3a4163e5df027efebddfef17ec9f8857fb&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/client/index.ts&quot;,
+      &quot;sha256&quot;: &quot;94967f0f917937f4b5f7450c6a01c729a6c27590daecefb612158b4f79bc3e96&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/gates/index.ts&quot;,
+      &quot;sha256&quot;: &quot;e3ad61f7b2e2b9db0e8fa7816986a74671e2261991af0491cc1d29bd9e758584&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/gates/copy.ts&quot;,
+      &quot;sha256&quot;: &quot;05a20c4fae8acf8ebea474e287baa4adb69e07643bc1f81dc459a309d0fab5a4&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework/src/gates/react.tsx&quot;,
+      &quot;sha256&quot;: &quot;fe59207bb34d1ea6d578624e9e1d77ae3f6df160f34e4c857a6d342ea4ed607e&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/customer-app.ts&quot;,
+      &quot;sha256&quot;: &quot;0bd2f93605f9cb0b8a749559448ea5732531cbe2d8aaedee910e16a51abe2232&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/oidc.ts&quot;,
+      &quot;sha256&quot;: &quot;f3af607bfe5a6fb1630108e435c5bee8c8c78a2775e763987644f3be2221fa33&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/access.ts&quot;,
+      &quot;sha256&quot;: &quot;8a419fd723134c272db9a9c66b3c8d9ce9f56704f9d8203db1637adbd48f0db7&quot;
+    },
+    {
+      &quot;path&quot;: &quot;packages/framework-server/src/registered-app.ts&quot;,
+      &quot;sha256&quot;: &quot;574453106b80d8d7e6e19f631b4c187b50f960a37ec70634920d07d06c6283a9&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/frame-entry.tsx&quot;,
+      &quot;sha256&quot;: &quot;245a96993630da399c996e89fcbe752b77763cadb77beec599bb95c0e387e8e6&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/entry-server.ts&quot;,
+      &quot;sha256&quot;: &quot;f8b5f13dc5f3f1b8d4abb8482af2e4a3288aa76951456991bc3902751a4be685&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/document-identity.ts&quot;,
+      &quot;sha256&quot;: &quot;0a818d61ec4e1b1c863b31355b9f6b55fe4200aac542d30425ff75be8393c94e&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/frame.tsx&quot;,
+      &quot;sha256&quot;: &quot;4c2b0f6e54492daca5921a833a2934444790902987b8e8106ba949fcd4d14bf3&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/dev-showcase/src/product-shell.tsx&quot;,
+      &quot;sha256&quot;: &quot;87fc68648958731d0fd9711ad35659706730def130cbff63fc580a1bf6a4811c&quot;
+    },
+    {
+      &quot;path&quot;: &quot;scripts/showcase/generate-catalog.mjs&quot;,
+      &quot;sha256&quot;: &quot;10cfe82db2edf1da2f5ea01e3574d420f980cc0720d15cccb6034b860e266714&quot;
+    },
+    {
+      &quot;path&quot;: &quot;examples/developer-site/app/frame/[[...view]]/page.tsx&quot;,
+      &quot;sha256&quot;: &quot;b4f945d9de1a9f2775bf3dc1dfe67e9e55f80e71764b4f3a24a7c60fee771e99&quot;
+    },
+    {
+      &quot;path&quot;: &quot;examples/developer-site/app/operations/frame/[[...view]]/page.tsx&quot;,
+      &quot;sha256&quot;: &quot;c070c5577593536ee4fe25dd4856c87da561a01c086494ebab8175ea20205c34&quot;
+    },
+    {
+      &quot;path&quot;: &quot;examples/developer-site/app/operations/layout.tsx&quot;,
+      &quot;sha256&quot;: &quot;1b2ee09f62575e5253a9dd5b7203acc2d4cf986499a100608f4dec9f9dd709c5&quot;
+    },
+    {
+      &quot;path&quot;: &quot;examples/developer-site/app/api/dev/entry/route.ts&quot;,
+      &quot;sha256&quot;: &quot;79ecd148f0ef1d66b97a1085039da16b6ab4a14b4a808805894ae930d9e55d7f&quot;
+    },
+    {
+      &quot;path&quot;: &quot;examples/developer-site/app/api/operations/dev/entry/route.ts&quot;,
+      &quot;sha256&quot;: &quot;a87760f9128d73c8ce2886e2b3c61e840659f06fea925dc093ea1e82e1706192&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tests/entry-planes.test.mjs&quot;,
+      &quot;sha256&quot;: &quot;027e735dad1992092ab239a984ca22baaf954e89e79d008dc4620bd33d53ade7&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tests/showcase-entry.test.mjs&quot;,
+      &quot;sha256&quot;: &quot;5c827df54ca47fd38d646f55fa8cfac08085e03d62676075260d8ebe478e0ac7&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tests/gates.test.mjs&quot;,
+      &quot;sha256&quot;: &quot;dadc089d3ecd59d41631caa53194505265cd61ce77a3fe56f366dad5abf5be50&quot;
+    },
+    {
+      &quot;path&quot;: &quot;scripts/pf03/integration-fixture.mjs&quot;,
+      &quot;sha256&quot;: &quot;8f17e2a1a2348ad0d22cd4bf364d4a2d5f632c7d7757cd151e996183cd834913&quot;
+    },
+    {
+      &quot;path&quot;: &quot;scripts/pf03/test-integration.mjs&quot;,
+      &quot;sha256&quot;: &quot;ef5ae0e324e284a8060f523afbd347d73af0a6d9b320e3197856119a95045ad1&quot;
+    }
+  ],
+  &quot;evidence&quot;: [
+    {
+      &quot;path&quot;: &quot;output/entry-plane/final-check.txt&quot;,
+      &quot;sha256&quot;: &quot;2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/entry-plane/final-tests-294.txt&quot;,
+      &quot;sha256&quot;: &quot;c130f7bb3c0de2c055fb4bc3130e73ba1c117812f2d7d4ccebd9d59c04378a1f&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/entry-plane/final-pf03.txt&quot;,
+      &quot;sha256&quot;: &quot;ad20d27435bdb2696f89945c582df583d23ae0956fd5b9e2e953a25a93842454&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/entry-plane/final-pf04.txt&quot;,
+      &quot;sha256&quot;: &quot;6f618e397df0361464baed93b3044c1516b55b99c2aa518958e910764f4ffa76&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/entry-plane/final-preview-entry-tests.txt&quot;,
+      &quot;sha256&quot;: &quot;0d8bc6ee004c0f094e887e1d661350f6a989740cde69b1bfd66719249f70ac2c&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/entry-plane/final-site-types-adapted.txt&quot;,
+      &quot;sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;
+    },
+    {
+      &quot;path&quot;: &quot;output/entry-plane/browser.txt&quot;,
+      &quot;sha256&quot;: &quot;e446705a01d7b4c2dd2b599c6325263deeb6ff196e570400ac4a2731406ce4df&quot;
+    }
+  ],
+  &quot;packed&quot;: {
+    &quot;consumer&quot;: &quot;D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-lUG7Av&quot;,
+    &quot;packages&quot;: [
+      {
+        &quot;name&quot;: &quot;@vxture/design-tokens&quot;,
+        &quot;sha256&quot;: &quot;7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84&quot;,
+        &quot;file&quot;: &quot;vxture-design-tokens.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxture/design-ui&quot;,
+        &quot;sha256&quot;: &quot;37514dc682911b9331218c77a91ad86c80baef9f804e062286af8cd7eeea076c&quot;,
+        &quot;file&quot;: &quot;vxture-design-ui.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxture/design-system&quot;,
+        &quot;sha256&quot;: &quot;4b4fa6e5bed61ad5619fb2834bf01b1fe58bfaf0b7d8bd6294e13d7e95831f71&quot;,
+        &quot;file&quot;: &quot;vxture-design-system.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/app-framework&quot;,
+        &quot;sha256&quot;: &quot;954f73685f2c36f81ed255fb9e31581104f2154349b6c012ee5ac3609d64a753&quot;,
+        &quot;file&quot;: &quot;vxturestudio-app-framework.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/app-framework-server&quot;,
+        &quot;sha256&quot;: &quot;1d81c031a5e6269f963caa6ced1b256c1dcf1a96a0502e9d9f06aa1d496d4b34&quot;,
+        &quot;file&quot;: &quot;vxturestudio-app-framework-server.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/ai-framework&quot;,
+        &quot;sha256&quot;: &quot;c95b33aeb5b44b4048fed5ba3915501f9f054e4b3249886e48e93a2121520481&quot;,
+        &quot;file&quot;: &quot;vxturestudio-ai-framework.tgz&quot;
+      },
+      {
+        &quot;name&quot;: &quot;@vxturestudio/ai-framework-server&quot;,
+        &quot;sha256&quot;: &quot;7bf235483eb4f7ef3311ea26d02db04380e42138a82c11d24a2f5d105a170d16&quot;,
+        &quot;file&quot;: &quot;vxturestudio-ai-framework-server.tgz&quot;
+      }
+    ],
+    &quot;stage&quot;: &quot;D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-gOEKlF&quot;
+  }
+}</pre></details></section><footer>EG01 本地待办 0；用户视觉确认、真实平台、正式产品采用与发布独立验收。原 AF03 / AF06 / PF08 / PF09 仍 4 个主批次。没有新增 CI、提交、合并或发布。</footer></article></main></body></html>

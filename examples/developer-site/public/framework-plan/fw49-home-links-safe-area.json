@@ -1,0 +1,288 @@
+{
+  "id": "HR06",
+  "date": "2026-12-15",
+  "checkedAt": "2026-12-15T07:41:57.470703+00:00",
+  "status": "local-correction-verified",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "sourceInputs": [
+    {
+      "path": "packages/framework/src/pages/WorkspaceHomePage.tsx",
+      "sha256": "f4f01d00dd8c7774ff3f17245d3fc12aaa681e498f8ab971bd630d771586d78d"
+    },
+    {
+      "path": "tools/dev-showcase/src/workspace-home.tsx",
+      "sha256": "3df4de179a54ece673ebc18b692de3d6c72b30a911cdcf3d83e6ce114263355a"
+    },
+    {
+      "path": "tools/dev-showcase/src/home-blocks-demo.tsx",
+      "sha256": "c7acdd6ff17b975637b5bdacc224396ad522ed3192cb0ff80ad45dcc1cc67f17"
+    },
+    {
+      "path": "tests/react/workspace-home.test.tsx",
+      "sha256": "1397c175555d34087d50dd5ba232e0571de6ab5325f79989eaf538c2bf78e4af"
+    },
+    {
+      "path": "docs/40-implementation/110-home-block-composition.md",
+      "sha256": "d4463f067527f66f533b70b7dd7e51dc804958c871c9b14a14157b20ce598113"
+    }
+  ],
+  "dsInputs": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\layout\\ShellLayout.tsx",
+      "sha256": "6c2907130433eaa0566be1027bea10d8e08779b4d05857d1191fd7d629454861"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-system\\src\\theme\\contentWidth.tsx",
+      "sha256": "330b0c66aaeb57cf936e7fbc4611b2f08db398e0c4d3705295544e766cb8119f"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-system\\tests\\content-width.test.tsx",
+      "sha256": "e0114ac34715b5d600294a550281bbd3deee1c03f2678de8c412b654f5c17fde"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\docs\\098-home-entry-and-safe-area.md",
+      "sha256": "185e1b5e3e024ac2fdd0f44a9b54bf23e4984b16152eec2262ce1ed7be5d0587"
+    }
+  ],
+  "validation": {
+    "sourceTests": 336,
+    "reactTests": 45,
+    "dsSelectedTests": 12,
+    "browser": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "Two DS entry blocks with six real links",
+          "links": [
+            {
+              "title": "开始对话与小影梳理思路，拆解下一步行动。",
+              "href": "/ai",
+              "underline": "none"
+            },
+            {
+              "title": "处理待办查看待执行工作，按优先顺序推进。",
+              "href": "/frame/work?status=ready",
+              "underline": "none"
+            },
+            {
+              "title": "继续上次工作回到最近更新的工作，接着完成。",
+              "href": "/frame/work/detail?record=plan",
+              "underline": "none"
+            },
+            {
+              "title": "全部工作管理当前空间的工作与执行结果。",
+              "href": "/frame/work",
+              "underline": "none"
+            },
+            {
+              "title": "空间设置查看工作空间的偏好与运行配置。",
+              "href": "/frame/settings",
+              "underline": "none"
+            },
+            {
+              "title": "空间权限查看当前空间的角色与访问范围。",
+              "href": "/frame/settings-roles",
+              "underline": "none"
+            }
+          ]
+        },
+        {
+          "name": "Desktop bottom safe area",
+          "geometry": {
+            "width": 1440,
+            "bottomGap": 48,
+            "paddingBottom": "48px",
+            "gutters": 1,
+            "documentWidth": 1579,
+            "viewport": 1579,
+            "footer": false,
+            "homeWidth": 1440
+          }
+        },
+        {
+          "name": "Responsive 768",
+          "geometry": {
+            "width": 720,
+            "bottomGap": 48,
+            "paddingBottom": "48px",
+            "gutters": 1,
+            "documentWidth": 768,
+            "viewport": 768,
+            "footer": false,
+            "homeWidth": 720
+          }
+        },
+        {
+          "name": "Responsive 390",
+          "geometry": {
+            "width": 358,
+            "bottomGap": 48,
+            "paddingBottom": "48px",
+            "gutters": 1,
+            "documentWidth": 390,
+            "viewport": 390,
+            "footer": false,
+            "homeWidth": 358
+          }
+        },
+        {
+          "name": "Destination 处理待办",
+          "url": "http://127.0.0.1:4117/frame/work?status=ready"
+        },
+        {
+          "name": "Destination 继续上次工作",
+          "url": "http://127.0.0.1:4117/frame/work/detail?record=plan"
+        },
+        {
+          "name": "Destination 全部工作",
+          "url": "http://127.0.0.1:4117/frame/work"
+        },
+        {
+          "name": "Destination 空间设置",
+          "url": "http://127.0.0.1:4117/frame/settings"
+        },
+        {
+          "name": "Destination 空间权限",
+          "url": "http://127.0.0.1:4117/frame/settings-roles"
+        },
+        {
+          "name": "Start dialogue opens the existing AI panel",
+          "url": "http://127.0.0.1:4117/frame/overview"
+        },
+        {
+          "name": "Host omits links when work scope is locked"
+        },
+        {
+          "name": "Composer can remove one link block independently"
+        }
+      ],
+      "errors": []
+    },
+    "hostSourceTypes": "passed",
+    "strictCandidateAndSevenTarballs": "passed",
+    "dsUiSystemBuilds": "passed"
+  },
+  "evidence": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-links-safe\\check-final.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-links-safe\\test-final.txt",
+      "sha256": "3edefd1df1693921388c15b9b00bdd83e8136e88341b229f170fd733b68b3da9"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-links-safe\\react-final.txt",
+      "sha256": "dcce44b1886ecdc0a5216641a94b41ea46cde35712af93d4adcd34af27fbff9e"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-links-safe\\host-types-final.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-links-safe\\browser.txt",
+      "sha256": "bc3ae59dc07a3133aa457d0e60433f72fa1232375527e77fc3f954f1f167d6ee"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-links-safe\\host-types-before-ds-ready.txt",
+      "sha256": "8f23af62f420224c4b5c6f70d0b8f28ab2bc72cfcea6d11a84b11ecf0b3042a6"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-links-safe\\browser-first-timeout.txt",
+      "sha256": "5ee71560ad3738cce1746facb48f0ecffaebbb89ab234cb3ab46f41f71beeca8"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-links-safe\\preview-recovery.json",
+      "sha256": "62e0fa456630a9727fbca3bb1028763fef5f8e085f598a0f2dfbfffe365b0741"
+    }
+  ],
+  "dsEvidence": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-links-safe\\ui-build-final.txt",
+      "sha256": "147b22c3265b4b5fb7a81a5b5e31f1f9ba37395451f35896c9ad966d8212f568"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-links-safe\\system-build-final.txt",
+      "sha256": "20f69bbb1b671641f4998b8fea3124fdbdb2aff5b95590398934fbef2122aeb0"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-links-safe\\ui-tests.txt",
+      "sha256": "9fde938733ff113a7c8dae269dc8c17bdf8eab6d6e568a2c2ab38bb003fa62f7"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-links-safe\\system-tests-final.txt",
+      "sha256": "8cc9c3a926f7b204c8d2710ba5ba49982f07f453cb44bbecb92499f4c6211264"
+    }
+  ],
+  "packed": {
+    "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-3uBE6x",
+    "packages": [
+      {
+        "name": "@vxture/design-tokens",
+        "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+        "file": "vxture-design-tokens.tgz"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "sha256": "6655e2bea376fb8a721ca7b47f1163ae97be9d3c7be4827925abeb6852b5b0c6",
+        "file": "vxture-design-ui.tgz"
+      },
+      {
+        "name": "@vxture/design-system",
+        "sha256": "1f1a8f02c7fa9e29404e3479765b4d92c67027f1a4a18da58c727bbc71fa75ec",
+        "file": "vxture-design-system.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework",
+        "sha256": "b3b0d022b996db4557ef4441d741d697858ae2c0fa575b1bec56e32a8710b8c5",
+        "file": "vxturestudio-app-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "sha256": "167ff67c16005d50293e7cc4a5b16e62d380a44af975846b29ab1faa56f23f8b",
+        "file": "vxturestudio-app-framework-server.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework",
+        "sha256": "569f52bf65a6f2e21bdd09c7d9d7ba5e2ee1df9d4f9545da9bbc991a78d2eb90",
+        "file": "vxturestudio-ai-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework-server",
+        "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+        "file": "vxturestudio-ai-framework-server.tgz"
+      }
+    ],
+    "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-v8SUNg"
+  },
+  "retainedFailedAttempts": [
+    "Initial host types ran while DS declarations were regenerating; rerun passed after build.",
+    "FW development preview became unresponsive after dependency rebuild; verified exact FW process ownership and restarted original dev entry. Browser timeout retained.",
+    "Intermediate default labels used JSX literal escapes and spacing2xl was40; corrected before final acceptance to expression strings and3xl/default48."
+  ],
+  "systemStagesRemaining": 1,
+  "systemTasksRemaining": 4,
+  "originalMainBatchesRemaining": 4,
+  "limits": [
+    "No new CI, production full matrix, live platform, publication or actual product adoption.",
+    "DS existing31 failures retained; selected tests do not prove full DS acceptance.",
+    "Previous HR05 and S6 artifacts retained as historical evidence."
+  ],
+  "screenshots": [
+    {
+      "path": "49-assets/home-links-safe-desktop.png",
+      "caption": "桌面：两个链接板块及底部48px安全区",
+      "sha256": "94d586195dcbdc0fc323271798ebc58bf786e8bb76d2fe6a2801b8bff99ea231"
+    },
+    {
+      "path": "49-assets/home-links-safe-768.png",
+      "caption": "768px内容区：入口重排与底部留白",
+      "sha256": "a855ba5e49f064bdbbff73d5b7ff113bd58fc02a2ace4f72a2286b93c0d11067"
+    },
+    {
+      "path": "49-assets/home-links-safe-390.png",
+      "caption": "390px内容区：入口纵排与底部留白",
+      "sha256": "3dc2e6a22e3020ebe4abefc84d138fb7c2833a41661e327506a9a670d703465f"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "generatedFrom": "@vxture/design-system/assets",
+  "assets": [
+    {
+      "plane": "customer",
+      "source": "packages/design-system/assets/brand/platform/favicon-products.ico",
+      "file": "favicon-products.ico",
+      "sha256": "33187da6f7654735434c87e7a76c28adcf363c6f86586f6fefa4c68b4877e31f"
+    },
+    {
+      "plane": "workforce",
+      "source": "packages/design-system/assets/brand/platform/favicon-admin.ico",
+      "file": "favicon-admin.ico",
+      "sha256": "d634125cb386f43b69bb155cf97ff4e6478b7cd3f67029032e4b8a05863f8aa5"
+    }
+  ]
+}

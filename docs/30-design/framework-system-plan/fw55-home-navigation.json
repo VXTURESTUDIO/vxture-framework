@@ -1,0 +1,53 @@
+{
+  "id": "HR18",
+  "date": "2026-12-15",
+  "status": "local-verified",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "uncommitted": true,
+  "files": [
+    {
+      "path": "scripts/showcase/generate-catalog.mjs",
+      "sha256": "e9e4b9a013b2d01014baed11f4a985ad677274ef897989efa9551cf78c71d490"
+    },
+    {
+      "path": "tools/dev-showcase/browser/navigator.js",
+      "sha256": "aa77a57aba44ce80541db30b921e844442a07d45f322388c5e8debb6ffaad1e4"
+    },
+    {
+      "path": "examples/developer-site/public/__dev/catalog.json",
+      "sha256": "7f7a5ae164957c66cd683df47135cb5f78d4e6517c269092ef2bb5d842b8b0a1"
+    },
+    {
+      "path": "examples/developer-site/public/__dev/navigator.js",
+      "sha256": "aa77a57aba44ce80541db30b921e844442a07d45f322388c5e8debb6ffaad1e4"
+    },
+    {
+      "path": "output/home-nav-group/check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/home-nav-group/test.txt",
+      "sha256": "c372f1d028808cb87e8fe8aa48f2fcf2148a9890d61d78789b2556efbceb8bed"
+    }
+  ],
+  "validation": {
+    "sourceTests": 336,
+    "check": "passed",
+    "syntax": "passed",
+    "browser": {
+      "category": "pages",
+      "homeCount": 1,
+      "pinnedDisplay": "none",
+      "customerGroupEntries": 2,
+      "workforceHomeCount": 0,
+      "homeSidebar": false
+    }
+  },
+  "remaining": {
+    "batch": 0,
+    "S6Stages": 1,
+    "S6Tasks": 4,
+    "originalAFPF": 4,
+    "overlap": true
+  }
+}

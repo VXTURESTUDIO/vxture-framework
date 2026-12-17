@@ -1,0 +1,71 @@
+name: rc-validation
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        type: choice
+        options: [app, ai, all]
+        default: app
+        required: true
+      vxtpl_sha:
+        description: Exact 40-character commit from the vxtpl main history
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: framework-rc-validation-${{ github.ref }}-${{ inputs.packages }}
+  cancel-in-progress: false
+jobs:
+  acceptance:
+    # App RC evidence can be produced on private Free main. Publication is independently approved.
+    if: github.ref == 'refs/heads/main' && (github.ref_protected || (github.event.repository.private && inputs.packages == 'app'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      FRAMEWORK_RELEASE_CHANNEL: rc
+      FRAMEWORK_RELEASE_PACKAGES: ${{ inputs.packages }}
+      VXTPL_CANDIDATE_ROOT: ${{ github.workspace }}/output/vxtpl-source
+      VXTPL_CANDIDATE_SHA: ${{ inputs.vxtpl_sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - uses: actions/checkout@v6
+        with:
+          repository: vxture/vx-agent-vxtpl
+          ref: refs/heads/main
+          fetch-depth: 0
+          path: output/vxtpl-source
+          persist-credentials: false
+      - name: Select an exact commit from vxtpl main
+        shell: bash
+        working-directory: output/vxtpl-source
+        run: |
+          [[ "$VXTPL_CANDIDATE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          git rev-list --first-parent HEAD | grep -Fx -- "$VXTPL_CANDIDATE_SHA" > /dev/null
+          git checkout --detach "$VXTPL_CANDIDATE_SHA"
+      - name: Frozen dependencies from registry
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Browser tooling
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Exact current RC engineering and actual product candidate
+        run: pnpm release:validate-rc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: framework-release-acceptance-rc-${{ inputs.packages }}-${{ github.sha }}
+          path: |
+            output/release/acceptance.json
+            output/release/acceptance/
+          if-no-files-found: error

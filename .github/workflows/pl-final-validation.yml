@@ -1,0 +1,90 @@
+name: pl-final-validation
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [codex/ds-framework-convergence]
+permissions:
+  contents: read
+concurrency:
+  group: pl-final-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  isolated-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      DS_CANDIDATE_ROOT: ${{ github.workspace }}/output/ds-source
+      NODE_OPTIONS: --max-old-space-size=2048
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - name: Install locked Framework dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Resolve frozen DS source
+        id: ds
+        run: node -e "require('fs').appendFileSync(process.env.GITHUB_OUTPUT, 'sha=' + require('./scripts/pl-final/ds-pin.json').commit + '\n')"
+      - uses: actions/checkout@v6
+        with:
+          repository: vxture/vxture-design
+          ref: ${{ steps.ds.outputs.sha }}
+          path: output/ds-source
+          persist-credentials: false
+      - name: Build exact DS candidate
+        working-directory: output/ds-source
+        run: pnpm install --frozen-lockfile --ignore-scripts && pnpm build
+      - name: Repository and isolated Framework engineering
+        run: |
+          mkdir -p output/pl-final/d/engineering
+          pnpm check 2>&1 | tee output/pl-final/d/engineering/check.txt
+          node scripts/base-convergence/stage.mjs
+          node -e "const fs=require('fs');fs.writeFileSync('output/pl-final/d/engineering/design-stage.json',JSON.stringify({source:process.env.DS_CANDIDATE_ROOT,stage:process.env.DS_CANDIDATE_ROOT,status:0}))"
+          node -e "const fs=require('fs');fs.appendFileSync(process.env.GITHUB_ENV,'FW_D_STAGE='+require('./output/base-convergence/stage.json').stage+'\nFW_D_DESIGN_STAGE='+process.env.DS_CANDIDATE_ROOT+'\n')"
+      - name: Source contracts and React fault interactions
+        run: |
+          node --loader ./scripts/pl-final/stage-loader.mjs --test --test-concurrency=1 tests/*.test.mjs > output/pl-final/d/engineering/source-tests.txt
+          node scripts/base-convergence/bundle.mjs
+          pnpm exec vitest run --maxWorkers=1 > output/pl-final/d/engineering/react.txt
+      - name: Isolated storage tooling
+        run: npm install --prefix output/pl-final/d/tooling --ignore-scripts --no-audit --no-fund pg@8.20.0 ioredis@5.8.2
+      - name: Actual isolated PostgreSQL and Redis
+        run: node --loader ./scripts/pl-final/stage-loader.mjs scripts/pl-final/test-storage.mjs
+      - name: Clean seven-tarball public consumer
+        run: |
+          node scripts/pl-final/pack-consumer.mjs
+          node scripts/pl-final/build-browser.mjs
+          node scripts/pl-final/check-consumer.mjs
+          env -u FW_D_STAGE -u FW_D_DESIGN_STAGE node scripts/pl-final/test-consumer.mjs
+      - name: Verify final build input identity
+        run: |
+          node scripts/pl-final/capture-input.mjs
+          node scripts/pl-final/check-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pl-final-d-evidence
+          path: |
+            output/pl-final/d/engineering/*.json
+            output/pl-final/d/engineering/*.txt
+            output/pl-final/d/storage/*.json
+            output/pl-final/d/storage/*.txt
+            output/pl-final/d/consumer/*.json
+            output/pl-final/d/consumer/*.txt
+            output/pl-final/d/final/*.json
+            output/pl-final/d/consumer/clean-*/package-lock.json
+            output/pl-final/d/consumer/clean-*/tarballs/*.tgz
+            output/pl-final/d/consumer/clean-*/web/browser-metafile.json
+            output/base-convergence/stage.json
+            output/base-convergence/candidate-build.txt
+          if-no-files-found: error

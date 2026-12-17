@@ -1,0 +1,264 @@
+name: ci
+on:
+  pull_request:
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts, codex/framework-af03-ds-consumption, codex/framework-af03-candidate, codex/framework-af04-ai-ui, codex/framework-af05-ai-server, codex/framework-af06-vxtpl, codex/fw-app-rc-private-prepare]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality-gate:
+    if: github.head_ref != 'codex/ds-framework-convergence'
+    # Playwright 1.58.2 supports Ubuntu 24.04; latest has moved to 26.04.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - name: Frozen workspace dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Repository contracts
+        run: node scripts/check-repository.mjs
+      - name: Dependency security audit
+        run: pnpm audit --audit-level high
+      - name: Guardrail negative controls
+        run: pnpm test
+      - name: AF01 ownership source and design evidence
+        run: pnpm exec node scripts/af01/evidence.mjs
+      - name: PF03 isolated Redis cache integration
+        run: pnpm test:pf03:redis
+      - name: PF03 signed IdP and real Redis integration
+        run: pnpm test:pf03:integration
+      - name: PF04 workforce authority and real Redis integration
+        run: pnpm test:pf04:integration
+      - name: PF06 resources signed authority and Redis integration
+        run: pnpm test:pf06:integration
+      - name: PF07 source mutation and event delivery integration
+        run: pnpm test:pf07:integration
+      - name: Packed consumers
+        run: pnpm test:packed
+      - name: PF03 packed signed IdP integration
+        run: node scripts/pf03/test-integration.mjs --packed
+      - name: PF04 packed workforce authority integration
+        run: node scripts/pf04/test-integration.mjs --packed
+      - name: PF06 packed resource authority integration
+        run: node scripts/pf06/test-integration.mjs --packed
+      - name: PF07 packed mutation and event delivery integration
+        run: node scripts/pf07/test-integration.mjs --packed
+      - name: Browser boundary
+        run: pnpm test:browser-boundary
+      - name: Next App Router positive and negative consumers
+        run: pnpm test:next-consumer
+      - name: PF01 evidence freshness
+        run: pnpm check:pf01:evidence
+      - name: Evidence tampering negative controls
+        run: pnpm test:pf01:evidence-negative
+      - name: Gate browser setup
+        run: pnpm exec playwright install --with-deps chromium
+      - name: AF02 pure AI packed browser and mutation acceptance
+        run: pnpm test:ai-contracts
+      - name: AF04 packed AI UI and generic auxiliary host
+        run: pnpm test:ai-ui
+      - name: AF05 packed AI server and SQLite HTTP integration
+        run: pnpm test:ai-server
+      - name: AF06 product adapter candidate with PostgreSQL
+        run: pnpm test:vxtpl-candidate
+      - name: PF05 packed product shell acceptance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm test:shell
+      - name: PF06 packed DS resource acceptance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm test:resources
+      - name: Developer showcase production browser acceptance
+        run: pnpm test:showcase
+      - name: PF07 packed functional command browser acceptance
+        run: pnpm test:pf07:browser
+      - name: PF03 packed browser session acceptance
+        run: node scripts/pf03/test-browser.mjs --packed
+      - name: PF04 packed workforce browser acceptance
+        run: node scripts/pf04/test-browser.mjs --packed
+      - name: PF04 packed evidence freshness and negative controls
+        run: node scripts/pf04/check-evidence.mjs
+      - name: PF03 packed evidence freshness and tampering controls
+        run: node scripts/pf03/check-evidence.mjs
+      - name: Packed gate design acceptance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm test:gates
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pf01-boundary-evidence
+          path: |
+            output/pf01/*.json
+            output/pf01/*.html
+            output/pf01/*.js
+            output/pf01/next-validated/**
+            output/pf01/tarballs-*/*.tgz
+            output/pf01/gates/*.png
+            output/pf03/redis.json
+            output/pf03/integration.json
+            output/pf03/packed-integration.json
+            output/pf03/browser.json
+            output/pf03/browser.png
+            output/pf04/*.json
+            output/pf04/browser.png
+            output/pf05/*.json
+            output/pf05/*.png
+            output/pf05/*.html
+            output/pf06/*.json
+            output/pf06/*.png
+            output/pf06/*.html
+            output/pf07/*.json
+            output/pf07/*.png
+            output/showcase/*.json
+            output/showcase/*.png
+            output/af01/*.json
+            output/af06/*.json
+            output/af05/*.json
+            output/af05/*.png
+            output/af05/*.tap
+            output/af05/consumer.js
+            output/af05/consumer.css
+            output/af05/tarball-*/*.tgz
+            output/af04/*.json
+            output/af04/*.png
+            output/af04/consumer.js
+            output/af04/consumer.css
+            output/af04/tarball-*/*.tgz
+            output/af02/*.json
+            output/af02/*.js
+            output/af02/tarball-*/*.tgz
+          if-no-files-found: warn
+      - name: Whitespace
+        run: git diff --check
+
+  af03-candidate:
+    if: github.head_ref != 'codex/ds-framework-convergence'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # Release preparation uses the same historical AF03 fixture as main.
+          ref: ${{ (github.base_ref == 'main' || github.ref == 'refs/heads/main' || startsWith(github.base_ref, 'codex/fw-app-rc-')) && 'aa24ac000179f4ac793362538891722e29150a76' || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - name: Install Framework dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/checkout@v6
+        with:
+          repository: vxture/vxture-design
+          ref: 3e3977501bc0f7ff211cc54b992d08af3f7f8b78
+          path: output/af03-ds-source
+          persist-credentials: false
+      - name: Install exact DS source dependencies
+        working-directory: output/af03-ds-source
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build and verify isolated candidate
+        run: pnpm test:af03:candidate output/af03-ds-source
+      - name: Evidence freshness and tampering controls
+        run: node scripts/af03/check-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: af03-candidate-evidence
+          path: |
+            output/af03-candidate/report.json
+            output/af03-candidate/consumer.js
+            output/af03-candidate/consumer.css
+            output/af03-candidate/*.png
+          if-no-files-found: error
+
+  base-convergence:
+    if: github.head_ref == 'codex/ds-framework-convergence'
+    runs-on: ubuntu-24.04
+    env:
+      DS_CANDIDATE_ROOT: ${{ github.workspace }}/output/base-ds-source
+      NODE_OPTIONS: --max-old-space-size=2048
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - name: Install formal Framework baseline
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Resolve exact reviewed DS candidate
+        id: ds
+        run: node -e "require('fs').appendFileSync(process.env.GITHUB_OUTPUT, 'sha=' + require('./scripts/base-convergence/ds-pin.json').commit + '\n')"
+      - uses: actions/checkout@v6
+        with:
+          repository: vxture/vxture-design
+          ref: ${{ steps.ds.outputs.sha }}
+          path: output/base-ds-source
+          persist-credentials: false
+      - name: Build pinned DS candidate
+        working-directory: output/base-ds-source
+        run: pnpm install --frozen-lockfile --ignore-scripts && pnpm build
+      - name: Contracts and dependency audit
+        run: pnpm check && pnpm audit --audit-level high
+      - name: Candidate types, seven tarballs and all source tests
+        run: pnpm test
+      - name: Migrated React behavior
+        run: pnpm test:react
+      - name: Production Next consumer of unpacked tarballs
+        run: node scripts/base-convergence/next.mjs
+      - name: Build complete candidate showcase
+        run: node scripts/showcase/run.mjs build
+      - name: Check complete showcase and DS composition defaults
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          node scripts/showcase/run.mjs start > output/showcase-server.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4117/overview > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/showcase/test.mjs --url=http://127.0.0.1:4117
+          node scripts/showcase/extended.mjs --url=http://127.0.0.1:4117
+          node scripts/showcase/check-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: base-convergence-evidence
+          path: |
+            output/base-convergence/*.txt
+            output/base-convergence/*.json
+            output/base-convergence/packed-*/*.tgz
+            output/showcase/
+            output/showcase-extended/
+            output/showcase-server.log
+            output/showcase-candidate/input.json
+          if-no-files-found: error

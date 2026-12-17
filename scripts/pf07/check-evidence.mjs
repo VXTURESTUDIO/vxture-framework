@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {getConsumer,root,digest} from '../pf01/helpers.mjs';import {resolve} from 'node:path';
+const packed=await getConsumer();const json=async name=>JSON.parse(await readFile(resolve(root,'output/pf07',name),'utf8'));
+function base(r){assert.equal(r.schemaVersion,1);assert.equal(r.passed,true);assert.equal(r.inputDigest,packed.inputDigest);assert.equal(r.buildDigest,packed.buildDigest);const age=Date.now()-Date.parse(r.checkedAt);assert.ok(age>=-300000&&age<=86400000);assert.equal(new Set(r.cases).size,r.cases.length);}
+function integration(r){base(r);assert.equal(r.cases.length,36);assert.equal(r.redis,'7.4.11');assert.equal(r.scope,'PF07 signed mock authority and real isolated Redis; not live platform writes or product migration');}
+const i=await json('packed-integration.json');integration(i);
+function browser(r){base(r);assert.equal(r.packed,true);assert.equal(r.cases.length,10);assert.match(r.browser,/^\d+\.\d+\.\d+\.\d+$/);assert.equal(r.scope,'PF07 functional browser command protocol; not new visual components, live writes or product migration');assert.match(r.screenshotSha256,/^[a-f0-9]{64}$/);}
+const b=await json('browser.json');browser(b);assert.equal(digest(await readFile(resolve(root,'output/pf07/browser.png'))),b.screenshotSha256);
+for(const [r,check,mutate] of [[i,integration,r=>r.passed=false],[i,integration,r=>r.cases.pop()],[i,integration,r=>r.inputDigest='stale'],[i,integration,r=>r.scope='live accepted'],[b,browser,r=>r.packed=false],[b,browser,r=>r.cases.pop()],[b,browser,r=>r.buildDigest='stale'],[b,browser,r=>r.screenshotSha256='invalid']]){const changed=structuredClone(r);mutate(changed);assert.throws(()=>check(changed));}
+console.log('PF07 packed integration/browser freshness, screenshot and eight tamper controls passed.');

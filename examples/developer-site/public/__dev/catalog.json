@@ -1,0 +1,554 @@
+{
+  "schemaVersion": 1,
+  "summary": {
+    "pageEntries": 14,
+    "gateStates": 32,
+    "processEntries": 2,
+    "referenceEntries": 6
+  },
+  "scenes": [
+    {
+      "id": "customer:landing",
+      "plane": "customer",
+      "category": "entry",
+      "label": "公共入口",
+      "href": "/frame/landing",
+      "kind": "page",
+      "status": "结构预览 · 待确认"
+    },
+    {
+      "id": "customer:access",
+      "plane": "customer",
+      "category": "flow",
+      "label": "入口准入流程",
+      "href": "/frame/access",
+      "kind": "flow",
+      "status": "本地样本 · 非真实认证"
+    },
+    {
+      "id": "customer:home",
+      "plane": "customer",
+      "category": "pages",
+      "label": "产品首页",
+      "href": "/frame/overview",
+      "kind": "page",
+      "status": "固定独立页面 · 无侧栏导航",
+      "routePrefixes": [
+        "/frame/overview"
+      ]
+    },
+    {
+      "id": "customer:application",
+      "plane": "customer",
+      "category": "pages",
+      "label": "导航外壳",
+      "href": "/frame/work",
+      "kind": "page",
+      "status": "带侧栏导航 · 内容区三档宽度",
+      "routePrefixes": [
+        "/frame/work",
+        "/frame/list",
+        "/frame/work/detail",
+        "/frame/detail",
+        "/frame/work/edit",
+        "/frame/edit",
+        "/frame/work/execution",
+        "/frame/work/result",
+        "/frame/activity",
+        "/frame/settings",
+        "/frame/settings-roles",
+        "/frame/settings/versions",
+        "/frame/settings/audit",
+        "/frame/assistant",
+        "/frame/help",
+        "/frame/shell-lab",
+        "/frame/focus"
+      ]
+    },
+    {
+      "id": "customer:shell-page",
+      "plane": "customer",
+      "category": "pages",
+      "label": "无导限宽",
+      "href": "/frame/shell-page",
+      "kind": "page",
+      "status": "无侧栏导航 · 默认外框1536 · 三档宽度"
+    },
+    {
+      "id": "customer:shell-full",
+      "plane": "customer",
+      "category": "pages",
+      "label": "无导全宽",
+      "href": "/frame/shell-full",
+      "kind": "page",
+      "status": "无侧栏导航 · 铺满主内容区"
+    },
+    {
+      "id": "customer:shell-lab",
+      "plane": "customer",
+      "category": "layouts",
+      "label": "外壳与面板",
+      "href": "/frame/shell-lab",
+      "kind": "page",
+      "status": "本地交互与恢复样本"
+    },
+    {
+      "id": "customer:gate-permission-required",
+      "plane": "customer",
+      "category": "gates",
+      "label": "当前范围无权访问",
+      "href": "/frame/gate?state=permission-required",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-checking",
+      "plane": "customer",
+      "category": "gates",
+      "label": "正在确认访问权限",
+      "href": "/frame/gate?state=checking",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-signin",
+      "plane": "customer",
+      "category": "gates",
+      "label": "登录",
+      "href": "/frame/gate?state=signin",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-recover",
+      "plane": "customer",
+      "category": "gates",
+      "label": "等待恢复登录",
+      "href": "/frame/gate?state=recover",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-unavailable",
+      "plane": "customer",
+      "category": "gates",
+      "label": "权限暂不可用",
+      "href": "/frame/gate?state=unavailable",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-connection",
+      "plane": "customer",
+      "category": "gates",
+      "label": "连接失败",
+      "href": "/frame/gate?state=connection",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-offline",
+      "plane": "customer",
+      "category": "gates",
+      "label": "当前离线",
+      "href": "/frame/gate?state=offline",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-limited",
+      "plane": "customer",
+      "category": "gates",
+      "label": "请求过于频繁",
+      "href": "/frame/gate?state=limited",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-inactive",
+      "plane": "customer",
+      "category": "gates",
+      "label": "账号不可用",
+      "href": "/frame/gate?state=inactive",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-workspace",
+      "plane": "customer",
+      "category": "gates",
+      "label": "没有可用工作空间",
+      "href": "/frame/gate?state=workspace",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-seat-required",
+      "plane": "customer",
+      "category": "gates",
+      "label": "需要产品使用权限",
+      "href": "/frame/gate?state=seat-required",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-subscription",
+      "plane": "customer",
+      "category": "gates",
+      "label": "尚未开通",
+      "href": "/frame/gate?state=subscription",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-renew",
+      "plane": "customer",
+      "category": "gates",
+      "label": "订阅需要处理",
+      "href": "/frame/gate?state=renew",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-subscription-member",
+      "plane": "customer",
+      "category": "gates",
+      "label": "尚未开通",
+      "href": "/frame/gate?state=subscription-member",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-renew-member",
+      "plane": "customer",
+      "category": "gates",
+      "label": "订阅需要处理",
+      "href": "/frame/gate?state=renew-member",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-unconfigured",
+      "plane": "customer",
+      "category": "gates",
+      "label": "产品暂不可用",
+      "href": "/frame/gate?state=unconfigured",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-cancelled",
+      "plane": "customer",
+      "category": "gates",
+      "label": "已取消登录",
+      "href": "/frame/gate?state=cancelled",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-callback",
+      "plane": "customer",
+      "category": "gates",
+      "label": "未能完成登录",
+      "href": "/frame/gate?state=callback",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:gate-changed",
+      "plane": "customer",
+      "category": "gates",
+      "label": "工作空间或账号已变更",
+      "href": "/frame/gate?state=changed",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "customer:legacy-shell",
+      "plane": "customer",
+      "category": "legacy",
+      "label": "历史外壳样例",
+      "href": "/shell?plane=customer",
+      "kind": "reference",
+      "status": "板块内使用Header导航切换",
+      "routePrefixes": [
+        "/overview",
+        "/shell",
+        "/gates",
+        "/resources",
+        "/writes",
+        "/integration"
+      ]
+    },
+    {
+      "id": "workforce:landing",
+      "plane": "workforce",
+      "category": "entry",
+      "label": "公共入口",
+      "href": "/operations/frame/landing",
+      "kind": "page",
+      "status": "结构预览 · 待确认"
+    },
+    {
+      "id": "workforce:access",
+      "plane": "workforce",
+      "category": "flow",
+      "label": "入口准入流程",
+      "href": "/operations/frame/access",
+      "kind": "flow",
+      "status": "本地样本 · 非真实认证"
+    },
+    {
+      "id": "workforce:application",
+      "plane": "workforce",
+      "category": "pages",
+      "label": "导航外壳",
+      "href": "/operations/frame/overview",
+      "kind": "page",
+      "status": "带侧栏导航 · 内容区三档宽度",
+      "routePrefixes": [
+        "/operations/frame/overview",
+        "/operations/frame/capabilities",
+        "/operations/frame/content",
+        "/operations/frame/permissions",
+        "/operations/frame/config-general",
+        "/operations/frame/configuration",
+        "/operations/frame/config-capabilities",
+        "/operations/frame/config-runtime",
+        "/operations/frame/config-versions",
+        "/operations/frame/runtime",
+        "/operations/frame/audit",
+        "/operations/frame/integration",
+        "/operations/frame/integration/verification",
+        "/operations/frame/assistant",
+        "/operations/frame/help",
+        "/operations/frame/shell-lab",
+        "/operations/frame/focus"
+      ]
+    },
+    {
+      "id": "workforce:shell-page",
+      "plane": "workforce",
+      "category": "pages",
+      "label": "无导限宽",
+      "href": "/operations/frame/shell-page",
+      "kind": "page",
+      "status": "无侧栏导航 · 默认外框1536 · 三档宽度"
+    },
+    {
+      "id": "workforce:shell-full",
+      "plane": "workforce",
+      "category": "pages",
+      "label": "无导全宽",
+      "href": "/operations/frame/shell-full",
+      "kind": "page",
+      "status": "无侧栏导航 · 铺满主内容区"
+    },
+    {
+      "id": "workforce:list",
+      "plane": "workforce",
+      "category": "layouts",
+      "label": "列表布局",
+      "href": "/operations/frame/list",
+      "kind": "page",
+      "status": "结构预览 · 待确认"
+    },
+    {
+      "id": "workforce:detail",
+      "plane": "workforce",
+      "category": "layouts",
+      "label": "详情布局",
+      "href": "/operations/frame/detail",
+      "kind": "page",
+      "status": "结构预览 · 待确认"
+    },
+    {
+      "id": "workforce:edit",
+      "plane": "workforce",
+      "category": "layouts",
+      "label": "编辑布局",
+      "href": "/operations/frame/edit",
+      "kind": "page",
+      "status": "结构预览 · 待确认"
+    },
+    {
+      "id": "workforce:shell-lab",
+      "plane": "workforce",
+      "category": "layouts",
+      "label": "外壳与面板",
+      "href": "/operations/frame/shell-lab",
+      "kind": "page",
+      "status": "本地交互与恢复样本"
+    },
+    {
+      "id": "workforce:gate-checking",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "正在确认访问权限",
+      "href": "/operations/frame/gate?state=checking",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:gate-signin",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "工作人员登录",
+      "href": "/operations/frame/gate?state=signin",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:gate-recover",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "等待恢复登录",
+      "href": "/operations/frame/gate?state=recover",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:gate-unavailable",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "权限暂不可用",
+      "href": "/operations/frame/gate?state=unavailable",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:gate-connection",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "连接失败",
+      "href": "/operations/frame/gate?state=connection",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:gate-offline",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "当前离线",
+      "href": "/operations/frame/gate?state=offline",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:gate-limited",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "请求过于频繁",
+      "href": "/operations/frame/gate?state=limited",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:gate-inactive",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "账号不可用",
+      "href": "/operations/frame/gate?state=inactive",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:gate-unconfigured",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "产品暂不可用",
+      "href": "/operations/frame/gate?state=unconfigured",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:gate-cancelled",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "已取消登录",
+      "href": "/operations/frame/gate?state=cancelled",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:gate-callback",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "未能完成登录",
+      "href": "/operations/frame/gate?state=callback",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:gate-changed",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "工作人员会话已变更",
+      "href": "/operations/frame/gate?state=changed",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:gate-permission-required",
+      "plane": "workforce",
+      "category": "gates",
+      "label": "需要工作人员权限",
+      "href": "/operations/frame/gate?state=permission-required",
+      "kind": "state",
+      "status": "门禁状态样本"
+    },
+    {
+      "id": "workforce:legacy-shell",
+      "plane": "workforce",
+      "category": "legacy",
+      "label": "历史外壳样例",
+      "href": "/operations/shell",
+      "kind": "reference",
+      "status": "板块内使用Header导航切换",
+      "routePrefixes": [
+        "/operations/overview",
+        "/operations/shell",
+        "/operations/gates",
+        "/operations/resources",
+        "/operations/writes",
+        "/operations/integration"
+      ]
+    },
+    {
+      "id": "shared:components",
+      "plane": "shared",
+      "category": "tools",
+      "label": "通用页面组件",
+      "href": "/components",
+      "kind": "reference",
+      "status": "开发参考"
+    },
+    {
+      "id": "shared:ai",
+      "plane": "shared",
+      "category": "tools",
+      "label": "AI对话样例",
+      "href": "/ai",
+      "kind": "reference",
+      "status": "开发参考"
+    },
+    {
+      "id": "shared:ai-server",
+      "plane": "shared",
+      "category": "tools",
+      "label": "AI执行样例",
+      "href": "/ai-server",
+      "kind": "reference",
+      "status": "开发参考"
+    },
+    {
+      "id": "shared:plan",
+      "plane": "shared",
+      "category": "tools",
+      "label": "架构与批次台账",
+      "href": "/framework-architecture.html",
+      "kind": "reference",
+      "status": "开发参考"
+    }
+  ]
+}

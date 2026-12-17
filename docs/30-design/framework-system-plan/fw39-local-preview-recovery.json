@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-14",
+  "status": "local-preview-restored",
+  "initialState": {
+    "framework4117": "not-listening-no-process",
+    "design3060": "not-listening-no-process"
+  },
+  "rootCause": "not-established-no-original-exit-log",
+  "mode": "independent-hidden-background-next-source-development",
+  "frameworkProcess": {
+    "ProcessId": 42636,
+    "LogDirectory": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\source-preview\\recovery-2026-12-14",
+    "StartedAt": "2026-12-14T09:46:05.9814420+08:00"
+  },
+  "designProcess": {
+    "ProcessId": 39088,
+    "LogDirectory": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\source-preview\\recovery-2026-12-14",
+    "Mode": "next-source-development",
+    "StartedAt": "2026-12-14T09:49:47.5272255+08:00"
+  },
+  "browser": {
+    "checks": [
+      {
+        "host": "framework",
+        "path": "/frame/overview",
+        "status": 200,
+        "title": "工作台 · 如影",
+        "css": 2,
+        "bodyWidth": 1868,
+        "brokenImages": [],
+        "admin": false,
+        "passed": true
+      },
+      {
+        "host": "framework",
+        "path": "/frame/landing",
+        "status": 200,
+        "title": "用户入口 · 如影",
+        "css": 2,
+        "bodyWidth": 1853,
+        "brokenImages": [],
+        "admin": false,
+        "passed": true
+      },
+      {
+        "host": "framework",
+        "path": "/operations/frame/landing",
+        "status": 200,
+        "title": "ADMIN · 运营入口 · 如影",
+        "css": 2,
+        "bodyWidth": 1853,
+        "brokenImages": [],
+        "admin": true,
+        "passed": true
+      },
+      {
+        "host": "framework",
+        "path": "/operations/frame/integration/verification?workbench=quota&check=c3.reserve",
+        "status": 200,
+        "title": "ADMIN · 接入验证 · 如影",
+        "css": 3,
+        "bodyWidth": 1868,
+        "brokenImages": [],
+        "admin": true,
+        "passed": true
+      },
+      {
+        "host": "framework",
+        "path": "/framework-plan/fw38-system-batch-register.html",
+        "status": 200,
+        "title": "Framework · 全部批次与剩余任务",
+        "css": 1,
+        "bodyWidth": 1853,
+        "brokenImages": [],
+        "admin": true,
+        "passed": true
+      },
+      {
+        "host": "design-system",
+        "path": "/pattern",
+        "status": 200,
+        "title": "Vxture Design Preview",
+        "css": 4,
+        "bodyTextLength": 19901,
+        "brokenImages": [],
+        "passed": true
+      }
+    ],
+    "errors": [],
+    "requests": [],
+    "passed": true
+  },
+  "sourceHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "runtimeCodeChanged": false,
+  "fullTestsRerun": false,
+  "newCI": null,
+  "systemStagesRemaining": 5,
+  "systemTasksRemaining": 30,
+  "originalMainBatchesRemaining": 4,
+  "knownIndependentIssue": "DS preview initial /favicon.ico request returned404; no resource changes in this recovery",
+  "logs": {
+    "framework": "output\\source-preview\\recovery-2026-12-14",
+    "design": "D:/MyWebSite/vxture/vxture-design-controls/output/source-preview/recovery-2026-12-14"
+  }
+}

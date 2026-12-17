@@ -1,0 +1,59 @@
+{
+  "name": "@vxturestudio/app-framework-server",
+  "version": "1.0.0-rc.0",
+  "private": false,
+  "description": "Server runtime for the Vxture product application framework",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VXTURESTUDIO/vxture-framework.git",
+    "directory": "packages/framework-server"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "types": "./dist/index.d.ts",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "browser": null,
+      "node": {
+        "import": "./dist/index.js"
+      }
+    },
+    "./platform": {
+      "types": "./dist/platform/index.d.ts",
+      "browser": null,
+      "node": {
+        "import": "./dist/platform/index.js"
+      }
+    },
+    "./operations": {
+      "types": "./dist/operations/index.d.ts",
+      "browser": null,
+      "node": {
+        "import": "./dist/operations/index.js"
+      }
+    },
+    "./integration": {
+      "types": "./dist/integration/index.d.ts",
+      "browser": null,
+      "node": {
+        "import": "./dist/integration/index.js"
+      }
+    }
+  },
+  "dependencies": {
+    "@vxturestudio/app-framework": "workspace:*",
+    "ajv": "8.20.0",
+    "jose": "5.10.0"
+  }
+}

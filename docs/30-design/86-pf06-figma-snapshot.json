@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "fileKey": "2dlR42seWXdkTOrbqOJqNj",
+  "board": "184:7523",
+  "rowComponentSetKey": "b4949705ef37cf1c3e065f426c94829bd277802e",
+  "font": "Inter",
+  "resourceStates": [
+    "ready",
+    "unknown",
+    "loading",
+    "unavailable",
+    "unsupported",
+    "unlimited"
+  ],
+  "rowWidth": 400,
+  "scope": "DS row state reference only; runtime responsive behavior, cost grouping and typography parity verified separately in browser. Not a complete pixel-equivalent page.",
+  "live": "not-run"
+}

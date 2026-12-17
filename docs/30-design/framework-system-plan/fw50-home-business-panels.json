@@ -1,0 +1,265 @@
+{
+  "id": "HR07-HR08",
+  "status": "local-correction-verified",
+  "date": "2026-12-15",
+  "checkedAt": "2026-12-15T08:03:14.635024+00:00",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "sourceInputs": [
+    {
+      "path": "packages/framework/src/pages/WorkspaceHomePage.tsx",
+      "sha256": "70529ee100a92455bf9abead66f8764bd5540f43021568d94686deb74e870ad6"
+    },
+    {
+      "path": "tools/dev-showcase/src/workspace-home.tsx",
+      "sha256": "6d827ff0ef74c0c239a17190d3f7ed502d6b1cfc578358ee2e6fa49c5a619dcf"
+    },
+    {
+      "path": "tools/dev-showcase/src/home-blocks-demo.tsx",
+      "sha256": "20b47fda80cf06babb02c16f6e0e9a6fced716c6792fe688682c4be43d355eea"
+    },
+    {
+      "path": "tests/react/workspace-home.test.tsx",
+      "sha256": "21e40edb261b6faf962a3ef02580307ee36ff0461d1461eee22bd677f4fa4b7d"
+    },
+    {
+      "path": "examples/developer-site/next.config.mjs",
+      "sha256": "4bfb6e004a23c896980327b3e1d89a475356b6b909ba5b34ecfcc2700494be3b"
+    },
+    {
+      "path": "docs/40-implementation/110-home-block-composition.md",
+      "sha256": "e99738e637248fd47f725a70c3292df727840a087a44eb7620e7b29d743d1ef5"
+    }
+  ],
+  "dsInputs": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\layout\\ShellLayout.tsx",
+      "sha256": "3850e541843da6872cd99cddd247ec6f8e055e1e97a0986bb4a11fa779eb11e7"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-system\\src\\theme\\contentWidth.tsx",
+      "sha256": "330b0c66aaeb57cf936e7fbc4611b2f08db398e0c4d3705295544e766cb8119f"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-system\\tests\\content-width.test.tsx",
+      "sha256": "3f6605c4a8a795390a99387c823885503bf688c35c4115350d85bce2471e5dcb"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\docs\\098-home-entry-and-safe-area.md",
+      "sha256": "e0b07f3e7ee628fb8d90629effa1882450694c0eedac8d008c6f880f774e77bf"
+    }
+  ],
+  "validation": {
+    "sourceTests": 336,
+    "reactTests": 46,
+    "dsSelectedWidthTests": 5,
+    "strictCandidateSevenPackages": "passed",
+    "hostSourceTypes": "passed",
+    "dsUiAndSystemBuild": "passed",
+    "browser": {
+      "method": "CUA existing user tab12 plus temporary tabs16/17; recorded visible DOM and read-only geometry; not CLI automation or production acceptance",
+      "checks": [
+        {
+          "name": "Final desktop aligned business columns",
+          "viewport": 1579,
+          "content": 1440,
+          "left": {
+            "x": 69.5,
+            "width": 949.328125
+          },
+          "right": {
+            "x": 1050.828125,
+            "width": 458.65625
+          },
+          "sameTop": 210,
+          "headingTags": "h2",
+          "headingClasses": "text-heading-default min-w-0 wrap-anywhere font-sans text-foreground",
+          "bottomGap": 80,
+          "applicationError": false
+        },
+        {
+          "name": "Final narrow layout",
+          "viewport": 390,
+          "documentWidth": 390,
+          "columns": [
+            {
+              "x": 16,
+              "y": -191,
+              "width": 358
+            },
+            {
+              "x": 16,
+              "y": 210,
+              "width": 358
+            }
+          ],
+          "bottomGap": 80,
+          "applicationError": false,
+          "consoleErrors": []
+        },
+        {
+          "name": "768 earlier same business content check before final title ratio change",
+          "viewport": 768,
+          "documentWidth": 768,
+          "bottomGap": 80,
+          "applicationError": false
+        },
+        {
+          "name": "Business attention opens original detail",
+          "url": "http://127.0.0.1:4117/frame/work/detail?record=plan"
+        },
+        {
+          "name": "Recommended connected agent opens existing AI dock",
+          "agent": "小影",
+          "textbox": "输入消息",
+          "dispatchMade": false
+        },
+        {
+          "name": "Empty state",
+          "facts": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "attention": "暂无待跟进工作"
+        },
+        {
+          "name": "Locked state",
+          "facts": [
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          "attentionButtons": 0,
+          "recommended": 0
+        },
+        {
+          "name": "Composer optional business block toggles",
+          "remainingBusinessCount": 1,
+          "agentBlockCount": 1
+        },
+        {
+          "name": "Operations document identity",
+          "title": "ADMIN · 平台接入 · 如影",
+          "favicon": "/__dev/identity/favicon-admin.ico",
+          "applicationError": false
+        },
+        {
+          "name": "Existing homepage recovered",
+          "visibleBusinessAndAgent": true,
+          "errorAfterFinalFix": false
+        }
+      ],
+      "originalError": {
+        "message": "TypeError: network error",
+        "component": "AsyncMetadataOutlet",
+        "timestamp": "2026-12-15T07:43:12.818Z",
+        "causeLimit": "Observed during dev rebuild/restart; exact interrupted request not captured. Refresh recovered. Internal metadata delivery made blocking to remove independent stream."
+      },
+      "intermediateError": {
+        "message": "ReferenceError: CardContent is not defined",
+        "component": "WorkspaceRecommendedAgents",
+        "cause": "Missing import introduced during final title move",
+        "fix": "Added DS CardContent import; final desktop and390 fresh tab normal"
+      }
+    }
+  },
+  "evidence": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-business-panels\\check-final.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-business-panels\\test-final.txt",
+      "sha256": "81f2257125e145985f260e81a48a9c566c634043c56a8f7ece7b2332506e0c20"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-business-panels\\react-final.txt",
+      "sha256": "f6f2772ac2f42e223c8d59fb0ffa5e9bb05f9c9d275bd0d1500be4a54da9cb74"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-business-panels\\host-types-final.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-business-panels\\react-missing-import.txt",
+      "sha256": "87ceb971bdf038bd6d3c99d62db8398cf0d2086d67cbbc5f5e200fa9b34ce1ff"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-business-panels\\types-missing-import.txt",
+      "sha256": "dec34ec6e7f75a673d3a4ae85770d55e50baed8ed5814cb63b89b1fffb4cbbc3"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\home-business-panels\\browser-observations.json",
+      "sha256": "9e3fa8f9625fc8e427585af168e56c5abe09731745ea62356ba0b588fc1275cc"
+    }
+  ],
+  "dsEvidence": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-business-panels\\ui-build.txt",
+      "sha256": "5d72a9495e9b9c16d4ea0daac05defeea9426b808fe402c6c8fb893c29394260"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-business-panels\\system-build.txt",
+      "sha256": "f2732addabe3da7fecaa0f917ecc161fe9d0b4c780ae87c4c1186b512eeed7a2"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-business-panels\\system-tests.txt",
+      "sha256": "00ca45b365a1d3017dc73a1953ca76dee5b85daf04052c5d148db20e0298b0d5"
+    }
+  ],
+  "packed": {
+    "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-zJxPzy",
+    "packages": [
+      {
+        "name": "@vxture/design-tokens",
+        "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+        "file": "vxture-design-tokens.tgz"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "sha256": "6a169d872b448733246e5529bed2b5ec4c653f0800df982be9fecdc7e4860363",
+        "file": "vxture-design-ui.tgz"
+      },
+      {
+        "name": "@vxture/design-system",
+        "sha256": "1f1a8f02c7fa9e29404e3479765b4d92c67027f1a4a18da58c727bbc71fa75ec",
+        "file": "vxture-design-system.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework",
+        "sha256": "834964b3cfdb81e0faec67588534389969835a8cabad51b7c8de7aa8436270be",
+        "file": "vxturestudio-app-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "sha256": "167ff67c16005d50293e7cc4a5b16e62d380a44af975846b29ab1faa56f23f8b",
+        "file": "vxturestudio-app-framework-server.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework",
+        "sha256": "569f52bf65a6f2e21bdd09c7d9d7ba5e2ee1df9d4f9545da9bbc991a78d2eb90",
+        "file": "vxturestudio-ai-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework-server",
+        "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+        "file": "vxturestudio-ai-framework-server.tgz"
+      }
+    ],
+    "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-VJtneW"
+  },
+  "remaining": {
+    "systemStages": 1,
+    "S6Tasks": 4,
+    "originalAFPF": 4,
+    "countsOverlap": true
+  },
+  "limits": [
+    "No new CI, production full matrix, live platform writes, publication or actual product adoption",
+    "DS existing31 failures retained",
+    "Earlier768 and interaction observations precede final ratio/title revision, explicitly scoped",
+    "Original network interruption not fully reproduced; missing import was separate confirmed implementation error"
+  ]
+}

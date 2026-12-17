@@ -1,0 +1,55 @@
+{
+  "name": "@vxturestudio/ai-framework",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Controlled AI contracts, in-memory view controller and DS-native React content",
+  "type": "module",
+  "sideEffects": [
+    "./styles/*.css"
+  ],
+  "files": [
+    "dist",
+    "styles",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VXTURESTUDIO/vxture-framework.git",
+    "directory": "packages/ai-framework"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "types": "./dist/contracts/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/contracts/index.d.ts",
+      "import": "./dist/contracts/index.js"
+    },
+    "./contracts": {
+      "types": "./dist/contracts/index.d.ts",
+      "import": "./dist/contracts/index.js"
+    },
+    "./controller": {
+      "types": "./dist/controller/index.d.ts",
+      "import": "./dist/controller/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./styles/panel.css": "./styles/panel.css"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "@vxture/design-system": "18.0.0-rc.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "@vxture/design-system": {
+      "optional": true
+    }
+  }
+}
