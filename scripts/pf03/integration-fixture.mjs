@@ -5,6 +5,7 @@ import { promisify } from 'node:util';
 import { createHash, randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { waitForRedis } from './wait-for-redis.mjs';
 const requireServer = createRequire(new URL('../../packages/framework-server/package.json', import.meta.url));
 const { generateKeyPair, exportJWK, SignJWT, jwtVerify, createLocalJWKSet } = await import(pathToFileURL(requireServer.resolve('jose')).href);
 const execute = promisify(execFile);
@@ -18,7 +19,7 @@ export async function createIntegrationFixture(library, options = {}) {
   const redis = { eval: (script, keys, args) => command('EVAL', script, String(keys.length), ...keys, ...args) };
   const counters = { exchanges: 0, refreshes: 0, seats: 0, commercial: 0, jwks: 0 };
   const state = { key: 0, hideKeys: false, allowed: true, tier: 'pro', bundled: false, tokenFault: '', profileWrong: false, outage: false, refreshWait: null,
-    staffAuthorized: true, staffRole: 'owner', staffRevision: '1', centralValid: true, staffFault: '', policyAllowed: true, policyChangesRevision: false, policyEffect: null, auditFault: false, directoryFault: '' };
+    staffAuthorized: true, staffRole: 'owner', staffRevision: '1', centralValid: true, workforceCentralValid: true, staffFault: '', policyAllowed: true, policyChangesRevision: false, policyEffect: null, auditFault: false, directoryFault: '' };
   const audit = [], writeAudit=[];
   const mutationReceipts=new Map(), usageReceipts=new Map(), ackReceipts=new Map(), staffEvents=[];
   state.stepUp=true;state.writeFault='';state.writeAuditFault=false;state.serviceFault='';state.usageFault='';state.ackFault='';state.provisioningItems=[];state.provisioningCursor=null;
@@ -78,7 +79,8 @@ export async function createIntegrationFixture(library, options = {}) {
         if (state.staffFault === 'outage') return send(503, { detail: 'PRIVATE_CANARY' });
         if (url.pathname === '/oidc/session/status') {
           assert.deepEqual(Object.keys(q).sort(), ['active', 'sid']); assert.equal(q.active, false);
-          return send(200, state.centralValid ? { valid: true, next_check_at: Math.floor(Date.now() / 1000) + 30 } : { valid: false });
+          const valid = state.centralValid && (client.plane !== 'workforce' || state.workforceCentralValid);
+          return send(200, valid ? { valid: true, next_check_at: Math.floor(Date.now() / 1000) + 30 } : { valid: false });
         }
         const claims = access.get(q.subject_token);
         if (!claims || claims.userType !== 'operator') return send(401, {});
@@ -251,7 +253,7 @@ export async function createIntegrationFixture(library, options = {}) {
   }
   try {
     await docker('run', '--detach', '--name', container, '--network', 'none', '--read-only', '--cap-drop', 'ALL', '--user', '999:999', '--entrypoint', 'redis-server', redisImage, '--save', '', '--appendonly', 'no');
-    assert.equal(await command('PING'), 'PONG');
+    await waitForRedis(command);
     issuer = await listen(idp); platformOrigin = await listen(platform);
     const first = await host('fixturea', 'fixture:a', 'fixture:credential:a'), second = await host('fixtureb', 'fixture:b', 'fixture:credential:b');
     const staff = options.workforce ? await host('fixturea', 'fixture:a-ops', 'fixture:credential:a-ops', 'workforce', '00000000-0000-0000-0000-00000000000a') : null;
