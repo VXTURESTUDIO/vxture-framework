@@ -50,11 +50,23 @@ test('RC workflow pins actual product source and release keeps protection checks
   assert.ok(release.includes('framework-release-acceptance-${{ inputs.channel }}-${{ inputs.packages }}-${{ github.sha }}'));
   const protectedMain = "if: github.ref == 'refs/heads/main' && github.ref_protected";
   assert.equal(release.split(protectedMain).length - 1, 2);
-  assert.ok(rc.includes(protectedMain));
+  assert.ok(rc.includes("if: github.ref == 'refs/heads/main' && (github.ref_protected || (github.event.repository.private && inputs.packages == 'app'))"));
   assert.ok(rc.includes('ref: refs/heads/main') && rc.includes('git rev-list --first-parent HEAD'));
   assert.ok(rc.includes('git checkout --detach "$VXTPL_CANDIDATE_SHA"'));
   assert.match(rc, /- name: Exact current RC engineering and actual product candidate\r?\n\s+run: pnpm release:validate-rc/);
   assert.ok(!rc.includes('packages: write') && !rc.includes('pull_request_target'));
+});
+
+test('private App RC preparation has read permissions and uses the same evidence guard before and after packing', async () => {
+  const workflow = await readFile('.github/workflows/prepare-app-rc.yml', 'utf8');
+  assert.ok(workflow.includes("if: github.ref == 'refs/heads/main' && github.event.repository.private"));
+  assert.ok(!workflow.includes('packages: write') && !workflow.includes('environment:'));
+  const guard = 'run: node scripts/release/verify-app-rc-preparation.mjs';
+  assert.equal(workflow.split(guard).length - 1, 2);
+  const pack = workflow.indexOf('run: pnpm release:prepare');
+  assert.ok(pack > workflow.indexOf(guard) && pack < workflow.lastIndexOf(guard));
+  assert.ok(workflow.includes('fw-app-rc-${{ github.sha }}'));
+  assert.ok(workflow.includes('EXPECTED_ACCEPTANCE_RUN_ATTEMPT: ${{ inputs.acceptance_run_attempt }}'));
 });
 
 test('publication accepts a successful dry-run on the same main commit only', () => {

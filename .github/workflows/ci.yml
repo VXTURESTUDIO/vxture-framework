@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts, codex/framework-af03-ds-consumption, codex/framework-af03-candidate, codex/framework-af04-ai-ui, codex/framework-af05-ai-server, codex/framework-af06-vxtpl]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts, codex/framework-af03-ds-consumption, codex/framework-af03-candidate, codex/framework-af04-ai-ui, codex/framework-af05-ai-server, codex/framework-af06-vxtpl, codex/fw-app-rc-private-prepare]
   push:
     branches: [main]
 permissions:

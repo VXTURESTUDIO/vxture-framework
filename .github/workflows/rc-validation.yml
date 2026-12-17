@@ -18,7 +18,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   acceptance:
-    if: github.ref == 'refs/heads/main' && github.ref_protected
+    # App RC evidence can be produced on private Free main. Publication is independently approved.
+    if: github.ref == 'refs/heads/main' && (github.ref_protected || (github.event.repository.private && inputs.packages == 'app'))
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
