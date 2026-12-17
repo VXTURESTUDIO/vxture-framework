@@ -1,8 +1,8 @@
 {
   "name": "@vxturestudio/app-framework-server",
-  "version": "0.0.0",
-  "private": true,
-  "description": "PF01 boundary foundation; private and not approved for release",
+  "version": "1.0.0-rc.0",
+  "private": false,
+  "description": "Server runtime for the Vxture product application framework",
   "type": "module",
   "files": [
     "dist",

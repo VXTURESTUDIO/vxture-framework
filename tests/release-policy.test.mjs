@@ -23,7 +23,9 @@ test('bootstrap is not publishable even with a hypothetical approval', () => ass
 test('missing implementation evidence cannot be replaced by setting ready', () => assert.throws(() => assertReleaseReady({ ...policy, stage: 'ready' }, []), /Missing release acceptance/));
 test('private package cannot publish even when readiness flags are set', () => {
   const ready = { ...policy, stage: 'ready', readiness: Object.fromEntries(Object.keys(policy.readiness).map(key => [key, true])) };
-  const packages = policy.packages.map(item => JSON.parse(readFileSync(`${item.directory}/package.json`, 'utf8')));
+  const packages = policy.packages.map(item => ({
+    ...JSON.parse(readFileSync(`${item.directory}/package.json`, 'utf8')), version: '1.2.3', private: true,
+  }));
   assert.throws(() => assertReleaseReady(ready, packages), /Private bootstrap/);
 });
 

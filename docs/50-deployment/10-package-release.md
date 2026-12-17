@@ -10,6 +10,11 @@
 正式发布另经 `vxture/framework-release-control` 的保护规则、产物校验
 及实际人工审批。现有 FW 原生发布工作流的保护检查保留。
 
+App 两份源码 manifest 将 RC 版本固定为 `1.0.0-rc.0`，继续使用已发布的
+DS `18.0.0-rc.0`。GitHub 源码仓与 registry 包可见性独立于 npm manifest
+的 `private` 打包标记。版本进入源码不提升 release policy 的就绪标记。
+正式打包仍要求本仓已核准的 readiness 和同一提交的完整验收索引。
+
 ## RP03 · 正式 DS RC 与 FW 发布工作流
 
 DS `18.0.0-rc.0` 已发布并验证完整性。FW 的开发依赖、App 和内部 AI

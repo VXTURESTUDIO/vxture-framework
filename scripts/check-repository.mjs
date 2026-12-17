@@ -7,6 +7,7 @@ import { assertWorkspace } from './check-framework-boundaries.mjs';
 import { checkOwnership } from './af01/ownership.mjs';
 import { selectReleasePackages, RELEASE_ACCEPTANCE } from './release/matrix.mjs';
 import { RC_ACCEPTANCE } from './release/channels.mjs';
+import { candidateEdits } from './release/candidate-plan.mjs';
 
 const json = async file => JSON.parse(await readFile(file, 'utf8'));
 const root = await json('package.json');
@@ -34,7 +35,10 @@ assert.equal(policy.visibility, 'private');
 assert.equal(policy.repository, 'VXTURESTUDIO/vxture-framework');
 assert.equal(policy.environment, 'package-release');
 assert.ok(policy.reviewerIds.length > 0);
-selectReleasePackages(policy, await Promise.all(policy.packages.map(async item => json(`${item.directory}/package.json`))));
+const manifests = await Promise.all(policy.packages.map(item => json(`${item.directory}/package.json`)));
+selectReleasePackages(policy, manifests);
+const candidate = await json('release-candidate.json');
+const appCandidate = candidateEdits(candidate, manifests);
 assert.deepEqual(Object.keys(policy.readiness).sort(), [...RELEASE_ACCEPTANCE].sort());
 assert.deepEqual(Object.keys(policy.prerelease.readiness).sort(), [...RC_ACCEPTANCE].sort());
 for (const item of policy.packages) {
@@ -42,7 +46,8 @@ for (const item of policy.packages) {
   assert.equal(pkg.name, item.name);
   assert.equal(pkg.repository.url, 'https://github.com/VXTURESTUDIO/vxture-framework.git');
   assert.equal(pkg.publishConfig.registry, 'https://npm.pkg.github.com');
-  if (policy.stage === 'planned' && policy.prerelease.stage === 'planned') {
+  const preparedApp = candidate.status === 'source-prepared' && appCandidate.some(edit => edit.name === pkg.name);
+  if (policy.stage === 'planned' && policy.prerelease.stage === 'planned' && !preparedApp) {
     assert.equal(pkg.private, true, 'Planned packages must not publish');
     assert.ok(pkg.exports, 'PF01 requires real built exports while publication remains blocked');
     assert.equal(pkg.version, '0.0.0', 'No release version assigned during boundary foundation');

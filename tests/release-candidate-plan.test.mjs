@@ -14,3 +14,11 @@ for (const [name, change] of [
   ['floating DS', p => { p.designSystem = '^18.0.0'; }], ['incomplete pair', p => { delete p.packages['@vxturestudio/app-framework-server']; }],
   ['mismatched pair', p => { p.packages['@vxturestudio/app-framework-server'] = '1.0.0-rc.1'; }],
 ]) test('candidate proposal rejects ' + name, () => { const copy = structuredClone(plan); change(copy); assert.throws(() => candidateEdits(copy, sources)); });
+
+test('prepared source must match the exact proposed versions and pack settings', () => {
+  const prepared = { ...plan, status: 'source-prepared' };
+  const manifests = candidateEdits({ ...plan, status: 'proposed-not-applied' }, sources).map(edit => edit.target);
+  candidateEdits(prepared, manifests);
+  assert.throws(() => candidateEdits(prepared, [{ ...manifests[0], version: '1.0.0-rc.1' }, manifests[1]]), /source version/);
+  assert.throws(() => candidateEdits(prepared, [manifests[0], { ...manifests[1], private: true }]), /packable/);
+});
