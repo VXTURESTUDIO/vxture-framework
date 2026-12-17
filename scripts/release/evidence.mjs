@@ -8,7 +8,7 @@ import { releaseProfile } from './channels.mjs';
 
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const within = (root, file) => { const path = relative(root, file); return path && !path.startsWith('..') && !isAbsolute(path); };
-const sourcePaths = ['packages', 'scripts', 'tests', 'tools/dev-showcase/src', 'examples/vxtpl-integration', 'examples/developer-site/app', '.github/workflows', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.json', 'tsconfig.base.json', 'release-policy.json', 'release-candidate.json', 'framework-boundaries.json', 'vitest.config.mts'];
+const sourcePaths = ['packages', 'scripts', 'tests', 'tools/dev-showcase/src', 'examples/vxtpl-integration', 'examples/developer-site/app', '.github/workflows', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.json', 'tsconfig.base.json', 'release-policy.json', 'release-candidate.json', 'release-ai-candidate.json', 'framework-boundaries.json', 'vitest.config.mts'];
 
 /** No fixed test count: bind all current implementation/checker inputs, including new files. */
 export async function releaseSourceDigest(root) {

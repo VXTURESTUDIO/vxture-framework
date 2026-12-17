@@ -18,8 +18,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   acceptance:
-    # App RC evidence can be produced on private Free main. Publication is independently approved.
-    if: github.ref == 'refs/heads/main' && (github.ref_protected || (github.event.repository.private && inputs.packages == 'app'))
+    # Each pair can generate evidence on private Free main. Publication is independently approved.
+    if: github.ref == 'refs/heads/main' && (github.ref_protected || (github.event.repository.private && (inputs.packages == 'app' || inputs.packages == 'ai')))
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
@@ -58,9 +58,37 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Frozen product dependencies and Prisma client
+        if: inputs.packages != 'app'
+        working-directory: output/vxtpl-source
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm --filter @vxtpl/app prisma:generate
+      - name: Isolated PostgreSQL for AI candidate acceptance
+        if: inputs.packages != 'app'
+        shell: bash
+        run: |
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          name="vt05-pg-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker run --rm -d --name "$name" -p 127.0.0.1::5432 -e "POSTGRES_PASSWORD=$password" postgres:17-alpine
+          port=$(docker port "$name" 5432/tcp)
+          [[ "$port" =~ ^127\.0\.0\.1:[0-9]+$ ]]
+          for _ in {1..30}; do
+            if docker exec "$name" pg_isready -h 127.0.0.1 -U postgres; then
+              echo "VT05_POSTGRES_FIXTURE_URL=postgresql://postgres:$password@$port/postgres" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
       - name: Browser tooling
         run: pnpm exec playwright install --with-deps chromium
       - name: Exact current RC engineering and actual product candidate
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
         run: pnpm release:validate-rc
       - uses: actions/upload-artifact@v4
         with:
@@ -68,4 +96,8 @@ jobs:
           path: |
             output/release/acceptance.json
             output/release/acceptance/
+            output/release/accepted-packages/
           if-no-files-found: error
+      - name: Remove PostgreSQL fixture
+        if: always() && inputs.packages != 'app'
+        run: docker rm -f "vt05-pg-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >/dev/null 2>&1 || true

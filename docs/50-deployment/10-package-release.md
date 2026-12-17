@@ -1,5 +1,20 @@
 # 包发布与人工review
 
+## 2026-12-17 · AI RC 源码准备
+
+`release-ai-candidate.json` 登记 `ai-framework` 和 `ai-framework-server` 同版
+`1.0.0-rc.0`，使用已发布 DS `18.0.0-rc.0`。源码校验分别核对 App 和 AI
+两对 manifest。AI 服务端打包后精确依赖同版核心包，候选清单参与源码摘要计算。
+本次为源码和 tarball 工程验证。正式验收、审批及 registry 发布记录仍由各自流程产生。
+AI 的候选流程按平台 §12.3 提案准备。该扩展仍待私有主干和控制仓只读验收。
+
+在 `rc-validation` 选择 `ai` 并提供来自 vxtpl main 第一父链的精确 SHA。
+工作流用 AF05 实际打包的两份 tarball 创建隔离消费者，再用 vxtpl 的 Prisma
+存储适配器与临时 PostgreSQL 检查类型、CAS、撤权、回执恢复和可疑结果。
+`prepare-ai-rc` 只读重验主干及当次 CI，核对验收记录并直接封存同一对 tarball。
+`fw-ai-rc-<SHA>` 由独立控制仓 AI 工作流与请求核验，使用单独的 registry 写凭证。
+实际包发布需该请求的原生环境审批。现场平台接通与生产部署另行验收。
+
 ## 私有 Free 仓的 App RC 准备
 
 控制仓的只读产物验证和合成包写权限隔离已完成。私有 FW main 可以在

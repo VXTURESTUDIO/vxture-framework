@@ -1,6 +1,6 @@
 # AI Framework: controlled content
 
-Private 0.0.0, not released. Public entries:
+Prepared as the AI core member of the 1.0.0-rc.0 pair. Public entries:
 
 - `/contracts`: pure schema and run/draft state transitions, no UI imports.
 - `/controller`: pure in-memory scope/conversation state and explicit command leases; no network or storage.

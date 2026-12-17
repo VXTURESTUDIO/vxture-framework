@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { releaseProfile, assertChannelVersion, RC_ACCEPTANCE, RC_DEFERRED } from '../scripts/release/channels.mjs';
-import { assertReleaseReady, assertAcceptanceRun, assertFrameworkDryRun, assertPrivateAppRcPreparation } from '../scripts/release/policy.mjs';
+import { assertReleaseReady, assertAcceptanceRun, assertFrameworkDryRun, assertPrivateAppRcPreparation, assertPrivateAiRcPreparation } from '../scripts/release/policy.mjs';
 import { verifyReleaseEvidence, digest } from '../scripts/release/evidence.mjs';
 import { verifyReleaseArtifacts } from '../scripts/release/artifacts.mjs';
 import { resolve } from 'node:path';
@@ -12,10 +12,17 @@ const packages = await Promise.all(policy.packages.map(item => readFile(item.dir
 const rcPackages = packages.map((pkg, index) => index < 2 ? { ...pkg, private: false, version: '1.0.0-rc.0' } : pkg);
 const ready = { ...policy, prerelease: { stage: 'ready', readiness: Object.fromEntries(RC_ACCEPTANCE.map(key => [key, true])) } };
 test('App RC can validate while AI packages remain private bootstrap; stable remains blocked', () => {
-  assertReleaseReady(ready, rcPackages, 'rc', 'app');
-  assert.throws(() => assertReleaseReady(ready, rcPackages, 'rc', 'all'), /Private bootstrap/);
+  const appOnly = rcPackages.map((pkg, index) => index < 2 ? pkg : { ...pkg, private: true, version: '0.0.0' });
+  assertReleaseReady(ready, appOnly, 'rc', 'app');
+  assert.throws(() => assertReleaseReady(ready, appOnly, 'rc', 'all'), /Private bootstrap/);
   assert.throws(() => assertReleaseReady(ready, rcPackages, 'stable', 'app'), /not approved/);
   for (const key of RC_ACCEPTANCE) assert.throws(() => assertReleaseReady({ ...ready, prerelease: { ...ready.prerelease, readiness: { ...ready.prerelease.readiness, [key]: false } } }, rcPackages, 'rc', 'app'));
+});
+
+test('packing an AI RC pair does not change release readiness', () => {
+  assert.deepEqual(assertReleaseReady(ready, rcPackages, 'rc', 'ai').map(item => item.name),
+    ['@vxturestudio/ai-framework', '@vxturestudio/ai-framework-server']);
+  assert.throws(() => assertReleaseReady(policy, rcPackages, 'rc', 'ai'), /not approved/);
 });
 test('only the dedicated read-only main job can prepare a planned App RC', () => {
   const env = {
@@ -36,6 +43,19 @@ test('only the dedicated read-only main job can prepare a planned App RC', () =>
     { ...env, GITHUB_WORKFLOW_REF: env.GITHUB_WORKFLOW_REF.replace('prepare-app-rc.yml', 'release.yml') }), /dedicated main workflow/);
   const bootstrap = rcPackages.map((pkg, index) => index === 0 ? { ...pkg, private: true } : pkg);
   assert.throws(() => assertPrivateAppRcPreparation(policy, bootstrap, 'rc', 'app', env), /Private bootstrap/);
+});
+test('AI RC preparation requires its dedicated private-main workflow and pair', () => {
+  const app = {
+    GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/main',
+    GITHUB_WORKFLOW_REF: policy.repository + '/.github/workflows/prepare-app-rc.yml@refs/heads/main',
+    GITHUB_JOB: 'prepare-app-rc',
+  };
+  const ai = { ...app, GITHUB_JOB: 'prepare-ai-rc', GITHUB_WORKFLOW_REF: app.GITHUB_WORKFLOW_REF.replace('-app-', '-ai-') };
+  assert.deepEqual(assertPrivateAiRcPreparation(policy, packages, 'rc', 'ai', ai).map(item => item.name),
+    packages.slice(2).map(item => item.name));
+  assert.throws(() => assertPrivateAiRcPreparation(policy, packages, 'rc', 'ai', app), /dedicated main workflow/);
+  assert.throws(() => assertPrivateAiRcPreparation(policy, packages, 'rc', 'app', ai), /AI package pair/);
+  assert.throws(() => assertPrivateAppRcPreparation(policy, packages, 'rc', 'app', ai), /dedicated main workflow/);
 });
 test('RC and stable versions cannot borrow tags or malformed SemVer', () => {
   assertChannelVersion('1.0.0-rc.0', 'rc'); assertChannelVersion('1.0.0', 'stable');
@@ -70,10 +90,10 @@ test('RC workflow pins actual product source and release keeps protection checks
   assert.ok(release.includes('framework-release-acceptance-${{ inputs.channel }}-${{ inputs.packages }}-${{ github.sha }}'));
   const protectedMain = "if: github.ref == 'refs/heads/main' && github.ref_protected";
   assert.equal(release.split(protectedMain).length - 1, 2);
-  assert.ok(rc.includes("if: github.ref == 'refs/heads/main' && (github.ref_protected || (github.event.repository.private && inputs.packages == 'app'))"));
+  assert.ok(rc.includes("if: github.ref == 'refs/heads/main' && (github.ref_protected || (github.event.repository.private && (inputs.packages == 'app' || inputs.packages == 'ai')))"));
   assert.ok(rc.includes('ref: refs/heads/main') && rc.includes('git rev-list --first-parent HEAD'));
   assert.ok(rc.includes('git checkout --detach "$VXTPL_CANDIDATE_SHA"'));
-  assert.match(rc, /- name: Exact current RC engineering and actual product candidate\r?\n\s+run: pnpm release:validate-rc/);
+  assert.match(rc, /- name: Exact current RC engineering and actual product candidate\r?\n(?:\s+(?:env|NODE_AUTH_TOKEN):[^\r\n]*\r?\n)+\s+run: pnpm release:validate-rc/);
   assert.ok(!rc.includes('packages: write') && !rc.includes('pull_request_target'));
 });
 
