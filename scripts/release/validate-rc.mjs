@@ -32,14 +32,19 @@ const packed = JSON.parse(await readFile(resolve(root, 'output/pf01/packed.json'
 const hostOutput = await mkdtemp(resolve(root, 'output/rc-product-'));
 const result = spawnSync(process.execPath, [resolve(product, 'scripts/framework-migration/verify-vt02.mjs')], { cwd: product, encoding: 'utf8', windowsHide: true, timeout: 180000,
   env: { ...process.env, FW_INSTALLED_CONSUMER: packed.consumer, VT02_OUTPUT: hostOutput } });
-await writeFile(resolve(output, 'candidate-host.log'), (result.stdout ?? '') + (result.stderr ?? ''));
+const hostLogPath = 'output/release/acceptance/candidate-host.log';
+const hostLog = (result.stdout ?? '') + (result.stderr ?? '');
+await writeFile(resolve(root, hostLogPath), hostLog);
 assert.equal(result.status, 0, 'Actual product candidate validation failed');
 releaseSourceState(product, productSha);
 const host = JSON.parse(await readFile(resolve(hostOutput, 'candidate.json'), 'utf8'));
 assert.equal(host.passed, true); assert.equal(host.typecheck?.sourceAliases, false); assert.ok(host.checks?.length > 0 && host.checks.every(check => check.passed === true));
 const hostBytes = JSON.stringify({ productSha, frameworkSha: sha, scope: 'synthetic-host-not-production', result: host });
 const hostPath = 'output/release/acceptance/candidate-host.json'; await writeFile(resolve(root, hostPath), hostBytes);
-acceptance.candidateHostAcceptance = { status: 'passed', artifacts: [{ path: hostPath, sha256: digest(hostBytes) }] };
+acceptance.candidateHostAcceptance = {
+  status: 'passed',
+  artifacts: [{ path: hostPath, sha256: digest(hostBytes) }, { path: hostLogPath, sha256: digest(hostLog) }],
+};
 releaseSourceState(root, sha); assert.equal(await releaseSourceDigest(root), sourceDigest, 'Validation changed source inputs');
 const record = { schemaVersion: 1, channel: 'rc', selection: profile.selection, sourceSha: sha, sourceDigest, deferredAcceptance: [...profile.deferred], acceptance };
 await verifyReleaseEvidence(record, { root, sourceSha: sha, sourceDigest, channel: 'rc', selection: profile.selection });

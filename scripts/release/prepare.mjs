@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { assertReleaseReady } from './policy.mjs';
-import { selectReleasePackages } from './matrix.mjs';
+import { assertPrivateAppRcPreparation, assertReleaseReady } from './policy.mjs';
 import { digest, readReleaseEvidence, releaseSourceDigest, releaseSourceState } from './evidence.mjs';
 import { verifyReleaseArtifacts } from './artifacts.mjs';
 import { readReleaseArchive, runPnpm } from './runtime.mjs';
@@ -12,11 +11,14 @@ const root = resolve(import.meta.dirname, '../..');
 const policy = JSON.parse(await readFile(resolve(root, 'release-policy.json'), 'utf8'));
 const packages = await Promise.all(policy.packages.map(item => readFile(resolve(root, item.directory, 'package.json'), 'utf8').then(JSON.parse)));
 const { channel, selection } = releaseTarget();
-assertReleaseReady(policy, packages, channel, selection);
+const args = process.argv.slice(2);
+if (args.length > 0) assert.deepEqual(args, ['--private-app-rc'], 'Unknown preparation option');
+const selected = args.length === 0
+  ? assertReleaseReady(policy, packages, channel, selection)
+  : assertPrivateAppRcPreparation(policy, packages, channel, selection, process.env);
 assert.match(process.env.GITHUB_SHA ?? '', /^[a-f0-9]{40}$/, 'An exact reviewed source SHA is required');
 const { sha } = releaseSourceState(root, process.env.GITHUB_SHA);
 const sourceDigest = await releaseSourceDigest(root);
-const selected = selectReleasePackages(policy, packages, selection);
 const acceptance = await readReleaseEvidence(root, sha, sourceDigest, channel, selection);
 const acceptanceRunId = process.env.ACCEPTANCE_RUN_ID ?? '';
 assert.match(acceptanceRunId, /^[1-9]\d*$/, 'An exact acceptance run is required');
