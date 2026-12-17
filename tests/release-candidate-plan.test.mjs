@@ -22,3 +22,14 @@ test('prepared source must match the exact proposed versions and pack settings',
   assert.throws(() => candidateEdits(prepared, [{ ...manifests[0], version: '1.0.0-rc.1' }, manifests[1]]), /source version/);
   assert.throws(() => candidateEdits(prepared, [manifests[0], { ...manifests[1], private: true }]), /packable/);
 });
+
+test('AI candidate validates its exact pair independently of the App plan', async () => {
+  const candidate = JSON.parse(await readFile('release-ai-candidate.json', 'utf8'));
+  const ai = await Promise.all(['ai-framework', 'ai-framework-server'].map(name =>
+    readFile('packages/' + name + '/package.json', 'utf8').then(JSON.parse)));
+  const [core, server] = candidateEdits(candidate, [...sources, ...ai]);
+  assert.equal(core.target.peerDependencies['@vxture/design-system'], candidate.designSystem);
+  assert.equal(server.target.dependencies[core.name], 'workspace:*');
+  assert.throws(() => candidateEdits({ ...candidate, selection: 'app' }, [...sources, ...ai]));
+  assert.throws(() => candidateEdits(candidate, [ai[0], { ...ai[1], version: '1.0.0-rc.1' }]), /source version/);
+});

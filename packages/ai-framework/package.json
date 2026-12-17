@@ -1,7 +1,7 @@
 {
   "name": "@vxturestudio/ai-framework",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0-rc.0",
+  "private": false,
   "description": "Controlled AI contracts, in-memory view controller and DS-native React content",
   "type": "module",
   "sideEffects": [

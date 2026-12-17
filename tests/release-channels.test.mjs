@@ -12,10 +12,17 @@ const packages = await Promise.all(policy.packages.map(item => readFile(item.dir
 const rcPackages = packages.map((pkg, index) => index < 2 ? { ...pkg, private: false, version: '1.0.0-rc.0' } : pkg);
 const ready = { ...policy, prerelease: { stage: 'ready', readiness: Object.fromEntries(RC_ACCEPTANCE.map(key => [key, true])) } };
 test('App RC can validate while AI packages remain private bootstrap; stable remains blocked', () => {
-  assertReleaseReady(ready, rcPackages, 'rc', 'app');
-  assert.throws(() => assertReleaseReady(ready, rcPackages, 'rc', 'all'), /Private bootstrap/);
+  const appOnly = rcPackages.map((pkg, index) => index < 2 ? pkg : { ...pkg, private: true, version: '0.0.0' });
+  assertReleaseReady(ready, appOnly, 'rc', 'app');
+  assert.throws(() => assertReleaseReady(ready, appOnly, 'rc', 'all'), /Private bootstrap/);
   assert.throws(() => assertReleaseReady(ready, rcPackages, 'stable', 'app'), /not approved/);
   for (const key of RC_ACCEPTANCE) assert.throws(() => assertReleaseReady({ ...ready, prerelease: { ...ready.prerelease, readiness: { ...ready.prerelease.readiness, [key]: false } } }, rcPackages, 'rc', 'app'));
+});
+
+test('packing an AI RC pair does not change release readiness', () => {
+  assert.deepEqual(assertReleaseReady(ready, rcPackages, 'rc', 'ai').map(item => item.name),
+    ['@vxturestudio/ai-framework', '@vxturestudio/ai-framework-server']);
+  assert.throws(() => assertReleaseReady(policy, rcPackages, 'rc', 'ai'), /not approved/);
 });
 test('only the dedicated read-only main job can prepare a planned App RC', () => {
   const env = {

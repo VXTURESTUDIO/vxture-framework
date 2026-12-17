@@ -31,7 +31,7 @@ test('source digest includes untracked source/checker files and ignores build ou
   const root = await mkdtemp(resolve(tmpdir(), 'fw-release-source-'));
   try {
     for (const directory of ['packages', 'scripts', 'tests', 'tools/dev-showcase/src', 'examples/vxtpl-integration', 'examples/developer-site/app', '.github/workflows']) await mkdir(resolve(root, directory), { recursive: true });
-    for (const name of ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.json', 'tsconfig.base.json', 'release-policy.json', 'release-candidate.json', 'framework-boundaries.json', 'vitest.config.mts']) await writeFile(resolve(root, name), '{}');
+    for (const name of ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.json', 'tsconfig.base.json', 'release-policy.json', 'release-candidate.json', 'release-ai-candidate.json', 'framework-boundaries.json', 'vitest.config.mts']) await writeFile(resolve(root, name), '{}');
     await writeFile(resolve(root, 'scripts/check.mjs'), 'check\r\n');
     const first = await releaseSourceDigest(root);
     await writeFile(resolve(root, 'scripts/check.mjs'), 'check\n');assert.equal(await releaseSourceDigest(root), first);

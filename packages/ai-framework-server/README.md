@@ -1,6 +1,6 @@
 # AI Framework Server
 
-Private 0.0.0, not published. Node 24 only; no React, DS or App dependency.
+Prepared as the AI server member of the 1.0.0-rc.0 pair. Node 24 only, with no React, DS or App dependency.
 
 `createAiServer` coordinates atomic commands, versioned runs, bounded event replay and explicit reconciliation. Products provide verified identity, policy, audit, storage and execution. `createAiHttpHandler` mounts fixed operations in a product BFF; it does not authenticate sessions itself. `./sqlite` provides a durable CAS adapter; the product owns database location, permissions, encryption and backups.
 

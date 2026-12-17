@@ -1,5 +1,13 @@
 # 包发布与人工review
 
+## 2026-12-17 · AI RC 源码准备
+
+`release-ai-candidate.json` 登记 `ai-framework` 和 `ai-framework-server` 同版
+`1.0.0-rc.0`，使用已发布 DS `18.0.0-rc.0`。源码校验分别核对 App 和 AI
+两对 manifest。AI 服务端打包后精确依赖同版核心包，候选清单参与源码摘要计算。
+本次为源码和 tarball 工程验证。正式验收、审批及 registry 发布记录仍由各自流程产生。
+公开发布控制仓当前支持 App RC。AI 包发行需另接符合平台 §12 的保护和验收流程。
+
 ## 私有 Free 仓的 App RC 准备
 
 控制仓的只读产物验证和合成包写权限隔离已完成。私有 FW main 可以在

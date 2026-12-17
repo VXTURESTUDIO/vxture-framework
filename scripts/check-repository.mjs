@@ -37,8 +37,14 @@ assert.equal(policy.environment, 'package-release');
 assert.ok(policy.reviewerIds.length > 0);
 const manifests = await Promise.all(policy.packages.map(item => json(`${item.directory}/package.json`)));
 selectReleasePackages(policy, manifests);
-const candidate = await json('release-candidate.json');
-const appCandidate = candidateEdits(candidate, manifests);
+const appCandidate = await json('release-candidate.json');
+const aiCandidate = await json('release-ai-candidate.json');
+assert.equal(appCandidate.selection, 'app');
+assert.equal(aiCandidate.selection, 'ai');
+const preparedNames = new Set([appCandidate, aiCandidate].flatMap(candidate => {
+  const edits = candidateEdits(candidate, manifests);
+  return candidate.status === 'source-prepared' ? edits.map(edit => edit.name) : [];
+}));
 assert.deepEqual(Object.keys(policy.readiness).sort(), [...RELEASE_ACCEPTANCE].sort());
 assert.deepEqual(Object.keys(policy.prerelease.readiness).sort(), [...RC_ACCEPTANCE].sort());
 for (const item of policy.packages) {
@@ -46,8 +52,7 @@ for (const item of policy.packages) {
   assert.equal(pkg.name, item.name);
   assert.equal(pkg.repository.url, 'https://github.com/VXTURESTUDIO/vxture-framework.git');
   assert.equal(pkg.publishConfig.registry, 'https://npm.pkg.github.com');
-  const preparedApp = candidate.status === 'source-prepared' && appCandidate.some(edit => edit.name === pkg.name);
-  if (policy.stage === 'planned' && policy.prerelease.stage === 'planned' && !preparedApp) {
+  if (policy.stage === 'planned' && policy.prerelease.stage === 'planned' && !preparedNames.has(pkg.name)) {
     assert.equal(pkg.private, true, 'Planned packages must not publish');
     assert.ok(pkg.exports, 'PF01 requires real built exports while publication remains blocked');
     assert.equal(pkg.version, '0.0.0', 'No release version assigned during boundary foundation');
