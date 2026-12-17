@@ -1,7 +1,7 @@
 name: ci
 on:
   pull_request:
-    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts, codex/framework-af03-ds-consumption, codex/framework-af03-candidate, codex/framework-af04-ai-ui, codex/framework-af05-ai-server, codex/framework-af06-vxtpl]
+    branches: [main, codex/framework-repository-foundation, codex/framework-pf01-boundaries, codex/framework-pf02-gates, codex/framework-pf03-audit, codex/framework-pf03-runtime, codex/framework-pf03-complete, codex/framework-pf04-workforce, codex/framework-pf05-shell, codex/framework-pf06-resources, codex/framework-pf07-mutations, codex/framework-developer-showcase, codex/framework-app-ai-boundaries, codex/framework-af01-ownership, codex/framework-af02-ai-contracts, codex/framework-af03-ds-consumption, codex/framework-af03-candidate, codex/framework-af04-ai-ui, codex/framework-af05-ai-server, codex/framework-af06-vxtpl, codex/fw-app-rc-private-prepare]
   push:
     branches: [main]
 permissions:
@@ -154,8 +154,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          # Main uses the original AF03 fixture with its matching source and DS pin.
-          ref: ${{ (github.base_ref == 'main' || github.ref == 'refs/heads/main') && 'aa24ac000179f4ac793362538891722e29150a76' || github.sha }}
+          # Release preparation uses the same historical AF03 fixture as main.
+          ref: ${{ (github.base_ref == 'main' || github.ref == 'refs/heads/main' || startsWith(github.base_ref, 'codex/fw-app-rc-')) && 'aa24ac000179f4ac793362538891722e29150a76' || github.sha }}
       - uses: actions/setup-node@v6
         with:
           node-version: 24

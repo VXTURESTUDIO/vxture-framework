@@ -1,5 +1,15 @@
 # 包发布与人工review
 
+## 私有 Free 仓的 App RC 准备
+
+控制仓的只读产物验证和合成包写权限隔离已完成。私有 FW main 可以在
+`rc-validation` 运行 App RC 工程验收，再通过 `prepare-app-rc` 生成
+私有产物。准备任务两次核对当前主干、合入 PR、同提交 CI 与指定验收
+运行和 attempt。打包仍受仓内版本和就绪策略约束，且没有包写权限。
+归档 `fw-app-rc-<SHA>` 供控制仓校验。PR 预审归档继续使用不同格式。
+正式发布另经 `vxture/framework-release-control` 的保护规则、产物校验
+及实际人工审批。现有 FW 原生发布工作流的保护检查保留。
+
 ## RP03 · 正式 DS RC 与 FW 发布工作流
 
 DS `18.0.0-rc.0` 已发布并验证完整性。FW 的开发依赖、App 和内部 AI
