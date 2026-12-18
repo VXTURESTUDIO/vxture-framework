@@ -12,6 +12,6 @@
 
 已批准本仓保持私有；不沿用公开产品仓的可见性要求，也不为GitHub套餐限制改成公开仓。
 
-docs使用00/10/20至90十进制目录；文件使用NN-slug.md或机器台账NN-slug.json，索引00-index.md。脚本check-repository.mjs检查编号。根README/AGENTS/CLAUDE及包README保留惯例命名，源代码和配置ASCII，中文说明写在docs。
+docs顶层使用00/10/20至90十进制目录；按平台070规则Markdown必须编号，域文件允许百位编号，非Markdown产物遵循各自惯例。索引00-index.md。已批准的30-design/framework-system-plan专项记录保留fwNN稳定链接及独立HTML入口，不全局放开其他无编号Markdown。脚本check-repository.mjs检查上述规则。根README/AGENTS/CLAUDE及包README保留惯例命名，源代码和配置ASCII，中文说明写在docs。
 
 本仓只记录实现和已核实接口，不另造平台API。框架包名按实际GitHub owner使用@vxturestudio，DS继续为@vxture；跨组织读权限是显式接入条件。

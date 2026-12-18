@@ -1,0 +1,2359 @@
+{
+  "schemaVersion": 1,
+  "batch": "S1",
+  "status": "local-engineering-verified",
+  "date": "2026-12-13",
+  "checkedAt": "2026-12-13T15:42:30.795051+00:00",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "dirtyWorkingTree": true,
+  "systemStageCount": 7,
+  "systemStagesRemaining": 1,
+  "systemTasksRemaining": 4,
+  "currentBatchTasksRemaining": 4,
+  "stages": [
+    {
+      "id": "S0",
+      "name": "体系架构",
+      "status": "proposal-delivered",
+      "tasks": []
+    },
+    {
+      "id": "S1",
+      "name": "端身份与目录",
+      "status": "local-engineering-verified",
+      "tasks": []
+    },
+    {
+      "id": "S2",
+      "name": "外壳与面板",
+      "status": "local-engineering-verified",
+      "tasks": [
+        {
+          "id": "S2-01",
+          "name": "四外壳装配与尺寸",
+          "status": "local-complete"
+        },
+        {
+          "id": "S2-02",
+          "name": "同端 Header 面板",
+          "status": "local-complete"
+        },
+        {
+          "id": "S2-03",
+          "name": "面板二级内容",
+          "status": "local-complete"
+        },
+        {
+          "id": "S2-04",
+          "name": "会话/资格恢复层",
+          "status": "local-complete"
+        },
+        {
+          "id": "S2-05",
+          "name": "检查器与辅助区占位策略",
+          "status": "local-complete"
+        },
+        {
+          "id": "S2-06",
+          "name": "外壳/面板场景及验证",
+          "status": "local-complete"
+        }
+      ],
+      "currentNote": "FW71附件引用链路、DS输入区单框/居中及语音示意本地通过；381源码/62React/DS58选定/清洁七包/产品7绑定及双端浏览器。"
+    },
+    {
+      "id": "S3",
+      "name": "页面工作闭环",
+      "status": "local-engineering-verified",
+      "tasks": [
+        {
+          "id": "S3-01",
+          "name": "同一业务样本与路由",
+          "status": "local-complete"
+        },
+        {
+          "id": "S3-02",
+          "name": "集合与查询",
+          "status": "local-complete"
+        },
+        {
+          "id": "S3-03",
+          "name": "详情及返回",
+          "status": "local-complete"
+        },
+        {
+          "id": "S3-04",
+          "name": "编辑/校验/冲突",
+          "status": "local-complete"
+        },
+        {
+          "id": "S3-05",
+          "name": "执行/进展/结果与未知恢复",
+          "status": "local-complete"
+        },
+        {
+          "id": "S3-06",
+          "name": "DS复用及完整异常链验证",
+          "status": "local-complete"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "name": "配置与权限分层",
+      "status": "local-engineering-verified",
+      "tasks": [
+        {
+          "id": "S4-01",
+          "name": "配置范围/schema/来源",
+          "status": "local-complete"
+        },
+        {
+          "id": "S4-02",
+          "name": "产品/空间编辑",
+          "status": "local-complete"
+        },
+        {
+          "id": "S4-03",
+          "name": "差异/发布/版本/恢复",
+          "status": "local-complete"
+        },
+        {
+          "id": "S4-04",
+          "name": "运营与空间本地角色边界",
+          "status": "local-complete"
+        },
+        {
+          "id": "S4-05",
+          "name": "宿主adapter及事务/审计",
+          "status": "local-complete"
+        },
+        {
+          "id": "S4-06",
+          "name": "配置与权限闭环验证",
+          "status": "local-complete"
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "name": "AI组合与连续性",
+      "status": "local-engineering-verified",
+      "tasks": [
+        {
+          "id": "S5-01",
+          "name": "DS容器及真正抽屉/嵌入",
+          "status": "local-complete"
+        },
+        {
+          "id": "S5-02",
+          "name": "会话/草稿/任务连续",
+          "status": "local-complete"
+        },
+        {
+          "id": "S5-03",
+          "name": "双平面上下文与历史隔离",
+          "status": "local-complete"
+        },
+        {
+          "id": "S5-04",
+          "name": "共创与行内动作",
+          "status": "local-complete"
+        },
+        {
+          "id": "S5-05",
+          "name": "宽窄降级及区域仲裁",
+          "status": "local-complete"
+        },
+        {
+          "id": "S5-06",
+          "name": "运行/确认/取消/恢复组合验证",
+          "status": "local-complete"
+        }
+      ],
+      "currentNote": "FW71附件引用链路、DS输入区单框/居中及语音示意本地通过；381源码/62React/DS58选定/清洁七包/产品7绑定及双端浏览器。"
+    },
+    {
+      "id": "S6",
+      "name": "展示与统一验收",
+      "status": "local-verification-delivered-external-acceptance-open",
+      "tasks": [
+        {
+          "id": "S6-01",
+          "status": "complete",
+          "requires": [],
+          "name": "最终页面/面板/AI矩阵",
+          "displayStatus": "完成",
+          "evidence": "130页面/视口、40面板比较、34外壳/恢复、63 AI检查通过；最终窗口无脚本、水合和异常HTTP。"
+        },
+        {
+          "id": "S6-02",
+          "status": "complete",
+          "requires": [],
+          "name": "packed / 生产宿主 / 异常证据",
+          "displayStatus": "完成",
+          "evidence": "真实七tarball清洁安装、9组PG/Redis/OIDC集成、13组存储故障、28生产宿主、9生产浏览器、10证据篡改拒绝通过。"
+        },
+        {
+          "id": "S6-03",
+          "status": "awaiting-real-platform",
+          "requires": [
+            "Dedicated current registrations and two authorized product/plane identities",
+            "Real platform end-to-end receipts and revocation evidence"
+          ],
+          "name": "真实平台与双产品范围验收",
+          "displayStatus": "待真实环境",
+          "evidence": "当前没有专用双产品/双端注册和可追溯真实身份授权证据；未使用现有浏览器会话代替后端验收。"
+        },
+        {
+          "id": "S6-04",
+          "status": "candidate-verified-not-adopted",
+          "requires": [
+            "Reviewed published package versions",
+            "Actual vxtpl route/config/toolchain migration and old-code removal"
+          ],
+          "name": "vxtpl精确采用及旧实现对账",
+          "displayStatus": "候选通过，未正式采用",
+          "evidence": "FW78/VT02客户实际认证/业务身份切换、跨bundle宿主和可信bootstrap已验证；260产品/4运行/12候选/类型/Linux镜像，断网legacy/registered双模式及5运营+8客户503通过。整体3/5，正式精确包/生产启动和真实平台2项开放；现役FW导入0，未正式采用。"
+        },
+        {
+          "id": "S6-05",
+          "status": "review-pack-ready",
+          "requires": [
+            "User visual acceptance of current complete review matrix"
+          ],
+          "name": "用户视觉确认与剩余缺口收口",
+          "displayStatus": "审阅材料就绪，待用户确认",
+          "evidence": "FW71上传/移除/刷新/文件提交/读取、双端两尺寸与暗色本地通过；语音按要求仅示意，用户视觉确认仍开放。"
+        },
+        {
+          "id": "S6-06",
+          "status": "release-prerequisites-open",
+          "requires": [
+            "Exact reviewed commit and current CI",
+            "Enforced private branch and Environment approval protections",
+            "Reviewed eight-category acceptance artifact and successful same-main validation run"
+          ],
+          "name": "人审 / 发布前提核验和独立交付",
+          "displayStatus": "四包发布工程准备本地完成，正式材料/CI/人审保护仍开放",
+          "evidence": "FW80单人维护按owner批准实施；DS main/发布环境已配置且实际检查通过，FW写入403/422。RC源码版本、5包隔离安装/产品12检查/FW407源码/71发布/DS12/产品18通过。具体发包、精确提交CI、owner环境审批仍未完成；agent无审批/发布。"
+        }
+      ]
+    }
+  ],
+  "completedSlice": {
+    "id": "EG01",
+    "status": "local-engineering-verified",
+    "countsAsExtraSystemStage": false,
+    "report": "fw37-entry-plane-isolation.html"
+  },
+  "originalMainBatches": [
+    {
+      "id": "AF03",
+      "status": "open"
+    },
+    {
+      "id": "AF06",
+      "status": "open"
+    },
+    {
+      "id": "PF08",
+      "status": "open"
+    },
+    {
+      "id": "PF09",
+      "status": "open"
+    }
+  ],
+  "countingRule": "System stages and original main batches overlap. Do not add their counts as independent work.",
+  "tasks": [
+    {
+      "id": "S1-01",
+      "status": "local-complete"
+    },
+    {
+      "id": "S1-02",
+      "status": "local-complete"
+    },
+    {
+      "id": "S1-03",
+      "status": "local-complete"
+    },
+    {
+      "id": "S1-04",
+      "status": "local-complete"
+    },
+    {
+      "id": "S1-05",
+      "status": "local-complete"
+    },
+    {
+      "id": "S1-06",
+      "status": "local-complete"
+    }
+  ],
+  "sourceInputs": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "843fa859a43f5e233102cf14004669b9b7293ea1afbbee18ea8124cd6470f8ff"
+    },
+    {
+      "path": "packages/framework/src/shell/catalog.ts",
+      "sha256": "fd8aa6c116e60e28c610df1873d85a520f5d5973eba49da3531d39b6a99634ac"
+    },
+    {
+      "path": "packages/framework/src/shell/index.ts",
+      "sha256": "a5bf33911bccf943a1107fa9c15e09b9463f439941537967054804b4199d66e1"
+    },
+    {
+      "path": "packages/framework/src/shell/react.tsx",
+      "sha256": "d52ba466b65cb14e200fefbd2aa9f751a7ab9e53c4ff6ac1476a1f15bfda8397"
+    },
+    {
+      "path": "tests/product-catalog.test.mjs",
+      "sha256": "f9e782ff33a1945bc80743217141cc6da53e994a2d9c64f462636721557ae605"
+    },
+    {
+      "path": "tests/react/shell-configuration.test.tsx",
+      "sha256": "97750ece443d6b7b169c76141d87c24df3e81dfce854d8e3cc39f3e90605e956"
+    },
+    {
+      "path": "tools/dev-showcase/src/frame-registry.ts",
+      "sha256": "39a4d941d78434c67eda6c35190486de986c7505870454166292faab947bada1"
+    },
+    {
+      "path": "tools/dev-showcase/src/frame.tsx",
+      "sha256": "5fa9c94c43643ff1a139fabeee7fd01cab77a7f1247a2071c567b97fec4ca61d"
+    },
+    {
+      "path": "tools/dev-showcase/src/product-shell.tsx",
+      "sha256": "e4f9aa5db9e246b02135f19871afe3a63494b64608bd4fdd5438115db571f7b3"
+    },
+    {
+      "path": "tools/dev-showcase/src/document-identity.ts",
+      "sha256": "5b2836a89c96d4f1dfbd9910fb440deeda14cd0595534a6ec8bca6a88d686475"
+    },
+    {
+      "path": "scripts/showcase/generate-catalog.mjs",
+      "sha256": "fe3165edea3360ddf44a348ca306a799e4846d4f0088553800ceb21c1a0f2af5"
+    }
+  ],
+  "validation": {
+    "check": "passed",
+    "strictCandidateBuild": "passed",
+    "sourceTests": 298,
+    "reactTests": 34,
+    "browser": {
+      "checks": [
+        {
+          "id": "customer-sidebar-projection",
+          "expected": [
+            "/frame/activity",
+            "/frame/overview",
+            "/frame/settings",
+            "/frame/work"
+          ],
+          "actual": [
+            "/frame/activity",
+            "/frame/overview",
+            "/frame/settings",
+            "/frame/work"
+          ],
+          "passed": true
+        },
+        {
+          "id": "customer-launcher-projection",
+          "passed": true
+        },
+        {
+          "id": "customer-search-projection",
+          "passed": true
+        },
+        {
+          "id": "workforce-sidebar-projection",
+          "expected": [
+            "/operations/frame/audit",
+            "/operations/frame/capabilities",
+            "/operations/frame/config-capabilities",
+            "/operations/frame/config-general",
+            "/operations/frame/config-runtime",
+            "/operations/frame/config-versions",
+            "/operations/frame/content",
+            "/operations/frame/integration",
+            "/operations/frame/overview",
+            "/operations/frame/permissions",
+            "/operations/frame/runtime"
+          ],
+          "actual": [
+            "/operations/frame/audit",
+            "/operations/frame/capabilities",
+            "/operations/frame/config-capabilities",
+            "/operations/frame/config-general",
+            "/operations/frame/config-runtime",
+            "/operations/frame/config-versions",
+            "/operations/frame/content",
+            "/operations/frame/integration",
+            "/operations/frame/overview",
+            "/operations/frame/permissions",
+            "/operations/frame/runtime"
+          ],
+          "passed": true
+        },
+        {
+          "id": "workforce-launcher-projection",
+          "passed": true
+        },
+        {
+          "id": "workforce-search-projection",
+          "passed": true
+        },
+        {
+          "id": "configuration-alias",
+          "passed": true
+        },
+        {
+          "id": "undeclared-route-/frame/verification",
+          "passed": true
+        },
+        {
+          "id": "undeclared-route-/frame/integration/verification",
+          "passed": true
+        },
+        {
+          "id": "undeclared-route-/frame/unknown/landing",
+          "passed": true
+        },
+        {
+          "id": "customer-public-landing",
+          "passed": true
+        },
+        {
+          "id": "customer-public-gate?state=signin",
+          "passed": true
+        },
+        {
+          "id": "workforce-public-landing",
+          "passed": true
+        },
+        {
+          "id": "workforce-public-gate?state=signin",
+          "passed": true
+        },
+        {
+          "id": "verification-parent-active",
+          "passed": true
+        }
+      ],
+      "views": [
+        {
+          "plane": "customer",
+          "path": "/frame/overview",
+          "width": 1868,
+          "id": "overview",
+          "kind": "home",
+          "recipe": "home",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [],
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/work",
+          "width": 1868,
+          "id": "work",
+          "kind": "collection",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/frame/work",
+              "active": "page"
+            },
+            {
+              "href": "/frame/activity",
+              "active": null
+            },
+            {
+              "href": "/frame/settings",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/activity",
+          "width": 1868,
+          "id": "activity",
+          "kind": "monitor",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/frame/work",
+              "active": null
+            },
+            {
+              "href": "/frame/activity",
+              "active": "page"
+            },
+            {
+              "href": "/frame/settings",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/settings",
+          "width": 1868,
+          "id": "settings",
+          "kind": "workspace",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/frame/work",
+              "active": null
+            },
+            {
+              "href": "/frame/activity",
+              "active": null
+            },
+            {
+              "href": "/frame/settings",
+              "active": "page"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/help",
+          "width": 1868,
+          "id": "help",
+          "kind": "result",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/frame/work",
+              "active": null
+            },
+            {
+              "href": "/frame/activity",
+              "active": null
+            },
+            {
+              "href": "/frame/settings",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/overview",
+          "width": 1868,
+          "id": "overview",
+          "kind": "overview",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/capabilities",
+          "width": 1868,
+          "id": "capabilities",
+          "kind": "collection",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/content",
+          "width": 1868,
+          "id": "content",
+          "kind": "collection",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/permissions",
+          "width": 1868,
+          "id": "permissions",
+          "kind": "collection",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/config-general",
+          "width": 1868,
+          "id": "config-general",
+          "kind": "workspace",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/config-capabilities",
+          "width": 1868,
+          "id": "config-capabilities",
+          "kind": "workspace",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/config-runtime",
+          "width": 1868,
+          "id": "config-runtime",
+          "kind": "workspace",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/config-versions",
+          "width": 1868,
+          "id": "config-versions",
+          "kind": "monitor",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/runtime",
+          "width": 1868,
+          "id": "runtime",
+          "kind": "monitor",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/audit",
+          "width": 1868,
+          "id": "audit",
+          "kind": "monitor",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration",
+          "width": 1868,
+          "id": "integration",
+          "kind": "overview",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": "page"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration/verification",
+          "width": 1868,
+          "id": "verification",
+          "kind": "execution",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": "page"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/help",
+          "width": 1868,
+          "id": "help",
+          "kind": "result",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/overview",
+          "width": 390,
+          "id": "overview",
+          "kind": "home",
+          "recipe": "home",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [],
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/work",
+          "width": 390,
+          "id": "work",
+          "kind": "collection",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/frame/work",
+              "active": "page"
+            },
+            {
+              "href": "/frame/activity",
+              "active": null
+            },
+            {
+              "href": "/frame/settings",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/activity",
+          "width": 390,
+          "id": "activity",
+          "kind": "monitor",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/frame/work",
+              "active": null
+            },
+            {
+              "href": "/frame/activity",
+              "active": "page"
+            },
+            {
+              "href": "/frame/settings",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/settings",
+          "width": 390,
+          "id": "settings",
+          "kind": "workspace",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/frame/work",
+              "active": null
+            },
+            {
+              "href": "/frame/activity",
+              "active": null
+            },
+            {
+              "href": "/frame/settings",
+              "active": "page"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/help",
+          "width": 390,
+          "id": "help",
+          "kind": "result",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/frame/work",
+              "active": null
+            },
+            {
+              "href": "/frame/activity",
+              "active": null
+            },
+            {
+              "href": "/frame/settings",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/overview",
+          "width": 390,
+          "id": "overview",
+          "kind": "overview",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/capabilities",
+          "width": 390,
+          "id": "capabilities",
+          "kind": "collection",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/content",
+          "width": 390,
+          "id": "content",
+          "kind": "collection",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/permissions",
+          "width": 390,
+          "id": "permissions",
+          "kind": "collection",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/config-general",
+          "width": 390,
+          "id": "config-general",
+          "kind": "workspace",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/config-capabilities",
+          "width": 390,
+          "id": "config-capabilities",
+          "kind": "workspace",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/config-runtime",
+          "width": 390,
+          "id": "config-runtime",
+          "kind": "workspace",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/config-versions",
+          "width": 390,
+          "id": "config-versions",
+          "kind": "monitor",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/runtime",
+          "width": 390,
+          "id": "runtime",
+          "kind": "monitor",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/audit",
+          "width": 390,
+          "id": "audit",
+          "kind": "monitor",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": "page"
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration",
+          "width": 390,
+          "id": "integration",
+          "kind": "overview",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": "page"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration/verification",
+          "width": 390,
+          "id": "verification",
+          "kind": "execution",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": "page"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/help",
+          "width": 390,
+          "id": "help",
+          "kind": "result",
+          "recipe": "workspace",
+          "overflow": false,
+          "footer": false,
+          "navLinks": [
+            {
+              "href": "/operations/frame/overview",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/content",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/permissions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-general",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-capabilities",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/config-versions",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/runtime",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/audit",
+              "active": null
+            },
+            {
+              "href": "/operations/frame/integration",
+              "active": null
+            }
+          ],
+          "passed": true
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    "sourceHostTypecheck": "passed-explicit-aliases-skipLibCheck-true",
+    "newCI": null
+  },
+  "packed": {
+    "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-xC6M5J",
+    "packages": [
+      {
+        "name": "@vxture/design-tokens",
+        "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+        "file": "vxture-design-tokens.tgz"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "sha256": "37514dc682911b9331218c77a91ad86c80baef9f804e062286af8cd7eeea076c",
+        "file": "vxture-design-ui.tgz"
+      },
+      {
+        "name": "@vxture/design-system",
+        "sha256": "a74c43606182d466e37d26fcbfaf366a67770ae1eeb6bb5bbcaef2ab49dac7f5",
+        "file": "vxture-design-system.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework",
+        "sha256": "6a6547b1e879789c6a8252e5b542f94a2617af32ef15da48e7ca534269bb4b95",
+        "file": "vxturestudio-app-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "sha256": "1d81c031a5e6269f963caa6ced1b256c1dcf1a96a0502e9d9f06aa1d496d4b34",
+        "file": "vxturestudio-app-framework-server.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework",
+        "sha256": "c95b33aeb5b44b4048fed5ba3915501f9f054e4b3249886e48e93a2121520481",
+        "file": "vxturestudio-ai-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework-server",
+        "sha256": "7bf235483eb4f7ef3311ea26d02db04380e42138a82c11d24a2f5d105a170d16",
+        "file": "vxturestudio-ai-framework-server.tgz"
+      }
+    ],
+    "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-jG98k7"
+  },
+  "evidence": [
+    {
+      "path": "output/system-catalog/final-tests.txt",
+      "sha256": "d4fcaeff94fb40a648097da7c03285e0538ecf8c81d9ab77439f41de15c4215c"
+    },
+    {
+      "path": "output/system-catalog/react.txt",
+      "sha256": "ea1d420897be2946db8447e4a0d5c6bf84348f6a844d9682e11abc43b092c40c"
+    },
+    {
+      "path": "output/system-catalog/browser.txt",
+      "sha256": "cd56693fdafd9d0d4c57da24ca1f0afb2b8a1127fdb950012849149b42194b2d"
+    },
+    {
+      "path": "output/system-catalog/verification-link.txt",
+      "sha256": "cc9a0874b5bfab3cbfd8f53f935aa4ca7b7b32c693881207c1da89a7896903a4"
+    },
+    {
+      "path": "output/system-catalog/final-site-types.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/system-catalog/check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    }
+  ],
+  "remainingAcceptance": [
+    "user-visual-confirmation",
+    "real-platform-acceptance",
+    "product-adoption",
+    "human-review-publication"
+  ],
+  "screenshots": [
+    {
+      "path": "38-assets/customer-work.png",
+      "sha256": "21dd86877cc30f915a7524647e06d26064e060bf86cf2fb274deaee24095b793"
+    },
+    {
+      "path": "38-assets/workforce-verification.png",
+      "sha256": "1b49a559b0385d3e365c9bf1e6e5da0705e61d5e516509be26b5686dc85de225"
+    }
+  ],
+  "currentProgress": {
+    "batch": "S6",
+    "status": "local-verification-delivered-external-acceptance-open",
+    "date": "2026-12-15",
+    "report": "fw44-system-acceptance.html",
+    "currentBatchTasksRemaining": 4,
+    "historicalEvidenceBatch": "S1"
+  },
+  "currentSnapshot": {
+    "date": "2026-12-16",
+    "batch": "FW76",
+    "status": "vxtpl-vt01-local-verified",
+    "report": "fw76-vxtpl-staged-implementation.html",
+    "internalBatchesCompleted": 6,
+    "internalBatchesRemaining": 0,
+    "systemStagesRemaining": 1,
+    "systemTasksRemaining": 4,
+    "openOriginalObligations": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false,
+    "historicalFieldsRetained": true,
+    "aiRefinementTasksCompleted": 5,
+    "aiRefinementTasksRemaining": 0,
+    "aiHeaderTasksCompleted": 2,
+    "aiHeaderTasksRemaining": 0,
+    "releasePreparationTasksCompleted": 3,
+    "releasePreparationTasksRemaining": 0,
+    "surfaceCorrectionTasksCompleted": 2,
+    "surfaceCorrectionTasksRemaining": 0,
+    "collaborationWorkspaceTasksCompleted": 3,
+    "collaborationWorkspaceTasksRemaining": 0,
+    "aiExecutionTasksCompleted": 3,
+    "aiExecutionTasksRemaining": 0,
+    "assistantSurfaceTasksCompleted": 3,
+    "assistantSurfaceTasksRemaining": 0,
+    "currentCandidateTasksCompleted": 3,
+    "currentCandidateTasksRemaining": 0,
+    "fileComposerTasksCompleted": 3,
+    "fileComposerTasksRemaining": 0,
+    "metricSummaryTasksCompleted": 3,
+    "metricSummaryTasksRemaining": 0,
+    "knownDsClassFailures": 0,
+    "knownDsPreviewFailures": 0,
+    "canvasSpacingTasksCompleted": 3,
+    "canvasSpacingTasksRemaining": 0,
+    "previewCoverageTasksCompleted": 3,
+    "previewCoverageTasksRemaining": 0,
+    "metricSummaryHintsTasksCompleted": 3,
+    "metricSummaryHintsTasksRemaining": 0,
+    "yucerAdoptionBranch": "codex/metric-summary-strategy",
+    "yucerAdoptionBlocker": "MetricSummary is only in the unpublished DS candidate; product cannot compile until a released package exports it.",
+    "vxtplStagesTotal": 6,
+    "vxtplStagesCompleted": 1,
+    "vxtplStagesRemaining": 5,
+    "vxtplCurrentStage": "VT01",
+    "vxtplCurrentStageTasksRemaining": 0
+  },
+  "latestVxtplBatch": {
+    "id": "VT02",
+    "report": "fw78-vxtpl-vt02-customer-cutover.html",
+    "status": "local-cutover-and-bootstrap-verified-formal-adoption-open",
+    "completed": 3,
+    "remaining": 2,
+    "supplementCompleted": 3,
+    "openProductBatches": 5
+  },
+  "latestReleaseRollout": {
+    "id": "RP02-RP04",
+    "report": "fw80-single-maintainer-rc-cohort.html",
+    "status": "rc-version-and-single-maintainer-verified-formal-release-open",
+    "actualReleaseBatchesOpen": 3,
+    "dsRemoteProtectionVerified": true,
+    "approvalMode": "single-maintainer",
+    "fwProtectionHttp": [
+      403,
+      422
+    ],
+    "registryAdopted": false
+  }
+}

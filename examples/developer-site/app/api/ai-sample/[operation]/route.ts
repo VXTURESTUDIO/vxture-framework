@@ -2,6 +2,7 @@ import {createSampleServer} from '../../../../../../scripts/af05/sample-server';
 export const runtime='nodejs';
 let sample:ReturnType<typeof createSampleServer>|undefined;
 async function handle(request:Request,context:{params:Promise<{operation:string}>}){
+ if(process.env.NODE_ENV!=="development")return new Response(null,{status:404});
  // Next may normalize request.url to localhost despite a 127.0.0.1 Host header.
  // Only this local developer fixture accepts either loopback host; never relax the library Origin check.
  const local=new URL('http://'+(request.headers.get('host')??''));

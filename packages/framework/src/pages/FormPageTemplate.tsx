@@ -41,9 +41,9 @@ export function FormPageTemplate({
         {footer ? (
           <div
             className={cn(
-              "flex flex-wrap items-center justify-end gap-sm px-lg pt-lg",
+              "flex flex-wrap items-center justify-end gap-sm pt-lg",
               sticky
-                ? "sticky bottom-0 rounded-t-xl bg-card pb-lg shadow-sticky ring-1 ring-border"
+                ? "sticky bottom-0 rounded-t-xl bg-card px-lg pb-lg shadow-sticky ring-1 ring-border"
                 : "border-t border-dashed border-border",
             )}
           >

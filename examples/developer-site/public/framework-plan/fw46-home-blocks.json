@@ -1,0 +1,425 @@
+{
+  "id": "HR03",
+  "date": "2026-12-15",
+  "checkedAt": "2026-12-15T06:52:08.460795+00:00",
+  "status": "local-engineering-verified",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "dsBaseHead": "6e234b00ea9d22b31b60f44667500132edef9fff",
+  "dirtyWorkingTrees": true,
+  "sourceInputs": [
+    {
+      "path": "packages/framework/src/pages/WorkspaceHomePage.tsx",
+      "sha256": "c03a527b626ef77c00ee2d7faac79e40f4ca44f52717050b194c759b642869ea"
+    },
+    {
+      "path": "tools/dev-showcase/src/workspace-home.tsx",
+      "sha256": "68ad0a01ac3af0fcd0ba80c79d153fd371b650ce78bf59338c5aade629cc1fd8"
+    },
+    {
+      "path": "tools/dev-showcase/src/home-blocks-demo.tsx",
+      "sha256": "5418f5836c329b4bbab047b464222429d3cfe2d5d9650ed3454790cbefef8e53"
+    },
+    {
+      "path": "examples/developer-site/app/components/page.tsx",
+      "sha256": "a3af395579355aed202bb4309858bba5f21e45b31f9b6db11aceb26ac03804db"
+    },
+    {
+      "path": "tests/react/workspace-home.test.tsx",
+      "sha256": "3938fdf2892cf984da609002dd2a615bdea00a7ddd5bdc4fd512d69ea4d29a6e"
+    },
+    {
+      "path": "docs/40-implementation/110-home-block-composition.md",
+      "sha256": "f87eb9822781ceceab7fb6f6c22c347f4a6ecaf12e7a19f291394438cb51c23f"
+    }
+  ],
+  "dependencyInputs": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\composite\\data\\MetricCard.tsx",
+      "sha256": "ca3a3c04e6a9f3e5a9e42c0a3858fe4d79f940706b3541a333de34da93714820"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\composite\\data\\MetricGrid.tsx",
+      "sha256": "54653faf6d69821671ada9c86e72c2ac260e34f3404291dbeea6d44141ec158f"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\tests\\metric-summary.test.tsx",
+      "sha256": "0ad8be0a08ee896adb7341299993b87e7e101da5f0128dcde7cdae1131d6f562"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-preview\\src\\preview\\registry.tsx",
+      "sha256": "6bddbbc3c99f733c56f9906ce3e5c128028e529685eee65d9e8b36e89f43fb87"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\docs\\097-home-summary-metrics.md",
+      "sha256": "2ac3c65a3e4a5ccafc9ac979e7c0ab7f78ea82bfa55d5e41bf6b4caf35e40dd4"
+    }
+  ],
+  "validation": {
+    "sourceTests": 336,
+    "reactTests": 43,
+    "dsSelectedTests": 46,
+    "strictCandidateBuild": "passed",
+    "dsUiSystemBuilds": "passed",
+    "hostTypes": "passed",
+    "sourceBrowserChecks": 17,
+    "browser": {
+      "checks": [
+        {
+          "id": "summary-layout-1579",
+          "overflow": false,
+          "cards": 4,
+          "text": "全部工作6项当前工作空间待执行4项当前空间工作状态进行中0项当前空间工作状态已完成0项当前空间工作状态",
+          "width": 1440,
+          "icons": [
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16
+          ],
+          "passed": true
+        },
+        {
+          "id": "summary-layout-1024",
+          "overflow": false,
+          "cards": 4,
+          "text": "全部工作6项当前工作空间待执行4项当前空间工作状态进行中0项当前空间工作状态已完成0项当前空间工作状态",
+          "width": 976,
+          "icons": [
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16
+          ],
+          "passed": true
+        },
+        {
+          "id": "summary-layout-390",
+          "overflow": false,
+          "cards": 4,
+          "text": "全部工作6项当前工作空间待执行4项当前空间工作状态进行中0项当前空间工作状态已完成0项当前空间工作状态",
+          "width": 358,
+          "icons": [
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16
+          ],
+          "passed": true
+        },
+        {
+          "id": "keyboard-drill-in-to-filtered-work",
+          "url": "http://127.0.0.1:4117/frame/work?status=ready",
+          "passed": true
+        },
+        {
+          "id": "state-loading",
+          "readout": "全部工作\n—\n正在读取\n待执行\n—\n正在读取\n进行中\n—\n正在读取\n已完成\n—\n正在读取",
+          "passed": true
+        },
+        {
+          "id": "state-unavailable",
+          "readout": "全部工作\n—\n暂时无法读取\n待执行\n—\n暂时无法读取\n进行中\n—\n暂时无法读取\n已完成\n—\n暂时无法读取",
+          "passed": true
+        },
+        {
+          "id": "state-anonymous",
+          "readout": "登录后查看统计",
+          "passed": true
+        },
+        {
+          "id": "state-locked",
+          "readout": "当前范围无法查看统计",
+          "passed": true
+        },
+        {
+          "id": "state-empty",
+          "readout": "全部工作\n0\n项\n当前工作空间\n待执行\n0\n项\n当前空间工作状态\n进行中\n0\n项\n当前空间工作状态\n已完成\n0\n项\n当前空间工作状态",
+          "passed": true
+        },
+        {
+          "id": "partial-page-does-not-invent-status-totals",
+          "values": [
+            "100项",
+            "—",
+            "—",
+            "—"
+          ],
+          "passed": true
+        }
+      ],
+      "errors": [],
+      "consoleErrors": [],
+      "http": [],
+      "passed": true
+    },
+    "composer": {
+      "checks": [
+        {
+          "id": "omit-metrics-1579",
+          "passed": true
+        },
+        {
+          "id": "independent-metrics-first-1579",
+          "passed": true
+        },
+        {
+          "id": "metrics-only-composition-1579",
+          "passed": true
+        },
+        {
+          "id": "omit-metrics-390",
+          "passed": true
+        },
+        {
+          "id": "independent-metrics-first-390",
+          "passed": true
+        },
+        {
+          "id": "metrics-only-composition-390",
+          "passed": true
+        },
+        {
+          "id": "home-after-preview-restart",
+          "passed": true
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    "packed": {
+      "passed": true,
+      "checks": [
+        "seven-tarball-hashes",
+        "four-public-modular-exports",
+        "summary-render-zero-and-unknown",
+        "locked-removes-old-data-and-destinations"
+      ],
+      "packages": [
+        {
+          "name": "@vxture/design-tokens",
+          "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+          "file": "vxture-design-tokens.tgz"
+        },
+        {
+          "name": "@vxture/design-ui",
+          "sha256": "59ecbe1388fac4d354466c5a9157544794e24735b67c729a2ff711d3da099c00",
+          "file": "vxture-design-ui.tgz"
+        },
+        {
+          "name": "@vxture/design-system",
+          "sha256": "a44ae8338fa43cf1abf790d79e426df913a1701061573344023f85b587bb2e2c",
+          "file": "vxture-design-system.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework",
+          "sha256": "575716efd4f62581f0f55b4f7f9d018c449fcc7d4ad17cdaa04f0acfce504e69",
+          "file": "vxturestudio-app-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "sha256": "167ff67c16005d50293e7cc4a5b16e62d380a44af975846b29ab1faa56f23f8b",
+          "file": "vxturestudio-app-framework-server.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework",
+          "sha256": "569f52bf65a6f2e21bdd09c7d9d7ba5e2ee1df9d4f9545da9bbc991a78d2eb90",
+          "file": "vxturestudio-ai-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework-server",
+          "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+          "file": "vxturestudio-ai-framework-server.tgz"
+        }
+      ],
+      "scope": "Built unpublished candidate packages; linked public peers, not new clean npm installation"
+    }
+  },
+  "publicBlocks": [
+    "WorkspaceHomeHero",
+    "WorkspaceMetrics",
+    "WorkspaceRecentWork"
+  ],
+  "defaultComposition": [
+    "hero",
+    "optional metrics",
+    "summary slot",
+    "optional recent work",
+    "children"
+  ],
+  "evidence": [
+    {
+      "path": "output/home-metric-blocks/check-final.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/home-metric-blocks/test-first.txt",
+      "sha256": "f468515e25df1eaa6cddf06f700c2ffa90be235e8923e35c1c55bbf02c117672"
+    },
+    {
+      "path": "output/home-metric-blocks/react-all.txt",
+      "sha256": "9f73dfbcc3d39841486e2d52451bd60ebadcad8309b9e0e0a57fc34bc85de9c7"
+    },
+    {
+      "path": "output/home-metric-blocks/react-first.txt",
+      "sha256": "9cc67f364b8942856f027d069f90f5861e8430a89dcd8f80786ac7b37c54a2a2"
+    },
+    {
+      "path": "output/home-metric-blocks/host-types-first.txt",
+      "sha256": "49d4d7926f103a98985e8c6e8569cd00e72e1dadc7d9830b3056583c8aeb1e45"
+    },
+    {
+      "path": "output/home-metric-blocks/host-types-delivery.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/home-metric-blocks/packed.txt",
+      "sha256": "c29af729bd29de5d1ad13eb1cc7684f440116f4863a87f43a6b035512922b20d"
+    },
+    {
+      "path": "output/home-metric-blocks/packed.json",
+      "sha256": "49d2bf86b6e211cd8ace3e8f7b42533606b5976d14df1e3730708927ed2d46fd"
+    },
+    {
+      "path": "output/home-metric-blocks/browser-first.txt",
+      "sha256": "358c2c75e998f770fcaaeda8ce12ddc50c6cf6161f907f599ca3dc54453d7897"
+    },
+    {
+      "path": "output/home-metric-blocks/composer-browser.txt",
+      "sha256": "c8c9bad5871d9fbe30411323e970eb0950168014f5cb819d53a6a295a35d513f"
+    },
+    {
+      "path": "output/home-metric-blocks/composer-timing-first.txt",
+      "sha256": "3d1a1cbe18091b9b2952d7c905d7161072b5ac993c68cc4ff1fba5ff2f12ee87"
+    },
+    {
+      "path": "output/home-metric-blocks/composer-browser-final.txt",
+      "sha256": "630ff77b9c474b9c9b9a8f1350a4b9cd744558a47655591914406f324ce25f42"
+    },
+    {
+      "path": "output/home-metric-blocks/preview-recovery-check.json",
+      "sha256": "4196f75be0a6b1baa6625299806c083895864dead767ca3f6e459ed28539aba2"
+    },
+    {
+      "path": "output/home-metric-blocks/report-browser.txt",
+      "sha256": "0bac6d80db58a36014f0e3b89fe87e8d22782803072d9cb011bda44b6455095e"
+    },
+    {
+      "path": "output/home-metric-blocks/check-docs.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    }
+  ],
+  "dsEvidence": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-metric-blocks\\ui-build-first.txt",
+      "sha256": "e05a5421c053aad242a96cd832e34dfbaac8bc0f030f16540e69a8a375e16a6d"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-metric-blocks\\system-build-first.txt",
+      "sha256": "58020f7d9bb8208a405cabf68f578eeb2313df6460a84994fdc7e5b6982837a7"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\output\\home-metric-blocks\\ds-selected.txt",
+      "sha256": "d27f19a21fe9c03038e41cf91b4a177a398b4f6435ddd22f1a92c78402a3138b"
+    }
+  ],
+  "failedAttempts": [
+    {
+      "path": "output/home-metric-blocks/host-types-first.txt",
+      "reason": "Host checked before new DS declaration build completed; final strict candidate and host types passed after build."
+    },
+    {
+      "path": "output/home-metric-blocks/composer-browser.txt",
+      "reason": "Development server process changed during page navigation and30s timeout; cause not proven from available logs. HTTP200 and subsequent browser pass retained."
+    },
+    {
+      "path": "output/home-metric-blocks/composer-timing-first.txt",
+      "reason": "Immediate assertion ran before React toggle committed. Added condition-based wait and reran both viewports."
+    }
+  ],
+  "systemStagesRemaining": 1,
+  "systemTasksRemaining": 4,
+  "originalMainBatchesRemaining": 4,
+  "scope": "Product host chooses independent blocks/ordering and authorized metrics; DS owns summary visual recipe. Local samples, not real platform/product adoption.",
+  "boundaries": [
+    "no-product-specific-sales-fields-in-framework",
+    "no-implicit-network-or-product-secrets",
+    "unknown-not-zero",
+    "partial-page-not-total",
+    "old-s6-evidence-remains-historical",
+    "no-new-production-CI-publication-or-adoption",
+    "prior-DS31-failures-retained"
+  ],
+  "screenshots": [
+    {
+      "path": "46-assets/home-metric-blocks-1579.png",
+      "caption": "首页默认组合：引导 / 重点统计 / 最近工作",
+      "sha256": "5d8c1acce44ee444948bf259784598861baac717e124e0f82e886d6b629214ee"
+    },
+    {
+      "path": "46-assets/home-metric-blocks-1024.png",
+      "caption": "1024px自适应统计列",
+      "sha256": "be35ca1bb424445cc8847cc5c7a24d330aabf0219ac6cf10decd55a6beaf5c00"
+    },
+    {
+      "path": "46-assets/home-metric-blocks-390.png",
+      "caption": "390px单列概要统计",
+      "sha256": "fdec27430d146f0faf1cca20f75deadffc496bdccc9c0673ca960615739140b4"
+    },
+    {
+      "path": "46-assets/home-block-composer-1579.png",
+      "caption": "独立统计板块：关闭其他积木",
+      "sha256": "9be5aa7024843cf6e146fc4f85bcdacccf445cb0062fede6b49e4f2adfe60703"
+    },
+    {
+      "path": "46-assets/home-block-composer-390.png",
+      "caption": "窄屏可选组合预览",
+      "sha256": "b1efa288604cadbea19b696cecd7edb49ff0ede253a1280b163d3c8c00bc6352"
+    }
+  ],
+  "presentation": {
+    "checks": [
+      {
+        "width": 1579,
+        "passed": true
+      },
+      {
+        "width": 390,
+        "passed": true
+      },
+      {
+        "href": "fw46-home-block-guide.md",
+        "status": 200,
+        "passed": true
+      },
+      {
+        "href": "fw46-home-blocks.json",
+        "status": 200,
+        "passed": true
+      },
+      {
+        "href": "46-assets/home-metric-blocks-1579.png",
+        "status": 200,
+        "passed": true
+      },
+      {
+        "href": "/components#home-blocks",
+        "status": 200,
+        "passed": true
+      }
+    ],
+    "errors": [],
+    "passed": true
+  }
+}

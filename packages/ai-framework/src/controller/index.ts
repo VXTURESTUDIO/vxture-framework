@@ -1,9 +1,9 @@
 /** Controlled in-memory AI view session. No network, storage or authority. */
-import { createDraft, editDraft, parseDraft, prepareSubmission, settleSubmission, parseScope, sameScope,
-  parseConversation, createRunProjection, applyEvent, disconnectRun, recoverRun,
+import { createDraft, editDraft, attachDraft, parseDraft, prepareSubmission, settleSubmission, parseScope, sameScope,
+  parseConversation, parseRunProjection, createRunProjection, applyEvent, disconnectRun, recoverRun,
   requestCancellation, prepareConfirmation, cancellationOutcomeUnknown, confirmationOutcomeUnknown,
   terminal, type AiScope, type Draft, type Conversation, type RunProjection, type RunSnapshot,
-  type SubmitCommand, type CancelCommand, type ConfirmationCommand } from '../contracts/index.js';
+  type SubmitCommand, type CancelCommand, type ConfirmationCommand,type AiExecutionOptions,type AiAttachment } from '../contracts/index.js';
 
 export interface AiViewState {
   readonly scope: AiScope; readonly conversationId: string | null; readonly draft: Draft;
@@ -38,18 +38,31 @@ export function createAiController(scopeInput: unknown) {
       else notify({ access });
     },
     edit(text: string) { requireReady(); notify({ draft: editDraft(state.draft, text) }); },
+    setAttachments(files:readonly AiAttachment[]){writable();notify({draft:attachDraft(state.draft,files)});},
     selectConversation(id: string | null) {
-      writable(); if (state.draft.text || ['submitting','outcome-unknown'].includes(state.draft.status)) throw Error('AI draft must be preserved before switching');
+      writable(); if (state.draft.text || state.draft.attachments?.length || ['submitting','outcome-unknown'].includes(state.draft.status)) throw Error('AI draft must be preserved before switching');
       const draft = createDraft(state.scope, id); sequence++;
       notify({ conversationId: draft.conversationId, draft, run: null });
     },
     restoreDraft(raw: unknown) {
       requireReady(); const draft = parseDraft(raw);
-      if (!sameScope(draft.scope,state.scope) || draft.conversationId !== state.conversationId || state.draft.text || state.draft.status !== 'empty') throw Error('AI draft mismatch');
+      if (!sameScope(draft.scope,state.scope) || draft.conversationId !== state.conversationId || state.draft.text || state.draft.attachments?.length || state.draft.status !== 'empty') throw Error('AI draft mismatch');
       notify({ draft });
     },
-    beginSubmission(intentId: string): AiCommandLease<SubmitCommand> {
-      writable(); const next = prepareSubmission(state.draft, intentId);
+    /** Only a freshly authorized host snapshot may restore a run after navigation/reload. */
+    restoreRun(raw: unknown) {
+      requireReady(); const run = createRunProjection(raw), snapshot = run.snapshot;
+      if (state.run || !sameScope(snapshot.scope,state.scope) || state.conversationId !== snapshot.conversationId || ['submitting','outcome-unknown'].includes(state.draft.status)) throw Error('AI restoration mismatch');
+      sequence++; notify({run});
+    },
+    /** Journal projection is provisional until the host reconciles a freshly authorized snapshot. */
+    restoreProjection(raw: unknown) {
+      requireReady(); const run=parseRunProjection(raw);
+      if (state.run || !sameScope(run.snapshot.scope,state.scope) || state.conversationId !== run.snapshot.conversationId) throw Error('AI projection mismatch');
+      sequence++; notify({run});
+    },
+    beginSubmission(intentId: string,options?:AiExecutionOptions): AiCommandLease<SubmitCommand> {
+      writable(); const next = prepareSubmission(state.draft, intentId,options);
       // A later attempt in the same scope must reject the earlier dispatch failure.
       sequence++; notify({ draft: next.draft });
       return Object.freeze({ token: sequence, command: next.command });
@@ -61,7 +74,7 @@ export function createAiController(scopeInput: unknown) {
       if (!accepts(token)) return false;
       const run = createRunProjection(raw), snapshot = run.snapshot;
       if (!sameScope(snapshot.scope,state.scope) || state.conversationId && snapshot.conversationId !== state.conversationId || state.run && (!terminal(state.run.snapshot.status) || state.run.sync !== 'current' || state.run.snapshot.runId === snapshot.runId)) throw Error('AI run mismatch');
-      if (state.draft.text || state.draft.status === 'submitting' || state.draft.status === 'outcome-unknown') throw Error('AI submission must reconcile first');
+      if (state.draft.text || state.draft.attachments?.length || state.draft.status === 'submitting' || state.draft.status === 'outcome-unknown') throw Error('AI submission must reconcile first');
       sequence++; notify({ conversationId: snapshot.conversationId, draft: createDraft(state.scope,snapshot.conversationId), run }); return true;
     },
     currentToken: () => sequence,
@@ -102,3 +115,4 @@ export function createAiController(scopeInput: unknown) {
   return Object.freeze(controller);
 }
 export type AiController = ReturnType<typeof createAiController>;
+export {createAiSession,type AiSession,type AiSessionAdapter,type AiSessionJournal,type AiSessionState,type AiDiscussion,type AiHistoryEntry} from './session.js';

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { assertApprovalProtection, assertReleaseReady, assertReviewedCommit } from '../scripts/release/policy.mjs';
-const policy = JSON.parse(readFileSync('release-policy.json', 'utf8'));
+const policy = { ...JSON.parse(readFileSync('release-policy.json', 'utf8')), approvalMode: 'independent' };
 const repo = { full_name: policy.repository, private: true, default_branch: 'main' };
 const env = { name: 'package-release', can_admins_bypass: false, deployment_branch_policy: { protected_branches: true }, protection_rules: [{ type: 'required_reviewers', prevent_self_review: true, reviewers: [{ type: 'User', reviewer: { id: 163819449 } }] }] };
 const branch = { enforce_admins: { enabled: true }, required_pull_request_reviews: { required_approving_review_count: 1 }, required_status_checks: { contexts: ['quality-gate'] } };

@@ -25,6 +25,10 @@
     "./styles/*.css"
   ],
   "exports": {
+    "./pages": {
+      "types": "./dist/pages/index.d.ts",
+      "import": "./dist/pages/index.js"
+    },
     "./shell/tools": {
       "types": "./dist/shell/tools.d.ts",
       "import": "./dist/shell/tools.js"

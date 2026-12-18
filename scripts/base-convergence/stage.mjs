@@ -12,7 +12,7 @@ await cp(resolve(root,'packages'),resolve(stage,'packages'), {recursive:true,fil
 await symlink(resolve(root,'node_modules'),resolve(stage,'node_modules'),'junction');
 const config = JSON.parse(await readFile(resolve(stage,'tsconfig.base.json'),'utf8'));
 config.compilerOptions.baseUrl = stage;
-config.compilerOptions.paths = {'@vxture/design-system':[resolve(ds,'packages/design-system/dist/index.d.ts')]};
+config.compilerOptions.paths = {'@vxture/design-system':[resolve(ds,'packages/design-system/dist/index.d.ts')],'@vxture/design-system/server':[resolve(ds,'packages/design-system/dist/server.d.ts')]};
 for (const folder of ['framework','framework-server','ai-framework','ai-framework-server']) {
   try { await access(resolve(root,'packages',folder,'node_modules')); await symlink(resolve(root,'packages',folder,'node_modules'),resolve(stage,'packages',folder,'node_modules'),'junction'); } catch {}
   const manifest = JSON.parse(await readFile(resolve(stage,'packages',folder,'package.json'),'utf8'));

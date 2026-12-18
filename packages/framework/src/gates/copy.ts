@@ -8,6 +8,7 @@
  */
 
 export const gateText = {
+  "permission-required": ["\u5f53\u524d\u8303\u56f4\u65e0\u6743\u8bbf\u95ee", "\u8bf7\u8054\u7cfb\u4ea7\u54c1\u4e1a\u52a1\u7ba1\u7406\u5458\u786e\u8ba4\u5f53\u524d\u8303\u56f4\u7684\u8bbf\u95ee\u6743\u9650", "Access is not permitted in this scope", "Ask your product business administrator to review access to this scope."],
   checking: ["\u6b63\u5728\u786e\u8ba4\u8bbf\u95ee\u6743\u9650", "\u5b8c\u6210\u9a8c\u8bc1\u540e\u5c06\u81ea\u52a8\u8fdb\u5165\u4ea7\u54c1", "Checking access", "You will enter the product when the check is complete."],
   signin: ["\u767b\u5f55", "\u4f7f\u7528\u5e73\u53f0\u8d26\u53f7\u767b\u5f55\u5e76\u8fdb\u5165\u5de5\u4f5c\u7a7a\u95f4", "Sign in", "Use your platform account to enter the workspace."],
   recover: ["\u7b49\u5f85\u6062\u590d\u767b\u5f55", "\u8bf7\u4fdd\u7559\u5f53\u524d\u9875\u9762\uff0c\u5728\u65b0\u6807\u7b7e\u767b\u5f55\u540e\u56de\u6765\u91cd\u65b0\u68c0\u67e5", "Sign in to resume", "Keep this page open. Sign in in another tab, then check again."],

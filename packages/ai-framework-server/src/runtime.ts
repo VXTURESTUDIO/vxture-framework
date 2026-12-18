@@ -1,6 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {parseScope,sameScope,parseSubmitCommand,parseCancelCommand,parseConfirmationCommand,parseRunSnapshot,parseEvent,createRunProjection,applyEvent,requestCancellation,createConfirmationCommand,terminal} from '@vxturestudio/ai-framework/contracts';
-import type {AiScope,RunSnapshot,SubmissionReceipt} from '@vxturestudio/ai-framework/contracts';
+import type {AiScope,RunSnapshot,SubmissionReceipt,Conversation} from '@vxturestudio/ai-framework/contracts';
 import {AiServerError,type AiActor,type Operation,type ScopeDocument,type StoredRun,type StoredAction,type AiRuntimeConfig,type AiRuntimePorts,type CommandKind,type Command,type EventInput} from './types.js';
 const fail=(code:ConstructorParameters<typeof AiServerError>[0]):never=>{throw new AiServerError(code);};
 const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -47,6 +47,8 @@ export function createAiServer(config:AiRuntimeConfig,ports:AiRuntimePorts){
  async function command(rawActor:AiActor,kind:CommandKind,raw:unknown){
   const a=actor(rawActor),c=kind==='submit'?parseSubmitCommand(raw):kind==='cancel'?parseCancelCommand(raw):parseConfirmationCommand(raw);
   if(!sameScope(a.scope,c.scope))fail('denied');
+  if(kind==='submit'&&'expectedDraftVersion'in c&&c.options&&await ports.authorizeOptions?.(a,c)!==true)fail('denied');
+  if(kind==='submit'&&'expectedDraftVersion'in c&&c.attachments?.length&&await ports.authorizeAttachments?.(a,c)!==true)fail('denied');
   return mutate(a,kind==='confirm'?'confirm':kind==='cancel'?'cancel':'submit',kind==='submit'?null:('runId' in c?c.runId:null),d=>{
    const previous=d.actions.find(x=>x.command.intentId===c.intentId);
    if(d.rejected.some(x=>x.command.intentId===c.intentId))fail('conflict');
@@ -59,7 +61,8 @@ export function createAiServer(config:AiRuntimeConfig,ports:AiRuntimePorts){
     const runs=d.runs.filter(v=>v.snapshot.conversationId===conversationId);
     if(s.conversationId&&!runs.length)fail('not-found');
     if(runs.some(v=>!terminal(v.snapshot.status)||d.actions.some(x=>x.runId===v.snapshot.runId&&['queued','claimed','unknown'].includes(x.state))))fail('conflict');
-    r={snapshot:parseRunSnapshot({schemaVersion:1,scope:a.scope,conversationId,runId:randomUUID(),revision:1,status:'queued',lastSeq:0,cursor:null,modelCompleted:false,cancellation:'none',confirmation:null,messages:[{id:randomUUID(),revision:1,role:'user',state:'complete',text:s.text}],artifacts:[]}),events:[],submitIntent:c.intentId};d.runs.push(r);
+    const previousMessages=runs.flatMap(row=>row.snapshot.messages.filter(m=>m.role!=="system"));const seenMessages=new Map(previousMessages.map(m=>[m.id,m]));const inherited=[...seenMessages.values()].slice(-100);
+    r={snapshot:parseRunSnapshot({schemaVersion:1,scope:a.scope,conversationId,runId:randomUUID(),revision:1,status:'queued',lastSeq:0,cursor:null,modelCompleted:false,cancellation:'none',confirmation:null,messages:[...inherited,{id:randomUUID(),revision:1,role:'user',state:'complete',text:s.text,...(s.attachments?.length?{attachments:s.attachments}:{})}],artifacts:[]}),events:[],submitIntent:c.intentId};d.runs.push(r);
    }else{
     if(!('runId' in c))return fail('invalid');r=find(d,c.runId);if(r.snapshot.conversationId!==c.conversationId||r.snapshot.revision!==c.expectedRevision)fail('conflict');
     if(kind==='confirm'){
@@ -72,6 +75,11 @@ export function createAiServer(config:AiRuntimeConfig,ports:AiRuntimePorts){
   },d=>commandTarget(d,c));
  }
  async function snapshot(rawActor:AiActor,runId:string){const a=actor(rawActor);await allowed(a,'read',null);const r=find((await read(a)).document,id(runId));await allowed(a,'read',r.snapshot);return r.snapshot;}
+ /** Bounded scope-local history; each run is authorized before any title is returned. */
+ async function history(rawActor:AiActor){const a=actor(rawActor);await allowed(a,'read',null);const d=(await read(a)).document,rows:{conversation:Conversation;runId:string}[]=[];const seen=new Set<string>();
+  for(const row of [...d.runs].reverse()){const snapshot=row.snapshot;await allowed(a,'read',snapshot);if(seen.has(snapshot.conversationId))continue;seen.add(snapshot.conversationId);const first=d.runs.find(r=>r.snapshot.conversationId===snapshot.conversationId)!;const user=first.snapshot.messages.find(m=>m.role==='user');rows.push({conversation:{schemaVersion:1,scope:a.scope,id:snapshot.conversationId,revision:snapshot.revision,title:(user?.text||user?.attachments?.[0]?.name||'Conversation').slice(0,256),updatedAt:row.events.at(-1)?.occurredAt??d.audit.find(e=>e.runId===snapshot.runId)?.at??1},runId:snapshot.runId});}
+  await allowed(a,'read',null);return rows;
+ }
  async function events(rawActor:AiActor,runId:string,cursor:string|null){
   const a=actor(rawActor);await allowed(a,'read',null);const r=find((await read(a)).document,id(runId));await allowed(a,'read',r.snapshot);
   if(cursor===r.snapshot.cursor)return {reset:false,snapshot:r.snapshot,events:[]};
@@ -111,7 +119,10 @@ export function createAiServer(config:AiRuntimeConfig,ports:AiRuntimePorts){
     const c=parseConfirmationCommand(action.command),confirmation=run.confirmation;
     if(run.status!=='running'||!confirmation||confirmation.id!==c.confirmationId||confirmation.version!==c.confirmationVersion||confirmation.intentId!==c.intentId||confirmation.state!==(c.decision==='approve'?'approved':'rejected')||c.decision==='approve'&&now()>=confirmation.expiresAt)fail('recovery-required');
    }
-   await ports.execute({actor:a,run,kind:action.kind,command:action.command,idempotencyKey:hash([key(a),action.id]),signal,emit:transition});
+   const document=(await read(a)).document,original=document.actions.find(item=>item.kind==='submit'&&item.runId===action.runId)??fail('not-found'),originalSubmission=parseSubmitCommand(original.command);
+   if(action.kind!=='cancel'&&originalSubmission.options&&await ports.authorizeOptions?.(a,originalSubmission)!==true)fail('denied');
+    if(action.kind!=='cancel'&&originalSubmission.attachments?.length&&await ports.authorizeAttachments?.(a,originalSubmission)!==true)fail('denied');
+   await ports.execute({actor:a,run,kind:action.kind,command:action.command,submission:originalSubmission,idempotencyKey:hash([key(a),action.id]),signal,emit:transition});
    await mutate(a,'execute',action.runId,d=>{const current=d.actions.find(x=>x.id===action.id)??fail('not-found');if(current.state!=='claimed'||current.token!==action.token)fail('conflict');const s=find(d,action.runId).snapshot;if(!terminal(s.status)&&s.status!=='awaiting-confirmation')fail('recovery-required');current.state='done';});
   }catch{
    // No retry or takeover: unknown external effects require product reconciliation.
@@ -124,6 +135,6 @@ export function createAiServer(config:AiRuntimeConfig,ports:AiRuntimePorts){
   const a=actor(rawActor),s=parseRunSnapshot(resolved);integer(expectedRevision);
   return mutate(a,'reconcile',id(runId),d=>{const r=find(d,runId);if(!sameScope(a.scope,s.scope)||s.runId!==runId||s.conversationId!==r.snapshot.conversationId||r.snapshot.revision!==expectedRevision||s.lastSeq<=r.snapshot.lastSeq||s.revision<=expectedRevision||!terminal(s.status))fail('conflict');const pending=d.actions.filter(x=>x.runId===runId&&['claimed','unknown'].includes(x.state));if(!pending.length)fail('conflict');r.snapshot=s;r.events=[];for(const p of pending){p.state='done';p.token=null;}return s;});
  }
- return Object.freeze({submit:(a:AiActor,c:unknown)=>command(a,'submit',c),confirm:(a:AiActor,c:unknown)=>command(a,'confirm',c),cancel:(a:AiActor,c:unknown)=>command(a,'cancel',c),snapshot,events,reconcileSubmission,reconcileCancel:(a:AiActor,c:unknown)=>reconcileCommand(a,'cancel',c),reconcileConfirmation:(a:AiActor,c:unknown)=>reconcileCommand(a,'confirm',c),executeNext,reconcileRun});
+ return Object.freeze({submit:(a:AiActor,c:unknown)=>command(a,'submit',c),confirm:(a:AiActor,c:unknown)=>command(a,'confirm',c),cancel:(a:AiActor,c:unknown)=>command(a,'cancel',c),snapshot,history,events,reconcileSubmission,reconcileCancel:(a:AiActor,c:unknown)=>reconcileCommand(a,'cancel',c),reconcileConfirmation:(a:AiActor,c:unknown)=>reconcileCommand(a,'confirm',c),executeNext,reconcileRun});
 }
 export type AiServer=ReturnType<typeof createAiServer>;

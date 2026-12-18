@@ -1,0 +1,350 @@
+{
+  "id": "FW65",
+  "date": "2026-12-15",
+  "status": "local-preparation-verified-release-blocked",
+  "tasks": [
+    {
+      "id": "RP01",
+      "status": "local-complete"
+    },
+    {
+      "id": "RP02",
+      "status": "local-complete"
+    },
+    {
+      "id": "RP03",
+      "status": "local-complete"
+    }
+  ],
+  "tasksCompleted": 3,
+  "tasksRemaining": 0,
+  "framework": {
+    "root": "D:\\MyWebSite\\vxture\\vxture-framework",
+    "sha": "775b0d789e5313c6110df37f649527416a4fef20",
+    "uncommitted": true,
+    "inputs": [
+      {
+        "file": "release-policy.json",
+        "sha256": "53079a695bfd4807cb2e47882086fb2b18bde68662e7605b3bd2e3dfe892d58f"
+      },
+      {
+        "file": "package.json",
+        "sha256": "c448dccb17888e5df6afa453ba14ba5be798b57f15719c19dd8f2b757e385c8f"
+      },
+      {
+        "file": ".github/workflows/release.yml",
+        "sha256": "8e636e06bc9222f5df2469aedccf984f39219bc4c5dc414db1518c0223770216"
+      },
+      {
+        "file": "scripts/check-repository.mjs",
+        "sha256": "aa54f764ef2ce3cc8c6162d668ee28d1b26308f128a7fc2fe7940f27738f0bc7"
+      },
+      {
+        "file": "scripts/release/matrix.mjs",
+        "sha256": "880f82d8e0218f7e2495e81d992aff5b497cd67f851dba19f466b42adaf74f8c"
+      },
+      {
+        "file": "scripts/release/policy.mjs",
+        "sha256": "34113c89e303372eb48caaa57354a3ed28f5fae839fec49268bd20291ac22e81"
+      },
+      {
+        "file": "scripts/release/evidence.mjs",
+        "sha256": "bf7c39a150fe95fae04c2997717b5acf5f25374015c7ac57af984b0d3a2f6866"
+      },
+      {
+        "file": "scripts/release/artifacts.mjs",
+        "sha256": "cd52eecfbc1bed7f0e8c092300512d2df5c86fe5ec60aeec2d76f73ba6c983c9"
+      },
+      {
+        "file": "scripts/release/runtime.mjs",
+        "sha256": "8fc42cbdc6d4a622bf409cda4e6ff410d8fd5d63336e5c1223f8254eaac541c2"
+      },
+      {
+        "file": "scripts/release/audit.mjs",
+        "sha256": "d345762869431553356a03859355ea6feedc9c6c8fdfc794fc79a35b423863f0"
+      },
+      {
+        "file": "scripts/release/preflight.mjs",
+        "sha256": "4be1e2d6b0c5a5e10261d6f2e10dcb08ee88d1b8c0fb00398d85d7803f8c9332"
+      },
+      {
+        "file": "scripts/release/prepare.mjs",
+        "sha256": "63ca23651daf696f7ead4b31edc621e114b459e1309f661215324633f06f0b15"
+      },
+      {
+        "file": "scripts/release/publish.mjs",
+        "sha256": "2e3ab57119a3b8262a5776356ed0f37eb7d38a496e433126fa21fac6619bf97a"
+      },
+      {
+        "file": "scripts/release/check-evidence.mjs",
+        "sha256": "5811238deb4ea5a5c8812396096dd9177e05d8ec1d6c112cd92ab43b857a9cc7"
+      },
+      {
+        "file": "scripts/release/test-packing.mjs",
+        "sha256": "ec1918a6981fd074edb14c2c75927b77bd13d0176ed9bad5f1f35cc9901a0dd3"
+      },
+      {
+        "file": "tests/release-policy.test.mjs",
+        "sha256": "b3ca4b43372f85e22a7a6de09b9ca6be7ec6f3599f263159f62a610ed4a9e2a4"
+      },
+      {
+        "file": "tests/release-artifacts.test.mjs",
+        "sha256": "42f18710e30b6874bd163d33ba18e42e041b2704dcc51b68ec0d13f20c698c94"
+      },
+      {
+        "file": "tests/release-evidence.test.mjs",
+        "sha256": "d99c66463947b84921dcd6ded49d60758dfb4926cff5d6048ba21dd7ccc5661a"
+      }
+    ]
+  },
+  "validation": {
+    "repositoryCheck": true,
+    "sourceTests": 360,
+    "releaseTests": 45,
+    "packing": {
+      "passed": true,
+      "directory": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\release-pack-Tjd1PN",
+      "fixtureOnly": true,
+      "published": false,
+      "artifacts": [
+        {
+          "name": "@vxturestudio/app-framework",
+          "version": "1.2.3-rc.1",
+          "file": "app-framework.tgz",
+          "sha256": "5228d8722a5531431f8775ff68f0a6c14753142776103188634e2557f8c39ccf"
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "version": "1.2.3-rc.1",
+          "file": "app-framework-server.tgz",
+          "sha256": "43827f2d9c4e8d87d0735ca20bb95097f9dfd817ecda71c94957bfbd4398ffca"
+        },
+        {
+          "name": "@vxturestudio/ai-framework",
+          "version": "1.2.3-rc.1",
+          "file": "ai-framework.tgz",
+          "sha256": "504e1b11e3ae55cc3e2abf87475ff344e5db2f6eb47bb92f038b731c40d1265c"
+        },
+        {
+          "name": "@vxturestudio/ai-framework-server",
+          "version": "1.2.3-rc.1",
+          "file": "ai-framework-server.tgz",
+          "sha256": "538e03e589d49daaf554c7c980a7ce4593651a8989da783b2af6b63b27d85f57"
+        }
+      ]
+    },
+    "refusals": {
+      "passed": true,
+      "results": [
+        {
+          "name": "prepare",
+          "exit": 1,
+          "expectedRefusal": true
+        },
+        {
+          "name": "publish",
+          "exit": 1,
+          "expectedRefusal": true
+        },
+        {
+          "name": "evidence",
+          "exit": 1,
+          "expectedRefusal": true
+        },
+        {
+          "name": "strict-audit",
+          "exit": 1,
+          "expectedRefusal": true
+        }
+      ],
+      "publication": "not-performed",
+      "remoteChecks": "not-performed"
+    },
+    "workflowYaml": "parsed locally, not GitHub executed",
+    "candidatePackages": {
+      "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-jB4VOY",
+      "packages": [
+        {
+          "name": "@vxture/design-tokens",
+          "sha256": "73ada1ffed636639e3b433148cb912c5ab99d1dafb07630fc526f9f3f2566f61",
+          "file": "vxture-design-tokens.tgz"
+        },
+        {
+          "name": "@vxture/design-ui",
+          "sha256": "751261ab0ecf6e4af3ff758e8d3618149eb629b23dcd7abbf33a4b67970ec98e",
+          "file": "vxture-design-ui.tgz"
+        },
+        {
+          "name": "@vxture/design-system",
+          "sha256": "717c73adccce6ef6ef2ddaa0f87b594b77e1831faf3b843a4d2a928c52493ad8",
+          "file": "vxture-design-system.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework",
+          "sha256": "adcde49709c7beda37d10cdd9e19fa4f088905c986303f338ef573858fe101e1",
+          "file": "vxturestudio-app-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "sha256": "54b3a10d706a31d4b55ddfe3fb3caf65402f3b65eef43d81b9d02288c06cc4ef",
+          "file": "vxturestudio-app-framework-server.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework",
+          "sha256": "5f0f3efbcdbc2210b6e8eada1941fd94855bb1d28689e65287b473c74ee7f57a",
+          "file": "vxturestudio-ai-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework-server",
+          "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+          "file": "vxturestudio-ai-framework-server.tgz"
+        }
+      ],
+      "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-s6DNBW"
+    },
+    "react": "not-rerun-no-UI-change",
+    "ds": "not-modified-not-rerun"
+  },
+  "audit": {
+    "schemaVersion": 1,
+    "selection": "all",
+    "selected": [
+      "@vxturestudio/app-framework",
+      "@vxturestudio/app-framework-server",
+      "@vxturestudio/ai-framework",
+      "@vxturestudio/ai-framework-server"
+    ],
+    "sourceSha": "775b0d789e5313c6110df37f649527416a4fef20",
+    "sourceDigest": "9884597fd7d18f372832aef69f8849e9c87a73185b15c21482f143cd4ab2907d",
+    "dirty": true,
+    "policyReady": false,
+    "evidence": {
+      "verified": false,
+      "reason": "ENOENT"
+    },
+    "blockers": [
+      "uncommitted-source",
+      "policy-stage-planned",
+      "acceptance-frameworkImplementation",
+      "acceptance-packedConsumers",
+      "acceptance-productIsolation",
+      "acceptance-browserServerBoundary",
+      "acceptance-figmaParity",
+      "acceptance-vxtplAcceptance",
+      "acceptance-realPlatformAcceptance",
+      "acceptance-userVisualAcceptance",
+      "private-package-@vxturestudio/app-framework",
+      "bootstrap-version-@vxturestudio/app-framework",
+      "private-package-@vxturestudio/app-framework-server",
+      "bootstrap-version-@vxturestudio/app-framework-server",
+      "private-package-@vxturestudio/ai-framework",
+      "bootstrap-version-@vxturestudio/ai-framework",
+      "private-package-@vxturestudio/ai-framework-server",
+      "bootstrap-version-@vxturestudio/ai-framework-server",
+      "acceptance-evidence-missing-or-stale",
+      "release-policy-or-manifests-not-ready",
+      "remote-protections-not-verified",
+      "independent-human-approval-not-performed"
+    ],
+    "protections": "not-queried-use-protected-workflow-preflight",
+    "humanApproval": "not-performed",
+    "publishable": false
+  },
+  "evidence": [
+    {
+      "file": "output/fw65-check-final.log",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "file": "output/fw65-source-final.log",
+      "sha256": "f83e9ac707e46cb5543acee485b7c272307182c352c6b61c9a66012a435e16bc"
+    },
+    {
+      "file": "output/fw65-release-validation-final.log",
+      "sha256": "b1dacdb1b46e308f24dc8a4f65c04a8debd25043ab25ef6110b89966990bbf6e"
+    },
+    {
+      "file": "output/fw65-refusals.log",
+      "sha256": "54beefdf12920944ce7a0933dae31004beec3769f0c061a1276920a608a9f3e1"
+    },
+    {
+      "file": "output/fw65-workflow-yaml.log",
+      "sha256": "b7e6d427b2af89bd52a3b9ffbd30062462ee739bcc8db0a0c5e8b546b967e4b8"
+    },
+    {
+      "file": "output/release-pack-result.json",
+      "sha256": "2dcd9bad5bc86c4f61839b294098abccb86b8491a5e513d8d489638d7a63741a"
+    },
+    {
+      "file": "output/fw65-refusals/result.json",
+      "sha256": "6aa4491dfe064cf43f298271f383bf62e4499717667b6efc4acde5a8d4ecf663"
+    },
+    {
+      "file": "output/fw65-refusals/prepare.log",
+      "sha256": "fb8f145888ff0f0f41cfc2a13566a0b90276168a6e7d5f137920752cf7d0302d"
+    },
+    {
+      "file": "output/fw65-refusals/publish.log",
+      "sha256": "d16061e0d352c15e5d1c5316a707bc590ef33e6e1a51e529f50c51aef1e244d4"
+    },
+    {
+      "file": "output/fw65-refusals/evidence.log",
+      "sha256": "a3baabd9781684ef5835d6c81e571266ed4d9fc6c9746fd7fcc4717809fc59aa"
+    },
+    {
+      "file": "output/fw65-refusals/strict-audit.log",
+      "sha256": "54871ea10304479c3d4df436f7d13cc0b6726f3a116603e187becc93d731d0c9"
+    },
+    {
+      "file": "output/fw65-refusals/audit-all.json",
+      "sha256": "73034ee30ff9e66cee67af3f1d8305a52287ae667fa65acb62ef70ad46dc9fce"
+    },
+    {
+      "file": "output/fw65-refusals/audit-app.json",
+      "sha256": "f42e0a3f191e0a78a02205d0bbaf157da9577cefa16b48f7f715ee1b6925d81a"
+    },
+    {
+      "file": "output/fw65-refusals/audit-ai.json",
+      "sha256": "9ae7f1f93cc3a4b36a6aef615b4ddb6fd4d0074b293b840b86ad3fd83b7d954a"
+    }
+  ],
+  "remaining": {
+    "systemStages": 1,
+    "systemTasks": [
+      "S6-03",
+      "S6-04",
+      "S6-05",
+      "S6-06"
+    ],
+    "originalObligations": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false,
+    "rBatchesRemaining": 0
+  },
+  "boundaries": {
+    "newCi": false,
+    "githubRead": false,
+    "githubDispatch": false,
+    "publication": false,
+    "humanApproval": false,
+    "vxtplChanged": false,
+    "actualVersionChanged": false,
+    "officialAcceptanceArtifact": "absent; reviewed aggregation still required",
+    "policy": {
+      "stage": "planned",
+      "allEightAcceptanceFlags": false,
+      "packagePrivate": true,
+      "packageVersion": "0.0.0"
+    }
+  },
+  "failures": [
+    "duplicate delete/add patch rejected before mutation",
+    "pnpm exec did not supply npm_execpath; entry moved to pnpm script",
+    "pnpm does not support pack --ignore-scripts; config parameter and prepack sentinel verified",
+    "isolated workspace lacked per-package dependency links; own core links added, no dependency download"
+  ]
+}

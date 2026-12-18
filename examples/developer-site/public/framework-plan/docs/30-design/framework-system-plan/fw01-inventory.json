@@ -1,0 +1,2208 @@
+{
+  "schemaVersion": 1,
+  "batch": "FW01",
+  "date": "2026-12-09",
+  "status": "in-progress-source-inventory",
+  "validation": "none; user-deferred",
+  "packages": [
+    {
+      "name": "@vxturestudio/ai-framework",
+      "directory": "packages\\ai-framework",
+      "version": "0.0.0",
+      "private": true,
+      "exports": {
+        ".": {
+          "types": "./dist/contracts/index.d.ts",
+          "import": "./dist/contracts/index.js"
+        },
+        "./contracts": {
+          "types": "./dist/contracts/index.d.ts",
+          "import": "./dist/contracts/index.js"
+        },
+        "./controller": {
+          "types": "./dist/controller/index.d.ts",
+          "import": "./dist/controller/index.js"
+        },
+        "./react": {
+          "types": "./dist/react/index.d.ts",
+          "import": "./dist/react/index.js"
+        },
+        "./styles/panel.css": "./styles/panel.css"
+      },
+      "dependencies": {},
+      "sourceCount": 9
+    },
+    {
+      "name": "@vxturestudio/ai-framework-server",
+      "directory": "packages\\ai-framework-server",
+      "version": "0.0.0",
+      "private": true,
+      "exports": {
+        ".": {
+          "types": "./dist/index.d.ts",
+          "browser": null,
+          "node": {
+            "import": "./dist/index.js"
+          }
+        },
+        "./sqlite": {
+          "types": "./dist/sqlite.d.ts",
+          "browser": null,
+          "node": {
+            "import": "./dist/sqlite.js"
+          }
+        }
+      },
+      "dependencies": {
+        "@vxturestudio/ai-framework": "workspace:*"
+      },
+      "sourceCount": 5
+    },
+    {
+      "name": "@vxturestudio/app-framework",
+      "directory": "packages\\framework",
+      "version": "0.0.0",
+      "private": true,
+      "exports": {
+        "./shell/tools": {
+          "types": "./dist/shell/tools.d.ts",
+          "import": "./dist/shell/tools.js"
+        },
+        "./shell/preferences": {
+          "types": "./dist/shell/preferences.d.ts",
+          "import": "./dist/shell/preferences.js"
+        },
+        ".": {
+          "types": "./dist/contracts/index.d.ts",
+          "import": "./dist/contracts/index.js"
+        },
+        "./contracts": {
+          "types": "./dist/contracts/index.d.ts",
+          "import": "./dist/contracts/index.js"
+        },
+        "./client": {
+          "types": "./dist/client/index.d.ts",
+          "import": "./dist/client/index.js"
+        },
+        "./gates": {
+          "types": "./dist/gates/index.d.ts",
+          "import": "./dist/gates/index.js"
+        },
+        "./gates/react": {
+          "types": "./dist/gates/react.d.ts",
+          "import": "./dist/gates/react.js"
+        },
+        "./styles/gates.css": "./styles/gates.css",
+        "./shell": {
+          "types": "./dist/shell/index.d.ts",
+          "import": "./dist/shell/index.js"
+        },
+        "./shell/react": {
+          "types": "./dist/shell/react.d.ts",
+          "import": "./dist/shell/react.js"
+        },
+        "./styles/shell.css": "./styles/shell.css",
+        "./react": {
+          "types": "./dist/react/index.d.ts",
+          "import": "./dist/react/index.js"
+        },
+        "./resources": {
+          "types": "./dist/resources/index.d.ts",
+          "import": "./dist/resources/index.js"
+        },
+        "./resources/react": {
+          "types": "./dist/resources/react.d.ts",
+          "import": "./dist/resources/react.js"
+        },
+        "./mutations": {
+          "types": "./dist/mutations/index.d.ts",
+          "import": "./dist/mutations/index.js"
+        },
+        "./auxiliary/react": {
+          "types": "./dist/auxiliary/react.d.ts",
+          "import": "./dist/auxiliary/react.js"
+        },
+        "./styles/auxiliary.css": "./styles/auxiliary.css",
+        "./pages/react": {
+          "types": "./dist/pages/react.d.ts",
+          "import": "./dist/pages/react.js"
+        },
+        "./shell/tools/react": {
+          "types": "./dist/shell/tools-react.d.ts",
+          "import": "./dist/shell/tools-react.js"
+        },
+        "./shell/preferences/react": {
+          "types": "./dist/shell/preferences-react.d.ts",
+          "import": "./dist/shell/preferences-react.js"
+        },
+        "./shell/preferences/bootstrap": {
+          "types": "./dist/shell/preference-bootstrap.d.ts",
+          "import": "./dist/shell/preference-bootstrap.js"
+        },
+        "./shell/sidebar/react": {
+          "types": "./dist/shell/sidebar-react.d.ts",
+          "import": "./dist/shell/sidebar-react.js"
+        },
+        "./actions": {
+          "types": "./dist/actions/index.d.ts",
+          "import": "./dist/actions/index.js"
+        },
+        "./actions/react": {
+          "types": "./dist/actions/react.d.ts",
+          "import": "./dist/actions/react.js"
+        }
+      },
+      "dependencies": {},
+      "sourceCount": 30
+    },
+    {
+      "name": "@vxturestudio/app-framework-server",
+      "directory": "packages\\framework-server",
+      "version": "0.0.0",
+      "private": true,
+      "exports": {
+        ".": {
+          "types": "./dist/index.d.ts",
+          "browser": null,
+          "node": {
+            "import": "./dist/index.js"
+          }
+        }
+      },
+      "dependencies": {
+        "@vxturestudio/app-framework": "workspace:*",
+        "jose": "5.10.0"
+      },
+      "sourceCount": 14
+    }
+  ],
+  "sources": [
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework/src/contracts/commands.ts",
+      "sha256": "06201a60fe29d8dc4aab2d0cdeaf815e21bb1544dbcdb4248ef55742cba1d66f",
+      "imports": [
+        "./draft.js",
+        "./model.js",
+        "./run.js",
+        "./validation.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "parseCancelCommand",
+        "parseConfirmationCommand",
+        "parseSubmitCommand"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework/src/contracts/draft.ts",
+      "sha256": "d85436243dcab66563fa8c4fb2cf04b0948e6f167ca446839f6064238dc08a86",
+      "imports": [
+        "./model.js",
+        "./validation.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "Draft",
+        "parseDraft",
+        "createDraft",
+        "editDraft",
+        "enterDraftScope",
+        "staleDraft",
+        "SubmitCommand",
+        "prepareSubmission",
+        "SubmissionReceipt",
+        "parseSubmissionReceipt",
+        "settleSubmission"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework/src/contracts/events.ts",
+      "sha256": "dc144d89a60c90885fa803e0b2dcf83d5e2cc8ab3566a99f8fc3fe066a8fdba0",
+      "imports": [
+        "./model.js",
+        "./validation.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "AiEvent",
+        "parseEvent"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework/src/contracts/index.ts",
+      "sha256": "0b514563ffab526a324b2ec2bc8243f5ac061d9bee47dad1e294e7e38cebd8ac",
+      "imports": [
+        "./commands.js",
+        "./draft.js",
+        "./events.js",
+        "./model.js",
+        "./run.js",
+        "./validation.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": []
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework/src/contracts/model.ts",
+      "sha256": "e9f990113c785ddd59972b1ddaba577d849afb46444dfc46e0ed48bd704ec5a6",
+      "imports": [
+        "./validation.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "AI_SCHEMA_VERSION",
+        "RUN_STATUSES",
+        "RunStatus",
+        "Plane",
+        "AiScope",
+        "parseScope",
+        "sameScope",
+        "Conversation",
+        "parseConversation",
+        "Message",
+        "parseMessage",
+        "Artifact",
+        "parseArtifact",
+        "Confirmation",
+        "parseConfirmation",
+        "RunSnapshot",
+        "schema",
+        "terminal",
+        "parseRunSnapshot"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework/src/contracts/run.ts",
+      "sha256": "6cc8c09c2c3e75f3120de136cca56e1bf41f98969d08100b55480bc7d72725fe",
+      "imports": [
+        "./events.js",
+        "./model.js",
+        "./validation.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "RunProjection",
+        "ApplyResult",
+        "canTransition",
+        "createRunProjection",
+        "parseRunProjection",
+        "applyEvent",
+        "disconnectRun",
+        "recoverRun",
+        "CancelCommand",
+        "requestCancellation",
+        "cancellationOutcomeUnknown",
+        "ConfirmationCommand",
+        "createConfirmationCommand",
+        "prepareConfirmation",
+        "confirmationOutcomeUnknown"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework/src/contracts/validation.ts",
+      "sha256": "45f207985155c3ec8d075dbec6318d3c1426be3e062f1545ff59baa4c01c92cb",
+      "imports": [],
+      "readScope": "static-inventory",
+      "exports": [
+        "AiContractError",
+        "invalid",
+        "object",
+        "text",
+        "id",
+        "integer",
+        "choice",
+        "boolean",
+        "nullableId",
+        "timestamp",
+        "list",
+        "unique"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework/src/controller/index.ts",
+      "sha256": "7c596ebc8bf0164747a3b413f9213f781ee733fa21b7905410ab5c1f0876157e",
+      "imports": [
+        "../contracts/index.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "AiViewState",
+        "AiCommandLease",
+        "createAiController",
+        "AiController"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework/src/react/index.tsx",
+      "sha256": "2b8aa8581e7d56b50572aa7efb0296565bc8f7ce5dc8b12fb6d9758b1e6ce5e6",
+      "imports": [
+        "../contracts/index.js",
+        "../controller/index.js",
+        "@vxture/design-system",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "AiPanelLabels",
+        "EN_AI_LABELS",
+        "AiPanelProps",
+        "AiPanel"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework-server/src/http.ts",
+      "sha256": "52c3a9ec3f7f13ed10e1afcf6c5d96e2a7c387dd31ff591b239ef83d799dbf91",
+      "imports": [
+        "./runtime.js",
+        "./types.js",
+        "@vxturestudio/ai-framework/contracts"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "AiHttpOptions",
+        "createAiHttpHandler"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework-server/src/index.ts",
+      "sha256": "8f81e0bb1658e8271537debf5a0bfe2ef7b7cda956c822a0d8ba4b92149e6243",
+      "imports": [
+        "./http.js",
+        "./runtime.js",
+        "./types.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": []
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework-server/src/runtime.ts",
+      "sha256": "58ec4ffe781461c8b30e804e1c308d6798820572e6c7250c4bed4893d3483356",
+      "imports": [
+        "./types.js",
+        "@vxturestudio/ai-framework/contracts",
+        "node:crypto"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "createAiServer",
+        "AiServer"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework-server/src/sqlite.ts",
+      "sha256": "5eb28932ea093a87e0dd82512f58a8cca018bf81bfa617572eaf77cbeac8cc5f",
+      "imports": [
+        "./types.js",
+        "node:sqlite"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "createSqliteAiStore"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/ai-framework-server/src/types.ts",
+      "sha256": "74e73186e3763fe03db61494ec8b4dd0111ec2178eb803f2aea282762f36233d",
+      "imports": [
+        "@vxturestudio/ai-framework/contracts"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "AiActor",
+        "Operation",
+        "AuditEntry",
+        "CasValue",
+        "AiStore",
+        "Command",
+        "CommandKind",
+        "StoredAction",
+        "StoredRun",
+        "ScopeDocument",
+        "Execution",
+        "EventInput",
+        "AiRuntimePorts",
+        "AiRuntimeConfig",
+        "AiServerError"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/actions/index.ts",
+      "sha256": "f5bb785ef9c0ac2b62368e53486c8f4324086b34d7dc8dba0f1638dc6610fcc0",
+      "imports": [],
+      "readScope": "static-inventory",
+      "exports": [
+        "CommonActionId",
+        "COMMON_ACTION_GROUP_ORDER",
+        "CommonActionGroup",
+        "ActionLocale",
+        "COMMON_ACTIONS",
+        "CommonActionRequest",
+        "CommonActionOptions",
+        "ResolvedCommonAction",
+        "resolveCommonActions",
+        "getCommonActionGroupLabels"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/actions/react.ts",
+      "sha256": "e30a95bdcaa5580efe52927a45b24311a1f4b591e4a03d5e03df84c8e94f7a1d",
+      "imports": [
+        "./index.js",
+        "@vxture/design-system"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "CommonActionMenuBinding",
+        "createCommonActionMenuItems"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/auxiliary/react.tsx",
+      "sha256": "5fbd37b535a90f9b9cee8401b1dadad6f702291bd8bbe7a6dc5b14e8d4e434fe",
+      "imports": [
+        "@vxture/design-system",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "AuxiliaryPresentation",
+        "AuxiliaryHostProps",
+        "AuxiliaryHost"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/client/customer.ts",
+      "sha256": "0bdf4aeb59fbba5359874fc900afe07f5f2c14509b4a31c851e12412566f2b86",
+      "imports": [
+        "../contracts/index.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "SessionClientError",
+        "CustomerSessionClientOptions",
+        "AccessPresentation",
+        "createCustomerSessionClient",
+        "createWorkforceSessionClient"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/client/index.ts",
+      "sha256": "8e3c9628bd801bbce5cb739469a71d61c99f69d4f6e49042718b6206eb8efa5f",
+      "imports": [
+        "./customer.js",
+        "./mutations.js",
+        "./resources.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "ScopeLease",
+        "createScopeCoordinator"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/client/mutations.ts",
+      "sha256": "deeccffe5cf60c9fb978cbc011347d586dc7ce1ac6012bd75e8ae01f1af0f984",
+      "imports": [
+        "../mutations/index.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "MutationClientError",
+        "createStaffMutationClient"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/client/resources.ts",
+      "sha256": "8c79d028c4946d1ef2135e17a4b8c7737b95d812e011c1397a71bbfedbc978a7",
+      "imports": [
+        "../contracts/index.js",
+        "../resources/index.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "ResourceClientError",
+        "createResourceClient"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/contracts/index.ts",
+      "sha256": "0d1c4bf6f1c33416f1b76cd9c4dcd03dc93955e8116a2de709af94746d955d92",
+      "imports": [],
+      "readScope": "static-inventory",
+      "exports": [
+        "CONTRACT_VERSION",
+        "Plane",
+        "DeploymentChannel",
+        "SessionStatus",
+        "DisplayPerson",
+        "WorkspaceDisplay",
+        "SessionSnapshot",
+        "ResourceSnapshot",
+        "ContractError",
+        "parseSessionSnapshot"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/gates/copy.ts",
+      "sha256": "758f3d6a75190268e9bebd4ee85012a9f1f16061cfb62fd2da527c6cc2eebb79",
+      "imports": [],
+      "readScope": "static-inventory",
+      "exports": [
+        "gateText",
+        "EntryStatus",
+        "EntryLocale"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/gates/index.ts",
+      "sha256": "fa2751876c2caaa8da2dc9d1197ff6f991bc377831ff6c82f59d5beba7ed5daf",
+      "imports": [
+        "../contracts/index.js",
+        "./copy.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "GateLocale",
+        "CUSTOMER_GATE_STATES",
+        "CustomerGateState",
+        "WORKFORCE_GATE_STATES",
+        "WorkforceGateState",
+        "GateSelection",
+        "GateActionKey",
+        "GateRoutes",
+        "GateAction",
+        "GatePresentation",
+        "safeGateHref",
+        "resolveGate",
+        "gateIdentity"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/gates/react.tsx",
+      "sha256": "f7f350183c13a1b1acee56a0331a4d2174c25ca11724376e8a53937807a6abe6",
+      "imports": [
+        "../contracts/index.js",
+        "./index.js",
+        "@vxture/design-system",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "GateCardProps",
+        "GateCard",
+        "GatePageProps",
+        "GatePage",
+        "GateRecovery"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/mutations/index.ts",
+      "sha256": "5670c07400387fcedf36d96885b082c664087216721656adf5a0f5c7fdc56e7c",
+      "imports": [],
+      "readScope": "static-inventory",
+      "exports": [
+        "StaffCommand",
+        "MutationPreconditions",
+        "MutationReceipt",
+        "StaffEvent",
+        "StaffEventPage",
+        "isRevision",
+        "isIdempotencyKey",
+        "isOperator",
+        "parseStaffCommand",
+        "parseMutationPreconditions",
+        "parseMutationReceipt",
+        "parseStaffEventPage"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/DashboardTemplate.tsx",
+      "sha256": "c59b372e42edf24e5fdc63f1e14504c6eb997d7cecd6f03fcfad1592b4d71df1",
+      "imports": [
+        "@vxture/design-system",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "DashboardTemplateProps",
+        "DashboardTemplate"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/DetailPageTemplate.tsx",
+      "sha256": "4399404c79d4f8aaeb54b57d32031aec00c69e72293652df27474976cf1f4ebd",
+      "imports": [
+        "@vxture/design-system",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "DetailPageTemplateProps",
+        "DetailPageTemplate"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/FormPageTemplate.tsx",
+      "sha256": "4cfa547a6c59a0f40214000d9f7b880ff2c499de56bf60d98028c01b2bcf117e",
+      "imports": [
+        "@vxture/design-system",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "FormPageTemplateProps",
+        "FormPageTemplate"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/ListPageTemplate.tsx",
+      "sha256": "42308d46236ef8cb904b65f42eb4efc4d354aadcbc551d4ff54b8f4e17c64fb8",
+      "imports": [
+        "@vxture/design-system",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "ListPageTemplateProps",
+        "ListPageTemplate"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/react.ts",
+      "sha256": "ce514745aff81ea1b871f763a314dce36977e2a83c1ae32d338ea95555593b89",
+      "imports": [
+        "./DashboardTemplate.js",
+        "./DetailPageTemplate.js",
+        "./FormPageTemplate.js",
+        "./ListPageTemplate.js",
+        "./ResultPageTemplate.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": []
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/ResultPageTemplate.tsx",
+      "sha256": "887ec9532d2620f84643636e1bbf61764d098b6ab9f9b017acbcb7b9dd9f0a11",
+      "imports": [
+        "@vxture/design-system",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "ResultPageTemplateProps",
+        "ResultPageTemplate"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/react/index.ts",
+      "sha256": "89223ed6d77ea7687cf160cb2463a726294fb8d17b2bed9d39270c4c9a994172",
+      "imports": [
+        "../contracts/index.js",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "FrameworkProviderProps",
+        "FrameworkProvider",
+        "useFrameworkSnapshot"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/resources/index.ts",
+      "sha256": "07524d6cb242b5efbe7d223443140e449b89e3967b1a1bb2e2040689325afd32",
+      "imports": [
+        ", ",
+        "../contracts/index.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "ResourceState",
+        "ResourceMetric",
+        "ResourceReading",
+        "ResourceReport",
+        "isExactDecimal",
+        "validateResourceMetrics",
+        "parseResourceReport",
+        "HistoryKind",
+        "HistoryQuery",
+        "UsageRecord",
+        "CostRecord",
+        "HistoryPage",
+        "validateHistoryQuery",
+        "parseHistoryPage"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/resources/react.tsx",
+      "sha256": "2f6e6ec0fe8a81dcc3c9290d4c5cae8a4352c6f35f678599602544c882d64e99",
+      "imports": [
+        "./index.js",
+        "@vxture/design-system"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "ResourcePanelProps",
+        "ResourcePanel",
+        "HistoryPanelProps",
+        "HistoryPanel"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/HeaderTools.tsx",
+      "sha256": "0e34472a9b72d97caac234743ea2921fbff638c1394d3451263ae83e7fa06a33",
+      "imports": [
+        "@vxture/design-system",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "ShellHeaderThemeTool",
+        "ShellHeaderLocaleTool",
+        "ShellHeaderFullscreenTool",
+        "ShellHeaderLinkTool",
+        "ShellHeaderNotificationsTool",
+        "ShellHeaderToolsProps",
+        "ShellHeaderTools"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/index.ts",
+      "sha256": "3bf2928607d1e7b1e5b40d1bde9485129a4183547a88394233025dc7f70ba5e6",
+      "imports": [
+        "../contracts/index.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "HeaderButton",
+        "HeaderMode",
+        "ShellDestination",
+        "validateHeaderMode",
+        "safeShellHref",
+        "validateShellDestinations",
+        "STANDARD_HEADER_MODE"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/preference-bootstrap.ts",
+      "sha256": "aea320ccedbd51a9152ac0944d04100cab0927e54750801060792d750b581113",
+      "imports": [
+        "./preferences.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "createPreferenceBootstrap"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/preferences-react.tsx",
+      "sha256": "1ce2f1ef73f0d26cf0a8474bef19b9510669f31b297a7ac7108ff4fa09eb0c29",
+      "imports": [
+        "./preferences.js",
+        "@vxture/design-system",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "AppPreferencesProviderProps",
+        "AppPreferencesProvider"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/preferences.ts",
+      "sha256": "815ed0489f194133e8dfcabb38a2923ee2aef4ca18afe5fe4e1846f87e33abd4",
+      "imports": [],
+      "readScope": "static-inventory",
+      "exports": [
+        "DisplayPreferences",
+        "PreferenceStoragePort",
+        "PreferenceEventsPort",
+        "PreferenceAdapter",
+        "parseDisplayPreferences",
+        "createPreferenceAdapter"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/react.tsx",
+      "sha256": "fac473df8972718885e4d8384aa412494eb63a8af995d785b7e857a9235fdc9b",
+      "imports": [
+        "../contracts/index.js",
+        "../resources/react.js",
+        "./index.js",
+        "./sidebar-react.js",
+        "@vxture/design-system",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "ProductShellScope",
+        "ProductShellProps",
+        "ProductShell"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/sidebar-react.tsx",
+      "sha256": "b7324a6ef3fa612f1f3c60ceb97f4870a093fe094577d731ca1ed3c79d213bac",
+      "imports": [
+        "./preferences.js",
+        "@vxture/design-system",
+        "react"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "AppSidebarNavProps",
+        "AppSidebarNav"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/tools-react.ts",
+      "sha256": "18727de3d2ad897c2e1b9db57935373c3d081c374818780e76e11525fc6c5a16",
+      "imports": [
+        "./HeaderTools.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": []
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/tools.ts",
+      "sha256": "21389d776168ccc80e1b3bc9e7f6ac1e4c2c67200e208676df7783e9490d2f5b",
+      "imports": [],
+      "readScope": "static-inventory",
+      "exports": [
+        "STANDARD_SHELL_TOOLS",
+        "ShellToolKey",
+        "ShellToolBinding",
+        "resolveShellToolPreset"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/commercial-cache.ts",
+      "sha256": "dd9db8489f91e48ce7eab982712c9ed7dd5d5e607a23793c6df42becc429b2e4",
+      "imports": [
+        "./customer.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "RedisEvalPort",
+        "createRedisCommercialCache"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/customer-app.ts",
+      "sha256": "4060d2916534ee1f9e82bc55efd4ded18867b87d83ed6903c8aa6b4c97f19f1e",
+      "imports": [
+        "./commercial-cache.js",
+        "./customer.js",
+        "./oidc.js",
+        "./resources.js",
+        "./rp-store.js",
+        "./runtime.js",
+        "./staff-writes.js",
+        "./workforce-authority.js",
+        "./write-core.js",
+        "@vxturestudio/app-framework/mutations",
+        "@vxturestudio/app-framework/resources",
+        "node:crypto"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "CustomerAppConfig",
+        "CustomerAppPorts",
+        "WorkforceAppConfig",
+        "WorkforceAppPorts",
+        "safeProductReturnTo",
+        "createCustomerApp",
+        "createWorkforceApp"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/customer-delivery.ts",
+      "sha256": "06eb198a7efa9244afc39f2cb59ce25c5fe224dd50bce04906fc5baac9b47e08",
+      "imports": [
+        "./oidc.js",
+        "./write-core.js",
+        "@vxturestudio/app-framework/mutations",
+        "node:crypto"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "UsageFact",
+        "UsageReceipt",
+        "UsageOutbox",
+        "CustomerDeliveryConfig",
+        "isWorkspace",
+        "parseUsageFact",
+        "createCustomerDeliveryClient",
+        "flushUsageOutbox"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/customer.ts",
+      "sha256": "b82ac07a5955eeec5c33f6091272418c99e71c66df28c5c13322fdaa9f3d19fa",
+      "imports": [
+        "./runtime.js",
+        "node:crypto",
+        "node:timers/promises"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "CustomerErrorCode",
+        "CustomerProtocolError",
+        "CustomerScope",
+        "CommercialEnvelope",
+        "parseCommercialEnvelope",
+        "ServerSession",
+        "SessionPort",
+        "VerifiedTicket",
+        "OboRequest",
+        "CommercialCachePort",
+        "CustomerProtocolPorts",
+        "createCustomerProtocolRuntime",
+        "createPlaneProtocolRuntime"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/delivery-stores.ts",
+      "sha256": "261de07713385272a2a1c4534bb9706cb5fc5f2211f761de9aeaecf369923364",
+      "imports": [
+        "./commercial-cache.js",
+        "./customer-delivery.js",
+        "./provisioning.js",
+        "./write-core.js",
+        "node:crypto"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "createRedisUsageOutbox",
+        "createRedisProvisioningInbox"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/index.ts",
+      "sha256": "f4832cf049dfe8c0caed80b0f62adb10ee59a789ca506ba7742181c14bfb4511",
+      "imports": [
+        "./commercial-cache.js",
+        "./customer-app.js",
+        "./customer-delivery.js",
+        "./customer.js",
+        "./delivery-stores.js",
+        "./oidc.js",
+        "./provisioning.js",
+        "./resources.js",
+        "./rp-store.js",
+        "./runtime.js",
+        "./staff-writes.js",
+        "./workforce-authority.js",
+        "./write-core.js"
+      ],
+      "readScope": "static-inventory",
+      "exports": []
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/oidc.ts",
+      "sha256": "dcb48ce02185accb235adc65851f629466ac71d26cd59174696156495947152a",
+      "imports": [
+        "./customer.js",
+        "jose"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "OidcClientConfig",
+        "validateWorkforceClaims",
+        "basicClientAuthorization",
+        "createOidcClient"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/provisioning.ts",
+      "sha256": "504e753f3480c22b033927f334c049ae4f05f3c097ae868187772a734fdad4ab",
+      "imports": [
+        "./customer-delivery.js",
+        "./write-core.js",
+        "node:crypto"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "ProvisioningType",
+        "ProvisioningEvent",
+        "ProvisioningInbox",
+        "eventFingerprint",
+        "parseProvisioningEvent",
+        "verifyProvisioningSignature",
+        "ProvisioningEffects",
+        "createProvisioningReceiver"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/resources.ts",
+      "sha256": "1addde16d1a1f171d1c9541225395aab584fa71b079ff3af6200db79fd1206f9",
+      "imports": [
+        "./customer.js",
+        "@vxturestudio/app-framework/resources",
+        "node:crypto"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "ResourceAccessError",
+        "resourceScopeKey",
+        "customerResourceReport",
+        "workforceResourceReport",
+        "projectHistoryPage"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/rp-store.ts",
+      "sha256": "c273eeeab473617122d5b135e3b4d8bae0e809e57558ba4433fde9cc94cf4dca",
+      "imports": [
+        "./commercial-cache.js",
+        "./customer.js",
+        "node:crypto"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "LoginHandshake",
+        "RpStore",
+        "createRedisRpStore"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/runtime.ts",
+      "sha256": "6ebb3edd2e03238cd4c9f4a5339238cae0d925ae847e1f9a9f80fe7d6f42df36",
+      "imports": [
+        "@vxturestudio/app-framework/contracts",
+        "node:crypto"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "RuntimeIdentity",
+        "DisplayScopeInput",
+        "createFrameworkRuntime"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/staff-writes.ts",
+      "sha256": "174df148a21b5fc18f15806ed7e0ee3551e1f4c6806ff814191426754cb85375",
+      "imports": [],
+      "readScope": "static-inventory",
+      "exports": [
+        "WorkforceWriteAudit",
+        "WorkforceWritePorts"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "sha256": "a7377cebaee11246ff58c87fe210aa208f715e97bbfd2675674a5afbddf1e2e7",
+      "imports": [
+        "./customer.js",
+        "./write-core.js",
+        "@vxturestudio/app-framework/mutations"
+      ],
+      "readScope": "static-inventory",
+      "exports": [
+        "WorkforceError",
+        "WorkforceAssociation",
+        "WorkforceMember",
+        "WorkforceAudit",
+        "WorkforcePolicy",
+        "parseWorkforceAssociation",
+        "createWorkforceAuthority"
+      ]
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework-server/src/write-core.ts",
+      "sha256": "b73c9101486d0095dca7a11cbd8e8f082aefd309900ea9a92c468c4606f56734",
+      "imports": [],
+      "readScope": "static-inventory",
+      "exports": [
+        "WriteError",
+        "trustedBase",
+        "boundedBytes",
+        "boundedJson"
+      ]
+    }
+  ],
+  "identityLocations": [
+    {
+      "path": "packages/ai-framework/src/contracts/model.ts",
+      "line": 14,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/ai-framework/src/contracts/model.ts",
+      "line": 16,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/ai-framework/src/contracts/model.ts",
+      "line": 17,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/ai-framework/src/contracts/model.ts",
+      "line": 20,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/ai-framework-server/src/runtime.ts",
+      "line": 10,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/ai-framework-server/src/runtime.ts",
+      "line": 12,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/ai-framework-server/src/types.ts",
+      "line": 25,
+      "identifiers": [
+        "credential"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/ai-framework-server/src/types.ts",
+      "line": 30,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework/src/client/customer.ts",
+      "line": 52,
+      "identifiers": [
+        "credential"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework/src/client/mutations.ts",
+      "line": 51,
+      "identifiers": [
+        "credential"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework/src/client/mutations.ts",
+      "line": 92,
+      "identifiers": [
+        "credential"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework/src/client/resources.ts",
+      "line": 31,
+      "identifiers": [
+        "credential"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework/src/contracts/index.ts",
+      "line": 47,
+      "identifiers": [
+        "credential"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework/src/shell/react.tsx",
+      "line": 21,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework/src/shell/react.tsx",
+      "line": 52,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework/src/shell/react.tsx",
+      "line": 62,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework/src/shell/react.tsx",
+      "line": 131,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/commercial-cache.ts",
+      "line": 3,
+      "identifiers": [
+        "credential"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 6,
+      "identifiers": [
+        "randomBytes"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 21,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 23,
+      "identifiers": [
+        "randomBytes"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 36,
+      "identifiers": [
+        "credential"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 60,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 65,
+      "identifiers": [
+        "productId",
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 69,
+      "identifiers": [
+        "productCode",
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 109,
+      "identifiers": [
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 122,
+      "identifiers": [
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 167,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 170,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 186,
+      "identifiers": [
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 239,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 267,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 271,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 279,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 298,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 306,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "line": 368,
+      "identifiers": [
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-delivery.ts",
+      "line": 49,
+      "identifiers": [
+        "productCode",
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-delivery.ts",
+      "line": 80,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-delivery.ts",
+      "line": 100,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer-delivery.ts",
+      "line": 101,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer.ts",
+      "line": 85,
+      "identifiers": [
+        "credential"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer.ts",
+      "line": 102,
+      "identifiers": [
+        "productCode",
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer.ts",
+      "line": 189,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer.ts",
+      "line": 209,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/customer.ts",
+      "line": 212,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 5,
+      "identifiers": [
+        "productCode",
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 6,
+      "identifiers": [
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 8,
+      "identifiers": [
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 20,
+      "identifiers": [
+        "clientId",
+        "credential"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 21,
+      "identifiers": [
+        "clientId",
+        "credential"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 22,
+      "identifiers": [
+        "clientId",
+        "credential"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 29,
+      "identifiers": [
+        "productCode",
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 62,
+      "identifiers": [
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 97,
+      "identifiers": [
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 103,
+      "identifiers": [
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 114,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 129,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "line": 131,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/provisioning.ts",
+      "line": 1,
+      "identifiers": [
+        "createHmac"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/provisioning.ts",
+      "line": 68,
+      "identifiers": [
+        "createHmac"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/provisioning.ts",
+      "line": 81,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/provisioning.ts",
+      "line": 91,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/provisioning.ts",
+      "line": 149,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/provisioning.ts",
+      "line": 167,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/provisioning.ts",
+      "line": 200,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/resources.ts",
+      "line": 67,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/resources.ts",
+      "line": 70,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/resources.ts",
+      "line": 94,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/resources.ts",
+      "line": 102,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/resources.ts",
+      "line": 108,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/runtime.ts",
+      "line": 1,
+      "identifiers": [
+        "createHmac",
+        "randomBytes"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/runtime.ts",
+      "line": 5,
+      "identifiers": [
+        "productCode"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/runtime.ts",
+      "line": 7,
+      "identifiers": [
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/runtime.ts",
+      "line": 21,
+      "identifiers": [
+        "productCode",
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/runtime.ts",
+      "line": 23,
+      "identifiers": [
+        "productCode",
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/runtime.ts",
+      "line": 33,
+      "identifiers": [
+        "randomBytes"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/runtime.ts",
+      "line": 45,
+      "identifiers": [
+        "createHmac"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/staff-writes.ts",
+      "line": 2,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "line": 11,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "line": 13,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "line": 22,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "line": 24,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "line": 26,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "line": 28,
+      "identifiers": [
+        "productId",
+        "clientId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "line": 29,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "line": 45,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "line": 70,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    },
+    {
+      "path": "packages/framework-server/src/workforce-authority.ts",
+      "line": 88,
+      "identifiers": [
+        "productId"
+      ],
+      "classification": "requires-owner-review",
+      "note": "Location only; source values intentionally omitted"
+    }
+  ],
+  "consumers": [
+    {
+      "path": "C:\\Users\\Stone Smoker\\.codex\\worktrees\\vxtpl-af06-integration\\vx-agent-vxtpl\\portals\\app\\app\\design-system.test.ts",
+      "imports": [
+        "@vxture/design-system/server",
+        "@vxture/design-system/styles/brands/vxture.css",
+        "@vxture/design-system/styles/globals.css"
+      ],
+      "status": "source-reference-only"
+    },
+    {
+      "path": "C:\\Users\\Stone Smoker\\.codex\\worktrees\\vxtpl-af06-integration\\vx-agent-vxtpl\\portals\\app\\app\\ds.tsx",
+      "imports": [
+        "@vxture/design-system",
+        "@vxture/design-system/server"
+      ],
+      "status": "source-reference-only"
+    },
+    {
+      "path": "C:\\Users\\Stone Smoker\\.codex\\worktrees\\vxtpl-af06-integration\\vx-agent-vxtpl\\portals\\app\\app\\access\\gate.test.ts",
+      "imports": [
+        "@vxture/design-system/styles/brands/vxture.css",
+        "@vxture/design-system/styles/globals.css"
+      ],
+      "status": "source-reference-only"
+    },
+    {
+      "path": "C:\\Users\\Stone Smoker\\.codex\\worktrees\\vxtpl-af06-integration\\vx-agent-vxtpl\\portals\\app\\app\\framework\\management-table.tsx",
+      "imports": [
+        "@vxture/design-system"
+      ],
+      "status": "source-reference-only"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\examples\\developer-site\\app\\showcase.tsx",
+      "imports": [
+        "@vxture/design-system",
+        "@vxture/design-system/assets/icons/levels/01.svg",
+        "@vxture/design-system/assets/icons/levels/02.svg",
+        "@vxture/design-system/assets/icons/levels/03.svg",
+        "@vxture/design-system/assets/icons/levels/04.svg",
+        "@vxture/design-system/assets/icons/levels/05.svg",
+        "@vxturestudio/app-framework/client",
+        "@vxturestudio/app-framework/contracts",
+        "@vxturestudio/app-framework/gates",
+        "@vxturestudio/app-framework/gates/react",
+        "@vxturestudio/app-framework/mutations",
+        "@vxturestudio/app-framework/resources",
+        "@vxturestudio/app-framework/resources/react",
+        "@vxturestudio/app-framework/shell",
+        "@vxturestudio/app-framework/shell/preferences",
+        "@vxturestudio/app-framework/shell/preferences/react",
+        "@vxturestudio/app-framework/shell/react"
+      ],
+      "status": "source-reference-only"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-framework\\examples\\developer-site\\app\\components\\page.tsx",
+      "imports": [
+        "@vxture/design-system",
+        "@vxturestudio/app-framework/actions/react",
+        "@vxturestudio/app-framework/pages/react",
+        "@vxturestudio/app-framework/shell/tools/react"
+      ],
+      "status": "source-reference-only"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-preview\\src\\app\\layout.tsx",
+      "imports": [
+        "@vxture/design-system"
+      ],
+      "status": "source-reference-only"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-preview\\src\\app\\controls\\page.tsx",
+      "imports": [
+        "@vxture/design-system"
+      ],
+      "status": "source-reference-only"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-preview\\src\\preview\\foundation.tsx",
+      "imports": [
+        "@vxture/design-system"
+      ],
+      "status": "source-reference-only"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-preview\\src\\preview\\kit.tsx",
+      "imports": [
+        "@vxture/design-system"
+      ],
+      "status": "source-reference-only"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-preview\\src\\preview\\registry.tsx",
+      "imports": [
+        "@vxture/design-system",
+        "@vxture/design-system/assets/brands/vx-brand/vxture-logo-icon.svg",
+        "@vxture/design-system/assets/icons/levels/01.svg",
+        "@vxture/design-system/assets/icons/levels/02.svg",
+        "@vxture/design-system/assets/icons/levels/03.svg",
+        "@vxture/design-system/assets/icons/levels/04.svg",
+        "@vxture/design-system/assets/icons/levels/05.svg"
+      ],
+      "status": "source-reference-only"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-preview\\src\\preview\\SectionPage.tsx",
+      "imports": [
+        "@vxture/design-system"
+      ],
+      "status": "source-reference-only"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-preview\\src\\preview\\Shell.tsx",
+      "imports": [
+        "@vxture/design-system"
+      ],
+      "status": "source-reference-only"
+    }
+  ],
+  "vxtplIntegrationRoutes": [
+    {
+      "path": "C:\\Users\\Stone Smoker\\.codex\\worktrees\\vxtpl-af06-integration\\vx-agent-vxtpl\\portals\\app\\app\\(product)\\platform-check\\page.tsx",
+      "sha256": "d4e61c81aeb518804e5b574afb28c8d64d67b34c56ab076b7fedf5163de14f6c"
+    },
+    {
+      "path": "C:\\Users\\Stone Smoker\\.codex\\worktrees\\vxtpl-af06-integration\\vx-agent-vxtpl\\portals\\app\\app\\(product)\\status\\page.tsx",
+      "sha256": "49c80f3c45ef2ed1172cc76ead74cd6ba78bc3fb9bef17b6b2083bd50cc49c0f"
+    },
+    {
+      "path": "C:\\Users\\Stone Smoker\\.codex\\worktrees\\vxtpl-af06-integration\\vx-agent-vxtpl\\portals\\app\\app\\api\\platform-check\\route.ts",
+      "sha256": "c9ccefa441a68433e9da27dfbef97ba3674c8d0af7e43239c5e941b64e26c8d7"
+    },
+    {
+      "path": "C:\\Users\\Stone Smoker\\.codex\\worktrees\\vxtpl-af06-integration\\vx-agent-vxtpl\\portals\\app\\app\\api\\status\\route.ts",
+      "sha256": "219a2728a60b57c97d326ee9fbbf66f3ec73e94dfb9f79cb2c1319dfbb006d3e"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "priority": "P0",
+      "title": "Runtime holds instance identity and generates internal signing material",
+      "source": "packages/framework-server/src/runtime.ts",
+      "target": "host-bound opaque scope/namespace provider; preserve isolation",
+      "nextBatch": "FW02",
+      "status": "design-required"
+    },
+    {
+      "id": "F02",
+      "priority": "P0",
+      "title": "OIDC config and authorization header construction need host-bound transport boundary",
+      "source": "packages/framework-server/src/oidc.ts",
+      "target": "complete protocol implementation with credential-free public framework boundary",
+      "nextBatch": "FW02",
+      "status": "design-required"
+    },
+    {
+      "id": "F03",
+      "priority": "P0",
+      "title": "Staff grant/revoke/transfer demonstration conflicts with product-operations responsibility",
+      "source": "packages/framework-server/src/staff-writes.ts; examples/developer-site/app/showcase.tsx",
+      "target": "classify platform-only mechanism; remove from default product operations navigation",
+      "nextBatch": "FW03",
+      "status": "migration-required"
+    },
+    {
+      "id": "F04",
+      "priority": "P0",
+      "title": "Platform interface completeness cannot be established from previous partial ledger",
+      "source": "docs/30-design/21-interface-ledger.json; platform product_200 authoritative references",
+      "target": "close referenced authority documents and map every applicable interface",
+      "nextBatch": "FW01/FW06",
+      "status": "open-contract-review"
+    },
+    {
+      "id": "F05",
+      "priority": "P1",
+      "title": "Current preview is isolated package consumer plus uncommitted source overlay",
+      "source": "output/revision-preview/update.mjs",
+      "target": "explicit preview provenance; replace with unified source development binding later",
+      "nextBatch": "FW03",
+      "status": "documented"
+    },
+    {
+      "id": "F06",
+      "priority": "P1",
+      "title": "Product operations capability/content/configuration pages are not implemented by historical workforce showcase",
+      "source": "examples/developer-site/app/showcase.tsx",
+      "target": "new product-owned management modules using shared recipes",
+      "nextBatch": "FW05",
+      "status": "missing"
+    },
+    {
+      "id": "F07",
+      "priority": "P1",
+      "title": "DS and Framework current visual revisions remain unverified by user request",
+      "source": "working-tree snapshot",
+      "target": "track effects individually; uniform checks after explicit resumption",
+      "nextBatch": "FW09",
+      "status": "verification-deferred"
+    }
+  ],
+  "unresolved": [
+    "authoritative referenced contract closure",
+    "per-interface implementation mapping",
+    "all runtime lifecycle ownership decisions",
+    "user review and FW02 contract approval"
+  ]
+}

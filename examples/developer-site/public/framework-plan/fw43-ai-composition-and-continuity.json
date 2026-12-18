@@ -1,0 +1,2716 @@
+{
+  "schemaVersion": 1,
+  "batch": "S5",
+  "date": "2026-12-14",
+  "checkedAt": "2026-12-14T06:58:27.924159+00:00",
+  "status": "local-engineering-verified",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "branch": "codex/ds-framework-convergence",
+  "dirtyWorkingTree": true,
+  "currentBatchTasksRemaining": 0,
+  "systemStagesRemaining": 1,
+  "systemTasksRemaining": 6,
+  "originalMainBatchesRemaining": 4,
+  "tasks": [
+    {
+      "id": "S5-01",
+      "name": "DS容器及真正抽屉/嵌入",
+      "status": "local-complete",
+      "scope": "扩展既有AuxiliaryHost为dock/drawer/page/embedded；稳定portal保留同一输入DOM，复用DS Drawer/Dialog和既有App检查器。"
+    },
+    {
+      "id": "S5-02",
+      "name": "会话/草稿/任务连续",
+      "status": "local-complete",
+      "scope": "纯createAiSession组合既有controller；分会话日记、派发前落原命令、刷新权威恢复、晚到围栏和客户端请求中止；关闭视图不取消。"
+    },
+    {
+      "id": "S5-03",
+      "name": "双平面上下文与历史隔离",
+      "status": "local-complete",
+      "scope": "固定产品宿主scope，customer空间与workforce分别保存；有界授权history及HTTP GET history；已有会话绑定原对象，跨空间/平面不混用。"
+    },
+    {
+      "id": "S5-04",
+      "name": "共创与行内动作",
+      "status": "local-complete",
+      "scope": "AiTaskReference引用已有run；工作编辑页嵌入同一助手，产物按scope/对象/版本核对，对比后只采纳到未保存草稿。"
+    },
+    {
+      "id": "S5-05",
+      "name": "宽窄降级及区域仲裁",
+      "status": "local-complete",
+      "scope": "aiPageProfile分离意图/形态；DS宽度预算先宽转窄再抽屉，embedded不足转page；强制检查器优先，助手在主区展示。"
+    },
+    {
+      "id": "S5-06",
+      "name": "运行/确认/取消/恢复组合验证",
+      "status": "local-complete",
+      "scope": "336源码、40React、63浏览器、七tarball与6packed入口检查，覆盖确认/拒绝/取消/过期/未知/刷新/关闭/跨范围及窄屏。"
+    }
+  ],
+  "sourceInputs": [
+    {
+      "path": "packages/ai-framework/src/controller/session.ts",
+      "sha256": "e9b05e42ebcfb6ca6383d799318d30c59a1c8d049f81fd5724b02937b3f4f5b4"
+    },
+    {
+      "path": "packages/ai-framework/src/controller/index.ts",
+      "sha256": "efb40da818cfee5dcd775d5663f06a8eb7c83d6160fb3d2d785ad886390defb2"
+    },
+    {
+      "path": "packages/ai-framework/src/contracts/presentation.ts",
+      "sha256": "60ee670f12a0460fe857f1fea4ef4fb0ac937d5c0fb62f31c369d316045e8831"
+    },
+    {
+      "path": "packages/ai-framework/src/contracts/index.ts",
+      "sha256": "192399fd3979c00d262116952c6a680b5aad5cfe162f67c58c8b6f95b24f3c90"
+    },
+    {
+      "path": "packages/ai-framework/src/react/index.tsx",
+      "sha256": "db51e143c8dfcb9dc41649f6077d482f6543736ee40d60e04e844476ac195b8e"
+    },
+    {
+      "path": "packages/ai-framework/styles/panel.css",
+      "sha256": "41a487e9c868a50eea3c596f33979f4f34992b8eaf1882f84a09421a5be3bf55"
+    },
+    {
+      "path": "packages/ai-framework-server/src/runtime.ts",
+      "sha256": "0caafd3fc2742ae6da88a20aaa3d276ea6bab5b1d645b6ee233edcadb69eb3d4"
+    },
+    {
+      "path": "packages/ai-framework-server/src/http.ts",
+      "sha256": "716def1daa892ebeaafdcb171d1108bba6b17247525e98cebf499059400adba8"
+    },
+    {
+      "path": "packages/framework/src/auxiliary/react.tsx",
+      "sha256": "a04ee6926707d86f7bc419e7ac6f0089b271628df0d308d2f9efb7c2d5634d91"
+    },
+    {
+      "path": "packages/framework/src/shell/layout.ts",
+      "sha256": "b87da48eba4dd2cc09a06219bcc7c9bed199d35842c8f87592e0964c10a92419"
+    },
+    {
+      "path": "packages/framework/src/shell/index.ts",
+      "sha256": "60af63b4402a9d152c7f8a89025d86a11158a0e3a0a10dd498a77eb9051e5b1b"
+    },
+    {
+      "path": "packages/framework/styles/auxiliary.css",
+      "sha256": "58c8248a362cae1fe19ab1bada29d9fd3f20e8f1f976ea8f58283e2910d7ff25"
+    },
+    {
+      "path": "tools/dev-showcase/src/ai-server.ts",
+      "sha256": "eb8838d2c5a14ea9e4ed1187b7108ff0b60e39d5f1e967235febc43f8578f260"
+    },
+    {
+      "path": "tools/dev-showcase/src/ai-composition.tsx",
+      "sha256": "3606ab61a4f3ba8db8b217cccfe208d2929ba3d5a293a599869b1f3b1c2cf5ee"
+    },
+    {
+      "path": "tools/dev-showcase/src/product-shell.tsx",
+      "sha256": "b9daf81451e6453547b549091ae7625f6ee10cc91841e773e4ab9d3139f1ff29"
+    },
+    {
+      "path": "tools/dev-showcase/src/frame-registry.ts",
+      "sha256": "c572e25ec42c98a042a93f47339e438a4d8031ede77befa20b4f8d9286f66fce"
+    },
+    {
+      "path": "tools/dev-showcase/src/frame.tsx",
+      "sha256": "176ce392b12487cb002df07a08fc3e3aade1d9293b71ddb22a796ff4c2031c92"
+    },
+    {
+      "path": "tools/dev-showcase/src/work-pages.tsx",
+      "sha256": "1d538972c5907fada710cdbd3ce0d9f037ade677c9731a225ac61f059421eb2a"
+    },
+    {
+      "path": "tools/dev-showcase/src/workspace-home.tsx",
+      "sha256": "4e0c2b2559e36416baa6db348249e4c87400633c6e94c49127563f969fa9ab84"
+    },
+    {
+      "path": "examples/developer-site/app/api/dev/ai/route.ts",
+      "sha256": "557a503b284db4fcb90368612e1c8395ae9fbdf7e6f5b048fc569ce5dba8dcbe"
+    },
+    {
+      "path": "examples/developer-site/app/api/operations/dev/ai/route.ts",
+      "sha256": "0f659a51614906521ce21bfc12fd330fa05ce91774fc61a44c00d4b839ba0e20"
+    },
+    {
+      "path": "examples/developer-site/app/globals.css",
+      "sha256": "577d631be2b61aa9e6a87dfbaf9cadcbe9eeabc4e3a9452283e9a62002d7a584"
+    },
+    {
+      "path": "examples/developer-site/next.config.mjs",
+      "sha256": "be3f62123c96ad7226986e810ba3635c0cd1e3b4a0e54251088786773feb53fb"
+    },
+    {
+      "path": "tests/ai-session.test.mjs",
+      "sha256": "8114976f2d94776037ff4b53708a91758ca7e58525f4e2a62f9d7a38348ae24c"
+    },
+    {
+      "path": "tests/showcase-ai.test.mjs",
+      "sha256": "fb78a734cf37e0f7a100819fe5864efa2d84a5a889e0d642b799b2fee566d714"
+    },
+    {
+      "path": "tests/shell-layout.test.mjs",
+      "sha256": "5ca2d9fb7ecc2414f868e010d1e09c076a109d24289c74c3dde4b581c9add430"
+    },
+    {
+      "path": "tests/react/ai-composition.test.tsx",
+      "sha256": "f6c1285bf80f6c95f3d5830e170a27c54e02925b1e0cb2b8f1595578fab57a2c"
+    },
+    {
+      "path": "docs/40-implementation/108-ai-composition-and-continuity.md",
+      "sha256": "ebdd86b002099efc630beb8cbda695595a6747fca7138829a8d8bd7e5496e79b"
+    }
+  ],
+  "dependencySources": [
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\base\\overlay\\Drawer.tsx",
+      "sha256": "3b5994141307f569159a4cc1699c26c9c2aa82e1be9dccac2f57dbe4c7972ff3"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-system\\src\\components\\shell\\AgentAvatar.tsx",
+      "sha256": "f58960786531d48ff49cb1b168f20b9dae6ec6b679a15cb8ec52c10149f818ba"
+    },
+    {
+      "path": "D:\\MyWebSite\\vxture\\vxture-design-controls\\packages\\design-ui\\src\\components\\base\\form\\Field.tsx",
+      "sha256": "62083c652393f18b5cfcae43fc1de79a4724dc0652b840c700d976488500a359"
+    }
+  ],
+  "validation": {
+    "check": "passed",
+    "strictCandidateBuild": "passed",
+    "sourceTests": 336,
+    "reactTests": 40,
+    "browserChecks": 63,
+    "browser": {
+      "browser-coauthor-second.txt": {
+        "checks": [
+          {
+            "id": "work-edit-embedded",
+            "passed": true
+          },
+          {
+            "id": "one-ai-view",
+            "passed": true
+          },
+          {
+            "id": "completed-does-not-change-business-draft",
+            "passed": true
+          },
+          {
+            "id": "coauthor-diff-before-adopt",
+            "passed": true
+          },
+          {
+            "id": "adopt-only-unsaved-draft",
+            "passed": true
+          },
+          {
+            "id": "adopt-does-not-save",
+            "passed": true
+          },
+          {
+            "id": "single-ai-submit",
+            "passed": true
+          },
+          {
+            "id": "header-focuses-existing-embedded",
+            "passed": true
+          },
+          {
+            "id": "page-keeps-ai-draft",
+            "passed": true
+          },
+          {
+            "id": "page-keeps-run-reference",
+            "passed": true
+          },
+          {
+            "id": "return-restores-business-draft",
+            "passed": true
+          },
+          {
+            "id": "refresh-restores-ai-draft",
+            "passed": true
+          },
+          {
+            "id": "refresh-no-resend",
+            "passed": true
+          }
+        ],
+        "errors": [],
+        "http": [],
+        "commands": [
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "0730d3a594cd36078241811df79af2ec78282102f9424d27:customer:organization-default",
+                  "generation": 1797229146043
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "61cfa711-143c-4721-8ac8-90353f47fbb7",
+                "text": "把计划拆成三条行动"
+              },
+              "discussion": {
+                "key": "work:plan",
+                "label": "把本周计划拆成今天的行动",
+                "revision": "1"
+              }
+            }
+          }
+        ],
+        "passed": true
+      },
+      "browser-layout-final.txt": {
+        "checks": [
+          {
+            "id": "home-start-opens-dock",
+            "passed": true
+          },
+          {
+            "id": "wide-dock-uses-token",
+            "passed": true
+          },
+          {
+            "id": "wide-falls-to-narrow-before-drawer",
+            "passed": true
+          },
+          {
+            "id": "narrow-space-uses-real-right-drawer",
+            "passed": true
+          },
+          {
+            "id": "resize-keeps-same-ai-dom",
+            "passed": true
+          },
+          {
+            "id": "resize-preserves-draft",
+            "passed": true
+          },
+          {
+            "id": "close-reopen-keeps-draft",
+            "passed": true
+          },
+          {
+            "id": "space-switch-hides-private-draft",
+            "passed": true
+          },
+          {
+            "id": "return-space-restores-own-draft",
+            "passed": true
+          },
+          {
+            "id": "operations-no-user-draft",
+            "passed": true
+          },
+          {
+            "id": "operations-panel-distinct",
+            "passed": true
+          },
+          {
+            "id": "mandatory-inspector-kept",
+            "passed": true
+          },
+          {
+            "id": "inspector-not-covered-by-modal",
+            "passed": true
+          },
+          {
+            "id": "assistant-yields-primary-region",
+            "passed": true
+          },
+          {
+            "id": "closing-restores-verification-main",
+            "passed": true
+          },
+          {
+            "id": "configuration-uses-drawer",
+            "passed": true
+          },
+          {
+            "id": "gate-no-private-ai",
+            "passed": true
+          }
+        ],
+        "errors": [],
+        "http": [],
+        "commands": [
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "0730d3a594cd36078241811df79af2ec78282102f9424d27:customer:organization-default",
+                  "generation": 1797229146043
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "61cfa711-143c-4721-8ac8-90353f47fbb7",
+                "text": "把计划拆成三条行动"
+              },
+              "discussion": {
+                "key": "work:plan",
+                "label": "把本周计划拆成今天的行动",
+                "revision": "1"
+              }
+            }
+          }
+        ],
+        "passed": true
+      },
+      "browser-lifecycle-complete.txt": {
+        "checks": [
+          {
+            "id": "lost-submit-auto-recovery-one-dispatch",
+            "passed": true
+          },
+          {
+            "id": "reload-running-task-original-run",
+            "passed": true
+          },
+          {
+            "id": "lost-confirm-auto-reconciles",
+            "passed": true
+          },
+          {
+            "id": "lost-cancel-auto-reconciles",
+            "passed": true
+          },
+          {
+            "id": "model-completed-is-not-task-success",
+            "passed": true
+          },
+          {
+            "id": "reject-has-distinct-terminal-state",
+            "passed": true
+          },
+          {
+            "id": "failed-not-success",
+            "passed": true
+          },
+          {
+            "id": "unknown-blocks-new-send",
+            "passed": true
+          },
+          {
+            "id": "unknown-recovery-does-not-redispatch",
+            "passed": true
+          },
+          {
+            "id": "unknown-is-not-success",
+            "passed": true
+          },
+          {
+            "id": "history-select-restores-conversation-draft",
+            "passed": true
+          },
+          {
+            "id": "new-conversation-own-draft-restored",
+            "passed": true
+          },
+          {
+            "id": "denied-no-private-messages",
+            "passed": true
+          }
+        ],
+        "errors": [],
+        "http": [
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-submit",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=lost-confirm",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=cancel&workspace=organization-default&scenario=lost-cancel",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=bootstrap&workspace=organization-default&scenario=denied",
+            "status": 403
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=bootstrap&workspace=organization-default&scenario=denied",
+            "status": 403
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-submit",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=lost-confirm",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-submit",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=lost-confirm",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=cancel&workspace=organization-default&scenario=lost-cancel",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=bootstrap&workspace=organization-default&scenario=denied",
+            "status": 403
+          }
+        ],
+        "commands": [
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "0730d3a594cd36078241811df79af2ec78282102f9424d27:customer:organization-default",
+                  "generation": 1797229146043
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "61cfa711-143c-4721-8ac8-90353f47fbb7",
+                "text": "把计划拆成三条行动"
+              },
+              "discussion": {
+                "key": "work:plan",
+                "label": "把本周计划拆成今天的行动",
+                "revision": "1"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-submit",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "68d8d729a51940b129da7df353aaff7e1c8ba69bff22e51a:customer:organization-default",
+                  "generation": 1797229648011
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "1d43b8f9-96cb-4a3a-afa7-c929a0136a90",
+                "text": "回执丢失但只运行一次 [slow]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile&workspace=organization-default&scenario=lost-submit",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "68d8d729a51940b129da7df353aaff7e1c8ba69bff22e51a:customer:organization-default",
+                  "generation": 1797229648011
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "1d43b8f9-96cb-4a3a-afa7-c929a0136a90",
+                "text": "回执丢失但只运行一次 [slow]"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "79a4c99640d103a900c56bc6b2d16f0b325026c8f0b9f489:customer:organization-default",
+                  "generation": 1797229655051
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "7dbf7eb9-c4bd-49b4-a355-097830e3df33",
+                "text": "核对一次本地操作 [review]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "79a4c99640d103a900c56bc6b2d16f0b325026c8f0b9f489:customer:organization-default",
+                  "generation": 1797229655051
+                },
+                "conversationId": "804cb8a4-f85a-4d5b-a771-2d8d3832c871",
+                "runId": "61fcde3c-ea27-412a-9bdf-b21e086c718f",
+                "expectedRevision": 6,
+                "intentId": "decision-61fcde3c-ea27-412a-9bdf-b21e086c718f",
+                "confirmationId": "review-61fcde3c-ea27-412a-9bdf-b21e086c718f",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "approve"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile-confirmation&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "79a4c99640d103a900c56bc6b2d16f0b325026c8f0b9f489:customer:organization-default",
+                  "generation": 1797229655051
+                },
+                "conversationId": "804cb8a4-f85a-4d5b-a771-2d8d3832c871",
+                "runId": "61fcde3c-ea27-412a-9bdf-b21e086c718f",
+                "expectedRevision": 6,
+                "intentId": "decision-61fcde3c-ea27-412a-9bdf-b21e086c718f",
+                "confirmationId": "review-61fcde3c-ea27-412a-9bdf-b21e086c718f",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "approve"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-cancel",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "d034556967712f328a3ec9c1452dbb62af438d6f0e4782f3:customer:organization-default",
+                  "generation": 1797229660109
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "ff7a2a6e-cf05-4357-bccc-c055567ce879",
+                "text": "保留可取消任务 [slow]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=cancel&workspace=organization-default&scenario=lost-cancel",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "d034556967712f328a3ec9c1452dbb62af438d6f0e4782f3:customer:organization-default",
+                  "generation": 1797229660109
+                },
+                "conversationId": "44874784-c6e6-4bb8-a9b6-a058743c1b81",
+                "runId": "861d3227-69f2-4720-953e-75996d0c5378",
+                "expectedRevision": 2,
+                "intentId": "5a27e070-8bdf-4c8d-baa7-5b2fdc4e8b1b"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile-cancel&workspace=organization-default&scenario=lost-cancel",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "d034556967712f328a3ec9c1452dbb62af438d6f0e4782f3:customer:organization-default",
+                  "generation": 1797229660109
+                },
+                "conversationId": "44874784-c6e6-4bb8-a9b6-a058743c1b81",
+                "runId": "861d3227-69f2-4720-953e-75996d0c5378",
+                "expectedRevision": 2,
+                "intentId": "5a27e070-8bdf-4c8d-baa7-5b2fdc4e8b1b"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "32e5ae85de64bc0257b40f838583aae29e34450a44969441:customer:organization-default",
+                  "generation": 1797229663134
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "787f5997-d90c-409e-88b8-3d9313be0d1d",
+                "text": "等待核对而非自动完成 [review]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "32e5ae85de64bc0257b40f838583aae29e34450a44969441:customer:organization-default",
+                  "generation": 1797229663134
+                },
+                "conversationId": "9f15bd91-1eb7-42ec-b224-f5ed410a6cd3",
+                "runId": "3a2554d8-d81b-4cde-81b5-83c61a000f3e",
+                "expectedRevision": 6,
+                "intentId": "decision-3a2554d8-d81b-4cde-81b5-83c61a000f3e",
+                "confirmationId": "review-3a2554d8-d81b-4cde-81b5-83c61a000f3e",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "reject"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "de57a59a4a28d2a3288d4238825978d07dbe1338b49689be:customer:organization-default",
+                  "generation": 1797229667827
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "175edfee-3673-41ba-8b34-e1f915ba4ccc",
+                "text": "可解释的失败 [failure]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "e8e23125a875f6229780daa496ad7d6c55b2a640ec6ce608:customer:organization-default",
+                  "generation": 1797229671907
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "3e4e92f1-6bd9-492d-bfd7-3d0ea862bd99",
+                "text": "外部结果未知 [unknown]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "0ad2ec18283eb492661a4075050f86619e4cb97faf1846bf:customer:organization-default",
+                  "generation": 1797229677016
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "95de1dc8-8619-4412-8bc2-2182c1cf7dbe",
+                "text": "第一项对话"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-submit",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "9b6fc376e56361ffbc4e2da0be7a108db3dcfba0be4e3a80:customer:organization-default",
+                  "generation": 1797229781437
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "63ef9159-36ba-46b1-b547-1f338d95d3d5",
+                "text": "回执丢失但只运行一次 [slow]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile&workspace=organization-default&scenario=lost-submit",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "9b6fc376e56361ffbc4e2da0be7a108db3dcfba0be4e3a80:customer:organization-default",
+                  "generation": 1797229781437
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "63ef9159-36ba-46b1-b547-1f338d95d3d5",
+                "text": "回执丢失但只运行一次 [slow]"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "f59a2b2fc08db2f001a04ecb179784267c911977bc4ee02f:customer:organization-default",
+                  "generation": 1797229789771
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "fb86a335-2386-4d78-b1b1-eddba52fed65",
+                "text": "核对一次本地操作 [review]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "f59a2b2fc08db2f001a04ecb179784267c911977bc4ee02f:customer:organization-default",
+                  "generation": 1797229789771
+                },
+                "conversationId": "9dbce443-022b-4601-b6f4-7dc5b35e34f1",
+                "runId": "1c44ba32-c4f5-418f-9b83-ae0642879baa",
+                "expectedRevision": 6,
+                "intentId": "decision-1c44ba32-c4f5-418f-9b83-ae0642879baa",
+                "confirmationId": "review-1c44ba32-c4f5-418f-9b83-ae0642879baa",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "approve"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile-confirmation&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "f59a2b2fc08db2f001a04ecb179784267c911977bc4ee02f:customer:organization-default",
+                  "generation": 1797229789771
+                },
+                "conversationId": "9dbce443-022b-4601-b6f4-7dc5b35e34f1",
+                "runId": "1c44ba32-c4f5-418f-9b83-ae0642879baa",
+                "expectedRevision": 6,
+                "intentId": "decision-1c44ba32-c4f5-418f-9b83-ae0642879baa",
+                "confirmationId": "review-1c44ba32-c4f5-418f-9b83-ae0642879baa",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "approve"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-submit",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "9462f2c4d38fc4972e7c56d9e2914ce768fd3cf4e53798b5:customer:organization-default",
+                  "generation": 1797229879474
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "565c676f-a586-43e4-b6f3-f23559b5a985",
+                "text": "回执丢失但只运行一次 [slow]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile&workspace=organization-default&scenario=lost-submit",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "9462f2c4d38fc4972e7c56d9e2914ce768fd3cf4e53798b5:customer:organization-default",
+                  "generation": 1797229879474
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "565c676f-a586-43e4-b6f3-f23559b5a985",
+                "text": "回执丢失但只运行一次 [slow]"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "3999f714ec4126958bb6fb5f16f187a45e41f28403ea719c:customer:organization-default",
+                  "generation": 1797229886625
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "04d92484-ab2f-4f8c-8b2d-27547243a056",
+                "text": "核对一次本地操作 [review]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "3999f714ec4126958bb6fb5f16f187a45e41f28403ea719c:customer:organization-default",
+                  "generation": 1797229886625
+                },
+                "conversationId": "bcc3021f-c49f-4fc1-b5b7-d4abe9aacc54",
+                "runId": "cc411f54-6943-4cd6-b2c6-d36e52f14b71",
+                "expectedRevision": 6,
+                "intentId": "decision-cc411f54-6943-4cd6-b2c6-d36e52f14b71",
+                "confirmationId": "review-cc411f54-6943-4cd6-b2c6-d36e52f14b71",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "approve"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile-confirmation&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "3999f714ec4126958bb6fb5f16f187a45e41f28403ea719c:customer:organization-default",
+                  "generation": 1797229886625
+                },
+                "conversationId": "bcc3021f-c49f-4fc1-b5b7-d4abe9aacc54",
+                "runId": "cc411f54-6943-4cd6-b2c6-d36e52f14b71",
+                "expectedRevision": 6,
+                "intentId": "decision-cc411f54-6943-4cd6-b2c6-d36e52f14b71",
+                "confirmationId": "review-cc411f54-6943-4cd6-b2c6-d36e52f14b71",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "approve"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-cancel",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "b0dd802560f0332710dd37c7343e3b2812422624f7031a6b:customer:organization-default",
+                  "generation": 1797229891927
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "e284f85f-d3f2-46aa-9d88-641d29151c3e",
+                "text": "保留可取消任务 [slow]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=cancel&workspace=organization-default&scenario=lost-cancel",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "b0dd802560f0332710dd37c7343e3b2812422624f7031a6b:customer:organization-default",
+                  "generation": 1797229891927
+                },
+                "conversationId": "844f40e4-3cc5-4b60-8ee0-c4ea72b2ae9b",
+                "runId": "51eb8765-6a0a-4cfc-9065-de5e35c8a61f",
+                "expectedRevision": 2,
+                "intentId": "c43757b1-d5f1-4598-b8f0-dcbe6679da48"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile-cancel&workspace=organization-default&scenario=lost-cancel",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "b0dd802560f0332710dd37c7343e3b2812422624f7031a6b:customer:organization-default",
+                  "generation": 1797229891927
+                },
+                "conversationId": "844f40e4-3cc5-4b60-8ee0-c4ea72b2ae9b",
+                "runId": "51eb8765-6a0a-4cfc-9065-de5e35c8a61f",
+                "expectedRevision": 2,
+                "intentId": "c43757b1-d5f1-4598-b8f0-dcbe6679da48"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "ea2a709433f1a9edf851cb0530367183ba2a57bf6d8544ea:customer:organization-default",
+                  "generation": 1797229894749
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "51bd703e-30dd-4c2d-8fe4-49b552b6a589",
+                "text": "等待核对而非自动完成 [review]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "ea2a709433f1a9edf851cb0530367183ba2a57bf6d8544ea:customer:organization-default",
+                  "generation": 1797229894749
+                },
+                "conversationId": "6c458e55-c0b3-49ac-8d5c-2e888a3bebfb",
+                "runId": "a6cae0d6-c2e6-4233-a908-5379a967bdff",
+                "expectedRevision": 6,
+                "intentId": "decision-a6cae0d6-c2e6-4233-a908-5379a967bdff",
+                "confirmationId": "review-a6cae0d6-c2e6-4233-a908-5379a967bdff",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "reject"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "ccc7b0af8973b2b29220bdbab5ee541d0199f2a96b92fd7b:customer:organization-default",
+                  "generation": 1797229899429
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "f1bc408e-9088-4d25-84fc-b4bade58d2d0",
+                "text": "可解释的失败 [failure]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "21ab5c992239fa6da9c11eeece8d65ae4334d43d476ead3a:customer:organization-default",
+                  "generation": 1797229903406
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "291c8ba2-bb80-4a69-ac69-1334f5614843",
+                "text": "外部结果未知 [unknown]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "9b581aced7adf1283c8712e455d73a51e114e76e5223648a:customer:organization-default",
+                  "generation": 1797229908263
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "147fb190-3d4a-4f22-a673-b55556a1e813",
+                "text": "第一项对话"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          }
+        ],
+        "passed": true
+      },
+      "browser-supplement-delivery.txt": {
+        "checks": [
+          {
+            "id": "operator-execution-stays-in-plane",
+            "passed": true
+          },
+          {
+            "id": "independent-page-768-fits",
+            "passed": true
+          },
+          {
+            "id": "independent-page-390-fits",
+            "passed": true
+          },
+          {
+            "id": "mobile-drawer-not-a-centered-dialog",
+            "passed": true
+          },
+          {
+            "id": "mobile-drawer-fills-available-width",
+            "passed": true
+          },
+          {
+            "id": "close-view-keeps-running-task",
+            "passed": true
+          },
+          {
+            "id": "expired-confirmation-disabled",
+            "passed": true
+          }
+        ],
+        "errors": [],
+        "http": [
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-submit",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=lost-confirm",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=cancel&workspace=organization-default&scenario=lost-cancel",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=bootstrap&workspace=organization-default&scenario=denied",
+            "status": 403
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=bootstrap&workspace=organization-default&scenario=denied",
+            "status": 403
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-submit",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=lost-confirm",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-submit",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=lost-confirm",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=cancel&workspace=organization-default&scenario=lost-cancel",
+            "status": 503
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=bootstrap&workspace=organization-default&scenario=denied",
+            "status": 403
+          }
+        ],
+        "commands": [
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "0730d3a594cd36078241811df79af2ec78282102f9424d27:customer:organization-default",
+                  "generation": 1797229146043
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "61cfa711-143c-4721-8ac8-90353f47fbb7",
+                "text": "把计划拆成三条行动"
+              },
+              "discussion": {
+                "key": "work:plan",
+                "label": "把本周计划拆成今天的行动",
+                "revision": "1"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-submit",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "68d8d729a51940b129da7df353aaff7e1c8ba69bff22e51a:customer:organization-default",
+                  "generation": 1797229648011
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "1d43b8f9-96cb-4a3a-afa7-c929a0136a90",
+                "text": "回执丢失但只运行一次 [slow]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile&workspace=organization-default&scenario=lost-submit",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "68d8d729a51940b129da7df353aaff7e1c8ba69bff22e51a:customer:organization-default",
+                  "generation": 1797229648011
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "1d43b8f9-96cb-4a3a-afa7-c929a0136a90",
+                "text": "回执丢失但只运行一次 [slow]"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "79a4c99640d103a900c56bc6b2d16f0b325026c8f0b9f489:customer:organization-default",
+                  "generation": 1797229655051
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "7dbf7eb9-c4bd-49b4-a355-097830e3df33",
+                "text": "核对一次本地操作 [review]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "79a4c99640d103a900c56bc6b2d16f0b325026c8f0b9f489:customer:organization-default",
+                  "generation": 1797229655051
+                },
+                "conversationId": "804cb8a4-f85a-4d5b-a771-2d8d3832c871",
+                "runId": "61fcde3c-ea27-412a-9bdf-b21e086c718f",
+                "expectedRevision": 6,
+                "intentId": "decision-61fcde3c-ea27-412a-9bdf-b21e086c718f",
+                "confirmationId": "review-61fcde3c-ea27-412a-9bdf-b21e086c718f",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "approve"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile-confirmation&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "79a4c99640d103a900c56bc6b2d16f0b325026c8f0b9f489:customer:organization-default",
+                  "generation": 1797229655051
+                },
+                "conversationId": "804cb8a4-f85a-4d5b-a771-2d8d3832c871",
+                "runId": "61fcde3c-ea27-412a-9bdf-b21e086c718f",
+                "expectedRevision": 6,
+                "intentId": "decision-61fcde3c-ea27-412a-9bdf-b21e086c718f",
+                "confirmationId": "review-61fcde3c-ea27-412a-9bdf-b21e086c718f",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "approve"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-cancel",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "d034556967712f328a3ec9c1452dbb62af438d6f0e4782f3:customer:organization-default",
+                  "generation": 1797229660109
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "ff7a2a6e-cf05-4357-bccc-c055567ce879",
+                "text": "保留可取消任务 [slow]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=cancel&workspace=organization-default&scenario=lost-cancel",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "d034556967712f328a3ec9c1452dbb62af438d6f0e4782f3:customer:organization-default",
+                  "generation": 1797229660109
+                },
+                "conversationId": "44874784-c6e6-4bb8-a9b6-a058743c1b81",
+                "runId": "861d3227-69f2-4720-953e-75996d0c5378",
+                "expectedRevision": 2,
+                "intentId": "5a27e070-8bdf-4c8d-baa7-5b2fdc4e8b1b"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile-cancel&workspace=organization-default&scenario=lost-cancel",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "d034556967712f328a3ec9c1452dbb62af438d6f0e4782f3:customer:organization-default",
+                  "generation": 1797229660109
+                },
+                "conversationId": "44874784-c6e6-4bb8-a9b6-a058743c1b81",
+                "runId": "861d3227-69f2-4720-953e-75996d0c5378",
+                "expectedRevision": 2,
+                "intentId": "5a27e070-8bdf-4c8d-baa7-5b2fdc4e8b1b"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "32e5ae85de64bc0257b40f838583aae29e34450a44969441:customer:organization-default",
+                  "generation": 1797229663134
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "787f5997-d90c-409e-88b8-3d9313be0d1d",
+                "text": "等待核对而非自动完成 [review]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "32e5ae85de64bc0257b40f838583aae29e34450a44969441:customer:organization-default",
+                  "generation": 1797229663134
+                },
+                "conversationId": "9f15bd91-1eb7-42ec-b224-f5ed410a6cd3",
+                "runId": "3a2554d8-d81b-4cde-81b5-83c61a000f3e",
+                "expectedRevision": 6,
+                "intentId": "decision-3a2554d8-d81b-4cde-81b5-83c61a000f3e",
+                "confirmationId": "review-3a2554d8-d81b-4cde-81b5-83c61a000f3e",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "reject"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "de57a59a4a28d2a3288d4238825978d07dbe1338b49689be:customer:organization-default",
+                  "generation": 1797229667827
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "175edfee-3673-41ba-8b34-e1f915ba4ccc",
+                "text": "可解释的失败 [failure]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "e8e23125a875f6229780daa496ad7d6c55b2a640ec6ce608:customer:organization-default",
+                  "generation": 1797229671907
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "3e4e92f1-6bd9-492d-bfd7-3d0ea862bd99",
+                "text": "外部结果未知 [unknown]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "0ad2ec18283eb492661a4075050f86619e4cb97faf1846bf:customer:organization-default",
+                  "generation": 1797229677016
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "95de1dc8-8619-4412-8bc2-2182c1cf7dbe",
+                "text": "第一项对话"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-submit",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "9b6fc376e56361ffbc4e2da0be7a108db3dcfba0be4e3a80:customer:organization-default",
+                  "generation": 1797229781437
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "63ef9159-36ba-46b1-b547-1f338d95d3d5",
+                "text": "回执丢失但只运行一次 [slow]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile&workspace=organization-default&scenario=lost-submit",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "9b6fc376e56361ffbc4e2da0be7a108db3dcfba0be4e3a80:customer:organization-default",
+                  "generation": 1797229781437
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "63ef9159-36ba-46b1-b547-1f338d95d3d5",
+                "text": "回执丢失但只运行一次 [slow]"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "f59a2b2fc08db2f001a04ecb179784267c911977bc4ee02f:customer:organization-default",
+                  "generation": 1797229789771
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "fb86a335-2386-4d78-b1b1-eddba52fed65",
+                "text": "核对一次本地操作 [review]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "f59a2b2fc08db2f001a04ecb179784267c911977bc4ee02f:customer:organization-default",
+                  "generation": 1797229789771
+                },
+                "conversationId": "9dbce443-022b-4601-b6f4-7dc5b35e34f1",
+                "runId": "1c44ba32-c4f5-418f-9b83-ae0642879baa",
+                "expectedRevision": 6,
+                "intentId": "decision-1c44ba32-c4f5-418f-9b83-ae0642879baa",
+                "confirmationId": "review-1c44ba32-c4f5-418f-9b83-ae0642879baa",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "approve"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile-confirmation&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "f59a2b2fc08db2f001a04ecb179784267c911977bc4ee02f:customer:organization-default",
+                  "generation": 1797229789771
+                },
+                "conversationId": "9dbce443-022b-4601-b6f4-7dc5b35e34f1",
+                "runId": "1c44ba32-c4f5-418f-9b83-ae0642879baa",
+                "expectedRevision": 6,
+                "intentId": "decision-1c44ba32-c4f5-418f-9b83-ae0642879baa",
+                "confirmationId": "review-1c44ba32-c4f5-418f-9b83-ae0642879baa",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "approve"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-submit",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "9462f2c4d38fc4972e7c56d9e2914ce768fd3cf4e53798b5:customer:organization-default",
+                  "generation": 1797229879474
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "565c676f-a586-43e4-b6f3-f23559b5a985",
+                "text": "回执丢失但只运行一次 [slow]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile&workspace=organization-default&scenario=lost-submit",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "9462f2c4d38fc4972e7c56d9e2914ce768fd3cf4e53798b5:customer:organization-default",
+                  "generation": 1797229879474
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "565c676f-a586-43e4-b6f3-f23559b5a985",
+                "text": "回执丢失但只运行一次 [slow]"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "3999f714ec4126958bb6fb5f16f187a45e41f28403ea719c:customer:organization-default",
+                  "generation": 1797229886625
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "04d92484-ab2f-4f8c-8b2d-27547243a056",
+                "text": "核对一次本地操作 [review]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "3999f714ec4126958bb6fb5f16f187a45e41f28403ea719c:customer:organization-default",
+                  "generation": 1797229886625
+                },
+                "conversationId": "bcc3021f-c49f-4fc1-b5b7-d4abe9aacc54",
+                "runId": "cc411f54-6943-4cd6-b2c6-d36e52f14b71",
+                "expectedRevision": 6,
+                "intentId": "decision-cc411f54-6943-4cd6-b2c6-d36e52f14b71",
+                "confirmationId": "review-cc411f54-6943-4cd6-b2c6-d36e52f14b71",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "approve"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile-confirmation&workspace=organization-default&scenario=lost-confirm",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "3999f714ec4126958bb6fb5f16f187a45e41f28403ea719c:customer:organization-default",
+                  "generation": 1797229886625
+                },
+                "conversationId": "bcc3021f-c49f-4fc1-b5b7-d4abe9aacc54",
+                "runId": "cc411f54-6943-4cd6-b2c6-d36e52f14b71",
+                "expectedRevision": 6,
+                "intentId": "decision-cc411f54-6943-4cd6-b2c6-d36e52f14b71",
+                "confirmationId": "review-cc411f54-6943-4cd6-b2c6-d36e52f14b71",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "approve"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=lost-cancel",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "b0dd802560f0332710dd37c7343e3b2812422624f7031a6b:customer:organization-default",
+                  "generation": 1797229891927
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "e284f85f-d3f2-46aa-9d88-641d29151c3e",
+                "text": "保留可取消任务 [slow]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=cancel&workspace=organization-default&scenario=lost-cancel",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "b0dd802560f0332710dd37c7343e3b2812422624f7031a6b:customer:organization-default",
+                  "generation": 1797229891927
+                },
+                "conversationId": "844f40e4-3cc5-4b60-8ee0-c4ea72b2ae9b",
+                "runId": "51eb8765-6a0a-4cfc-9065-de5e35c8a61f",
+                "expectedRevision": 2,
+                "intentId": "c43757b1-d5f1-4598-b8f0-dcbe6679da48"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=reconcile-cancel&workspace=organization-default&scenario=lost-cancel",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "b0dd802560f0332710dd37c7343e3b2812422624f7031a6b:customer:organization-default",
+                  "generation": 1797229891927
+                },
+                "conversationId": "844f40e4-3cc5-4b60-8ee0-c4ea72b2ae9b",
+                "runId": "51eb8765-6a0a-4cfc-9065-de5e35c8a61f",
+                "expectedRevision": 2,
+                "intentId": "c43757b1-d5f1-4598-b8f0-dcbe6679da48"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "ea2a709433f1a9edf851cb0530367183ba2a57bf6d8544ea:customer:organization-default",
+                  "generation": 1797229894749
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "51bd703e-30dd-4c2d-8fe4-49b552b6a589",
+                "text": "等待核对而非自动完成 [review]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=confirm&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "ea2a709433f1a9edf851cb0530367183ba2a57bf6d8544ea:customer:organization-default",
+                  "generation": 1797229894749
+                },
+                "conversationId": "6c458e55-c0b3-49ac-8d5c-2e888a3bebfb",
+                "runId": "a6cae0d6-c2e6-4233-a908-5379a967bdff",
+                "expectedRevision": 6,
+                "intentId": "decision-a6cae0d6-c2e6-4233-a908-5379a967bdff",
+                "confirmationId": "review-a6cae0d6-c2e6-4233-a908-5379a967bdff",
+                "operationId": "complete-local-sample",
+                "confirmationVersion": 1,
+                "decision": "reject"
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "ccc7b0af8973b2b29220bdbab5ee541d0199f2a96b92fd7b:customer:organization-default",
+                  "generation": 1797229899429
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "f1bc408e-9088-4d25-84fc-b4bade58d2d0",
+                "text": "可解释的失败 [failure]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "21ab5c992239fa6da9c11eeece8d65ae4334d43d476ead3a:customer:organization-default",
+                  "generation": 1797229903406
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "291c8ba2-bb80-4a69-ac69-1334f5614843",
+                "text": "外部结果未知 [unknown]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "9b581aced7adf1283c8712e455d73a51e114e76e5223648a:customer:organization-default",
+                  "generation": 1797229908263
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "147fb190-3d4a-4f22-a673-b55556a1e813",
+                "text": "第一项对话"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/operations/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "workforce",
+                  "key": "195698cbb8fe636b8e0526299e5ad0fdfea307f8ac883b0b:workforce:operators",
+                  "generation": 1797229971016
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "f281cf7e-f507-498a-a76f-356a0a6e604f",
+                "text": "运营范围的本地说明"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "195698cbb8fe636b8e0526299e5ad0fdfea307f8ac883b0b:customer:organization-default",
+                  "generation": 1797229971016
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "2aae669d-ddc5-49d9-82f4-ad43c122a445",
+                "text": "关闭面板不取消 [slow]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/operations/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "workforce",
+                  "key": "eb6ef99130e49ff680519e6473cb4683f380125b1035015c:workforce:operators",
+                  "generation": 1797230496567
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "f3f292d1-71b9-4027-9147-4894dfd7a9ab",
+                "text": "运营范围的本地说明"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/operations/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "workforce",
+                  "key": "d7feefbfa1d89f2f902f7e73b24ee91aa6b880c9c188f3fb:workforce:operators",
+                  "generation": 1797230554244
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "92c9b312-4edf-45cc-88b6-443105e7109e",
+                "text": "运营范围的本地说明"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "d7feefbfa1d89f2f902f7e73b24ee91aa6b880c9c188f3fb:customer:organization-default",
+                  "generation": 1797230554244
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "2efb65f5-9d04-4ae7-86fe-b9693e1bf822",
+                "text": "关闭面板不取消 [slow]"
+              },
+              "discussion": {
+                "key": "page:assistant",
+                "label": "智能助手",
+                "revision": null
+              }
+            }
+          },
+          {
+            "url": "http://127.0.0.1:4117/api/dev/ai?operation=submit&workspace=organization-default&scenario=normal",
+            "body": {
+              "command": {
+                "schemaVersion": 1,
+                "scope": {
+                  "productId": "internal-ai-sample",
+                  "deploymentId": "local-only",
+                  "plane": "customer",
+                  "key": "d7feefbfa1d89f2f902f7e73b24ee91aa6b880c9c188f3fb:customer:organization-default",
+                  "generation": 1797230554244
+                },
+                "conversationId": null,
+                "expectedDraftVersion": 2,
+                "intentId": "c96d9dde-a4cf-4e34-9b53-fba4d5aeec7c",
+                "text": "等待确认过期 [review]"
+              },
+              "discussion": {
+                "key": "page:overview",
+                "label": "工作台",
+                "revision": null
+              }
+            }
+          }
+        ],
+        "passed": true
+      },
+      "browser-final-matrix-second.txt": {
+        "checks": [
+          {
+            "id": "final-matrix-1868-/frame/overview",
+            "passed": true,
+            "pageOverflow": false,
+            "panels": 1,
+            "visible": 1,
+            "header": 48,
+            "footer": 0
+          },
+          {
+            "id": "final-matrix-1868-/frame/work/edit?record=plan",
+            "passed": true,
+            "pageOverflow": false,
+            "panels": 1,
+            "visible": 1,
+            "header": 48,
+            "footer": 0
+          },
+          {
+            "id": "final-matrix-1868-/frame/assistant",
+            "passed": true,
+            "pageOverflow": false,
+            "panels": 1,
+            "visible": 1,
+            "header": 48,
+            "footer": 0
+          },
+          {
+            "id": "final-matrix-1868-/operations/frame/config-general",
+            "passed": true,
+            "pageOverflow": false,
+            "panels": 1,
+            "visible": 1,
+            "header": 48,
+            "footer": 0
+          },
+          {
+            "id": "final-matrix-1868-/operations/frame/assistant",
+            "passed": true,
+            "pageOverflow": false,
+            "panels": 1,
+            "visible": 1,
+            "header": 48,
+            "footer": 0
+          },
+          {
+            "id": "final-matrix-1868-/operations/frame/integration/verification?workbench=models&check=atlas.chat",
+            "passed": true,
+            "pageOverflow": false,
+            "panels": 1,
+            "visible": 1,
+            "header": 48,
+            "footer": 0
+          },
+          {
+            "id": "final-matrix-390-/frame/overview",
+            "passed": true,
+            "pageOverflow": false,
+            "panels": 1,
+            "visible": 1,
+            "header": 48,
+            "footer": 0
+          },
+          {
+            "id": "final-matrix-390-/frame/work/edit?record=plan",
+            "passed": true,
+            "pageOverflow": false,
+            "panels": 1,
+            "visible": 1,
+            "header": 48,
+            "footer": 0
+          },
+          {
+            "id": "final-matrix-390-/frame/assistant",
+            "passed": true,
+            "pageOverflow": false,
+            "panels": 1,
+            "visible": 1,
+            "header": 48,
+            "footer": 0
+          },
+          {
+            "id": "final-matrix-390-/operations/frame/config-general",
+            "passed": true,
+            "pageOverflow": false,
+            "panels": 1,
+            "visible": 1,
+            "header": 48,
+            "footer": 0
+          },
+          {
+            "id": "final-matrix-390-/operations/frame/assistant",
+            "passed": true,
+            "pageOverflow": false,
+            "panels": 1,
+            "visible": 1,
+            "header": 48,
+            "footer": 0
+          },
+          {
+            "id": "final-matrix-390-/operations/frame/integration/verification?workbench=models&check=atlas.chat",
+            "passed": true,
+            "pageOverflow": false,
+            "panels": 1,
+            "visible": 1,
+            "header": 48,
+            "footer": 0
+          },
+          {
+            "id": "final-clean-execution",
+            "passed": true
+          }
+        ],
+        "errors": [],
+        "consoleErrors": [],
+        "http": [],
+        "passed": true
+      }
+    },
+    "finalCleanWindow": {
+      "checks": [
+        {
+          "id": "final-matrix-1868-/frame/overview",
+          "passed": true,
+          "pageOverflow": false,
+          "panels": 1,
+          "visible": 1,
+          "header": 48,
+          "footer": 0
+        },
+        {
+          "id": "final-matrix-1868-/frame/work/edit?record=plan",
+          "passed": true,
+          "pageOverflow": false,
+          "panels": 1,
+          "visible": 1,
+          "header": 48,
+          "footer": 0
+        },
+        {
+          "id": "final-matrix-1868-/frame/assistant",
+          "passed": true,
+          "pageOverflow": false,
+          "panels": 1,
+          "visible": 1,
+          "header": 48,
+          "footer": 0
+        },
+        {
+          "id": "final-matrix-1868-/operations/frame/config-general",
+          "passed": true,
+          "pageOverflow": false,
+          "panels": 1,
+          "visible": 1,
+          "header": 48,
+          "footer": 0
+        },
+        {
+          "id": "final-matrix-1868-/operations/frame/assistant",
+          "passed": true,
+          "pageOverflow": false,
+          "panels": 1,
+          "visible": 1,
+          "header": 48,
+          "footer": 0
+        },
+        {
+          "id": "final-matrix-1868-/operations/frame/integration/verification?workbench=models&check=atlas.chat",
+          "passed": true,
+          "pageOverflow": false,
+          "panels": 1,
+          "visible": 1,
+          "header": 48,
+          "footer": 0
+        },
+        {
+          "id": "final-matrix-390-/frame/overview",
+          "passed": true,
+          "pageOverflow": false,
+          "panels": 1,
+          "visible": 1,
+          "header": 48,
+          "footer": 0
+        },
+        {
+          "id": "final-matrix-390-/frame/work/edit?record=plan",
+          "passed": true,
+          "pageOverflow": false,
+          "panels": 1,
+          "visible": 1,
+          "header": 48,
+          "footer": 0
+        },
+        {
+          "id": "final-matrix-390-/frame/assistant",
+          "passed": true,
+          "pageOverflow": false,
+          "panels": 1,
+          "visible": 1,
+          "header": 48,
+          "footer": 0
+        },
+        {
+          "id": "final-matrix-390-/operations/frame/config-general",
+          "passed": true,
+          "pageOverflow": false,
+          "panels": 1,
+          "visible": 1,
+          "header": 48,
+          "footer": 0
+        },
+        {
+          "id": "final-matrix-390-/operations/frame/assistant",
+          "passed": true,
+          "pageOverflow": false,
+          "panels": 1,
+          "visible": 1,
+          "header": 48,
+          "footer": 0
+        },
+        {
+          "id": "final-matrix-390-/operations/frame/integration/verification?workbench=models&check=atlas.chat",
+          "passed": true,
+          "pageOverflow": false,
+          "panels": 1,
+          "visible": 1,
+          "header": 48,
+          "footer": 0
+        },
+        {
+          "id": "final-clean-execution",
+          "passed": true
+        }
+      ],
+      "errors": [],
+      "consoleErrors": [],
+      "http": [],
+      "passed": true
+    },
+    "packedPublicEntry": {
+      "passed": true,
+      "entry": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-WzdXfF\\node_modules\\@vxturestudio\\ai-framework\\dist\\controller\\index.js",
+      "checks": [
+        "seven-tarball-hashes",
+        "packed-session-runtime-complete-original-request",
+        "packed-authorized-history",
+        "packed-intent-and-width-policies",
+        "pure-controller-no-react-ds-app-server-imports",
+        "packed-http-history"
+      ],
+      "tarballs": [
+        {
+          "name": "@vxture/design-tokens",
+          "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+          "file": "vxture-design-tokens.tgz"
+        },
+        {
+          "name": "@vxture/design-ui",
+          "sha256": "f4e7605cd17c5a3f172c4e7d253d01e65d78bc087ad1a9a8303c1a319f24fac1",
+          "file": "vxture-design-ui.tgz"
+        },
+        {
+          "name": "@vxture/design-system",
+          "sha256": "a44ae8338fa43cf1abf790d79e426df913a1701061573344023f85b587bb2e2c",
+          "file": "vxture-design-system.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework",
+          "sha256": "a6f743ae422d8bb984fd62238f663bd034508df4e29a39db3648345ff29c77d1",
+          "file": "vxturestudio-app-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "sha256": "167ff67c16005d50293e7cc4a5b16e62d380a44af975846b29ab1faa56f23f8b",
+          "file": "vxturestudio-app-framework-server.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework",
+          "sha256": "569f52bf65a6f2e21bdd09c7d9d7ba5e2ee1df9d4f9545da9bbc991a78d2eb90",
+          "file": "vxturestudio-ai-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework-server",
+          "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+          "file": "vxturestudio-ai-framework-server.tgz"
+        }
+      ],
+      "inputs": [
+        "output/base-convergence/packed-WzdXfF/node_modules/@vxturestudio/ai-framework/dist/contracts/validation.js",
+        "output/base-convergence/packed-WzdXfF/node_modules/@vxturestudio/ai-framework/dist/contracts/model.js",
+        "output/base-convergence/packed-WzdXfF/node_modules/@vxturestudio/ai-framework/dist/contracts/events.js",
+        "output/base-convergence/packed-WzdXfF/node_modules/@vxturestudio/ai-framework/dist/contracts/run.js",
+        "output/base-convergence/packed-WzdXfF/node_modules/@vxturestudio/ai-framework/dist/contracts/draft.js",
+        "output/base-convergence/packed-WzdXfF/node_modules/@vxturestudio/ai-framework/dist/contracts/commands.js",
+        "output/base-convergence/packed-WzdXfF/node_modules/@vxturestudio/ai-framework/dist/contracts/presentation.js",
+        "output/base-convergence/packed-WzdXfF/node_modules/@vxturestudio/ai-framework/dist/contracts/index.js",
+        "output/base-convergence/packed-WzdXfF/node_modules/@vxturestudio/ai-framework/dist/controller/session.js",
+        "output/base-convergence/packed-WzdXfF/node_modules/@vxturestudio/ai-framework/dist/controller/index.js"
+      ]
+    },
+    "sourceHostTypes": "passed-explicit-aliases-skipLibCheck-true",
+    "productionHostBuild": "not-run-in-S5",
+    "newCI": null
+  },
+  "packed": {
+    "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-WzdXfF",
+    "packages": [
+      {
+        "name": "@vxture/design-tokens",
+        "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+        "file": "vxture-design-tokens.tgz"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "sha256": "f4e7605cd17c5a3f172c4e7d253d01e65d78bc087ad1a9a8303c1a319f24fac1",
+        "file": "vxture-design-ui.tgz"
+      },
+      {
+        "name": "@vxture/design-system",
+        "sha256": "a44ae8338fa43cf1abf790d79e426df913a1701061573344023f85b587bb2e2c",
+        "file": "vxture-design-system.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework",
+        "sha256": "a6f743ae422d8bb984fd62238f663bd034508df4e29a39db3648345ff29c77d1",
+        "file": "vxturestudio-app-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "sha256": "167ff67c16005d50293e7cc4a5b16e62d380a44af975846b29ab1faa56f23f8b",
+        "file": "vxturestudio-app-framework-server.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework",
+        "sha256": "569f52bf65a6f2e21bdd09c7d9d7ba5e2ee1df9d4f9545da9bbc991a78d2eb90",
+        "file": "vxturestudio-ai-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework-server",
+        "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+        "file": "vxturestudio-ai-framework-server.tgz"
+      }
+    ],
+    "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-5Ptn3E"
+  },
+  "evidence": [
+    {
+      "path": "output/s5-ai/test-delivery.txt",
+      "sha256": "c6ecbc833d9d464df2f44779e1c5ffc1fc4064656049dd5bb0d5a2fb5c0ac1a9"
+    },
+    {
+      "path": "output/s5-ai/react-delivery.txt",
+      "sha256": "6aa3c3becf8045ad168e6a13ab1abc867211b61a2220829b988c8579aa770d6f"
+    },
+    {
+      "path": "output/s5-ai/types-delivery.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/s5-ai/check-delivery.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/s5-ai/packed-final.txt",
+      "sha256": "da3de79a54a4e6293ca00951d46428dc1cfeff5e2dc626ade8a9eaa274681186"
+    },
+    {
+      "path": "output/s5-ai/packed-entry.json",
+      "sha256": "f685475631909a83aa2c2fe5749e0c2a6237f0d70de099afecadf7d3de41b3ff"
+    },
+    {
+      "path": "output/s5-ai/preview-recovery.json",
+      "sha256": "fda263542f8e1a76467622c46d3804c7ea3034a8eab7a2514ec4cf45028fbfa3"
+    },
+    {
+      "path": "output/s5-ai/browser-coauthor-second.txt",
+      "sha256": "f4824834ae2c9571f846a9ac9498c6ac1b0100ede28b23fd8e08f2f36b34e9dd"
+    },
+    {
+      "path": "output/s5-ai/browser-layout-final.txt",
+      "sha256": "6818c21a05439b976b890f92ead936cd3f6f978b2822e1890d4e064abb973c3c"
+    },
+    {
+      "path": "output/s5-ai/browser-lifecycle-complete.txt",
+      "sha256": "c5eb7aa63ffb84a8900bb651bdc23846ee1fe4e89d66a03811073a65b11ae714"
+    },
+    {
+      "path": "output/s5-ai/browser-supplement-delivery.txt",
+      "sha256": "59cc8e4f1fd150bf8b2baf221c195d6110fec364ea6da46858fb455b7a54e4de"
+    },
+    {
+      "path": "output/s5-ai/browser-final-matrix-second.txt",
+      "sha256": "e9c4ff59f73e37683e00961b90424c4123bb9fdb44c8f714898476f2bdf4a41f"
+    },
+    {
+      "path": "output/s5-ai/report-browser.txt",
+      "sha256": "0568552d210c01019d3df8bd100b61852515962553441565913a4d0a461ba504"
+    }
+  ],
+  "failedAttempts": [
+    {
+      "path": "output/s5-ai/build-first.txt",
+      "reason": "Unsupported AgentAvatar default size and missing Conversation type import. Use public xl32 size and correct type import."
+    },
+    {
+      "path": "output/s5-ai/types-first.txt",
+      "reason": "Icon keys were not public registry names. Replaced with public arrows-horizontal."
+    },
+    {
+      "path": "output/s5-ai/test-first.txt",
+      "reason": "333/334 passed; new layout policy omitted from public shell export, fixed export."
+    },
+    {
+      "path": "output/s5-ai/test-second.txt",
+      "reason": "334/335 passed; immediate fixture receipt/command overlapped asynchronous CAS worker. Original receipt read may retry; wait for current running revision before explicit cancel."
+    },
+    {
+      "path": "output/s5-ai/browser-first.txt",
+      "reason": "Next development indicator intercepted send button. Disabled optional indicator for the internal preview."
+    },
+    {
+      "path": "output/s5-ai/browser-coauthor-first.txt",
+      "reason": "Artifact accessible name includes state; corrected locator then reran all13 checks."
+    },
+    {
+      "path": "output/s5-ai/browser-layout-first.txt",
+      "reason": "Verification page title is platform integration, not model verification; checked restored main region instead."
+    },
+    {
+      "path": "output/s5-ai/browser-lifecycle-first.txt",
+      "reason": "Denied bootstrap correctly has no input; test helper incorrectly waited for it."
+    },
+    {
+      "path": "output/s5-ai/browser-supplement-second.txt",
+      "reason": "Runtime ChunkLoadError for app/layout development chunk. Later actual resource fetch200/22718524 bytes. Preserved, not counted clean."
+    },
+    {
+      "path": "output/s5-ai/browser-final-matrix.txt",
+      "reason": "Logged Next memory threshold restart reset sample data during matrix. Restarted exact preview process tree with4096MB (prior3072); final13 matrix clean."
+    }
+  ],
+  "carriedDebt": [
+    {
+      "batch": "S2",
+      "report": "fw40-shell-and-panels.html",
+      "item": "31 existing DS selected failures retained; no DS source edits or new all-green DS claim."
+    }
+  ],
+  "boundaries": [
+    "no-real-model-platform-or-paid-execution",
+    "development-memory-fixture-reset-on-process-restart",
+    "discussion-label-not-resource-authority",
+    "artifact-adoption-only-unsaved-business-draft",
+    "polling-snapshot-not-new-model-stream-implementation",
+    "no-new-CI-production-build-product-adoption-merge-or-publication"
+  ],
+  "remainingAcceptance": [
+    "user-visual-confirmation",
+    "final-S6-page-panel-AI-matrix",
+    "real-platform-and-product-adoption",
+    "human-review-and-controlled-publication"
+  ],
+  "presentation": {
+    "checks": [
+      {
+        "path": "/framework-plan/fw43-ai-composition-and-continuity.html",
+        "status": 200,
+        "style": 1,
+        "bg": "rgb(245, 247, 252)",
+        "current": true,
+        "broken": 0
+      },
+      {
+        "path": "/framework-plan/fw38-system-batch-register.html",
+        "status": 200,
+        "style": 1,
+        "bg": "rgb(245, 247, 252)",
+        "current": true,
+        "broken": 0
+      },
+      {
+        "path": "/framework-architecture.html#tracking",
+        "status": 200,
+        "style": 1,
+        "bg": "rgb(245, 247, 251)",
+        "current": true,
+        "broken": 0
+      },
+      {
+        "path": "fw43-ai-guide.md",
+        "status": 200
+      },
+      {
+        "path": "fw43-ai-composition-and-continuity.json",
+        "status": 200
+      },
+      {
+        "path": "43-assets/page-final.png",
+        "status": 200
+      },
+      {
+        "path": "report390",
+        "overflow": false
+      }
+    ],
+    "errors": [],
+    "consoleErrors": [],
+    "passed": true
+  },
+  "screenshots": [
+    {
+      "path": "43-assets/dock-final.png",
+      "sha256": "9c77bed366639225ba6efb28537784bb4589be7bce94a43129e6f43ed2ca1c37"
+    },
+    {
+      "path": "43-assets/coauthor-final.png",
+      "sha256": "a71e7556f7e7b54902b548634bf0ab12af94b46cb57091a7396182848f3ca0ed"
+    },
+    {
+      "path": "43-assets/adopt-final.png",
+      "sha256": "2065d34180b3a0ed8a7938fc9a33c795e7bb1b4c1d32b112ffee78dfafa99666"
+    },
+    {
+      "path": "43-assets/page-final.png",
+      "sha256": "e6aabd90a68bf47503d99d776bd423b21c08247e32a9690443145cb2e03bc204"
+    },
+    {
+      "path": "43-assets/inspector-final.png",
+      "sha256": "5298801cb8c69d4115fd4b50927444b15be321906febed5f2a6977cde297ee7f"
+    },
+    {
+      "path": "43-assets/confirmation-final.png",
+      "sha256": "5e8f0736ed93ef287a4c5d08c73c77142b7a93e16488da6913d9e2936a383116"
+    },
+    {
+      "path": "43-assets/cancel-final.png",
+      "sha256": "b90425a1dac38f8f51e3904ab192e0d95a874d3bae5585c6db22850d1d9af85a"
+    },
+    {
+      "path": "43-assets/unknown-final.png",
+      "sha256": "d3a5dfcfd836a114c9676527172c3cf3dd048c829045a57195f71f7912ddf5c8"
+    },
+    {
+      "path": "43-assets/operations-result.png",
+      "sha256": "91d54264f6127c95b7e94958b6e17567044d6dd3051270e14233d47d54372b16"
+    },
+    {
+      "path": "43-assets/drawer-mobile.png",
+      "sha256": "a40cfd4347086f4c92d840c6519ff92d5a3802076315d227e000e457bf81a35d"
+    },
+    {
+      "path": "43-assets/page-390.png",
+      "sha256": "1d0a051b625a7e011161fff3041f26f96529e80291f239a8c37ef26ed73ccd6b"
+    },
+    {
+      "path": "43-assets/expired-final.png",
+      "sha256": "8e2dc83d38c102814e28b7f6e15582ab8e3e92ad3c83018fe698cc2b83faf6ba"
+    }
+  ]
+}

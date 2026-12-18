@@ -1,0 +1,1206 @@
+{
+  "schemaVersion": 1,
+  "batch": "EG01",
+  "date": "2026-12-13",
+  "status": "local-engineering-verified",
+  "scope": "Product entry, gate presentation and shared server access isolation; no live platform acceptance, product migration or publication",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "dirtyWorkingTree": true,
+  "checkedAt": "2026-12-13T09:00:55.016347+00:00",
+  "tasks": [
+    {
+      "id": "EG01-01",
+      "status": "local-complete"
+    },
+    {
+      "id": "EG01-02",
+      "status": "local-complete"
+    },
+    {
+      "id": "EG01-03",
+      "status": "local-complete"
+    },
+    {
+      "id": "EG01-04",
+      "status": "local-complete"
+    },
+    {
+      "id": "EG01-05",
+      "status": "local-complete"
+    },
+    {
+      "id": "EG01-06",
+      "status": "local-complete"
+    }
+  ],
+  "sourceInputs": [
+    {
+      "path": "packages/framework/src/contracts/planes.ts",
+      "sha256": "a090521677ca982644cea44adf072589a9cbf45787b81b68f5fa05d371589deb"
+    },
+    {
+      "path": "packages/framework/src/contracts/access.ts",
+      "sha256": "64bcbc2ac8d676dbae7796ad4d4f78d44a2a2e285469bfcae001caef7dfec516"
+    },
+    {
+      "path": "packages/framework/src/contracts/index.ts",
+      "sha256": "f264a7b5f12317404ad313996b17d4719b360c75955bb1a2f55418abe1d8f91f"
+    },
+    {
+      "path": "packages/framework/src/client/entry.ts",
+      "sha256": "1034897dcf9b8f73569ac8ebe725bf3a4163e5df027efebddfef17ec9f8857fb"
+    },
+    {
+      "path": "packages/framework/src/client/index.ts",
+      "sha256": "94967f0f917937f4b5f7450c6a01c729a6c27590daecefb612158b4f79bc3e96"
+    },
+    {
+      "path": "packages/framework/src/gates/index.ts",
+      "sha256": "e3ad61f7b2e2b9db0e8fa7816986a74671e2261991af0491cc1d29bd9e758584"
+    },
+    {
+      "path": "packages/framework/src/gates/copy.ts",
+      "sha256": "05a20c4fae8acf8ebea474e287baa4adb69e07643bc1f81dc459a309d0fab5a4"
+    },
+    {
+      "path": "packages/framework/src/gates/react.tsx",
+      "sha256": "fe59207bb34d1ea6d578624e9e1d77ae3f6df160f34e4c857a6d342ea4ed607e"
+    },
+    {
+      "path": "packages/framework-server/src/customer-app.ts",
+      "sha256": "0bd2f93605f9cb0b8a749559448ea5732531cbe2d8aaedee910e16a51abe2232"
+    },
+    {
+      "path": "packages/framework-server/src/oidc.ts",
+      "sha256": "f3af607bfe5a6fb1630108e435c5bee8c8c78a2775e763987644f3be2221fa33"
+    },
+    {
+      "path": "packages/framework-server/src/access.ts",
+      "sha256": "8a419fd723134c272db9a9c66b3c8d9ce9f56704f9d8203db1637adbd48f0db7"
+    },
+    {
+      "path": "packages/framework-server/src/registered-app.ts",
+      "sha256": "574453106b80d8d7e6e19f631b4c187b50f960a37ec70634920d07d06c6283a9"
+    },
+    {
+      "path": "tools/dev-showcase/src/frame-entry.tsx",
+      "sha256": "245a96993630da399c996e89fcbe752b77763cadb77beec599bb95c0e387e8e6"
+    },
+    {
+      "path": "tools/dev-showcase/src/entry-server.ts",
+      "sha256": "f8b5f13dc5f3f1b8d4abb8482af2e4a3288aa76951456991bc3902751a4be685"
+    },
+    {
+      "path": "tools/dev-showcase/src/document-identity.ts",
+      "sha256": "0a818d61ec4e1b1c863b31355b9f6b55fe4200aac542d30425ff75be8393c94e"
+    },
+    {
+      "path": "tools/dev-showcase/src/frame.tsx",
+      "sha256": "4c2b0f6e54492daca5921a833a2934444790902987b8e8106ba949fcd4d14bf3"
+    },
+    {
+      "path": "tools/dev-showcase/src/product-shell.tsx",
+      "sha256": "87fc68648958731d0fd9711ad35659706730def130cbff63fc580a1bf6a4811c"
+    },
+    {
+      "path": "scripts/showcase/generate-catalog.mjs",
+      "sha256": "10cfe82db2edf1da2f5ea01e3574d420f980cc0720d15cccb6034b860e266714"
+    },
+    {
+      "path": "examples/developer-site/app/frame/[[...view]]/page.tsx",
+      "sha256": "b4f945d9de1a9f2775bf3dc1dfe67e9e55f80e71764b4f3a24a7c60fee771e99"
+    },
+    {
+      "path": "examples/developer-site/app/operations/frame/[[...view]]/page.tsx",
+      "sha256": "c070c5577593536ee4fe25dd4856c87da561a01c086494ebab8175ea20205c34"
+    },
+    {
+      "path": "examples/developer-site/app/operations/layout.tsx",
+      "sha256": "1b2ee09f62575e5253a9dd5b7203acc2d4cf986499a100608f4dec9f9dd709c5"
+    },
+    {
+      "path": "examples/developer-site/app/api/dev/entry/route.ts",
+      "sha256": "79ecd148f0ef1d66b97a1085039da16b6ab4a14b4a808805894ae930d9e55d7f"
+    },
+    {
+      "path": "examples/developer-site/app/api/operations/dev/entry/route.ts",
+      "sha256": "a87760f9128d73c8ce2886e2b3c61e840659f06fea925dc093ea1e82e1706192"
+    },
+    {
+      "path": "tests/entry-planes.test.mjs",
+      "sha256": "027e735dad1992092ab239a984ca22baaf954e89e79d008dc4620bd33d53ade7"
+    },
+    {
+      "path": "tests/showcase-entry.test.mjs",
+      "sha256": "5c827df54ca47fd38d646f55fa8cfac08085e03d62676075260d8ebe478e0ac7"
+    },
+    {
+      "path": "tests/gates.test.mjs",
+      "sha256": "dadc089d3ecd59d41631caa53194505265cd61ce77a3fe56f366dad5abf5be50"
+    },
+    {
+      "path": "scripts/pf03/integration-fixture.mjs",
+      "sha256": "8f17e2a1a2348ad0d22cd4bf364d4a2d5f632c7d7757cd151e996183cd834913"
+    },
+    {
+      "path": "scripts/pf03/test-integration.mjs",
+      "sha256": "ef5ae0e324e284a8060f523afbd347d73af0a6d9b320e3197856119a95045ad1"
+    }
+  ],
+  "validation": {
+    "repositoryCheck": "passed",
+    "sourceTests": 294,
+    "customerSignedRedisGroups": 17,
+    "workforceSignedRedisGroups": 15,
+    "browser": {
+      "checks": [
+        {
+          "id": "customer-document",
+          "passed": true
+        },
+        {
+          "id": "customer-flow",
+          "passed": true
+        },
+        {
+          "id": "storage-cannot-authorize",
+          "passed": true
+        },
+        {
+          "id": "workforce-flow-and-return",
+          "passed": true
+        },
+        {
+          "id": "foreign-origin-post",
+          "passed": true
+        },
+        {
+          "id": "independent-sign-out",
+          "passed": true
+        },
+        {
+          "id": "customer-cross-plane-return",
+          "passed": true
+        },
+        {
+          "id": "customer-english",
+          "passed": true
+        },
+        {
+          "id": "workforce-english",
+          "passed": true
+        }
+      ],
+      "views": [
+        {
+          "id": "customer:gate-permission-required",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "当前范围无权访问 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK当前范围无权访问",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-checking",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "正在确认访问权限 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK正在确认访问权限",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-signin",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "登录 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK登录",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-recover",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "等待恢复登录 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK等待恢复登录",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-unavailable",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "权限暂不可用 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK权限暂不可用",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-connection",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "连接失败 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK连接失败",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-offline",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "当前离线 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK当前离线",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-limited",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "请求过于频繁 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK请求过于频繁",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-inactive",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "账号不可用 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK账号不可用",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-workspace",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "没有可用工作空间 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK没有可用工作空间",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-seat-required",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "需要产品使用权限 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK需要产品使用权限",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-subscription",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "尚未开通 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK尚未开通",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-renew",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "订阅需要处理 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK订阅需要处理",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-subscription-member",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "尚未开通 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK尚未开通",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-renew-member",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "订阅需要处理 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK订阅需要处理",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-unconfigured",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "产品暂不可用 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK产品暂不可用",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-cancelled",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "已取消登录 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK已取消登录",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-callback",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "未能完成登录 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK未能完成登录",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-changed",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "工作空间或账号已变更 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK工作空间或账号已变更",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-checking",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 正在确认访问权限 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN正在确认访问权限",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-signin",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 工作人员登录 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN工作人员登录",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-recover",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 等待恢复登录 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN等待恢复登录",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-unavailable",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 权限暂不可用 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN权限暂不可用",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-connection",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 连接失败 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN连接失败",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-offline",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 当前离线 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN当前离线",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-limited",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 请求过于频繁 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN请求过于频繁",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-inactive",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 账号不可用 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN账号不可用",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-unconfigured",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 产品暂不可用 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN产品暂不可用",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-cancelled",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 已取消登录 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN已取消登录",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-callback",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 未能完成登录 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN未能完成登录",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-changed",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 工作人员会话已变更 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN工作人员会话已变更",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-permission-required",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 需要工作人员权限 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN需要工作人员权限",
+          "passed": true
+        },
+        {
+          "id": "customer:landing",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "用户入口 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK如影 · 模板智能体",
+          "passed": true
+        },
+        {
+          "id": "workforce:landing",
+          "viewport": 1868,
+          "width": 416,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 运营入口 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN如影 · 产品运营",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-permission-required",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "当前范围无权访问 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK当前范围无权访问",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-checking",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "正在确认访问权限 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK正在确认访问权限",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-signin",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "登录 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK登录",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-recover",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "等待恢复登录 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK等待恢复登录",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-unavailable",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "权限暂不可用 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK权限暂不可用",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-connection",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "连接失败 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK连接失败",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-offline",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "当前离线 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK当前离线",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-limited",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "请求过于频繁 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK请求过于频繁",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-inactive",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "账号不可用 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK账号不可用",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-workspace",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "没有可用工作空间 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK没有可用工作空间",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-seat-required",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "需要产品使用权限 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK需要产品使用权限",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-subscription",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "尚未开通 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK尚未开通",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-renew",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "订阅需要处理 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK订阅需要处理",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-subscription-member",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "尚未开通 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK尚未开通",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-renew-member",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "订阅需要处理 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK订阅需要处理",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-unconfigured",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "产品暂不可用 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK产品暂不可用",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-cancelled",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "已取消登录 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK已取消登录",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-callback",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "未能完成登录 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK未能完成登录",
+          "passed": true
+        },
+        {
+          "id": "customer:gate-changed",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "工作空间或账号已变更 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK工作空间或账号已变更",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-checking",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 正在确认访问权限 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN正在确认访问权限",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-signin",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 工作人员登录 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN工作人员登录",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-recover",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 等待恢复登录 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN等待恢复登录",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-unavailable",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 权限暂不可用 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN权限暂不可用",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-connection",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 连接失败 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN连接失败",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-offline",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 当前离线 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN当前离线",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-limited",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 请求过于频繁 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN请求过于频繁",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-inactive",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 账号不可用 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN账号不可用",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-unconfigured",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 产品暂不可用 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN产品暂不可用",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-cancelled",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 已取消登录 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN已取消登录",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-callback",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 未能完成登录 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN未能完成登录",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-changed",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 工作人员会话已变更 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN工作人员会话已变更",
+          "passed": true
+        },
+        {
+          "id": "workforce:gate-permission-required",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 需要工作人员权限 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN需要工作人员权限",
+          "passed": true
+        },
+        {
+          "id": "customer:landing",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "customer",
+          "title": "用户入口 · 如影",
+          "icon": "/__dev/identity/favicon-products.ico",
+          "label": "用户工作台WELCOME TO RUYIN WORK如影 · 模板智能体",
+          "passed": true
+        },
+        {
+          "id": "workforce:landing",
+          "viewport": 390,
+          "width": 294,
+          "height": 560,
+          "overflow": false,
+          "cardOverflow": false,
+          "plane": "workforce",
+          "title": "ADMIN · 运营入口 · 如影",
+          "icon": "/__dev/identity/favicon-admin.ico",
+          "label": "ADMIN · 产品运营WELCOME TO RUYIN WORK ADMIN如影 · 产品运营",
+          "passed": true
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    "showcaseTypecheck": "passed-with-adapted-source-aliases-skipLibCheck-true",
+    "libraryTypecheck": "passed-strict-candidate-build",
+    "newCI": null
+  },
+  "packed": {
+    "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-lUG7Av",
+    "packages": [
+      {
+        "name": "@vxture/design-tokens",
+        "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+        "file": "vxture-design-tokens.tgz"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "sha256": "37514dc682911b9331218c77a91ad86c80baef9f804e062286af8cd7eeea076c",
+        "file": "vxture-design-ui.tgz"
+      },
+      {
+        "name": "@vxture/design-system",
+        "sha256": "4b4fa6e5bed61ad5619fb2834bf01b1fe58bfaf0b7d8bd6294e13d7e95831f71",
+        "file": "vxture-design-system.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework",
+        "sha256": "954f73685f2c36f81ed255fb9e31581104f2154349b6c012ee5ac3609d64a753",
+        "file": "vxturestudio-app-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "sha256": "1d81c031a5e6269f963caa6ced1b256c1dcf1a96a0502e9d9f06aa1d496d4b34",
+        "file": "vxturestudio-app-framework-server.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework",
+        "sha256": "c95b33aeb5b44b4048fed5ba3915501f9f054e4b3249886e48e93a2121520481",
+        "file": "vxturestudio-ai-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework-server",
+        "sha256": "7bf235483eb4f7ef3311ea26d02db04380e42138a82c11d24a2f5d105a170d16",
+        "file": "vxturestudio-ai-framework-server.tgz"
+      }
+    ],
+    "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-gOEKlF"
+  },
+  "dsAssets": {
+    "generatedFrom": "@vxture/design-system/assets",
+    "assets": [
+      {
+        "plane": "customer",
+        "source": "packages/design-system/assets/brand/platform/favicon-products.ico",
+        "file": "favicon-products.ico",
+        "sha256": "33187da6f7654735434c87e7a76c28adcf363c6f86586f6fefa4c68b4877e31f"
+      },
+      {
+        "plane": "workforce",
+        "source": "packages/design-system/assets/brand/platform/favicon-admin.ico",
+        "file": "favicon-admin.ico",
+        "sha256": "d634125cb386f43b69bb155cf97ff4e6478b7cd3f67029032e4b8a05863f8aa5"
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "path": "output/entry-plane/final-check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/entry-plane/final-tests-294.txt",
+      "sha256": "c130f7bb3c0de2c055fb4bc3130e73ba1c117812f2d7d4ccebd9d59c04378a1f"
+    },
+    {
+      "path": "output/entry-plane/final-pf03.txt",
+      "sha256": "ad20d27435bdb2696f89945c582df583d23ae0956fd5b9e2e953a25a93842454"
+    },
+    {
+      "path": "output/entry-plane/final-pf04.txt",
+      "sha256": "6f618e397df0361464baed93b3044c1516b55b99c2aa518958e910764f4ffa76"
+    },
+    {
+      "path": "output/entry-plane/final-preview-entry-tests.txt",
+      "sha256": "0d8bc6ee004c0f094e887e1d661350f6a989740cde69b1bfd66719249f70ac2c"
+    },
+    {
+      "path": "output/entry-plane/final-site-types-adapted.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/entry-plane/browser.txt",
+      "sha256": "e446705a01d7b4c2dd2b599c6325263deeb6ff196e570400ac4a2731406ce4df"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "37-assets/customer-landing-1868.png",
+      "sha256": "ae9dc0793fbf2e412d6d83ad7746be748a398306f2ca106c5ac8ec6d75def64b"
+    },
+    {
+      "path": "37-assets/workforce-landing-1868.png",
+      "sha256": "97ed525bcbf96112be2063b10153309725ebfaaa932dbe4289414ab4c136e640"
+    },
+    {
+      "path": "37-assets/customer-gate-permission-required-390.png",
+      "sha256": "776d4e07cc135f7e74215de055fcd517ac06154f18989013ecb3f60232838b9d"
+    },
+    {
+      "path": "37-assets/workforce-gate-permission-required-390.png",
+      "sha256": "a9279870b90a9eb83909ae6f003d5203c0aee9f0333a1cd67a840dc77d7490aa"
+    }
+  ],
+  "remainingInLocalBatch": [],
+  "externalAcceptance": [
+    "live-platform-authentication-and-deployment",
+    "actual-product-adoption",
+    "human-review-and-publication"
+  ],
+  "originalMainBatchesRemaining": [
+    "AF03",
+    "AF06",
+    "PF08",
+    "PF09"
+  ],
+  "systemPlan": "S1-S6 remain partial/proposed; EG01 does not close the full system architecture plan"
+}

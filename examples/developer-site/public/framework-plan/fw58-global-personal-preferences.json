@@ -1,0 +1,184 @@
+{
+  "id": "HR21",
+  "date": "2026-12-15",
+  "status": "local-engineering-and-browser-verified",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "uncommitted": true,
+  "source": [
+    {
+      "path": "packages/framework/src/shell/react.tsx",
+      "sha256": "c99b21507d556f095c523fddd13c210e1b1b5326e5d0d2a48f7302af0d824426"
+    },
+    {
+      "path": "packages/framework/src/shell/HeaderTools.tsx",
+      "sha256": "5893ce79f946da7f5bc8608f4cb891150b2fc692e2438883000dc74a20402bda"
+    },
+    {
+      "path": "packages/framework/src/gates/react.tsx",
+      "sha256": "d9c3b3b1f62a4e2d09c62ececfc07fd2f24cf39887adeddee9572763bb463cca"
+    },
+    {
+      "path": "tools/dev-showcase/src/display-preferences.ts",
+      "sha256": "946693cf5441ed2c6df5e23dcf0f0101f0e2fe030f1792dd4d47e2ecced22bbf"
+    },
+    {
+      "path": "tools/dev-showcase/src/product-shell.tsx",
+      "sha256": "c41a0d98ac640b969b7ae8ea3e9afca06777db6203d3a6bae65e8bf8440e0f35"
+    },
+    {
+      "path": "tools/dev-showcase/src/frame.tsx",
+      "sha256": "c60ce2b9adee56f8cd9df590e305539672c5a7da8edaa002336c280f9ca99cd6"
+    },
+    {
+      "path": "examples/developer-site/app/layout.tsx",
+      "sha256": "9a9a75941b1e820e4f22ea570a1423b281e2cbd65c8be585d9a6fd4f6764a562"
+    },
+    {
+      "path": "examples/developer-site/app/showcase.tsx",
+      "sha256": "60ce6db2c28e81d9b518531e54e5cb92bf3ce6ae4dbadc77e1f004ee6c85bfc3"
+    },
+    {
+      "path": "examples/developer-site/app/components/page.tsx",
+      "sha256": "3b21c368c24a20409016ece10741a2a1048784f681f678e7578e4df131fcb49a"
+    },
+    {
+      "path": "examples/developer-site/app/ai/page.tsx",
+      "sha256": "7a193de8714a40ece4a12f69fb83606a766ec1fe04192e68ca4c485640ac0cfe"
+    },
+    {
+      "path": "examples/developer-site/app/ai-server/page.tsx",
+      "sha256": "18264fc63fc2fe7889c1e3710bdb404e1f3867c232cbef6895d350784f2b8a30"
+    },
+    {
+      "path": "scripts/af04/fixture.tsx",
+      "sha256": "90ce4fbcda1de00cc977a3d743fb532aebdfc6a5f2f82cc5ba1a1aeb131a9c9b"
+    },
+    {
+      "path": "scripts/af05/fixture.tsx",
+      "sha256": "dc37ba8ecd4529ca8ff0ef0678837307dde1494b33fd45cd2ebf6c69c9f3eb88"
+    },
+    {
+      "path": "tests/react/header-tools.test.tsx",
+      "sha256": "51072ab0516adea5f5c6dac6801be5549f146bf5bc619c1e77a2e168bfae5a63"
+    },
+    {
+      "path": "tests/react/shell-configuration.test.tsx",
+      "sha256": "1332e7ff3be0f7ec6e16fe1e86d2e12b33a8330a96ab1639eab4e3681498c9b1"
+    }
+  ],
+  "scope": "Global four display parameters mode/density/fontSize/contentWidth controlled only by shared User Panel. One root host preference provider, no duplicate route-level display owners.",
+  "validation": {
+    "check": "passed",
+    "sourceTests": 336,
+    "reactTests": 49,
+    "hostTypes": "passed",
+    "strictCandidate": "passed",
+    "tarballs": 7,
+    "packed": "Actual extracted tarballs: three shells and deprecated header theme props render no control; linked transitive dependencies, not clean registry install",
+    "browser": {
+      "method": "CUA visible controls and read-only DOM, no cookie/storage secret inspection",
+      "configuredFromUserPanel": {
+        "root": "dark density-comfortable vx-font-large",
+        "contentWidth": "wide",
+        "outsideHeaderThemeControls": 0
+      },
+      "reload": {
+        "immediateSSRWidth": "default",
+        "afterHydration": "wide",
+        "root": "dark density-comfortable vx-font-large"
+      },
+      "workforce": {
+        "admin": true,
+        "root": "dark density-comfortable vx-font-large",
+        "contentWidth": "wide"
+      },
+      "crossTabSync": {
+        "action": "User Panel restored light/default/default/default in customer tab",
+        "otherWorkforceTab": {
+          "root": "density-default vx-font-default",
+          "width": "default"
+        }
+      },
+      "publicEntry": {
+        "path": "/frame/landing",
+        "themeShortcuts": 0,
+        "root": "density-default vx-font-default"
+      },
+      "components": {
+        "themeShortcut": false,
+        "independentProviders": false,
+        "freshConsoleErrors": []
+      },
+      "originalPreferencesRestored": true,
+      "failures": [
+        "Initial new tab26 navigation timed out while preview memory threshold restarted; same tab later loaded",
+        "Existing user tab keeps historical HMR errors from missing ThemeTool export; fixed and fresh components page has zero errors"
+      ],
+      "screenshots": "No new screenshot artifact; validated actual AX and computed DOM states"
+    }
+  },
+  "attempts": [
+    "Initial source change removed ThemeTool while export still existed; type/HMR failure fixed by deprecated no-op compatibility export",
+    "One packed verification script parenthesis error fixed; no package error, failed log retained",
+    "Preview memory threshold restart Ready74.1s and initial navigation timeout retained"
+  ],
+  "evidence": [
+    {
+      "path": "output/global-preferences/types-missing-export.txt",
+      "sha256": "4047a62842481a621edffb161e09142d6144e4bc9947096a076f6df686e8a450"
+    },
+    {
+      "path": "output/global-preferences/types-final.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/global-preferences/check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/global-preferences/test.txt",
+      "sha256": "549911759319056dc6ab6a1aed1aa3dd432c10e5542165c22f91ef242e899948"
+    },
+    {
+      "path": "output/global-preferences/react-final.txt",
+      "sha256": "49e94dfe65bc0570382a50f63f93c58469c3012bf1dbce206a524a551e80bff9"
+    },
+    {
+      "path": "output/global-preferences/build-final.txt",
+      "sha256": "d69d5bc16d913b77f446b888474593bdce65281b76baebc43d1cc7ab526bac38"
+    },
+    {
+      "path": "output/global-preferences/pack-final.txt",
+      "sha256": "88518852abf37e18e0d3890989dafff2ac6b4f0dbf5ad70955879531ee8b940a"
+    },
+    {
+      "path": "output/global-preferences/packed-verify.txt",
+      "sha256": "975db2c942f6b7f029ff49ace87ebad6ad7adbd21817298f031b890a9e0c40ea"
+    },
+    {
+      "path": "output/global-preferences/packed-script-syntax.txt",
+      "sha256": "45fe6a3846217ac376cf0f298496c10717e71880989dbbfb9b4457eca7026e18"
+    },
+    {
+      "path": "output/global-preferences/packed-verification.json",
+      "sha256": "826e2a2c6ab06f38550e5a49889e9b3548d69aa584870e06af5ef0133a443b3e"
+    },
+    {
+      "path": "output/global-preferences/browser.json",
+      "sha256": "3ce9ff19b96aa224b6084103a072f1092f8b7c25b5444b90da0e08b05d2cc6a6"
+    }
+  ],
+  "remaining": {
+    "thisBatch": 0,
+    "S6Stages": 1,
+    "S6Tasks": 4,
+    "originalAFPF": 4,
+    "overlap": true
+  },
+  "limitations": [
+    "Width initially SSR default until client preference hydration; not claimed solved",
+    "Formal product must choose product/account scoped preference adapter; local frame:display sample is not identity/session sharing",
+    "No DS edits/new CI/production acceptance matrix/publish/actual vxtpl adoption or live platform writes",
+    "DS original31 failures plus separate2 structural assertions and recorded lint failures remain"
+  ]
+}

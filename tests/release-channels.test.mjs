@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { releaseProfile, assertChannelVersion, RC_ACCEPTANCE, RC_DEFERRED } from '../scripts/release/channels.mjs';
+import { assertReleaseReady, assertAcceptanceRun } from '../scripts/release/policy.mjs';
+import { verifyReleaseEvidence, digest } from '../scripts/release/evidence.mjs';
+import { verifyReleaseArtifacts } from '../scripts/release/artifacts.mjs';
+import { resolve } from 'node:path';
+
+const policy = JSON.parse(await readFile('release-policy.json', 'utf8'));
+const packages = await Promise.all(policy.packages.map(item => readFile(item.directory + '/package.json', 'utf8').then(JSON.parse)));
+const rcPackages = packages.map((pkg, index) => index < 2 ? { ...pkg, private: false, version: '1.0.0-rc.0' } : pkg);
+const ready = { ...policy, prerelease: { stage: 'ready', readiness: Object.fromEntries(RC_ACCEPTANCE.map(key => [key, true])) } };
+test('App RC can validate while AI packages remain private bootstrap; stable remains blocked', () => {
+  assertReleaseReady(ready, rcPackages, 'rc', 'app');
+  assert.throws(() => assertReleaseReady(ready, rcPackages, 'rc', 'all'), /Private bootstrap/);
+  assert.throws(() => assertReleaseReady(ready, rcPackages, 'stable', 'app'), /not approved/);
+  for (const key of RC_ACCEPTANCE) assert.throws(() => assertReleaseReady({ ...ready, prerelease: { ...ready.prerelease, readiness: { ...ready.prerelease.readiness, [key]: false } } }, rcPackages, 'rc', 'app'));
+});
+test('RC and stable versions cannot borrow tags or malformed SemVer', () => {
+  assertChannelVersion('1.0.0-rc.0', 'rc'); assertChannelVersion('1.0.0', 'stable');
+  for (const value of ['1.0.0', '1.0.0-beta.1', '1.0.0-rc.01', '01.0.0-rc.1', '0.0.0', '1.0.0-rc']) assert.throws(() => assertChannelVersion(value, 'rc'));
+  assert.throws(() => assertChannelVersion('1.0.0-rc.0', 'stable')); assert.throws(() => releaseProfile('other'));
+  assert.equal(releaseProfile('rc').tag, 'rc'); assert.equal(releaseProfile('stable').tag, 'latest');
+});
+test('RC evidence declares deferred acceptance and cannot be reused as stable or a different pair', async () => {
+  const root = resolve('output/fixture-only'), sourceSha = 'a'.repeat(40), sourceDigest = 'b'.repeat(64), content = Buffer.from('synthetic-check');
+  const record = { schemaVersion: 1, channel: 'rc', selection: 'app', sourceSha, sourceDigest, deferredAcceptance: [...RC_DEFERRED], acceptance: Object.fromEntries(RC_ACCEPTANCE.map(key => [key, { status: 'passed', artifacts: [{ path: 'output/release/acceptance/' + key + '.json', sha256: digest(content) }] }])) };
+  const options = { root, sourceSha, sourceDigest, channel: 'rc', selection: 'app', read: async () => content, canonical: async path => path };
+  await verifyReleaseEvidence(record, options);
+  await assert.rejects(verifyReleaseEvidence(record, { ...options, channel: 'stable' }));
+  await assert.rejects(verifyReleaseEvidence(record, { ...options, selection: 'ai' }));
+  await assert.rejects(verifyReleaseEvidence({ ...record, deferredAcceptance: [] }, options));
+  const missing = structuredClone(record); delete missing.acceptance.candidateHostAcceptance; await assert.rejects(verifyReleaseEvidence(missing, options));
+});
+test('RC acceptance workflow cannot stand in for stable main acceptance', () => {
+  const run = { repository: { full_name: policy.repository }, head_repository: { full_name: policy.repository }, head_sha: 'a'.repeat(40), head_branch: 'main', path: '.github/workflows/rc-validation.yml', status: 'completed', conclusion: 'success' };
+  assertAcceptanceRun(policy, run.head_sha, run, 'rc', 'app');
+  assert.throws(() => assertAcceptanceRun(policy, run.head_sha, run, 'stable', 'app'));
+});
+test('artifact verifier requires channel from trusted dispatch and refuses RC under stable default', async () => {
+  const record = { schemaVersion: 1, channel: 'rc', selection: 'app', sourceSha: 'a'.repeat(40), acceptanceDigest: 'b'.repeat(64), artifacts: [] };
+  await assert.rejects(verifyReleaseArtifacts(record, { policy, packages: rcPackages, selection: 'app', sourceSha: record.sourceSha, evidenceDigest: record.acceptanceDigest, readArchive: async () => { throw Error(); } }), /channel/);
+});
+test('RC workflow pins actual product source and release keeps protection checks on both approval boundaries', async () => {
+  const release = await readFile('.github/workflows/release.yml', 'utf8'), rc = await readFile('.github/workflows/rc-validation.yml', 'utf8');
+  assert.ok(release.includes('FRAMEWORK_RELEASE_CHANNEL: ${{ inputs.channel }}'));
+  assert.ok(release.includes('environment: package-release'));
+  assert.equal((release.match(/node scripts\/release\/preflight\.mjs/g) ?? []).length, 2);
+  assert.ok(release.includes('framework-release-acceptance-${{ inputs.channel }}-${{ inputs.packages }}-${{ github.sha }}'));
+  assert.ok(rc.includes("if: github.ref == 'refs/heads/main'"));
+  assert.ok(rc.includes('ref: ${{ inputs.vxtpl_sha }}') && rc.includes('node scripts/release/validate-rc.mjs'));
+  assert.ok(!rc.includes('packages: write') && !rc.includes('pull_request_target'));
+});

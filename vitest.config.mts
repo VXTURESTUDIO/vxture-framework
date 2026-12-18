@@ -5,6 +5,7 @@ const candidate = process.env.DS_CANDIDATE_ROOT;
 export default defineConfig({
   plugins: [react()],
   resolve: { dedupe: ['react', 'react-dom'], alias: candidate ? {
+    '@vxture/design-system/server': resolve(candidate,'packages/design-system/dist/server.mjs'),
     '@vxture/design-system': resolve('output/base-convergence/ds-runtime.mjs'),
   } : {} },
   test: { environment: 'jsdom', include: ['tests/react/**/*.test.tsx'],

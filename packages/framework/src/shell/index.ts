@@ -1,4 +1,7 @@
 import type { Plane } from "../contracts/index.js";
+export { shellRecipe, nextShellPanel, shellAuxiliaryPlacement, shellAuxiliaryLayout, type ShellRecipe, type ShellPanelKey } from "./layout.js";
+import { productLocalPath, isProductPlanePath } from "../contracts/index.js";
+export { createProductCatalog, type ProductCatalogDefinition, type ProductModuleDefinition, type ProductPageDefinition, type ProductCatalogPage, type ProductCatalogContext, type ProductCatalogGroup, type ProductPageKind, type ProductShellRecipe } from "./catalog.js";
 export interface HeaderButton { readonly id: string; readonly labelKey: string; readonly functionKey: string }
 export interface HeaderMode {
   readonly id: string;
@@ -29,17 +32,16 @@ export function validateHeaderMode(mode: HeaderMode): HeaderMode {
 }
 /** Shell navigation is within the current product. External account/legal destinations are separate. */
 export function safeShellHref(href: string): string {
-  if (typeof href !== "string" || !href.startsWith("/") || href.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(href) || /%(?:2f|5c|0[0-9a-f]|1[0-9a-f]|7f)/i.test(href)) throw new Error("Invalid shell destination");
-  return href;
+  return productLocalPath(href).href;
 }
 export function validateShellDestinations(destinations: readonly ShellDestination[], plane: Plane): void {
   const ids = new Set<string>();
   for (const item of destinations) {
     if (!item.id || ids.has(item.id) || item.plane !== plane || !item.label?.trim()) throw new Error("Invalid shell catalog");
     ids.add(item.id); safeShellHref(item.href);
-    const path = new URL(item.href, "https://product.invalid").pathname;
-    if (plane === "workforce" ? path !== "/operations" && !path.startsWith("/operations/") : path === "/operations" || path.startsWith("/operations/")) throw new Error("Shell destination plane mismatch");
-    if (/\/(?:auth\/(?:login|callback|logout)|gate)(?:\/|$)/.test(path)) throw new Error("Authentication belongs to gate or account actions");
+    const path = productLocalPath(item.href).pathname;
+    if (!isProductPlanePath(plane, path)) throw new Error("Shell destination plane mismatch");
+    if (path === "/api" || path.startsWith("/api/") || /\/(?:auth|gate|landing|access|callback)(?:\/|$)/.test(path)) throw new Error("Authentication belongs to gate or account actions");
   }
 }
 export const STANDARD_HEADER_MODE: HeaderMode = Object.freeze({ id: "standard", visible: Object.freeze({ G4: true, G5: true, G6: true, G7: true }), region: null, searchConflict: "none", buttons: Object.freeze([]) });

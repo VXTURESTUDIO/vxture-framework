@@ -13,12 +13,30 @@
         "name": "next"
       }
     ],
-    "paths": {"@vxturestudio/ai-framework-server": ["../../packages/ai-framework-server/dist/index.d.ts"],"@vxturestudio/ai-framework-server/*": ["../../packages/ai-framework-server/dist/*"],
-      "@vxturestudio/ai-framework/*": [
-        "../../packages/ai-framework/dist/*"
+    "paths": {
+      "@vxturestudio/app-framework": [
+        "../../packages/framework/src/contracts/index.ts"
       ],
       "@vxturestudio/app-framework/*": [
-        "../../packages/framework/dist/*"
+        "../../packages/framework/src/*"
+      ],
+      "@vxturestudio/ai-framework": [
+        "../../packages/ai-framework/src/contracts/index.ts"
+      ],
+      "@vxturestudio/ai-framework/*": [
+        "../../packages/ai-framework/src/*"
+      ],
+      "@vxturestudio/ai-framework-server": [
+        "../../packages/ai-framework-server/src/index.ts"
+      ],
+      "@vxturestudio/ai-framework-server/*": [
+        "../../packages/ai-framework-server/src/*"
+      ],
+      "@vxturestudio/app-framework-server": [
+        "../../packages/framework-server/src/index.ts"
+      ],
+      "@vxture-internal/dev-showcase": [
+        "../../tools/dev-showcase/src/index.tsx"
       ]
     },
     "lib": [

@@ -13,7 +13,8 @@ export interface AppPreferencesProviderProps {
 export function AppPreferencesProvider({children,initial,adapter,locales,onReady}:AppPreferencesProviderProps) {
   const [preferences,setPreferences]=useState(()=>parseDisplayPreferences(initial,locales));
   const [systemDark,setSystemDark]=useState(false);
-  useEffect(()=>{setPreferences(adapter.read());return adapter.subscribe(setPreferences);},[adapter]);
+  const [hydrated,setHydrated]=useState(false);
+  useEffect(()=>{setPreferences(adapter.read());setHydrated(true);return adapter.subscribe(setPreferences);},[adapter]);
   useEffect(()=>{const media=window.matchMedia('(prefers-color-scheme: dark)');const update=()=>setSystemDark(media.matches);update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
   useEffect(()=>{onReady?.();},[onReady]);
   const change=(next:Partial<DisplayPreferences>)=>adapter.write({...adapter.read(),...next});
@@ -21,5 +22,5 @@ export function AppPreferencesProvider({children,initial,adapter,locales,onReady
   const value:ThemeContextValue={...preferences,theme,
     setMode:mode=>change({mode}),setTheme:mode=>{if(mode==='system'||mode==='light'||mode==='dark')change({mode});},
     toggle:()=>change({mode:theme==='dark'?'light':'dark'}),setDensity:density=>change({density}),setFontSize:fontSize=>change({fontSize})};
-  return <ControlledThemeProvider value={value}><ContentWidthProvider value={preferences.contentWidth} onValueChange={contentWidth=>change({contentWidth})}>{children}</ContentWidthProvider></ControlledThemeProvider>;
+  return <ControlledThemeProvider value={value}><ContentWidthProvider value={preferences.contentWidth} bootstrap={!hydrated} onValueChange={contentWidth=>change({contentWidth})}>{children}</ContentWidthProvider></ControlledThemeProvider>;
 }

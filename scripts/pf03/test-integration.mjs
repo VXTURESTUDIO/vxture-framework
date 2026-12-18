@@ -90,7 +90,7 @@ try {
   const unavailableKey = await loginRoundTrip(first); assert.equal(unavailableKey.finish.status, 503); assert.equal(unavailableKey.cookie, undefined);
   state.key = 1; state.hideKeys = false;
   passed.push('temporary-missing-jwks-key-unavailable-not-anonymous');
-  for (const fault of ['issuer', 'audience', 'expired', 'missing-exp', 'nonce', 'subject', 'unsigned', 'realm', 'sid']) {
+  for (const fault of ['issuer', 'audience', 'expired', 'missing-exp', 'nonce', 'subject', 'unsigned', 'realm', 'sid', 'operator', 'user-type', 'delegated']) {
     state.tokenFault = fault; const result = await loginRoundTrip(first); assert.equal(result.finish.status, 400, fault); assert.equal(result.cookie, undefined);
   }
   state.tokenFault = ''; passed.push('wrong-issuer-audience-exp-nonce-subject-algorithm-rejected');
@@ -125,6 +125,12 @@ try {
   passed.push('upstream-failure-redaction-no-false-signin');
   for (const raw of ['https://evil.example', '//evil.example', '/\\evil', '/%2f%2fevil', '/\r\nLocation:evil']) assert.equal(library.safeProductReturnTo(raw), '/');
   passed.push('return-path-validation');
+  const centralSigned = await loginRoundTrip(second); assert.equal(centralSigned.finish.status, 303);
+  state.centralValid = false;
+  assert.equal((await (await call(second, '/auth/session', centralSigned.cookie)).json()).status, 'anonymous');
+  const centralBlocked = await loginRoundTrip(second); assert.equal(centralBlocked.finish.status, 400); assert.equal(centralBlocked.cookie, undefined);
+  state.centralValid = true;
+  passed.push('customer-central-revocation-on-read-and-before-callback-persistence');
   const files = ['customer-app.ts', 'oidc.ts', 'rp-store.ts', 'customer.ts', 'commercial-cache.ts'];
   const sources = [];
   for (const file of files) sources.push({ path: file, sha256: createHash('sha256').update((await readFile(new URL('../../packages/framework-server/src/' + file, import.meta.url), 'utf8')).replaceAll('\r\n', '\n')).digest('hex') });

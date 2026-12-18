@@ -1,3 +1,4 @@
+import {parseAiAttachments,type AiAttachment} from './attachments.js';
 /**
  * Wire-neutral display scope and bounded AI entities.
  * @package @vxturestudio/ai-framework
@@ -24,10 +25,11 @@ export function parseConversation(raw: unknown): Conversation {
   const v = object(raw, ["schemaVersion", "scope", "id", "revision", "title", "updatedAt"]); schema(v.schemaVersion);
   return Object.freeze({ schemaVersion: 1, scope: parseScope(v.scope), id: id(v.id), revision: integer(v.revision, 1), title: text(v.title, 256, true), updatedAt: timestamp(v.updatedAt) });
 }
-export interface Message { readonly id: string; readonly revision: number; readonly role: "user" | "assistant" | "tool" | "system"; readonly state: "streaming" | "complete" | "failed"; readonly text: string }
+export interface Message { readonly id: string; readonly revision: number; readonly role: "user" | "assistant" | "tool" | "system"; readonly state: "streaming" | "complete" | "failed"; readonly text: string;readonly attachments?:readonly AiAttachment[] }
 export function parseMessage(raw: unknown): Message {
-  const v = object(raw, ["id", "revision", "role", "state", "text"]);
-  return Object.freeze({ id: id(v.id), revision: integer(v.revision, 1), role: choice(v.role, ["user", "assistant", "tool", "system"]), state: choice(v.state, ["streaming", "complete", "failed"]), text: text(v.text, 32768, true) });
+  const attached=!!raw&&typeof raw==='object'&&Object.hasOwn(raw,'attachments');
+  const v = object(raw, ["id", "revision", "role", "state", "text",...(attached?['attachments']:[])]);
+  return Object.freeze({ id: id(v.id), revision: integer(v.revision, 1), role: choice(v.role, ["user", "assistant", "tool", "system"]), state: choice(v.state, ["streaming", "complete", "failed"]), text: text(v.text, 32768, true),...(attached?{attachments:parseAiAttachments(v.attachments)}:{}) });
 }
 export interface Artifact { readonly id: string; readonly revision: number; readonly state: "draft" | "processing" | "ready" | "partial" | "unavailable"; readonly title: string; readonly reference: string | null }
 export function parseArtifact(raw: unknown): Artifact {

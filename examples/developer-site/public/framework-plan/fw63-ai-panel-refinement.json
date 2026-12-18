@@ -1,0 +1,1029 @@
+{
+  "id": "FW63",
+  "date": "2026-12-15",
+  "status": "local-verified-not-user-accepted",
+  "tasksCompleted": 5,
+  "tasksRemaining": 0,
+  "framework": {
+    "root": "D:\\MyWebSite\\vxture\\vxture-framework",
+    "sha": "775b0d789e5313c6110df37f649527416a4fef20",
+    "uncommitted": true,
+    "inputs": [
+      {
+        "file": "packages/ai-framework/src/react/index.tsx",
+        "sha256": "fbd2640921aaffd48cf15bd446795595a80cfdf0cde9cc019fbade9870ee42c5"
+      },
+      {
+        "file": "packages/ai-framework/styles/panel.css",
+        "sha256": "ff32d988a45adfe38bca638d709122f2642f77dbc723563c47cd7a2544074acd"
+      },
+      {
+        "file": "packages/framework/src/auxiliary/react.tsx",
+        "sha256": "13402d8a527c6862897818c256a8c5e6a9d4c2af76fe5c25ba0562d6f9070123"
+      },
+      {
+        "file": "packages/framework/styles/auxiliary.css",
+        "sha256": "6214c11e8cca5c245aa4fe14af4460e1da2afd2aacd0b6a046159583dd1de62e"
+      },
+      {
+        "file": "tools/dev-showcase/src/ai-composition.tsx",
+        "sha256": "35e511d89682bff4ae026dc694e32d833b64348ce2d71d4d4ba7ee32e95d66c3"
+      },
+      {
+        "file": "tests/react/ai-panel.test.tsx",
+        "sha256": "5c6cb84512e8ee2d493a6fb8041ba8da6d2d2d665623d7dc0c8751a03c242b3b"
+      },
+      {
+        "file": "tests/react/ai-composition.test.tsx",
+        "sha256": "6e7b269d115dd655cb57a4ba7a0309de3af7df6a2c614a4ba6b439308e9b0815"
+      }
+    ]
+  },
+  "designSystem": {
+    "root": "D:\\MyWebSite\\vxture\\vxture-design-controls",
+    "sha": "6e234b00ea9d22b31b60f44667500132edef9fff",
+    "uncommitted": true,
+    "inputs": [
+      {
+        "file": "packages/design-system/src/components/shell/ShellPanelFrame.tsx",
+        "sha256": "071978a1ff85b431cd37271de988adec598bab4ef8552d79a475017029fba86e"
+      },
+      {
+        "file": "packages/design-system/src/components/shell/index.ts",
+        "sha256": "ae9167968e7f67aba49740e490c5127a2351d1e7db7a722b96012e5686c8903c"
+      },
+      {
+        "file": "packages/design-system/src/styles/globals.css",
+        "sha256": "9ed2c09d46b40acb6ac9257c39264f06e0eae8cc7bd71d4eb0caa795c211043f"
+      },
+      {
+        "file": "packages/design-system/src/styles/panel-surfaces.css",
+        "sha256": "879d5e9ecad67e4b338030579922ddc4958d902ebc491cdd8d57c5fd349eb616"
+      },
+      {
+        "file": "packages/design-ui/src/components/base/form/InputGroup.tsx",
+        "sha256": "6eda69724f4da8bf741a527687a19f90f9a89a6ccb70cfafd986a468a944853b"
+      },
+      {
+        "file": "packages/design-ui/src/components/base/overlay/Drawer.tsx",
+        "sha256": "bc0bb63c895a0fb792c8ab5afbe926486fc26952c5ed658d93260868553b992f"
+      },
+      {
+        "file": "packages/design-system/tests/shell-panel-frame.test.tsx",
+        "sha256": "38410f819ac503c6f8263724910984abd73804a0cbe02ab49473575d994f9ab7"
+      },
+      {
+        "file": "packages/design-ui/tests/drawer.test.tsx",
+        "sha256": "539eadb394cca2b9156df3c18c9cb56f7302716cbb14445a5366f36dfa1894bc"
+      }
+    ]
+  },
+  "validation": {
+    "check": true,
+    "source": 340,
+    "react": 55,
+    "hostTypes": true,
+    "designBuild": true,
+    "dsFull": 356,
+    "uiFullSerial": 738,
+    "finalPanelTest": 1,
+    "styleGuard": true,
+    "browser": {
+      "motion": {
+        "passed": true,
+        "wide": [
+          {
+            "t": 0,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 10,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 26.100000023841858,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 96.39999997615814,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 97.60000002384186,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 121.39999997615814,
+            "width": 451.84375,
+            "inert": false
+          },
+          {
+            "t": 140.30000007152557,
+            "width": 467.046875,
+            "inert": false
+          },
+          {
+            "t": 144.10000002384186,
+            "width": 501.046875,
+            "inert": false
+          },
+          {
+            "t": 159.70000004768372,
+            "width": 550.28125,
+            "inert": false
+          },
+          {
+            "t": 176.5,
+            "width": 592.515625,
+            "inert": false
+          },
+          {
+            "t": 193.10000002384186,
+            "width": 621.609375,
+            "inert": false
+          },
+          {
+            "t": 209.80000007152557,
+            "width": 641.125,
+            "inert": false
+          },
+          {
+            "t": 226.39999997615814,
+            "width": 654.234375,
+            "inert": false
+          },
+          {
+            "t": 243.60000002384186,
+            "width": 662.9375,
+            "inert": false
+          },
+          {
+            "t": 259.89999997615814,
+            "width": 668.234375,
+            "inert": false
+          },
+          {
+            "t": 276.5,
+            "width": 671.109375,
+            "inert": false
+          },
+          {
+            "t": 293.39999997615814,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 310,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 326.10000002384186,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 342.7000000476837,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 359.5,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 376.10000002384186,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 392.8000000715256,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 410.3000000715256,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 426.8000000715256,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 442.60000002384186,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 459.5,
+            "width": 672,
+            "inert": false
+          }
+        ],
+        "narrow": [
+          {
+            "t": 0,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 11.299999952316284,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 27.899999976158142,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 112.79999995231628,
+            "width": 672,
+            "inert": false
+          },
+          {
+            "t": 114.10000002384186,
+            "width": 569.46875,
+            "inert": false
+          },
+          {
+            "t": 145.79999995231628,
+            "width": 527.515625,
+            "inert": false
+          },
+          {
+            "t": 166,
+            "width": 498.40625,
+            "inert": false
+          },
+          {
+            "t": 170,
+            "width": 478.984375,
+            "inert": false
+          },
+          {
+            "t": 204.89999997615814,
+            "width": 465.765625,
+            "inert": false
+          },
+          {
+            "t": 208.29999995231628,
+            "width": 457.140625,
+            "inert": false
+          },
+          {
+            "t": 212.89999997615814,
+            "width": 451.734375,
+            "inert": false
+          },
+          {
+            "t": 228,
+            "width": 448.859375,
+            "inert": false
+          },
+          {
+            "t": 244.79999995231628,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 261.5,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 278,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 294.39999997615814,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 311.10000002384186,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 327.7999999523163,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 344.5,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 361.10000002384186,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 377.7999999523163,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 394.39999997615814,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 411.10000002384186,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 427.7999999523163,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 444.5,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 461.10000002384186,
+            "width": 448,
+            "inert": false
+          }
+        ],
+        "closed": [
+          {
+            "t": 0,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 14,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 30.700000047683716,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 98.80000007152557,
+            "width": 448,
+            "inert": true
+          },
+          {
+            "t": 100.20000004768372,
+            "width": 448,
+            "inert": true
+          },
+          {
+            "t": 124.30000007152557,
+            "width": 440.171875,
+            "inert": true
+          },
+          {
+            "t": 144.40000009536743,
+            "width": 409.8125,
+            "inert": true
+          },
+          {
+            "t": 148.40000009536743,
+            "width": 341.71875,
+            "inert": true
+          },
+          {
+            "t": 164.40000009536743,
+            "width": 243.21875,
+            "inert": true
+          },
+          {
+            "t": 185.5,
+            "width": 157.96875,
+            "inert": true
+          },
+          {
+            "t": 197.60000002384186,
+            "width": 100.390625,
+            "inert": true
+          },
+          {
+            "t": 214.10000002384186,
+            "width": 61.6875,
+            "inert": true
+          },
+          {
+            "t": 230.80000007152557,
+            "width": 35.453125,
+            "inert": true
+          },
+          {
+            "t": 247.80000007152557,
+            "width": 18.15625,
+            "inert": true
+          },
+          {
+            "t": 264.5,
+            "width": 7.40625,
+            "inert": true
+          },
+          {
+            "t": 280.7000000476837,
+            "width": 1.71875,
+            "inert": true
+          },
+          {
+            "t": 297.5,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 314.3000000715256,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 330.7000000476837,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 347.2000000476837,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 364,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 380.5,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 397.3000000715256,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 414.10000002384186,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 430.5,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 447.2000000476837,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 463.90000009536743,
+            "width": 0,
+            "inert": true
+          }
+        ],
+        "reopened": [
+          {
+            "t": 0,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 8,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 25.100000023841858,
+            "width": 0,
+            "inert": true
+          },
+          {
+            "t": 91,
+            "width": 1,
+            "inert": false
+          },
+          {
+            "t": 93.70000004768372,
+            "width": 1,
+            "inert": false
+          },
+          {
+            "t": 117.80000007152557,
+            "width": 7.65625,
+            "inert": false
+          },
+          {
+            "t": 136.30000007152557,
+            "width": 38.015625,
+            "inert": false
+          },
+          {
+            "t": 141.5,
+            "width": 105.96875,
+            "inert": false
+          },
+          {
+            "t": 158.30000007152557,
+            "width": 205.03125,
+            "inert": false
+          },
+          {
+            "t": 174.90000009536743,
+            "width": 289.78125,
+            "inert": false
+          },
+          {
+            "t": 191.5,
+            "width": 347.4375,
+            "inert": false
+          },
+          {
+            "t": 208.20000004768372,
+            "width": 386.390625,
+            "inert": false
+          },
+          {
+            "t": 248.70000004768372,
+            "width": 412.578125,
+            "inert": false
+          },
+          {
+            "t": 252.5,
+            "width": 429.78125,
+            "inert": false
+          },
+          {
+            "t": 258.40000009536743,
+            "width": 440.546875,
+            "inert": false
+          },
+          {
+            "t": 275,
+            "width": 446.25,
+            "inert": false
+          },
+          {
+            "t": 291.60000002384186,
+            "width": 447.984375,
+            "inert": false
+          },
+          {
+            "t": 308.40000009536743,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 325.5,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 341.7000000476837,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 358.10000002384186,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 374.90000009536743,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 391.5,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 408.2000000476837,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 424.8000000715256,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 441.5,
+            "width": 448,
+            "inert": false
+          },
+          {
+            "t": 458.2000000476837,
+            "width": 448,
+            "inert": false
+          }
+        ],
+        "geometry": {
+          "viewport": 1868,
+          "header": {
+            "x": 1421,
+            "y": 48,
+            "width": 447,
+            "height": 56,
+            "top": 48,
+            "right": 1868,
+            "bottom": 104,
+            "left": 1421
+          },
+          "context": {
+            "x": 1421,
+            "y": 104,
+            "width": 447,
+            "height": 37,
+            "top": 104,
+            "right": 1868,
+            "bottom": 141,
+            "left": 1421
+          },
+          "panel": {
+            "x": 1420,
+            "y": 48,
+            "width": 448,
+            "height": 845,
+            "top": 48,
+            "right": 1868,
+            "bottom": 893,
+            "left": 1420
+          },
+          "composer": {
+            "x": 1421,
+            "y": 751,
+            "width": 447,
+            "height": 142,
+            "top": 751,
+            "right": 1868,
+            "bottom": 893,
+            "left": 1421
+          },
+          "overflow": false,
+          "actions": [
+            {
+              "name": "独立对话",
+              "box": {
+                "x": 1682,
+                "y": 59.5,
+                "width": 32,
+                "height": 32,
+                "top": 59.5,
+                "right": 1714,
+                "bottom": 91.5,
+                "left": 1682
+              }
+            },
+            {
+              "name": "加宽助手",
+              "box": {
+                "x": 1718,
+                "y": 59.5,
+                "width": 32,
+                "height": 32,
+                "top": 59.5,
+                "right": 1750,
+                "bottom": 91.5,
+                "left": 1718
+              }
+            },
+            {
+              "name": "新建对话",
+              "box": {
+                "x": 1754,
+                "y": 59.5,
+                "width": 32,
+                "height": 32,
+                "top": 59.5,
+                "right": 1786,
+                "bottom": 91.5,
+                "left": 1754
+              }
+            },
+            {
+              "name": "对话记录",
+              "box": {
+                "x": 1790,
+                "y": 59.5,
+                "width": 32,
+                "height": 32,
+                "top": 59.5,
+                "right": 1822,
+                "bottom": 91.5,
+                "left": 1790
+              }
+            },
+            {
+              "name": "关闭助手",
+              "box": {
+                "x": 1826,
+                "y": 59.5,
+                "width": 32,
+                "height": 32,
+                "top": 59.5,
+                "right": 1858,
+                "bottom": 91.5,
+                "left": 1826
+              }
+            }
+          ]
+        }
+      },
+      "responsive": {
+        "passed": true,
+        "motion": {
+          "duration": "0s"
+        },
+        "geometry": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "overflow": false,
+          "dialog": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "top": 0,
+            "right": 390,
+            "bottom": 844,
+            "left": 0
+          },
+          "header": {
+            "x": 1,
+            "y": 0,
+            "width": 389,
+            "height": 56,
+            "top": 0,
+            "right": 390,
+            "bottom": 56,
+            "left": 1
+          },
+          "composer": {
+            "x": 1,
+            "y": 702,
+            "width": 389,
+            "height": 142,
+            "top": 702,
+            "right": 390,
+            "bottom": 844,
+            "left": 1
+          },
+          "context": {
+            "x": 1,
+            "y": 56,
+            "width": 389,
+            "height": 37,
+            "top": 56,
+            "right": 390,
+            "bottom": 93,
+            "left": 1
+          }
+        }
+      },
+      "conversation": {
+        "passed": true,
+        "focus": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.530726 -0.0230112 -0.259642 / 0.5) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px",
+        "errors": [],
+        "checked": [
+          "sample-submit-receipt",
+          "history",
+          "standalone-return",
+          "draft-preservation"
+        ]
+      },
+      "dark": "User Panel dark checked and light restored"
+    },
+    "packed": {
+      "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-0Tk5nX",
+      "packages": [
+        {
+          "name": "@vxture/design-tokens",
+          "sha256": "73ada1ffed636639e3b433148cb912c5ab99d1dafb07630fc526f9f3f2566f61",
+          "file": "vxture-design-tokens.tgz"
+        },
+        {
+          "name": "@vxture/design-ui",
+          "sha256": "751261ab0ecf6e4af3ff758e8d3618149eb629b23dcd7abbf33a4b67970ec98e",
+          "file": "vxture-design-ui.tgz"
+        },
+        {
+          "name": "@vxture/design-system",
+          "sha256": "0779fe47f6a2efcc332e7341688923f8e127094cb8076c4a738ab5ab06e0a2b8",
+          "file": "vxture-design-system.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework",
+          "sha256": "f05a8bc8a81af902292c7b29504a600f7c8ad456f0210fa382ba86c2d3b87eee",
+          "file": "vxturestudio-app-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "sha256": "54b3a10d706a31d4b55ddfe3fb3caf65402f3b65eef43d81b9d02288c06cc4ef",
+          "file": "vxturestudio-app-framework-server.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework",
+          "sha256": "5f0f3efbcdbc2210b6e8eada1941fd94855bb1d28689e65287b473c74ee7f57a",
+          "file": "vxturestudio-ai-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework-server",
+          "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+          "file": "vxturestudio-ai-framework-server.tgz"
+        }
+      ],
+      "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-9jiD5s"
+    },
+    "behaviorPacked": {
+      "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-WbzsKx",
+      "packages": [
+        {
+          "name": "@vxture/design-tokens",
+          "sha256": "73ada1ffed636639e3b433148cb912c5ab99d1dafb07630fc526f9f3f2566f61",
+          "file": "vxture-design-tokens.tgz"
+        },
+        {
+          "name": "@vxture/design-ui",
+          "sha256": "3ea75b3b645e6bdd04190ee374b06157dd73f4e7b4a58cb9be4ed542979f8c7b",
+          "file": "vxture-design-ui.tgz"
+        },
+        {
+          "name": "@vxture/design-system",
+          "sha256": "d776a16368432917633b748bfa7a5e82d45b681511f9a3d36d1aeb38c35238ce",
+          "file": "vxture-design-system.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework",
+          "sha256": "f05a8bc8a81af902292c7b29504a600f7c8ad456f0210fa382ba86c2d3b87eee",
+          "file": "vxturestudio-app-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "sha256": "54b3a10d706a31d4b55ddfe3fb3caf65402f3b65eef43d81b9d02288c06cc4ef",
+          "file": "vxturestudio-app-framework-server.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework",
+          "sha256": "5f0f3efbcdbc2210b6e8eada1941fd94855bb1d28689e65287b473c74ee7f57a",
+          "file": "vxturestudio-ai-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework-server",
+          "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+          "file": "vxturestudio-ai-framework-server.tgz"
+        }
+      ],
+      "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-9jiD5s"
+    },
+    "finalPaintFollowup": {
+      "change": "InputGroupTextarea dark:bg-transparent removes nested dark surface",
+      "build": true,
+      "drawerTests": 7,
+      "styleGuard": true,
+      "packedInspection": true,
+      "darkBrowser": true,
+      "broaderBehaviorMatrix": "340 source / 55 React / DS356 / UI738 before this one-class visual followup; no protocol or type changes"
+    }
+  },
+  "evidence": [
+    {
+      "file": "output/fw63-check.log",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "file": "output/fw63-source-final.log",
+      "sha256": "6fe6de3e9b99fa043f92a118dfcf66628e3081ccdd9936d6a91da25bb9815f1e"
+    },
+    {
+      "file": "output/fw63-react-final.log",
+      "sha256": "2ada349ea85404b95bc265d21eb06412a3b97230d51dd8da375d9977475598a0"
+    },
+    {
+      "file": "output/fw63-host-types-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "output/fw63-ds-build-final.log",
+      "sha256": "0c2841f890a918b890d18e133d555b0349370478bb7ba02b5cfbf0b6095946fb"
+    },
+    {
+      "file": "output/fw63-ds-tests.log",
+      "sha256": "70c7b6572ad0b14bb3ae9ad67fe0095df2ccde1701abb73fe31584a91be7316a"
+    },
+    {
+      "file": "output/fw63-ui-tests-serial.log",
+      "sha256": "55a65a05f09da4674083c5372122109523ae68d2b58b823346141f48b1afc23d"
+    },
+    {
+      "file": "output/fw63-ds-frame-final.log",
+      "sha256": "f136d1939de4702bd90988aa9cfa088a8c9558708b7dfeb329dd288d8c7b9ddb"
+    },
+    {
+      "file": "output/fw63-ds-guard-final.log",
+      "sha256": "b590c28ff93d3d48e3844f6d06912b45d737f888bebb41ee8761ff52f972a39c"
+    },
+    {
+      "file": "output/fw63-browser-motion.log",
+      "sha256": "956b0a4e2625890a02a0222c65853390440b29c56da176da51d4e12692a02f97"
+    },
+    {
+      "file": "output/fw63-browser-responsive-final.log",
+      "sha256": "91c74adf9ba6c160878922c4aa2ad5bbe8a5a8bae2557c9d78cea14c47e87323"
+    },
+    {
+      "file": "output/fw63-browser-conversation-final.log",
+      "sha256": "34fea908a07dea71e07200ed0ff03901e394ebbee52d60a3ec39e451201a6f01"
+    },
+    {
+      "file": "output/fw63-dark-restored.log",
+      "sha256": "2cfe0690134c491c67dce0dd5337e75b7ab1fc55c237be801f1b1319aa5f6358"
+    },
+    {
+      "file": "output/fw63-browser-console-final.log",
+      "sha256": "365a2a34065cb8f71347b6a5183faa80f318806debdfeccdbc87c6b5fdaa1c71"
+    },
+    {
+      "file": "output/fw63-ui-paint-build.log",
+      "sha256": "bbc17b3320621ee223925442418f35392eed3bee5a29e22b2e7298da7dd04210"
+    },
+    {
+      "file": "output/fw63-drawer-final.log",
+      "sha256": "a54781f20056fca82fabb55871a2c4c496643ef35222836565342b54aa39be71"
+    },
+    {
+      "file": "output/fw63-ds-guard-paint.log",
+      "sha256": "b590c28ff93d3d48e3844f6d06912b45d737f888bebb41ee8761ff52f972a39c"
+    },
+    {
+      "file": "output/fw63-packed-inspection.log",
+      "sha256": "93d963ee2c9cb59d3153a1bbf6cd00b1cebcea59ff0fb40fa02438a5d7f5d088"
+    },
+    {
+      "file": "output/fw63-dark-paint-final.log",
+      "sha256": "cd12c3858c3ee76a45e539431c29f90a8778a807d955ea17c7dafb194358d037"
+    },
+    {
+      "file": "output/fw63-console-paint-final.log",
+      "sha256": "365a2a34065cb8f71347b6a5183faa80f318806debdfeccdbc87c6b5fdaa1c71"
+    },
+    {
+      "file": "output/fw63-check-final.log",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    }
+  ],
+  "remaining": {
+    "systemStages": 1,
+    "systemTasks": [
+      "S6-03",
+      "S6-04",
+      "S6-05",
+      "S6-06"
+    ],
+    "originalObligations": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false,
+    "rBatchesCompleted": 6,
+    "rBatchesRemaining": 0
+  },
+  "boundaries": {
+    "realPlatform": false,
+    "productionAi": false,
+    "vxtplAdopted": false,
+    "newCi": false,
+    "committed": false,
+    "published": false,
+    "reference": "User supplied deployed yucer panel evidence; local yucer main 80f5114a is an older implementation, not the deployed dock source"
+  },
+  "failures": [
+    "Incomplete JSX during editing corrected",
+    "Rebuilding DS dist during preview produced transient HMR errors; clean reloaded browser used for final evidence",
+    "Initial mobile assertion missed mid-page composer; full-height Drawer panel recipe and bottom-anchor assertion added",
+    "Reduced motion on Drawer required data-open/data-closed selectors",
+    "Initial guard rejected raw delay and calc dimension; semantic tokens used",
+    "Cross-route test now explicitly reopens the returned business dock and awaits committed input clear",
+    "Second full UI run 737 passed and one DatePicker timeout; final serial run 738 passed without changing DatePicker"
+  ]
+}

@@ -32,3 +32,5 @@ function Fixture(){const [open,setOpen]=useState(true),[mode,setMode]=useState<A
  </AuxiliaryHost></div>;
 }
 export default function AiDeveloperPage(){return <ThemeProvider defaultMode="light"><Fixture/></ThemeProvider>;}
+/** The product host owns global preferences; standalone harness keeps its isolated provider. */
+export function AiDeveloperContent(){return <Fixture/>;}

@@ -14,7 +14,8 @@ for (const file of await readdir(packDirectory)) {
   const entries = run('tar', ['-tf', path]).stdout.trim().split(/\r?\n/);
   assert.ok(entries.every(entry => /^package\/(?:dist\/|styles\/(?:gates\.css|shell\.css|auxiliary\.css|entry-motif\.svg)$|README\.md$|package\.json$)/.test(entry) && !entry.includes('..')), 'Unexpected package content');
   const manifest = JSON.parse(run('tar', ['-xOf', path, 'package/package.json']).stdout);
-  assert.equal(manifest.private, true, 'Local verification must not enable publishing');
+  const sourceManifest = JSON.parse(await readFile(resolve(root, 'packages', manifest.name.endsWith('-server') ? 'framework-server' : 'framework', 'package.json'), 'utf8'));
+  assert.equal(manifest.private, sourceManifest.private, 'Packing must preserve the reviewed publication state');
   assert.ok(!JSON.stringify(manifest).includes('workspace:'), 'Packed dependencies must resolve outside workspace');
   const sourceEntries = entries.filter(entry => /\.(?:js|ts|css|svg)$/.test(entry));
   const source = run('tar', ['-xOf', path, ...sourceEntries]).stdout;
@@ -56,7 +57,7 @@ const browserFailure = run(process.execPath, ['--conditions=browser', 'pure.mjs'
 assert.match(browserFailure.stderr, /ERR_PACKAGE_PATH_NOT_EXPORTED/);
 
 const deps = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8')).devDependencies;
-const fixtureDependencies = ['@types/node', '@types/react', '@types/react-dom', 'typescript', 'react', 'react-dom', 'next'];
+const fixtureDependencies = ['@types/node', '@types/react', '@types/react-dom', 'typescript', 'react', 'react-dom', 'next', 'esbuild'];
 const consumer = await installConsumer(artifacts, Object.fromEntries(fixtureDependencies.map(key => [key, deps[key]])));
 for (const item of artifacts) assert.ok((await realpath(resolve(consumer, 'node_modules', item.name))).startsWith(consumer), 'Consumer resolved workspace sources');
 await write(consumer, 'ssr.mjs', `

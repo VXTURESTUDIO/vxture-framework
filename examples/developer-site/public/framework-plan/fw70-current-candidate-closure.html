@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FW70 Current candidate closure</title><style>body{margin:0;background:#f6f9ff;color:#243753;font:15px/1.8 Segoe UI,Microsoft YaHei,sans-serif}main{max-width:1240px;margin:auto;padding:40px 24px 80px}h1{font-size:30px}h2{font-size:21px;margin-top:36px}p{color:#51677f}a{color:#315bd8;text-decoration:none}a:hover{color:#173d9f}.table{overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:13px}td,th{border-bottom:1px solid #dce5f2;padding:12px 16px;text-align:left;vertical-align:top;min-width:110px}th{background:#edf3ff}code{overflow-wrap:anywhere;font-size:12px}nav{display:flex;gap:24px;flex-wrap:wrap}</style><main><nav><a href="/frame/assistant">查看助手</a><a href="fw38-system-batch-register.html">全部批次</a><a href="fw70-current-candidate-closure.json">精确证据</a></nav><h1>FW70 · 最新候选贯通复验与采用对账</h1>
+<p>2026-12-16。继续S6本地复验，覆盖FW65–69后新增的策略、技能、画布和外壳接口。本批不重命名或覆盖旧S6原始证据。</p>
+<div class="table"><table>
+<tr><td>任务</td><td>实际交付</td><td>状态</td></tr>
+<tr><td>CC01 清洁七包消费者</td><td>当前源码与构建stage摘要一致后清洁安装；SSR6项、严格公开类型、2个server浏览器入口拒绝；明确记录DS peer候选转换</td><td>本地完成</td></tr>
+<tr><td>CC02 实际产品候选绑定</td><td>修复vxtpl候选遗漏authorizeOptions；源例与实际产品三适配器清洁包严格类型，6组身份/选项/撤权/确认/取消检查</td><td>本地完成</td></tr>
+<tr><td>CC03 双端呈现及进展回归</td><td>桌面/390两尺寸×6场景及4条执行链路；修复窄屏AI隐藏业务进展，DS组件切换保留表单、对话与草稿；窄面板次要操作进入更多菜单，确认模式保持可见</td><td>本地完成</td></tr>
+</table></div>
+<p>本批3/3，本地剩0项。查看<a href="/frame/assistant">助手</a>、<a href="/operations/frame/integration/verification?workbench=models&amp;check=atlas.chat">常驻进展场景</a>、<a href="fw70-current-candidate-closure.json">精确证据</a>。</p>
+<h2>修复的实际缺口</h2>
+<p>vxtpl旧候选只提供普通操作授权，没有转接FW68新增的设置授权，因此带模式/技能的命令会被安全拒绝。现在提供可选的authorizeOptions产品回调，先重新取得当前已验证身份与范围，再调用宿主设置许可。未提供回调时不默认放行，旧无设置请求保持兼容。代码位于实际产品scripts/framework-candidate与FW examples两份一致的候选文件，没有安装到产品运行路由或替换旧认证。</p>
+<p>回归加严后确认另一个缺口：桌面进展已移到外壳侧栏，AI主区page不会遮挡；窄屏进展回流到业务主区，而原page模式隐藏整个主区。现在外壳显式传递inspectorDocked，AuxiliaryHost用DS Stack和SegmentedControl提供业务/对话切换。两边保持原DOM实例；隐藏对话用DS面板的hidden和inert退出交互。没有另手写一套分栏控件，也不新增全局偏好。用户可切回业务并滚动至原进展，不能宣称390px同时完整铺开两个面板。</p>
+<p>审图继续发现左侧导航使390px视口内对话列只剩约326px，标题栏次要图标挤掉确认模式文案。DS ShellPanelToolbar新增overflowLabel，按实际内容宽度测量是否溢出；不足时将原操作放进既有Popover“更多操作”，保留名称旁的模式。更多菜单保留宽窄、新建、历史与关闭，不删除功能。缩放恢复空间后还原原操作行，不修改对话输入实例。</p>
+<h2>当前验证</h2>
+<p>- FW check、373项源码测试、60项React测试、宿主类型通过。新增6个候选安全用例与1个窄屏表单/对话实例连续性用例。</p>
+<p>- DS面板包构建、样式守卫与2项针对性组件测试通过（包含宽度变化时设置可见、次要操作仍能调用）；本次未重新运行完整DS矩阵。</p>
+<p>- 7个tarball与React/TS等依赖经npm清洁安装，ignore-scripts；没有源码别名、工作区junction，实际包均解析在清洁消费者内。</p>
+<p>- 实际产品planes、ai-binding、ai-store原文件复制后严格类型（skipLibCheck=false），6组运行绑定检查；SSR6项与公开API严格类型通过；App/AI两个server入口在browser条件下拒绝。</p>
+<p>- 双端12视图场景覆盖dock、drawer、embedded、page；4条本地提交—确认—成果链路。无脚本、console或异常HTTP。窄屏补充检查把进展实际滚进视口，确认原表单、对话输入实例和输入内容保留。</p>
+<p>- 发布盘点仍publishable=false；strict拒绝退出1为预期。未查询新的远端保护，未运行本批新CI或把本地回归当作全套生产宿主复验。</p>
+<h2>版本与材料边界</h2>
+<p>FW源码两前端包仍要求DS17.0.0，本地DS为17.1.0。仅在隔离消费候选中转写peer版本，两个转换前后值、原tarball摘要和转换后摘要均留档；不修改正式manifest、不发包。产品正式依赖仍DS^5且无FW包；Node22到24、平台注册、产品调度/真实模型工具/存储迁移与正式包版本均需后续采用验收。</p>
+<p>旧FW44的336/40测试、130页和本地PG/Redis/OIDC生产宿主结果是历史批次证据；本批只对最新候选新增部分做上述复验，不能借旧结果宣称当前整套全部重跑。FW65已完成四包app/ai/all选择及八类材料核验代码，FW44中“仅App两包待实现”的旧描述已被后续工程记录取代，正式材料和发布仍开放。</p>
+<h2>失败与纠正</h2>
+<p>初次页面矩阵只查到AI可用，检查器选择器过窄，未能证明窄屏进展可访问。新增实际访问断言后发现并修复主区隐藏问题，失败日志保留，最终16项矩阵与独立窄屏补充检查通过。记录编辑曾因补丁上下文错误拒绝，未覆盖文件，修正后重新生成。</p>
+<h2>全部批次</h2>
+<div class="table"><table>
+<tr><td>批次</td><td>当前状态</td><td>剩余</td></tr>
+<tr><td>S0</td><td>体系提案已交付</td><td>—</td></tr>
+<tr><td>EG01</td><td>入口门禁本地完成</td><td>0</td></tr>
+<tr><td>S1</td><td>双端身份与目录本地完成</td><td>0</td></tr>
+<tr><td>S2</td><td>外壳与面板本地完成，本批修复窄屏进展可访问性</td><td>0</td></tr>
+<tr><td>S3</td><td>业务对象闭环与公共模块本地完成</td><td>0</td></tr>
+<tr><td>S4</td><td>配置与权限分层本地完成</td><td>0</td></tr>
+<tr><td>S5</td><td>AI本地完成，本批补齐产品候选选项授权</td><td>0</td></tr>
+<tr><td>S6</td><td>真实平台/双产品、实际vxtpl采用、用户视觉、正式材料/CI/人审发布</td><td>4</td></tr>
+<tr><td>AF03</td><td>DS最终验收开放</td><td>保留</td></tr>
+<tr><td>AF06</td><td>最新候选通过，实际产品采用开放</td><td>保留</td></tr>
+<tr><td>PF08</td><td>实际迁移与线上验收开放</td><td>保留</td></tr>
+<tr><td>PF09</td><td>工程准备完成，正式验收与人审发布开放</td><td>保留</td></tr>
+</table></div>
+<p>FW70剩0项，R01–R06剩0批。体系仍1阶段4项，与原四项AF/PF义务交叉不相加。下一步按S6真实环境和产品采用前提继续，不以本地候选替代正式依赖、人审或视觉确认。未提交、未发布、未部署或执行生产DDL。</p></main></html>

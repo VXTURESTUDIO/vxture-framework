@@ -1,5 +1,9 @@
 # 开发者统一展示站
 
+> 新一轮统一视觉与交互入口：[Framework 展示系统](http://127.0.0.1:4117/framework-showcase.html)。该入口分类挂载既有组件并标明待实现模块；旧开发者站不是最终产品运营信息架构。任务状态见 [HTML 主台账](../30-design/framework-system-plan/index.html#tracking)。
+
+2026-12-11 HR01：[用户工作台](http://127.0.0.1:4117/frame/overview)已替换为 WorkspaceHomePage，包含问候、背景插画与最近工作任务卡；[全部工作](http://127.0.0.1:4117/frame/work)支持搜索、详情与返回。六条数据仅供内部展示；产品不发布该内部包。窄屏按受控 sidebar collapsed 入口折叠导航。[来源、归属与验证](../30-design/framework-system-plan/fw29-workspace-home-restoration.md)。
+
 本地入口：http://127.0.0.1:4117/。启动`pnpm dev:showcase`；生产构建`pnpm build:showcase`后`pnpm start:showcase`。服务仅监听127.0.0.1。源码位于examples/developer-site，不进入两个库的tarball，不另建容器或中心服务。
 
 ## 导览
@@ -26,3 +30,6 @@
 检查结果为output/showcase/report.json及三尺寸截图，含inputDigest/buildDigest与截图SHA256。展示源码和检查脚本进入输入摘要，过期报告不能借用。既有PF02–PF07的packed、接口与设计验收继续独立执行；展示站使用本仓构建输出，不冒充独立tarball消费者或实际vxtpl产品迁移。
 
 Figma仍使用前批门禁/外壳/资源组件参考。本次是面向开发者的文档与交互站，没有新增DS组件、产品业务页面或正式设计系统发布。
+
+
+2026-12-13 HC01：所有真实产品展示页的 Header 改为内部 ShowcaseProductShell 共享宿主，产品级数据来自统一配置，页面仅传 mode、activePath、sidebar、region 和正文。首页、/frame 各业务/运营路由、旧 /shell /resources /writes 及资料页共享对应平面的一套面板。App Framework 新增 ProductShellConfigurationProvider / ProductShellPage，避免逐页组装 scope/account/launcher。匿名公共入口仍使用公共页配方；认证态变化移除旧身份面板。具体记录见 [HC01](../30-design/framework-system-plan/fw30-header-panel-consistency.md)。

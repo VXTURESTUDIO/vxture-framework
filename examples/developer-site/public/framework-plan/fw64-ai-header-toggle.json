@@ -1,0 +1,255 @@
+{
+  "id": "FW64",
+  "date": "2026-12-15",
+  "status": "local-verified-not-user-accepted",
+  "tasksCompleted": 2,
+  "tasksRemaining": 0,
+  "framework": {
+    "root": "D:\\MyWebSite\\vxture\\vxture-framework",
+    "sha": "775b0d789e5313c6110df37f649527416a4fef20",
+    "uncommitted": true,
+    "inputs": [
+      {
+        "file": "packages/framework/src/shell/react.tsx",
+        "sha256": "be980c911abb5c5caa96d50aed786bfb7c33880f52aaed0f6d078036f539a591"
+      },
+      {
+        "file": "tools/dev-showcase/src/product-shell.tsx",
+        "sha256": "ff4ceb7e730367abce1de2676eba3ee1bbb0393ae477d8001b18cde13fbe32b3"
+      },
+      {
+        "file": "tests/react/product-shell.test.tsx",
+        "sha256": "8b59463d7f4083777d46f326a3d67c48dbf8be7a10d1c2d9607b1c040e534211"
+      }
+    ]
+  },
+  "designSystem": {
+    "root": "D:\\MyWebSite\\vxture\\vxture-design-controls",
+    "sha": "6e234b00ea9d22b31b60f44667500132edef9fff",
+    "uncommitted": true,
+    "inputs": [
+      {
+        "file": "packages/design-system/src/components/shell/ShellChrome.tsx",
+        "sha256": "a77867c4919e72ae41035e88e200d985f1ab756426ff0735b3abe1de296916ec"
+      },
+      {
+        "file": "packages/design-system/src/components/shell/agent-assets.ts",
+        "sha256": "ef7334ecc40af3d8fc5b9feff2bdce1a810403804468eff91b3da62c5d2deec0"
+      },
+      {
+        "file": "packages/design-system/assets/identity/agent/default-static.png",
+        "sha256": "5619fb8e2d452427ca5dd24a8780c3f7a6bc1cd273372d3b363f67a2226b11f2"
+      },
+      {
+        "file": "packages/design-system/assets/identity/agent/default-animated.gif",
+        "sha256": "5a9260c26a4f9a06cf7bc73f4f088ce05aa2cac4beaba9bba9e55b29463baa4d"
+      },
+      {
+        "file": "packages/design-system/assets/identity/agent/source.md",
+        "sha256": "20119c4bd6e8957c220b007220da61d37a555904e1d501102f48bf578cf4b499"
+      },
+      {
+        "file": "packages/design-system/tests/shell-chrome.test.tsx",
+        "sha256": "bc6ae2fd2e97e282d8d52efc3cb8f660ef645878148818ee5a210c49df34d78c"
+      }
+    ]
+  },
+  "assets": {
+    "source": "D:/MyWebSite/vxture/vxture-design/packages/ai-agent",
+    "defaultSize": 32,
+    "largerOriginalNeeded": false,
+    "pairs": [
+      {
+        "file": "ai-agent-16.png",
+        "sha256": "c393e64c0b463df22030766a7aac7cc3d20c69eb6eb16de886f76ec9876d79f4",
+        "bytes": 749
+      },
+      {
+        "file": "ai-agent-16.gif",
+        "sha256": "40ad37152d187d49f96c7cea7514b136f7c6db7f81c1711bce680881c55bea5b",
+        "bytes": 7801
+      },
+      {
+        "file": "ai-agent-20.png",
+        "sha256": "8433cbf699597e0a6355e58f68dc802f459f7079b2a6b277b2232e4b8fffcb05",
+        "bytes": 1030
+      },
+      {
+        "file": "ai-agent-20.gif",
+        "sha256": "0301faf307ff00e14b1b91fb18db65b22aaa05bbad7484f9303ad12ffa2bde68",
+        "bytes": 10034
+      },
+      {
+        "file": "ai-agent-24.png",
+        "sha256": "ab7727ab48507349ff0170272d5c331f640cedbf85367bca7a633d8122d32e0b",
+        "bytes": 1313
+      },
+      {
+        "file": "ai-agent-24.gif",
+        "sha256": "2c461d9190fbe51e7aef943708f1fe5e8af87ba0d929ddb2b77fb2d9970a5f7e",
+        "bytes": 12718
+      },
+      {
+        "file": "ai-agent-32.png",
+        "sha256": "5619fb8e2d452427ca5dd24a8780c3f7a6bc1cd273372d3b363f67a2226b11f2",
+        "bytes": 2020
+      },
+      {
+        "file": "ai-agent-32.gif",
+        "sha256": "5a9260c26a4f9a06cf7bc73f4f088ce05aa2cac4beaba9bba9e55b29463baa4d",
+        "bytes": 18901
+      },
+      {
+        "file": "ai-agent-48.png",
+        "sha256": "39d392cbf6e4b76c8879932a96df89a652b3c5d62f54782301f6b902179f32a3",
+        "bytes": 3444
+      },
+      {
+        "file": "ai-agent-48.gif",
+        "sha256": "5df669f4e0fafc8eba7ec0ac6dce6b684a62aceb91fd2a298864f1f4d2fce4f7",
+        "bytes": 35387
+      }
+    ]
+  },
+  "validation": {
+    "check": true,
+    "source": 340,
+    "react": 56,
+    "hostTypes": true,
+    "dsSpecialized": 56,
+    "assetGenerator": true,
+    "styleGuard": true,
+    "packed": {
+      "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-JEEV11",
+      "packages": [
+        {
+          "name": "@vxture/design-tokens",
+          "sha256": "73ada1ffed636639e3b433148cb912c5ab99d1dafb07630fc526f9f3f2566f61",
+          "file": "vxture-design-tokens.tgz"
+        },
+        {
+          "name": "@vxture/design-ui",
+          "sha256": "751261ab0ecf6e4af3ff758e8d3618149eb629b23dcd7abbf33a4b67970ec98e",
+          "file": "vxture-design-ui.tgz"
+        },
+        {
+          "name": "@vxture/design-system",
+          "sha256": "717c73adccce6ef6ef2ddaa0f87b594b77e1831faf3b843a4d2a928c52493ad8",
+          "file": "vxture-design-system.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework",
+          "sha256": "adcde49709c7beda37d10cdd9e19fa4f088905c986303f338ef573858fe101e1",
+          "file": "vxturestudio-app-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/app-framework-server",
+          "sha256": "54b3a10d706a31d4b55ddfe3fb3caf65402f3b65eef43d81b9d02288c06cc4ef",
+          "file": "vxturestudio-app-framework-server.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework",
+          "sha256": "5f0f3efbcdbc2210b6e8eada1941fd94855bb1d28689e65287b473c74ee7f57a",
+          "file": "vxturestudio-ai-framework.tgz"
+        },
+        {
+          "name": "@vxturestudio/ai-framework-server",
+          "sha256": "4e5ecc64f390366462a7d7349a84574148afb7ebd4e90c0add44fc70310b15c6",
+          "file": "vxturestudio-ai-framework-server.tgz"
+        }
+      ],
+      "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-epRZdO"
+    },
+    "browser": {
+      "fw64-browser-toggle.log": {
+        "passed": true,
+        "animated": {
+          "motion": "animated",
+          "width": 32,
+          "height": 32
+        },
+        "static": {
+          "motion": "static",
+          "width": 32,
+          "height": 32
+        },
+        "checks": [
+          "header-open-close-open",
+          "same-draft-and-input",
+          "panel-close-sync",
+          "native-png-gif",
+          "reduced-motion"
+        ]
+      },
+      "fw64-browser-routes-final.log": {
+        "passed": true,
+        "errors": [],
+        "checks": [
+          "standalone-header-returns-to-business",
+          "operations-header-toggle"
+        ]
+      }
+    }
+  },
+  "evidence": [
+    {
+      "file": "output/fw64-check.log",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "file": "output/fw64-source.log",
+      "sha256": "15c3eeecdbea423041a478c20911929aedf8be94d983cb72654c28caad2fd758"
+    },
+    {
+      "file": "output/fw64-react.log",
+      "sha256": "5b36cb6584df2728d0f0109a6702ab948cbea2c82fb3a84bd9b0780ba9e53546"
+    },
+    {
+      "file": "output/fw64-host-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "output/fw64-ds-build.log",
+      "sha256": "0ee233409d4053738399cfa8d20248d8884051611906837bb242393bf7078c97"
+    },
+    {
+      "file": "output/fw64-ds-tests-final.log",
+      "sha256": "99679e6245874bbf878db2253952e1e761a65f3f6e9602962136771e746cbb96"
+    },
+    {
+      "file": "output/fw64-asset-check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "output/fw64-ds-guard.log",
+      "sha256": "b590c28ff93d3d48e3844f6d06912b45d737f888bebb41ee8761ff52f972a39c"
+    },
+    {
+      "file": "output/fw64-browser-toggle.log",
+      "sha256": "f961df28f7df67fd255776c579280c3c7f7c669214f085a273e92b821aa685ea"
+    },
+    {
+      "file": "output/fw64-browser-routes-final.log",
+      "sha256": "5bb118fa02ebb26a8c9770e5620e835af62702753ac016825a241080bdeda5e2"
+    }
+  ],
+  "remaining": {
+    "systemStages": 1,
+    "systemTasks": [
+      "S6-03",
+      "S6-04",
+      "S6-05",
+      "S6-06"
+    ],
+    "originalObligations": [
+      "AF03",
+      "AF06",
+      "PF08",
+      "PF09"
+    ],
+    "additive": false
+  },
+  "newCi": false,
+  "published": false,
+  "productAdopted": false
+}

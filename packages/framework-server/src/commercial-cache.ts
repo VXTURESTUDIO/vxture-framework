@@ -25,6 +25,15 @@ export function createRedisCommercialCache(port: RedisEvalPort): CommercialCache
       if (result !== 0 && result !== 1) throw new CustomerProtocolError("invalid_response");
       return result === 1;
     },
+    async isCurrent(key: string, expected: string): Promise<boolean> {
+      const result = await evaluate("if redis.call('GET',KEYS[1])==ARGV[1] then return 1 else return 0 end", [key], [expected]);
+      if (result !== 0 && result !== 1) throw new CustomerProtocolError("invalid_response");
+      return result === 1;
+    },
+    async deleteIfCurrent(key:string,expected:string):Promise<boolean>{
+      const result=await evaluate("if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) else return 0 end",[key],[expected]);
+      if(result!==0&&result!==1)throw new CustomerProtocolError("invalid_response");return result===1;
+    },
     async invalidate(key: string): Promise<void> { await evaluate("return redis.call('DEL', KEYS[1])", [key], []); },
   });
 }

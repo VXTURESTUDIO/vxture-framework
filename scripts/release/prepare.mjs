@@ -1,28 +1,41 @@
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
-import { resolve, relative } from 'node:path';
+import { resolve } from 'node:path';
 import { assertReleaseReady } from './policy.mjs';
+import { selectReleasePackages } from './matrix.mjs';
+import { digest, readReleaseEvidence, releaseSourceDigest, releaseSourceState } from './evidence.mjs';
+import { verifyReleaseArtifacts } from './artifacts.mjs';
+import { readReleaseArchive, runPnpm } from './runtime.mjs';
+import { releaseTarget } from './channels.mjs';
 
-const policy = JSON.parse(await readFile('release-policy.json', 'utf8'));
-const packages = await Promise.all(policy.packages.map(item => readFile(`${item.directory}/package.json`, 'utf8').then(JSON.parse)));
-assertReleaseReady(policy, packages);
-// Implementation phases must add these real consumers. No successful stub is permitted.
-const root = JSON.parse(await readFile('package.json', 'utf8'));
-const validation = ['build', 'test:packed', 'test:isolation', 'test:browser-boundary', 'check:evidence'];
-for (const key of validation) assert.ok(root.scripts[key], `Required implementation check is missing: ${key}`);
-const execute = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'pipe', encoding: 'utf8' });
-for (const key of validation) execute('pnpm', ['run', key]);
-const output = resolve('output/release');
+const root = resolve(import.meta.dirname, '../..');
+const policy = JSON.parse(await readFile(resolve(root, 'release-policy.json'), 'utf8'));
+const packages = await Promise.all(policy.packages.map(item => readFile(resolve(root, item.directory, 'package.json'), 'utf8').then(JSON.parse)));
+const { channel, selection } = releaseTarget();
+assertReleaseReady(policy, packages, channel, selection);
+assert.match(process.env.GITHUB_SHA ?? '', /^[a-f0-9]{40}$/, 'An exact reviewed source SHA is required');
+const { sha } = releaseSourceState(root, process.env.GITHUB_SHA);
+const sourceDigest = await releaseSourceDigest(root);
+const selected = selectReleasePackages(policy, packages, selection);
+const acceptance = await readReleaseEvidence(root, sha, sourceDigest, channel, selection);
+const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+const validation = ['build', 'test:packed', 'test:isolation', 'test:browser-boundary', 'test:next-consumer',
+  ...(selection !== 'app' ? ['test:ai-contracts', 'test:ai-ui', 'test:ai-server', 'test:vxtpl-candidate'] : []), 'check:evidence'];
+for (const key of validation) assert.ok(manifest.scripts[key], `Required implementation check is missing: ${key}`);
+for (const key of validation) runPnpm(['run', key], root);
+releaseSourceState(root, sha);
+assert.equal(await releaseSourceDigest(root), sourceDigest, 'Validation changed release inputs');
+assert.equal((await readReleaseEvidence(root, sha, sourceDigest, channel, selection)).digest, acceptance.digest, 'Acceptance changed during validation');
+const output = resolve(root, 'output/release');
 await mkdir(output, { recursive: true });
 const artifacts = [];
-for (const item of policy.packages) {
-  const result = JSON.parse(execute('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', output], item.directory))[0];
-  assert.ok(result.files.some(file => file.path.startsWith('dist/')), 'Packed implementation is absent');
-  assert.ok(!result.files.some(file => /(?:^|\/)(?:\.env(?:\.|$)|node_modules\/|runtime\/)/.test(file.path)), 'Unsafe package payload');
-  const path = resolve(output, result.filename);
-  artifacts.push({ name: result.name, version: result.version, file: relative(output, path), sha256: createHash('sha256').update(await readFile(path)).digest('hex') });
+for (const item of selected) {
+  const source = packages.find(pkg => pkg.name === item.name), file = item.name.replace('@', '').replace('/', '-') + '-' + source.version + '.tgz';
+  runPnpm(['--config.ignore-scripts=true', 'pack', '--json', '--out', resolve(output, file)], resolve(root, item.directory));
+  const { bytes } = await readReleaseArchive(output, file);
+  artifacts.push({ name: item.name, version: source.version, file, sha256: digest(bytes) });
 }
-await writeFile(resolve(output, 'manifest.json'), JSON.stringify({ sourceSha: process.env.GITHUB_SHA, artifacts }, null, 2) + '\n');
-console.log('Validated tarballs prepared; no package was published.');
+const record = { schemaVersion: 1, sourceSha: sha, channel, selection, acceptanceDigest: acceptance.digest, artifacts };
+await verifyReleaseArtifacts(record, { policy, packages, channel, selection, sourceSha: sha, evidenceDigest: acceptance.digest, readArchive: file => readReleaseArchive(output, file) });
+await writeFile(resolve(output, 'manifest.json'), JSON.stringify(record, null, 2) + '\n');
+console.log('Validated selected App/AI tarballs prepared; no package was published.');

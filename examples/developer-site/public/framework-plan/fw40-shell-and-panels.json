@@ -1,0 +1,1296 @@
+{
+  "schemaVersion": 1,
+  "batch": "S2",
+  "date": "2026-12-14",
+  "checkedAt": "2026-12-14T03:03:37.618923+00:00",
+  "status": "local-engineering-verified",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "dsBaseHead": "6e234b00ea9d22b31b60f44667500132edef9fff",
+  "dirtyWorkingTrees": true,
+  "currentBatchTasksRemaining": 0,
+  "systemStagesRemaining": 4,
+  "systemTasksRemaining": 24,
+  "originalMainBatchesRemaining": 4,
+  "tasks": [
+    {
+      "id": "S2-01",
+      "name": "四外壳装配与尺寸",
+      "status": "local-complete"
+    },
+    {
+      "id": "S2-02",
+      "name": "同端 Header 面板",
+      "status": "local-complete"
+    },
+    {
+      "id": "S2-03",
+      "name": "面板二级内容",
+      "status": "local-complete"
+    },
+    {
+      "id": "S2-04",
+      "name": "会话/资格恢复层",
+      "status": "local-complete"
+    },
+    {
+      "id": "S2-05",
+      "name": "检查器与辅助区占位策略",
+      "status": "local-complete"
+    },
+    {
+      "id": "S2-06",
+      "name": "外壳/面板场景及验证",
+      "status": "local-complete"
+    }
+  ],
+  "sourceInputs": [
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/layout.ts",
+      "sha256": "c41bae9d5002c5dd094c369bdd3b33282845562ef9a9994737307b7905b365b9"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/react.tsx",
+      "sha256": "8f771fa81f399b670585b2204c86445e5c1b3318214df94c874cfbddbf8c084d"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/inspector-context.ts",
+      "sha256": "4dc4fb2a68d51843ac5a5fe8e4fb75bfc468567b12852edc0e0b6f7fcc559ac7"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/shell/index.ts",
+      "sha256": "cac303af5586abfc4d2484e9a3ce416ebf8c7df72ee4943634b8de3ce5ee415c"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/gates/session-context.ts",
+      "sha256": "92b543f261227cac1fc16eb7f4a3d54cf317ce004fd0edea08b38aed550ab152"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/gates/react.tsx",
+      "sha256": "f08bdefed2e63fd61997e9216bbe072e3f82b43001f5a774946f28f2d0ca05db"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/auxiliary/react.tsx",
+      "sha256": "d8e78f52cde2dbfb473d56a6b9a3bf8a56ac6ea823533701ef18ac644e3e219b"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/src/pages/CapabilityVerificationWorkspace.tsx",
+      "sha256": "e37e6cc6e63f830d16127e568d1d1fbb520308f107d685e5a96c4e76a38293dd"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/styles/shell.css",
+      "sha256": "5dcfc3d3067c0135ebdbca1dc24666920fb1b6086e9efed795b8829e804e7530"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/styles/gates.css",
+      "sha256": "3c8540f91c006e03f983a09d51a0a48535e4b3c07b51b2deb3ed8ee2dc0baa7a"
+    },
+    {
+      "repository": "framework",
+      "path": "packages/framework/styles/auxiliary.css",
+      "sha256": "73dbbfaf7f1d704cd4ec884892676d89940707fce3bf606d16a84639425428e0"
+    },
+    {
+      "repository": "framework",
+      "path": "tools/dev-showcase/src/shell-lab.tsx",
+      "sha256": "8948e7f4073bc4af7bfccc1890168ae8860f98a09e1c6a8fe8320783820a15b6"
+    },
+    {
+      "repository": "framework",
+      "path": "tools/dev-showcase/src/frame-registry.ts",
+      "sha256": "96e8defa60eb9aea84a17bcdd92ffd6a57d585d067af404fad332b289ccf19ac"
+    },
+    {
+      "repository": "framework",
+      "path": "tools/dev-showcase/src/frame.tsx",
+      "sha256": "5ec97be23b2543196776d4e63950cce1806b8f20cd2f9232f6d71232b5f25ff8"
+    },
+    {
+      "repository": "framework",
+      "path": "tools/dev-showcase/src/product-shell.tsx",
+      "sha256": "fc4cc52ce3b083c074b22cd90dc71deaa0b0aafa722f5384348e1b2479736c83"
+    },
+    {
+      "repository": "framework",
+      "path": "scripts/showcase/generate-catalog.mjs",
+      "sha256": "d179321c9f49200d0da5dcc4425eddb2fa0d42cf0f984630d878b35d4eb8a048"
+    },
+    {
+      "repository": "framework",
+      "path": "tests/shell-layout.test.mjs",
+      "sha256": "b2f6449b9fe98dbdb51ed33c3820f29f7a2cafd8c3cd1debbd959322e080cfc9"
+    },
+    {
+      "repository": "framework",
+      "path": "tests/react/shell-configuration.test.tsx",
+      "sha256": "84bfe4d2fa33b72cad4d342edd8c2fb23dfcda8e2638581c79c25e649d3a2f4c"
+    },
+    {
+      "repository": "framework",
+      "path": "tests/react/shell-recovery.test.tsx",
+      "sha256": "993e283969f5632c3143b9f0cd7a5e71dea0ace1bdc8a6b001dbc4143d5c4d69"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-system/src/components/shell/panel-control.ts",
+      "sha256": "e170cddfd12caabc29f90c7dc44a4c2104c73dc8ea27d3b7376e4e04bbf5aaac"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-system/src/components/shell/ShellLauncher.tsx",
+      "sha256": "de19c5fba2ef15a24c187b4735d3ff140941268f2a31a818702ccad5b05e84fc"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-system/src/components/shell/ShellSearchBox.tsx",
+      "sha256": "b6f7888fd9c4e5b61cc2d7d6f5ddd54250cbc6da462dd5ac9c17b600215d32c3"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-system/src/components/shell/ShellChrome.tsx",
+      "sha256": "f886935a337c415eb30e652b606c8880d083df5ac7f1d9595304625fcc890a9d"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-system/src/components/shell/ShellPanel.tsx",
+      "sha256": "905bb64030831f2afa441cf91dfde87fcb7ace9bc2b9d4e61bf682e53214222b"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-ui/src/components/base/overlay/Dialog.tsx",
+      "sha256": "16c77473ebdc9bc5d344c2978ac51a202e781f175c24985903c43c754a0b46db"
+    },
+    {
+      "repository": "design-controls",
+      "path": "packages/design-system/tests/shell-panel-control.test.tsx",
+      "sha256": "5c83efae387238e42bf184d9d253c534b7a89465c801a10dd0ab0292101cad1a"
+    }
+  ],
+  "validation": {
+    "check": "passed",
+    "sourceTests": 301,
+    "reactTests": 38,
+    "strictCandidateBuild": "passed",
+    "sourceHostTypecheck": "passed-explicit-aliases-skipLibCheck-true",
+    "browser": {
+      "checks": [
+        {
+          "id": "inline-scope-page",
+          "passed": true
+        },
+        {
+          "id": "inline-account-scope",
+          "passed": true
+        },
+        {
+          "id": "shortcut-replaces-open-panel",
+          "passed": true
+        },
+        {
+          "id": "recovery-not-dismissible",
+          "passed": true
+        },
+        {
+          "id": "same-scope-draft",
+          "passed": true
+        },
+        {
+          "id": "changed-scope-clears-draft",
+          "passed": true
+        },
+        {
+          "id": "wide-dock",
+          "passed": true
+        },
+        {
+          "id": "budget-to-right-drawer",
+          "passed": true
+        },
+        {
+          "id": "auxiliary-page-retains-draft",
+          "passed": true
+        },
+        {
+          "id": "persistent-inspector-priority",
+          "passed": true
+        },
+        {
+          "id": "geometry-1868/frame/landing",
+          "overflow": false,
+          "header": 64,
+          "footer": 48,
+          "passed": true
+        },
+        {
+          "id": "geometry-1868/frame/shell-lab",
+          "overflow": false,
+          "header": 48,
+          "footer": 0,
+          "passed": true
+        },
+        {
+          "id": "geometry-1868/frame/focus",
+          "overflow": false,
+          "header": 48,
+          "footer": 0,
+          "passed": true
+        },
+        {
+          "id": "geometry-1868/frame/shell-lab?inspector=1",
+          "overflow": false,
+          "header": 48,
+          "footer": 0,
+          "passed": true
+        },
+        {
+          "id": "geometry-1868/operations/frame/landing",
+          "overflow": false,
+          "header": 64,
+          "footer": 48,
+          "passed": true
+        },
+        {
+          "id": "geometry-1868/operations/frame/shell-lab",
+          "overflow": false,
+          "header": 48,
+          "footer": 0,
+          "passed": true
+        },
+        {
+          "id": "geometry-1868/operations/frame/focus",
+          "overflow": false,
+          "header": 48,
+          "footer": 0,
+          "passed": true
+        },
+        {
+          "id": "geometry-1868/operations/frame/shell-lab?inspector=1",
+          "overflow": false,
+          "header": 48,
+          "footer": 0,
+          "passed": true
+        },
+        {
+          "id": "geometry-390/frame/landing",
+          "overflow": false,
+          "header": 64,
+          "footer": 48,
+          "passed": true
+        },
+        {
+          "id": "geometry-390/frame/shell-lab",
+          "overflow": false,
+          "header": 48,
+          "footer": 0,
+          "passed": true
+        },
+        {
+          "id": "geometry-390/frame/focus",
+          "overflow": false,
+          "header": 48,
+          "footer": 0,
+          "passed": true
+        },
+        {
+          "id": "geometry-390/frame/shell-lab?inspector=1",
+          "overflow": false,
+          "header": 48,
+          "footer": 0,
+          "passed": true
+        },
+        {
+          "id": "geometry-390/operations/frame/landing",
+          "overflow": false,
+          "header": 64,
+          "footer": 48,
+          "passed": true
+        },
+        {
+          "id": "geometry-390/operations/frame/shell-lab",
+          "overflow": false,
+          "header": 48,
+          "footer": 0,
+          "passed": true
+        },
+        {
+          "id": "geometry-390/operations/frame/focus",
+          "overflow": false,
+          "header": 48,
+          "footer": 0,
+          "passed": true
+        },
+        {
+          "id": "geometry-390/operations/frame/shell-lab?inspector=1",
+          "overflow": false,
+          "header": 48,
+          "footer": 0,
+          "passed": true
+        }
+      ],
+      "panels": [
+        {
+          "plane": "customer",
+          "path": "/frame/overview",
+          "key": "launcher",
+          "text": "工作台\n工作空间\n业务空间\n6\n工作记录\n最近活动\n空间管理\n空间设置",
+          "box": {
+            "x": 24,
+            "y": 56,
+            "width": 672,
+            "height": 165
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/overview",
+          "key": "scope",
+          "text": "如影智能科技有限公司\n组织\n默认工作区\n\n资源\n\nAI 点数\n工作区共享额度\n100,000\n分\nx\n存储容量\n工作区共享存储\n10\nGB\nx\n应用中心\n租户信息\n切换租户",
+          "box": {
+            "x": 312,
+            "y": 56,
+            "width": 320,
+            "height": 402
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/overview",
+          "key": "account",
+          "text": "Stone\n个人认证\n+86 18022228888\n如影\n个人中心\n\n偏好设置\n\nCN\n简体中文\n系统\n浅色\n深色\n紧凑\n默认\n宽松\n较小\n默认\n较大\n窄屏\n默认\n宽屏\n切换用户\n退出登录",
+          "box": {
+            "x": 1524,
+            "y": 56,
+            "width": 320,
+            "height": 600
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/overview",
+          "key": "locale",
+          "text": "CN\n简体中文\nUS\nEnglish",
+          "box": {
+            "x": 1573,
+            "y": 48,
+            "width": 150.78125,
+            "height": 100
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/overview",
+          "key": "search",
+          "text": "搜索结果\n\n搜索\n\n常用入口\n工作台\n业务空间\n最近活动\n空间设置\n↑ ↓ · Enter\nEsc\nClose",
+          "box": {
+            "x": 678,
+            "y": 72,
+            "width": 512,
+            "height": 266
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/work",
+          "key": "launcher",
+          "text": "工作台\n工作空间\n业务空间\n6\n工作记录\n最近活动\n空间管理\n空间设置",
+          "box": {
+            "x": 24,
+            "y": 56,
+            "width": 672,
+            "height": 165
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/work",
+          "key": "scope",
+          "text": "如影智能科技有限公司\n组织\n默认工作区\n\n资源\n\nAI 点数\n工作区共享额度\n100,000\n分\nx\n存储容量\n工作区共享存储\n10\nGB\nx\n应用中心\n租户信息\n切换租户",
+          "box": {
+            "x": 312,
+            "y": 56,
+            "width": 320,
+            "height": 402
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/work",
+          "key": "account",
+          "text": "Stone\n个人认证\n+86 18022228888\n如影\n个人中心\n\n偏好设置\n\nCN\n简体中文\n系统\n浅色\n深色\n紧凑\n默认\n宽松\n较小\n默认\n较大\n窄屏\n默认\n宽屏\n切换用户\n退出登录",
+          "box": {
+            "x": 1524,
+            "y": 56,
+            "width": 320,
+            "height": 600
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/work",
+          "key": "locale",
+          "text": "CN\n简体中文\nUS\nEnglish",
+          "box": {
+            "x": 1573,
+            "y": 48,
+            "width": 150.78125,
+            "height": 100
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/work",
+          "key": "search",
+          "text": "搜索结果\n\n搜索\n\n常用入口\n工作台\n业务空间\n最近活动\n空间设置\n↑ ↓ · Enter\nEsc\nClose",
+          "box": {
+            "x": 678,
+            "y": 72,
+            "width": 512,
+            "height": 266
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/settings",
+          "key": "launcher",
+          "text": "工作台\n工作空间\n业务空间\n6\n工作记录\n最近活动\n空间管理\n空间设置",
+          "box": {
+            "x": 24,
+            "y": 56,
+            "width": 672,
+            "height": 165
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/settings",
+          "key": "scope",
+          "text": "如影智能科技有限公司\n组织\n默认工作区\n\n资源\n\nAI 点数\n工作区共享额度\n100,000\n分\nx\n存储容量\n工作区共享存储\n10\nGB\nx\n应用中心\n租户信息\n切换租户",
+          "box": {
+            "x": 312,
+            "y": 56,
+            "width": 320,
+            "height": 402
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/settings",
+          "key": "account",
+          "text": "Stone\n个人认证\n+86 18022228888\n如影\n个人中心\n\n偏好设置\n\nCN\n简体中文\n系统\n浅色\n深色\n紧凑\n默认\n宽松\n较小\n默认\n较大\n窄屏\n默认\n宽屏\n切换用户\n退出登录",
+          "box": {
+            "x": 1524,
+            "y": 56,
+            "width": 320,
+            "height": 600
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/settings",
+          "key": "locale",
+          "text": "CN\n简体中文\nUS\nEnglish",
+          "box": {
+            "x": 1573,
+            "y": 48,
+            "width": 150.78125,
+            "height": 100
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/settings",
+          "key": "search",
+          "text": "搜索结果\n\n搜索\n\n常用入口\n工作台\n业务空间\n最近活动\n空间设置\n↑ ↓ · Enter\nEsc\nClose",
+          "box": {
+            "x": 678,
+            "y": 72,
+            "width": 512,
+            "height": 266
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/focus",
+          "key": "launcher",
+          "text": "工作台\n工作空间\n业务空间\n6\n工作记录\n最近活动\n空间管理\n空间设置",
+          "box": {
+            "x": 24,
+            "y": 56,
+            "width": 672,
+            "height": 165
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/focus",
+          "key": "scope",
+          "text": "如影智能科技有限公司\n组织\n默认工作区\n\n资源\n\nAI 点数\n工作区共享额度\n100,000\n分\nx\n存储容量\n工作区共享存储\n10\nGB\nx\n应用中心\n租户信息\n切换租户",
+          "box": {
+            "x": 312,
+            "y": 56,
+            "width": 320,
+            "height": 402
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/focus",
+          "key": "account",
+          "text": "Stone\n个人认证\n+86 18022228888\n如影\n个人中心\n\n偏好设置\n\nCN\n简体中文\n系统\n浅色\n深色\n紧凑\n默认\n宽松\n较小\n默认\n较大\n窄屏\n默认\n宽屏\n切换用户\n退出登录",
+          "box": {
+            "x": 1524,
+            "y": 56,
+            "width": 320,
+            "height": 600
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/focus",
+          "key": "locale",
+          "text": "CN\n简体中文\nUS\nEnglish",
+          "box": {
+            "x": 1573,
+            "y": 48,
+            "width": 150.78125,
+            "height": 100
+          },
+          "passed": true
+        },
+        {
+          "plane": "customer",
+          "path": "/frame/focus",
+          "key": "search",
+          "text": "搜索结果\n\n搜索\n\n常用入口\n工作台\n业务空间\n最近活动\n空间设置\n↑ ↓ · Enter\nEsc\nClose",
+          "box": {
+            "x": 678,
+            "y": 72,
+            "width": 512,
+            "height": 266
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/overview",
+          "key": "launcher",
+          "text": "运营概览\n产品管理\n产品能力\n产品内容\n权限管理\n产品配置\n基础设置\n能力设置\n运行策略\n版本记录\n运行保障\n运行状态\n操作审计\n平台接入",
+          "box": {
+            "x": 24,
+            "y": 56,
+            "width": 672,
+            "height": 309
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/overview",
+          "key": "scope",
+          "text": "产品运营\n内部员工\n权限管理\n平台接入",
+          "box": {
+            "x": 327,
+            "y": 56,
+            "width": 320,
+            "height": 185
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/overview",
+          "key": "account",
+          "text": "产品运营员\n个人认证\n+86 18022228888\n个人中心\n\n偏好设置\n\nCN\n简体中文\n系统\n浅色\n深色\n紧凑\n默认\n宽松\n较小\n默认\n较大\n窄屏\n默认\n宽屏\n切换用户\n退出登录",
+          "box": {
+            "x": 1524,
+            "y": 56,
+            "width": 320,
+            "height": 564
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/overview",
+          "key": "locale",
+          "text": "CN\n简体中文\nUS\nEnglish",
+          "box": {
+            "x": 1573,
+            "y": 48,
+            "width": 150.78125,
+            "height": 100
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/overview",
+          "key": "search",
+          "text": "搜索结果\n\n搜索\n\n常用入口\n运营概览\n产品能力\n产品内容\n权限管理\n基础设置\n能力设置\n↑ ↓ · Enter\nEsc\nClose",
+          "box": {
+            "x": 678,
+            "y": 72,
+            "width": 512,
+            "height": 342
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration",
+          "key": "launcher",
+          "text": "运营概览\n产品管理\n产品能力\n产品内容\n权限管理\n产品配置\n基础设置\n能力设置\n运行策略\n版本记录\n运行保障\n运行状态\n操作审计\n平台接入",
+          "box": {
+            "x": 24,
+            "y": 56,
+            "width": 672,
+            "height": 309
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration",
+          "key": "scope",
+          "text": "产品运营\n内部员工\n权限管理\n平台接入",
+          "box": {
+            "x": 327,
+            "y": 56,
+            "width": 320,
+            "height": 185
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration",
+          "key": "account",
+          "text": "产品运营员\n个人认证\n+86 18022228888\n个人中心\n\n偏好设置\n\nCN\n简体中文\n系统\n浅色\n深色\n紧凑\n默认\n宽松\n较小\n默认\n较大\n窄屏\n默认\n宽屏\n切换用户\n退出登录",
+          "box": {
+            "x": 1524,
+            "y": 56,
+            "width": 320,
+            "height": 564
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration",
+          "key": "locale",
+          "text": "CN\n简体中文\nUS\nEnglish",
+          "box": {
+            "x": 1573,
+            "y": 48,
+            "width": 150.78125,
+            "height": 100
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration",
+          "key": "search",
+          "text": "搜索结果\n\n搜索\n\n常用入口\n运营概览\n产品能力\n产品内容\n权限管理\n基础设置\n能力设置\n↑ ↓ · Enter\nEsc\nClose",
+          "box": {
+            "x": 678,
+            "y": 72,
+            "width": 512,
+            "height": 342
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration/verification?workbench=quota&check=c3.reserve",
+          "key": "launcher",
+          "text": "运营概览\n产品管理\n产品能力\n产品内容\n权限管理\n产品配置\n基础设置\n能力设置\n运行策略\n版本记录\n运行保障\n运行状态\n操作审计\n平台接入",
+          "box": {
+            "x": 24,
+            "y": 56,
+            "width": 672,
+            "height": 309
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration/verification?workbench=quota&check=c3.reserve",
+          "key": "scope",
+          "text": "产品运营\n内部员工\n权限管理\n平台接入",
+          "box": {
+            "x": 327,
+            "y": 56,
+            "width": 320,
+            "height": 185
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration/verification?workbench=quota&check=c3.reserve",
+          "key": "account",
+          "text": "产品运营员\n个人认证\n+86 18022228888\n个人中心\n\n偏好设置\n\nCN\n简体中文\n系统\n浅色\n深色\n紧凑\n默认\n宽松\n较小\n默认\n较大\n窄屏\n默认\n宽屏\n切换用户\n退出登录",
+          "box": {
+            "x": 1524,
+            "y": 56,
+            "width": 320,
+            "height": 564
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration/verification?workbench=quota&check=c3.reserve",
+          "key": "locale",
+          "text": "CN\n简体中文\nUS\nEnglish",
+          "box": {
+            "x": 1573,
+            "y": 48,
+            "width": 150.78125,
+            "height": 100
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/integration/verification?workbench=quota&check=c3.reserve",
+          "key": "search",
+          "text": "搜索结果\n\n搜索\n\n常用入口\n运营概览\n产品能力\n产品内容\n权限管理\n基础设置\n能力设置\n↑ ↓ · Enter\nEsc\nClose",
+          "box": {
+            "x": 678,
+            "y": 72,
+            "width": 512,
+            "height": 342
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/focus",
+          "key": "launcher",
+          "text": "运营概览\n产品管理\n产品能力\n产品内容\n权限管理\n产品配置\n基础设置\n能力设置\n运行策略\n版本记录\n运行保障\n运行状态\n操作审计\n平台接入",
+          "box": {
+            "x": 24,
+            "y": 56,
+            "width": 672,
+            "height": 309
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/focus",
+          "key": "scope",
+          "text": "产品运营\n内部员工\n权限管理\n平台接入",
+          "box": {
+            "x": 327,
+            "y": 56,
+            "width": 320,
+            "height": 185
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/focus",
+          "key": "account",
+          "text": "产品运营员\n个人认证\n+86 18022228888\n个人中心\n\n偏好设置\n\nCN\n简体中文\n系统\n浅色\n深色\n紧凑\n默认\n宽松\n较小\n默认\n较大\n窄屏\n默认\n宽屏\n切换用户\n退出登录",
+          "box": {
+            "x": 1524,
+            "y": 56,
+            "width": 320,
+            "height": 564
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/focus",
+          "key": "locale",
+          "text": "CN\n简体中文\nUS\nEnglish",
+          "box": {
+            "x": 1573,
+            "y": 48,
+            "width": 150.78125,
+            "height": 100
+          },
+          "passed": true
+        },
+        {
+          "plane": "workforce",
+          "path": "/operations/frame/focus",
+          "key": "search",
+          "text": "搜索结果\n\n搜索\n\n常用入口\n运营概览\n产品能力\n产品内容\n权限管理\n基础设置\n能力设置\n↑ ↓ · Enter\nEsc\nClose",
+          "box": {
+            "x": 678,
+            "y": 72,
+            "width": 512,
+            "height": 342
+          },
+          "passed": true
+        }
+      ],
+      "views": [
+        {
+          "path": "/frame/overview",
+          "recipe": "home",
+          "plane": "customer",
+          "header": 48,
+          "footer": false,
+          "sidebar": false,
+          "overflow": false,
+          "passed": true
+        },
+        {
+          "path": "/frame/work",
+          "recipe": "workspace",
+          "plane": "customer",
+          "header": 48,
+          "footer": false,
+          "sidebar": true,
+          "overflow": false,
+          "passed": true
+        },
+        {
+          "path": "/frame/settings",
+          "recipe": "workspace",
+          "plane": "customer",
+          "header": 48,
+          "footer": false,
+          "sidebar": true,
+          "overflow": false,
+          "passed": true
+        },
+        {
+          "path": "/frame/focus",
+          "recipe": "focus",
+          "plane": "customer",
+          "header": 48,
+          "footer": false,
+          "sidebar": false,
+          "overflow": false,
+          "passed": true
+        },
+        {
+          "path": "/operations/frame/overview",
+          "recipe": "workspace",
+          "plane": "workforce",
+          "header": 48,
+          "footer": false,
+          "sidebar": true,
+          "overflow": false,
+          "passed": true
+        },
+        {
+          "path": "/operations/frame/integration",
+          "recipe": "workspace",
+          "plane": "workforce",
+          "header": 48,
+          "footer": false,
+          "sidebar": true,
+          "overflow": false,
+          "passed": true
+        },
+        {
+          "path": "/operations/frame/integration/verification?workbench=quota&check=c3.reserve",
+          "recipe": "workspace",
+          "plane": "workforce",
+          "header": 48,
+          "footer": false,
+          "sidebar": true,
+          "overflow": false,
+          "passed": true
+        },
+        {
+          "path": "/operations/frame/focus",
+          "recipe": "focus",
+          "plane": "workforce",
+          "header": 48,
+          "footer": false,
+          "sidebar": false,
+          "overflow": false,
+          "passed": true
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    "narrowPanels": {
+      "checks": [
+        {
+          "prefix": "/frame",
+          "name": "功能 Launcher",
+          "box": {
+            "x": 16,
+            "y": 48,
+            "width": 342,
+            "height": 165
+          },
+          "passed": true
+        },
+        {
+          "prefix": "/frame",
+          "name": "当前范围",
+          "box": {
+            "x": 65,
+            "y": 48,
+            "width": 320,
+            "height": 402
+          },
+          "passed": true
+        },
+        {
+          "prefix": "/frame",
+          "name": "账号菜单",
+          "box": {
+            "x": 54,
+            "y": 48,
+            "width": 320,
+            "height": 600
+          },
+          "passed": true
+        },
+        {
+          "prefix": "/frame",
+          "name": "语言",
+          "box": {
+            "x": 111,
+            "y": 40,
+            "width": 150.78125,
+            "height": 100
+          },
+          "passed": true
+        },
+        {
+          "prefix": "/frame",
+          "name": "搜索结果",
+          "box": {
+            "x": 0,
+            "y": 72,
+            "width": 390,
+            "height": 266
+          },
+          "passed": true
+        },
+        {
+          "prefix": "/frame",
+          "name": "recovery",
+          "box": {
+            "x": 16,
+            "y": 166.5,
+            "width": 358,
+            "height": 560
+          },
+          "passed": true
+        },
+        {
+          "prefix": "/operations/frame",
+          "name": "功能 Launcher",
+          "box": {
+            "x": 16,
+            "y": 48,
+            "width": 342,
+            "height": 309
+          },
+          "passed": true
+        },
+        {
+          "prefix": "/operations/frame",
+          "name": "当前范围",
+          "box": {
+            "x": 65,
+            "y": 48,
+            "width": 320,
+            "height": 185
+          },
+          "passed": true
+        },
+        {
+          "prefix": "/operations/frame",
+          "name": "账号菜单",
+          "box": {
+            "x": 54,
+            "y": 48,
+            "width": 320,
+            "height": 564
+          },
+          "passed": true
+        },
+        {
+          "prefix": "/operations/frame",
+          "name": "语言",
+          "box": {
+            "x": 111,
+            "y": 40,
+            "width": 150.78125,
+            "height": 100
+          },
+          "passed": true
+        },
+        {
+          "prefix": "/operations/frame",
+          "name": "搜索结果",
+          "box": {
+            "x": 0,
+            "y": 72,
+            "width": 390,
+            "height": 342
+          },
+          "passed": true
+        },
+        {
+          "prefix": "/operations/frame",
+          "name": "recovery",
+          "box": {
+            "x": 16,
+            "y": 166.5,
+            "width": 358,
+            "height": 560
+          },
+          "passed": true
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    "newCI": null,
+    "productionHostBuild": "not-run-in-S2"
+  },
+  "dsRegression": {
+    "selectedTests": 196,
+    "passed": 165,
+    "failed": 31,
+    "preS2ReconstructedTests": 194,
+    "preS2Passed": 163,
+    "preS2Failed": 31,
+    "sameFailureNames": true,
+    "newControlTestsPassed": 2,
+    "method": "Vite pre-transform removes only S2 controlled visibility/subpage behavior in memory; preserves dirty pre-S2 source. This is a behavioral reconstruction, not a clean historical checkout.",
+    "failures": [
+      "ShellLauncher · 分区切换器 description 给了才渲染",
+      "ShellLauncher · 分区切换器 初始不开，点了才开",
+      "ShellLauncher · 分区切换器 打开时触发按钮是按下态",
+      "ShellLauncher · 分区切换器 每一项是 radio，当前那个 checked",
+      "ShellLauncher · 分区切换器 选一项：回传 key 并收起面板",
+      "ShellPanelHeader · 标识块三选一 metaRows 逐行渲染，图标可选",
+      "ShellPanelHeader · 标识块三选一 三样都不给时不渲染标识块",
+      "ShellPanelMeterRow · 百分比要夹紧 value 与 valueLabel 各有位置，数字读数使用原子字号",
+      "ShellPanelRow · 值的单位与语气 strong：18px 纯数字，不套底色块",
+      "ShellPanelSlots · 一排槽位 image badges use their own 32px default with no icon inset or circle mask",
+      "ShellSearchBox · Esc 是两段式 Esc 这次按键被取消（由浮层那一层）",
+      "ShellSearchBox · Esc 是两段式 其它按键不影响面板",
+      "ShellSearchBox · Esc 是两段式 收起后重新敲字，面板要再开",
+      "ShellSearchBox · Esc 是两段式 普通字符键不拦",
+      "ShellSearchBox · Esc 是两段式 空词时 Esc 不回传任何东西",
+      "ShellSearchBox · Esc 是两段式 面板已收时，再按 Esc 才清词",
+      "ShellSearchBox · Esc 是两段式 面板开着时，Esc 只收面板不清词",
+      "ShellSearchBox · 快捷键 shortcutKey=null 时完全不绑",
+      "ShellSearchBox · 快捷键 ⌘K 聚焦到输入框",
+      "ShellSearchBox · 快捷键 不带修饰键的同一个字母不触发",
+      "ShellSearchBox · 快捷键 别的字母不触发",
+      "ShellSearchBox · 快捷键 大小写都认",
+      "ShellSearchBox · 快捷键 快捷键字母可换",
+      "ShellSearchBox · 快捷键 提示片在有查询时让位",
+      "ShellSearchBox · 空查询不开面板 只有空白的查询 '  ' 也不开",
+      "ShellSearchBox · 空查询不开面板 只有空白的查询 '\\t' 也不开",
+      "ShellSearchBox · 空查询不开面板 有查询但没有结果时仍然开",
+      "ShellSearchBox · 空查询不开面板 有查询就开",
+      "ShellSearchBox · 空查询不开面板 空查询时面板不开",
+      "ShellSearchBox · 空查询不开面板 输入时回传新查询串",
+      "panel identity copy shares title-default and body-default typography"
+    ]
+  },
+  "packed": {
+    "consumer": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\packed-pyfTxX",
+    "packages": [
+      {
+        "name": "@vxture/design-tokens",
+        "sha256": "7bb0c7944850db58425dd372b80b707dca365c609fc8c435ea0a676c79a4ac84",
+        "file": "vxture-design-tokens.tgz"
+      },
+      {
+        "name": "@vxture/design-ui",
+        "sha256": "f4e7605cd17c5a3f172c4e7d253d01e65d78bc087ad1a9a8303c1a319f24fac1",
+        "file": "vxture-design-ui.tgz"
+      },
+      {
+        "name": "@vxture/design-system",
+        "sha256": "a44ae8338fa43cf1abf790d79e426df913a1701061573344023f85b587bb2e2c",
+        "file": "vxture-design-system.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework",
+        "sha256": "f266c26eb20dba23c74d4ccc94794bedb7262f651b34ee9744169c7284ee27d3",
+        "file": "vxturestudio-app-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/app-framework-server",
+        "sha256": "1d81c031a5e6269f963caa6ced1b256c1dcf1a96a0502e9d9f06aa1d496d4b34",
+        "file": "vxturestudio-app-framework-server.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework",
+        "sha256": "c95b33aeb5b44b4048fed5ba3915501f9f054e4b3249886e48e93a2121520481",
+        "file": "vxturestudio-ai-framework.tgz"
+      },
+      {
+        "name": "@vxturestudio/ai-framework-server",
+        "sha256": "7bf235483eb4f7ef3311ea26d02db04380e42138a82c11d24a2f5d105a170d16",
+        "file": "vxturestudio-ai-framework-server.tgz"
+      }
+    ],
+    "stage": "D:\\MyWebSite\\vxture\\vxture-framework\\output\\base-convergence\\stage-g549l2"
+  },
+  "presentationVerification": {
+    "checks": [
+      {
+        "path": "/framework-plan/fw40-shell-and-panels.html",
+        "status": 200,
+        "style": 1,
+        "current": true
+      },
+      {
+        "path": "/framework-plan/fw38-system-batch-register.html",
+        "status": 200,
+        "style": 1,
+        "current": true
+      },
+      {
+        "path": "/framework-architecture.html#tracking",
+        "status": 200,
+        "style": 1,
+        "current": true
+      },
+      {
+        "images": 6,
+        "broken": 0
+      },
+      {
+        "mobileOverflow": false
+      }
+    ],
+    "errors": []
+  },
+  "evidence": [
+    {
+      "path": "output/s2-shell/source-tests-final.txt",
+      "sha256": "a987aa91c34c5e44bd9d863b67b66ea86a9390e6596883cfdd7fd59cc7ab211f"
+    },
+    {
+      "path": "output/s2-shell/react-final.txt",
+      "sha256": "948786dcb21ed0ad8eda0e248f397b537b03f9294899489bddcdfcc61afded8e"
+    },
+    {
+      "path": "output/s2-shell/types-final.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/s2-shell/browser-final.txt",
+      "sha256": "682fe7d8ff177084cc1a3c254a26c9c0039146aed688401887974de4c7384a1d"
+    },
+    {
+      "path": "output/s2-shell/narrow.txt",
+      "sha256": "93151ae417a7faecd7aaebb23f375a93cfb246feaa36904e7cabecce9d5194da"
+    },
+    {
+      "path": "output/s2-shell/screenshots.txt",
+      "sha256": "945c44665430aa22337b2984d0869478931ed29bf86f9aa3769da9c0de0e05e0"
+    },
+    {
+      "path": "output/s2-shell/check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/s2-shell/report-browser.txt",
+      "sha256": "52cacfa850eb02b4b18209b00f99c6115963785365b7951e2b034d03c20cdd17"
+    }
+  ],
+  "dsEvidence": [
+    {
+      "path": "packages/design-system/output/s2-baseline.config.ts",
+      "sha256": "8ded9dcacc38fb55d3da00c15630fb05cde12ba90ef1494b762995b62f6d9491"
+    },
+    {
+      "path": "packages/design-system/output/s2-current-tests.json",
+      "sha256": "4c3690577f0703edcd702d2466aaff831f3bf726f1bc07de942f9ec4179afabe"
+    },
+    {
+      "path": "packages/design-system/output/s2-baseline-tests.json",
+      "sha256": "110a3ededb2c513d7663404a4851d40c33461bab46433655b2c81c32eabda770"
+    },
+    {
+      "path": "packages/design-system/output/s2-baseline-comparison.json",
+      "sha256": "2b28a700d6594bf8e34cd4957bc4ded99f51e79433866cbe7050d95968f801e3"
+    }
+  ],
+  "remainingAcceptance": [
+    "31-existing-DS-selected-regression-failures",
+    "user-visual-confirmation",
+    "real-platform-acceptance",
+    "product-adoption",
+    "human-review-publication"
+  ],
+  "failedAttempts": [
+    "browser-first-failed.txt: measured opening animation; footer49 was real and corrected",
+    "react-worker-start-failed.txt: worker startup timeout",
+    "react-navigation-test-first-failed.txt: new test step inserted before subpage return; corrected sequence",
+    "types-before-ds-rebuild.txt: stale candidate declarations",
+    "DS s2-ds-build-first-failed.txt: unused import",
+    "DS s2-baseline-first-failed.json: reconstruction anchor line endings; normalized test transform",
+    "preview stderr: observed Next memory threshold restart during work; not evidence for the earlier unlogged shutdown"
+  ],
+  "screenshots": [
+    {
+      "path": "40-assets/scope-subpage.png",
+      "sha256": "e520078d9475ea300f92666375cec7d371235eb9c01f25e037f16e59b7158ffc"
+    },
+    {
+      "path": "40-assets/persistent-inspector.png",
+      "sha256": "1aca540192210dbedb17ad5ee998a30657bc7ef411222e3d29bfd3491db0526b"
+    },
+    {
+      "path": "40-assets/inspector-and-drawer.png",
+      "sha256": "b5fc420ee2cfcc822456f0ccac0111d0c5e5c05f9b599332b8f1e26b9860757e"
+    },
+    {
+      "path": "40-assets/dock.png",
+      "sha256": "4ecb33c84f275f4db01010d2d5dd2dc5c64eb0f4640d999b4065268b1d9b866b"
+    },
+    {
+      "path": "40-assets/recovery.png",
+      "sha256": "900c1a466066831e808193bb9b91ea3dc459c69fbe0a1afd010fcbc6ea4a3be5"
+    },
+    {
+      "path": "40-assets/focus-mobile.png",
+      "sha256": "4af2bd3275bd5e28079ad7c0021391b5bacd058a62dd48ba117263bfa164499a"
+    }
+  ]
+}

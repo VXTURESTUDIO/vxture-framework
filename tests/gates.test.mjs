@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CUSTOMER_GATE_STATES, WORKFORCE_GATE_STATES, resolveGate, safeGateHref, gateIdentity } from '../packages/framework/dist/gates/index.js';
 
-test('all 18 customer states and separate staff states resolve in both locales', () => {
-  assert.equal(CUSTOMER_GATE_STATES.length, 18);
+test('all 19 customer states and separate staff states resolve in both locales', () => {
+  assert.equal(CUSTOMER_GATE_STATES.length, 19);
   for (const [plane, states] of [['customer', CUSTOMER_GATE_STATES], ['workforce', WORKFORCE_GATE_STATES]]) {
     for (const state of states) for (const locale of ['zh-CN', 'en-US']) {
       const model = resolveGate({ plane, state }, locale);

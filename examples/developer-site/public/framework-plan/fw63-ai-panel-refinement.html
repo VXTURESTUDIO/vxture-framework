@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FW63 AI Panel</title><style>body{margin:0;background:#f6f9ff;color:#243753;font:15px/1.8 Segoe UI,Microsoft YaHei,sans-serif}main{max-width:1240px;margin:auto;padding:40px 24px 80px}h1{font-size:30px}h2{font-size:21px;margin-top:36px}p{color:#51677f}a{color:#315bd8;text-decoration:none}a:hover{color:#173d9f}.table{overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:13px}td,th{border-bottom:1px solid #dce5f2;padding:12px 16px;text-align:left;vertical-align:top;min-width:110px}th{background:#edf3ff}code{overflow-wrap:anywhere;font-size:12px}nav{display:flex;gap:24px;flex-wrap:wrap}</style><main><nav><a href="index.html#tracking">Tracking</a><a href="fw38-system-batch-register.html">All batches</a><a href="fw63-ai-panel-refinement.json">Evidence</a><a href="/frame/overview">Preview</a></nav><h1>FW63 · AI 面板结构与动效</h1>
+<p>2026-12-15。按用户给出的 yucer 面板参考修正 FW 共享 AI 面板；保留单行上下文，不复制三层任务/页面/焦点说明。</p>
+<p>本轮 5 项已完成本地实施和验证，剩 0 项。FW check、340 源码、55 React、宿主类型及七份候选包通过；DS 完整 356 / UI 738、面板追加复验及样式守卫通过。实测 448↔672↔0 连续尺寸、同一输入实例、56px 头部、单行上下文、390px 输入贴底、减少动态效果、深色及本地会话链路。S6 顶层仍 4 项，原 AF03/AF06/PF08/PF09 仍 4 项重叠义务，不相加。未提交、无新 CI、发布或实际产品迁移。</p>
+<div class="table"><table>
+<tr><td>项目</td><td>实施内容</td></tr>
+<tr><td>头部</td><td>DS 56px 单行头部、默认 title、20px 智能体标识、真实操作槽；独立视图与宽度按钮使用不同图标</td></tr>
+<tr><td>上下文</td><td>DS 一行容器，长文本截断，尾部状态保持可见</td></tr>
+<tr><td>输入区</td><td>既有 DS InputGroup 一体化输入、工具行、具名上箭头发送；补 textarea 整组焦点环和高度上限</td></tr>
+<tr><td>宽窄/开合</td><td>DS 停靠容器平滑调整 448↔672↔0，内容持续挂载，关闭立即禁止交互；减少动态效果适配</td></tr>
+<tr><td>移动端</td><td>DS Drawer 面板配方，清除表单内边距；56px 顶栏、输入贴底、内部滚动</td></tr>
+<tr><td>连续性</td><td>保留既有草稿、会话 journal、中文输入法、未知结果防重发、显式确认/取消逻辑</td></tr>
+</table></div>
+<p>结构责任和宿主插槽见 <a href="../../40-implementation/112-ai-panel-composition.md">112 装配指南</a>。具体来源、验证日志和候选包哈希见同名 JSON。</p>
+<h2>失败尝试与纠正</h2>
+<p>- 编辑中出现一次不完整 JSX，已修正；DS 重建临时移除 dist，开发热更新出现旧 chunk/服务入口错误。最终浏览器必须在构建结束后重新载入检查，旧输出不充作成功证据。</p>
+<p>- 首轮移动端只检查输入区不超出视口，漏掉输入位于中段的问题。审图拒绝，改用 DS 抽屉 panel 配方，并新增标题 y=0 / 输入底边=视口底边断言。</p>
+<p>- 首轮 reduced-motion 只检查停靠容器，抽屉动画仍有位移。补 data-open/data-closed 对应减少动态效果类，实测抽屉 x=0、animation-name=none。</p>
+<p>- 动效初版直接使用 0s 延迟及 calc 内 1px，被 DS 守卫拒绝；改用无延迟淡出和语义 border token，守卫复验通过。</p>
+<p>- 首轮跨路由用例误认为返回业务页后助手必须自动打开，实际既有语义是返回后保持收起，草稿仍在。用例改为显式重新打开再核对；另补等待权威提交清空输入，避免命中上一轮已完成标签。</p>
+<p>- 第二次 UI 全套测试有一条日期区间测试超时（737 通过 / 1 超时）；最终串行复验 738/738 通过，未改变日期实现或放宽断言。</p>
+<h2>全部批次</h2>
+<div class="table"><table>
+<tr><td>批次</td><td>当前范围</td></tr>
+<tr><td>S0</td><td>体系提案已交付，持续同步</td></tr>
+<tr><td>EG01</td><td>入口门禁专项本地完成</td></tr>
+<tr><td>S1</td><td>双端身份与目录本地完成</td></tr>
+<tr><td>S2</td><td>外壳与面板已有范围通过；本轮追加 AI 配方</td></tr>
+<tr><td>S3</td><td>工作链及 R01–R05 公共模块本地完成</td></tr>
+<tr><td>S4</td><td>配置、角色、能力、内容、审计公共机制本地完成</td></tr>
+<tr><td>S5</td><td>原 AI 连续性范围通过；本轮完善共享面板</td></tr>
+<tr><td>S6</td><td>03 真实平台/双产品、04 实际 vxtpl 采用、05 用户视觉确认、06 发布工程/CI/人审与保护，仍 4 项</td></tr>
+<tr><td>AF03 / AF06 / PF08 / PF09</td><td>原 4 项主义务仍开放，与 S6 重叠，不相加</td></tr>
+</table></div>
+<p>R01–R06 已完成 6/6；FW63 是本轮 AI 修正，不新设体系阶段。不把本地视觉和样本验证等同真实产品采用或发布。</p></main></html>

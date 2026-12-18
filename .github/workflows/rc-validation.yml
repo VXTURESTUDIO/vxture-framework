@@ -1,0 +1,65 @@
+name: rc-validation
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        type: choice
+        options: [app, ai, all]
+        default: app
+        required: true
+      vxtpl_sha:
+        description: Reviewed exact 40-character vxtpl candidate commit
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: framework-rc-validation-${{ github.ref }}-${{ inputs.packages }}
+  cancel-in-progress: false
+jobs:
+  acceptance:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      FRAMEWORK_RELEASE_CHANNEL: rc
+      FRAMEWORK_RELEASE_PACKAGES: ${{ inputs.packages }}
+      VXTPL_CANDIDATE_ROOT: ${{ github.workspace }}/output/vxtpl-source
+      VXTPL_CANDIDATE_SHA: ${{ inputs.vxtpl_sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - name: Require immutable product source selection
+        run: node -e "if(!/^[a-f0-9]{40}$/.test(process.env.VXTPL_CANDIDATE_SHA))process.exit(1)"
+      - uses: actions/checkout@v6
+        with:
+          repository: vxture/vx-agent-vxtpl
+          ref: ${{ inputs.vxtpl_sha }}
+          path: output/vxtpl-source
+          persist-credentials: false
+      - name: Frozen dependencies from registry
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Browser tooling
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Exact current RC engineering and actual product candidate
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: node scripts/release/validate-rc.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: framework-release-acceptance-rc-${{ inputs.packages }}-${{ github.sha }}
+          path: |
+            output/release/acceptance.json
+            output/release/acceptance/
+          if-no-files-found: error

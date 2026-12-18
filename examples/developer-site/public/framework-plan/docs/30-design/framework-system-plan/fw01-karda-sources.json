@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-09",
+  "sources": [
+    {
+      "repository": "platform",
+      "path": "bff/auth-bff/src/routers/product-operations.router.ts",
+      "gitCommit": "14b8c4c50c2f539dfcb0718ef7c22d2612f72184",
+      "sha256": "f3405add13c2784c0721b3538a384d6dacce02d9e912062eb1523d2dd43ded61",
+      "evidence": "read-git-object-not-executed"
+    },
+    {
+      "repository": "karda",
+      "path": "docs/70-workplan/216-accounts-operations-interface-integration-20261129.md",
+      "sha256": "e12b388130b3531aabbddea60e036fd461bc8561425621517879c6e36176431e",
+      "evidence": "working-tree-source-read-not-executed"
+    },
+    {
+      "repository": "karda",
+      "path": "docs/30-design/360-product-operations-management-center.md",
+      "sha256": "23571b1dcc51ca6a4a2a5a673a557d71f166e6dec9eb293649f9d2b2956807b4",
+      "evidence": "working-tree-source-read-not-executed"
+    },
+    {
+      "repository": "karda",
+      "path": "docs/30-design/340-product-operations-members-owner-rbac.md",
+      "sha256": "759be5a7b6ad60bc438c8e2832bae9271770912feff002442d1a840b44a3ac4e",
+      "evidence": "working-tree-source-read-not-executed"
+    },
+    {
+      "repository": "karda",
+      "path": "docs/30-design/390-unified-knowledge-core-design-baseline.md",
+      "sha256": "362d1c02a6a3276d1bdc478d6f7acaac76cc29018d3ed6904e88e9462f06e419",
+      "evidence": "working-tree-source-read-not-executed"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/platform-contract.ts",
+      "sha256": "73efa2585175ed71d9c358a6242e66bce75e2d8fa783d3443f485feffc9e4941",
+      "evidence": "working-tree-source-read-not-executed"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/authority.ts",
+      "sha256": "af0a8657cbb81c1f58912c6b4c91070a68d74e5cdc672b884e39d9a9fefe691a",
+      "evidence": "working-tree-source-read-not-executed"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/access.ts",
+      "sha256": "344063c790e066002f828dc3ab1bce29b43bef703a7d31e49101764a00df1702",
+      "evidence": "working-tree-source-read-not-executed"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/page-access.ts",
+      "sha256": "13278cb39c50760f02bcc2f61c9211c7860399d4605a757d66bc60430d0dddc5",
+      "evidence": "working-tree-source-read-not-executed"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/lib/management-contract.ts",
+      "sha256": "6a30522441bdd8c74a1abbe7a50e6783d1f2e9ea08053c13484a87ff61ad2ece",
+      "evidence": "working-tree-source-read-not-executed"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/operations-shell.tsx",
+      "sha256": "6ae0e4cdd2ebf0698e10cc3179068a1552893621b94071001a55be25ef556ece",
+      "evidence": "working-tree-source-read-not-executed"
+    },
+    {
+      "repository": "karda",
+      "path": "portals/app/app/operations/settings/page.tsx",
+      "sha256": "d68addcf7ace6ca9901a7c79fac9a3713aa4434e59b93ab6cfd9975d2a68e6dd",
+      "evidence": "working-tree-source-read-not-executed"
+    }
+  ],
+  "referenceRole": "implementation-example-not-target-architecture"
+}

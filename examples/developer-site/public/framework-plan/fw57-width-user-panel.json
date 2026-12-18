@@ -1,0 +1,42 @@
+{
+  "id": "HR20",
+  "date": "2026-12-15",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "uncommitted": true,
+  "status": "local-verified",
+  "change": "Remove duplicate width buttons; shared user panel owns width selection",
+  "files": [
+    {
+      "path": "tools/dev-showcase/src/shell-recipe-sample.tsx",
+      "sha256": "1f870e3ddc5bb1f59996f298f62b89f05487ff6652de3d6896f108a31f0c0f71"
+    },
+    {
+      "path": "output/shell-width-panel/types.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/shell-width-panel/check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/shell-width-panel/test.txt",
+      "sha256": "1f7a4cb1c7c468560fc0dfd5b7e92a6a253cd4e959f05574a1bed58926a3571d"
+    }
+  ],
+  "browser": {
+    "mainButtonCount": 0,
+    "userPanelNarrowRadio": 1
+  },
+  "validation": {
+    "types": "passed",
+    "check": "passed",
+    "sourceTests": 336
+  },
+  "remaining": {
+    "batch": 0,
+    "S6Stages": 1,
+    "S6Tasks": 4,
+    "originalAFPF": 4,
+    "overlap": true
+  }
+}

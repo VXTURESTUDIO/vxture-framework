@@ -13,6 +13,10 @@ export { parseEvent } from "./events.js";
 export type { AiEvent } from "./events.js";
 export { canTransition, createRunProjection, parseRunProjection, applyEvent, disconnectRun, recoverRun, requestCancellation, cancellationOutcomeUnknown, createConfirmationCommand, prepareConfirmation, confirmationOutcomeUnknown } from "./run.js";
 export type { RunProjection, ApplyResult, CancelCommand, ConfirmationCommand } from "./run.js";
-export { parseDraft, createDraft, editDraft, enterDraftScope, staleDraft, prepareSubmission, parseSubmissionReceipt, settleSubmission } from "./draft.js";
+export { parseDraft, createDraft, editDraft, attachDraft, enterDraftScope, staleDraft, prepareSubmission, parseSubmissionReceipt, settleSubmission } from "./draft.js";
 export type { Draft, SubmitCommand, SubmissionReceipt } from "./draft.js";
 export { parseCancelCommand, parseConfirmationCommand, parseSubmitCommand } from "./commands.js";
+export * from './presentation.js';
+export * from './execution-options.js';
+
+export * from './attachments.js';

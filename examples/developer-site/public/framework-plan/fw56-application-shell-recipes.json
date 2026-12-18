@@ -1,0 +1,237 @@
+{
+  "id": "HR19",
+  "date": "2026-12-15",
+  "status": "local-engineering-and-browser-verified-awaiting-user-visual-acceptance",
+  "baseHead": "775b0d789e5313c6110df37f649527416a4fef20",
+  "uncommitted": true,
+  "source": [
+    {
+      "path": "packages/framework/src/shell/catalog.ts",
+      "sha256": "dd2508cc9da39989b1ef8a3144ae8c2b62ff21841de0b8ed72437d3427d23a3b"
+    },
+    {
+      "path": "packages/framework/src/shell/layout.ts",
+      "sha256": "6118d6054323ebd331b882e4beee5a52f424a06438f3482315911c945299f7a0"
+    },
+    {
+      "path": "packages/framework/src/shell/react.tsx",
+      "sha256": "99ad04a2680cd5856cd88e2bf023745c58183deaa7fc19a52652587d0f91e0cd"
+    },
+    {
+      "path": "scripts/showcase/generate-catalog.mjs",
+      "sha256": "a48893a15aaf77bd878f307b711ed5448a7de2e9245720c84f49bbfa05bbab87"
+    },
+    {
+      "path": "tools/dev-showcase/src/frame-registry.ts",
+      "sha256": "1392a61a1b000e781679980738bb8803f7c5584cb1db89445d611708199f73b1"
+    },
+    {
+      "path": "tools/dev-showcase/src/frame.tsx",
+      "sha256": "c5a45a49e8f80062fdfbce1edaebfb050457bb839e3e8c23c786a96fefd6f8aa"
+    },
+    {
+      "path": "tools/dev-showcase/src/shell-recipe-sample.tsx",
+      "sha256": "066f8229a47b01c3f8f7f6a92d861d43682a9e1dd912e24b92894bf2a93108f7"
+    },
+    {
+      "path": "tools/dev-showcase/src/ai-composition.tsx",
+      "sha256": "6989fb37f4c9b334485ef202b8c4fe9cfeefa6f53077ee60cc980122915061f3"
+    },
+    {
+      "path": "tools/dev-showcase/src/product-shell.tsx",
+      "sha256": "e17cf8ca13c0c7a05ef9f4730aa92bb619b8f9a4931350c4b131e5f57f9d13d5"
+    },
+    {
+      "path": "examples/developer-site/app/globals.css",
+      "sha256": "28fde42de76417d2ad85fa45b3c742f9d929860bf88a1813c0b8fa0d676567b5"
+    },
+    {
+      "path": "examples/developer-site/public/__dev/catalog.json",
+      "sha256": "d214b6859cf61f3be315104dffb2dec0806650457c979624055a5278b23c93ac"
+    },
+    {
+      "path": "examples/developer-site/public/__dev/page-catalog.json",
+      "sha256": "f6c4b9e252d32150f7fb0497583d08ca3e66938d3e827b456a490350a5c22b39"
+    },
+    {
+      "path": "tests/shell-layout.test.mjs",
+      "sha256": "5b66f941ce3dae208b651ec773e5ed6975768a49c7780ce870e9345156c0bbcf"
+    },
+    {
+      "path": "tests/react/product-shell.test.tsx",
+      "sha256": "d18a388ebfde74ebf5d836efcc2e3c0d10b48f9012370b006c8f7b73cf4b9cff"
+    }
+  ],
+  "scope": "Three selectable application shell recipes in both planes: workspace/page/full, existing home/focus compatibility retained. No DS edits or platform contracts changed.",
+  "validation": {
+    "check": "passed",
+    "sourceTests": 336,
+    "reactTests": 48,
+    "hostTypes": "passed",
+    "strictCandidateBuild": "passed",
+    "tarballs": 7,
+    "packed": "Three recipes, catalog projections and actual SSR passed; local extracted tarballs with linked transitive externals, not clean registry install",
+    "browser": {
+      "method": "CUA UI clicks, screenshots visually inspected, read-only DOM geometry",
+      "widthView": 2440,
+      "page": [
+        {
+          "width": 1200,
+          "outer": 1296,
+          "pref": "narrow"
+        },
+        {
+          "width": 1440,
+          "outer": 1536,
+          "pref": "default"
+        },
+        {
+          "width": 1920,
+          "outer": 2016,
+          "pref": "wide"
+        }
+      ],
+      "workspace": {
+        "mainWidth": 2184,
+        "sidebar": true,
+        "widths": [
+          {
+            "width": 1200,
+            "outer": 1296
+          },
+          {
+            "width": 1440,
+            "outer": 1536
+          },
+          {
+            "width": 1920,
+            "outer": 2016
+          }
+        ]
+      },
+      "fullFinal": {
+        "viewport": {
+          "width": 1868,
+          "height": 893
+        },
+        "headerHeight": 48,
+        "main": {
+          "width": 1868,
+          "height": 845
+        },
+        "shellContent": {
+          "width": 1868,
+          "height": 845,
+          "padding": 0
+        },
+        "auxiliaryHost": {
+          "width": 1868,
+          "height": 845
+        },
+        "auxiliaryPrimary": {
+          "width": 1868,
+          "height": 845
+        },
+        "productAiPrimary": {
+          "width": 1868,
+          "height": 845
+        }
+      },
+      "narrowFullFinal": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "canvasHeight": 796,
+        "mainHeight": 796,
+        "width": 390,
+        "documentOverflow": false
+      },
+      "navigation": {
+        "customer": [
+          "Product home",
+          "Navigated shell",
+          "Bounded shell without navigation",
+          "Full shell without navigation"
+        ],
+        "workforce": [
+          "Navigated shell",
+          "Bounded shell without navigation",
+          "Full shell without navigation"
+        ],
+        "userTab": "Existing work tab reloaded and Application shells category expanded"
+      },
+      "interactions": [
+        "Three actual width preference changes in account panel of workspace",
+        "Three width changes in bounded sample through same DS preference provider",
+        "Navigated to full sample through floating navigation",
+        "Workforce ADMIN retained",
+        "Full-page AI opened actual drawer; closed without dispatch"
+      ],
+      "consoleErrors": [],
+      "temporaryViewportReset": true,
+      "screenshots": "Observed live CUA, not saved in this batch"
+    }
+  },
+  "attempts": [
+    "Initial packed SSR fixture missing explicit person/workspace null rejected by exact contract; fixture corrected, failed log retained",
+    "Intermediate full preview inherited old AI host64px subtraction; full-only host height corrected and final all five ancestor heights equal845 verified",
+    "Intermediate sample missing query container; DS ViewLayout @container restored and final two-column sample visually checked",
+    "Initial idea hiding full-width account width choice was removed to preserve identical shared panels; full bypasses cap without erasing preference"
+  ],
+  "evidence": [
+    {
+      "path": "output/shell-recipes/check.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/shell-recipes/check-final.txt",
+      "sha256": "2c6f3e94a46e9a67827a4128ae015fbb7bac63c6f1d5b0141ae78e78124d2efe"
+    },
+    {
+      "path": "output/shell-recipes/test.txt",
+      "sha256": "054b6aa4a28b9340e3986297f25597a5be31c35a5afb63032d3f0896042c1e76"
+    },
+    {
+      "path": "output/shell-recipes/react.txt",
+      "sha256": "d9bc2daeba71ac5855c48f502e133693557b1fdaf9f3a999ea1de6eb3052fb48"
+    },
+    {
+      "path": "output/shell-recipes/types-final.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "output/shell-recipes/build.txt",
+      "sha256": "8724ba5f4b4cc1f2b612696b1bcb603c5da87ec2fa4293923932cfbdcc262c1e"
+    },
+    {
+      "path": "output/shell-recipes/pack.txt",
+      "sha256": "c4513e169e5469a842724fd714d3d646d8a90e38dc030692967efce5151a72ec"
+    },
+    {
+      "path": "output/shell-recipes/packed-verification.json",
+      "sha256": "66d309dca8d2396554be34487d53a818dd6d2eba1203d56773a5b82caf042ff5"
+    },
+    {
+      "path": "output/shell-recipes/packed-verify-invalid-fixture.txt",
+      "sha256": "1b3b62d121cf3925fd90e7846c2a5df823fb040143fdc3efe70b170eb34c54a4"
+    },
+    {
+      "path": "output/shell-recipes/browser.json",
+      "sha256": "1bda8d73a0e10b1c830b4dd0283926fbdd340bd666118c27e7680e8ba85b18f6"
+    }
+  ],
+  "remaining": {
+    "thisBatch": 0,
+    "S6Stages": 1,
+    "S6Tasks": 4,
+    "originalAFPF": 4,
+    "overlap": true
+  },
+  "limitations": [
+    "No new CI/production matrix/publish/real platform writes or actual vxtpl adoption",
+    "DS existing31 failures plus separate2 structural assertions and HR16 lint failures retained; DS was not modified or rerun",
+    "Full viewport here means available main region below header, not browser fullscreen API",
+    "Prior S6 evidence stays historical, not implicitly rerun"
+  ]
+}

@@ -7,14 +7,34 @@ on:
         type: boolean
         default: true
         required: true
+      packages:
+        description: Dependency-complete App pair, AI pair, or all four packages
+        type: choice
+        options: [app, ai, all]
+        default: app
+        required: true
+      acceptance_run_id:
+        description: Successful exact-main validation matching channel and package selection
+        type: string
+        required: true
+      channel:
+        description: RC integration or fully accepted stable release
+        type: choice
+        options: [rc, stable]
+        default: rc
+        required: true
 permissions:
   contents: read
 concurrency:
   group: framework-package-release
   cancel-in-progress: false
+env:
+  FRAMEWORK_RELEASE_CHANNEL: ${{ inputs.channel }}
+  FRAMEWORK_RELEASE_PACKAGES: ${{ inputs.packages }}
+  ACCEPTANCE_RUN_ID: ${{ inputs.acceptance_run_id }}
 jobs:
   prepare:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       actions: read
@@ -24,23 +44,41 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@vxture'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
       - name: Verify repository and human approval protection
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release/preflight.mjs
+      - name: Install frozen build and acceptance dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: framework-release-acceptance-${{ inputs.channel }}-${{ inputs.packages }}-${{ github.sha }}
+          run-id: ${{ inputs.acceptance_run_id }}
+          github-token: ${{ github.token }}
+          path: output/release/
       - run: node scripts/check-repository.mjs
-      - run: node --test tests/*.test.mjs
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
       - name: Prepare validated tarballs
-        run: node scripts/release/prepare.mjs
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
+        run: pnpm release:prepare
       - uses: actions/upload-artifact@v4
         with:
-          name: framework-packages-${{ github.sha }}
+          name: framework-packages-${{ inputs.channel }}-${{ inputs.packages }}-${{ github.sha }}
           path: output/release/
           if-no-files-found: error
   publish:
     if: ${{ !inputs.dry_run }}
     needs: prepare
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: package-release
     permissions:
       contents: read
@@ -60,7 +98,7 @@ jobs:
         run: node scripts/release/preflight.mjs
       - uses: actions/download-artifact@v4
         with:
-          name: framework-packages-${{ github.sha }}
+          name: framework-packages-${{ inputs.channel }}-${{ inputs.packages }}-${{ github.sha }}
           path: output/release/
       - name: Publish only validated artifacts
         env:

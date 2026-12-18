@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { assertApprovalProtection, assertReviewedCommit } from './policy.mjs';
+import { assertApprovalProtection, assertReviewedCommit, assertAcceptanceRun, assertSuccessfulChecks } from './policy.mjs';
+import { releaseTarget } from './channels.mjs';
 
 const policy = JSON.parse(await readFile('release-policy.json', 'utf8'));
 assert.equal(process.env.GITHUB_ACTIONS, 'true', 'Release must run in GitHub Actions');
@@ -28,9 +29,8 @@ assert.equal(candidates.length, 1, 'Release requires one unambiguous merged PR f
 const pr = await get(`/pulls/${candidates[0].number}`);
 const reviews = await get(`/pulls/${pr.number}/reviews?per_page=100`);
 assertReviewedCommit(policy, main.sha, pr, reviews);
-const checks = await get(`/commits/${process.env.GITHUB_SHA}/check-runs`);
-for (const name of policy.requiredChecks) {
-  const latest = checks.check_runs.filter(item => item.name === name).sort((a, b) => b.id - a.id)[0];
-  assert.equal(latest?.conclusion, 'success', `Main check is not successful: ${name}`);
-}
+assertSuccessfulChecks(policy, main.sha, await get(`/commits/${process.env.GITHUB_SHA}/check-runs?per_page=100`));
+assert.match(process.env.ACCEPTANCE_RUN_ID ?? '', /^[1-9]\d*$/, 'An exact completed acceptance run is required');
+const { channel, selection } = releaseTarget();
+assertAcceptanceRun(policy, main.sha, await get(`/actions/runs/${process.env.ACCEPTANCE_RUN_ID}`), channel, selection);
 console.log('Release protection and reviewed main checks verified. Human approval is still required for publish.');

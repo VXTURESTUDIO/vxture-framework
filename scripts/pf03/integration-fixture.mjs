@@ -37,6 +37,9 @@ export async function createIntegrationFixture(library, options = {}) {
     const claims = workforce ? { sub: 'opr_00000000-0000-0000-0000-000000000001', sid, userType: 'operator', realm: 'workforce', scope: 'openid profile', roles: [], jti: randomUUID() }
       : { sub: 'usr_00000000-0000-0000-0000-000000000001', sid, active_org: 'fixture-org', active_workspace: 'fixture-workspace', realm: fault === 'realm' ? 'workforce' : 'tenant' };
     if (workforce && fault === 'customer') Object.assign(claims, { sub: 'usr_00000000-0000-0000-0000-000000000001', realm: 'tenant', userType: 'tenant_user' });
+    if (!workforce && fault === 'operator') Object.assign(claims, { sub: 'opr_00000000-0000-0000-0000-000000000001' });
+    if (!workforce && fault === 'user-type') claims.userType = 'operator';
+    if (!workforce && fault === 'delegated') Object.assign(claims, { mode: 'obo', act: { sub: 'sample-product' } });
     if (workforce && fault === 'mixed') claims.active_org = null;
     if (workforce && fault === 'management') claims.mode = 'obo';
     if (workforce && fault === 'scope') claims.scope = 'profile';
@@ -69,7 +72,7 @@ export async function createIntegrationFixture(library, options = {}) {
         const raw = Buffer.from((req.headers.authorization ?? '').slice(6), 'base64').toString('utf8');
         const split = raw.indexOf(':'), clientId = decodeURIComponent(raw.slice(0, split)), credential = decodeURIComponent(raw.slice(split + 1));
         const client = clients.get(clientId);
-        if (!client || client.plane !== 'workforce' || client.credential !== credential) return send(401, { error: 'INVALID_CLIENT' });
+        if (!client || url.pathname !== '/oidc/session/status' && client.plane !== 'workforce' || client.credential !== credential) return send(401, { error: 'INVALID_CLIENT' });
         let body = ''; for await (const chunk of req) body += chunk;
         const q = JSON.parse(body);
         if (state.staffFault === 'outage') return send(503, { detail: 'PRIVATE_CANARY' });
@@ -228,7 +231,7 @@ export async function createIntegrationFixture(library, options = {}) {
       deploymentId: 'fixture-deployment', appOrigin: base, redirectUri: base + authPrefix + '/callback', postLogoutRedirectUri: base + (plane === 'workforce' ? '/operations' : '/'),
       ...(plane === 'workforce' ? { productId } : { platformBaseUrl: platformOrigin }), sessionTtlSeconds: 3600 };
     const ports = { redis, authorization: async () => library.basicClientAuthorization(clientId, credential), ...(plane === 'workforce' ? { ...(options.writes?{writes:{verifyStepUp:async()=>{if(state.stepUpEffect)await state.stepUpEffect();return state.stepUp;},audit:async event=>{if(state.writeAuditFault||state.writeAuditAfter&&event.result==='committed')throw Error('PRIVATE_CANARY');writeAudit.push(event);}}}:{}), policy: {
-      permits: async (_association, action, resource) => { if (state.policyChangesRevision) state.staffRevision = '2'; if (state.policyEffect) await state.policyEffect(); return state.policyAllowed && (action === 'content.read' && resource === 'fixture-resource' || Boolean(options.resources) && ['resources.read','usage.read','costs.read'].includes(action) && resource===null || Boolean(options.writes)&&(['members.grant','members.revoke','members.transfer'].includes(action)&&resource==='opr_00000000-0000-0000-0000-000000000002'||action==='members.events'&&resource===null)); },
+      permits: async (_association, action, resource) => { if (state.policyChangesRevision) state.staffRevision = '2'; if (state.policyEffect) await state.policyEffect(); return state.policyAllowed && (action === 'members.read' && resource === null || action === 'content.read' && resource === 'fixture-resource' || Boolean(options.resources) && ['resources.read','usage.read','costs.read'].includes(action) && resource===null || Boolean(options.writes)&&(['members.grant','members.revoke','members.transfer'].includes(action)&&resource==='opr_00000000-0000-0000-0000-000000000002'||action==='members.events'&&resource===null)); },
       audit: async event => { if (state.auditFault) throw Error('PRIVATE_CANARY'); audit.push(event); },
     } } : {}) };
     const factory = plane === 'workforce' ? library.createWorkforceApp : library.createCustomerApp;
