@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "channel": "rc",
   "selection": "ai",
-  "status": "source-prepared",
+  "status": "historical",
   "packages": {
     "@vxturestudio/ai-framework": "1.0.0-rc.0",
     "@vxturestudio/ai-framework-server": "1.0.0-rc.0"
   },
   "designSystem": "18.0.0-rc.0",
-  "published": false
+  "published": true
 }

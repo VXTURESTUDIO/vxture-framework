@@ -3,8 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { assertAcceptanceRun, assertReviewedCommit, assertSuccessfulChecks } from './policy.mjs';
 
 const selection = process.env.FRAMEWORK_RELEASE_PACKAGES;
-assert.ok(['app', 'ai'].includes(selection));
-const job = 'prepare-' + selection + '-rc';
+const channel = process.env.FRAMEWORK_RELEASE_CHANNEL;
+assert.ok(channel === 'stable' ? selection === 'all' : channel === 'rc' && ['app', 'ai'].includes(selection));
+const job = channel === 'stable' ? 'prepare-stable' : 'prepare-' + selection + '-rc';
 const policy = JSON.parse(await readFile(new URL('../../release-policy.json', import.meta.url), 'utf8'));
 const { GITHUB_ACTIONS, GITHUB_REPOSITORY, GITHUB_REF, GITHUB_SHA, ACCEPTANCE_RUN_ID, EXPECTED_ACCEPTANCE_RUN_ATTEMPT, GH_TOKEN } = process.env;
 assert.equal(GITHUB_ACTIONS, 'true');
@@ -46,9 +47,17 @@ const [pull, reviews] = await Promise.all([get(`/pulls/${pr}`), get(`/pulls/${pr
 assert.ok(!reviews.link.includes('rel="next"'), 'Incomplete PR reviews');
 assertReviewedCommit(policy, GITHUB_SHA, pull.value, reviews.value);
 assertSuccessfulChecks(policy, GITHUB_SHA, checks.value);
-assertAcceptanceRun(policy, GITHUB_SHA, acceptance.value, 'rc', selection);
+assertAcceptanceRun(policy, GITHUB_SHA, acceptance.value, channel, selection);
 assert.equal(acceptance.value.event, 'workflow_dispatch');
 assert.equal(String(acceptance.value.id), ACCEPTANCE_RUN_ID);
 assert.equal(String(acceptance.value.run_attempt), EXPECTED_ACCEPTANCE_RUN_ATTEMPT);
+if (channel === 'stable') {
+  const { value: jobs, link } = await get(`/actions/runs/${ACCEPTANCE_RUN_ID}/attempts/${EXPECTED_ACCEPTANCE_RUN_ATTEMPT}/jobs?per_page=100`);
+  assert.ok(!link.includes('rel="next"') && jobs.total_count === jobs.jobs.length);
+  const required = jobs.jobs.filter(item => item.name === 'stable-acceptance');
+  assert.equal(required.length, 1);
+  assert.equal(required[0].status, 'completed');
+  assert.equal(required[0].conclusion, 'success');
+}
 assert.equal((await get('/commits/main')).value.sha, GITHUB_SHA, 'FW main changed during verification');
-console.log('Verified the exact merged private main commit, its CI and selected RC acceptance.');
+console.log('Verified the exact merged private main commit, its CI and selected release acceptance.');

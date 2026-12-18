@@ -5,7 +5,8 @@ import { RELEASE_PACKAGES } from './matrix.mjs';
 export function candidateEdits(plan, manifests) {
   assert.equal(plan.schemaVersion, 1); assert.equal(plan.channel, 'rc');
   assert.ok(['app', 'ai'].includes(plan.selection), 'A candidate must describe one complete package pair');
-  assert.ok(['proposed-not-applied', 'source-prepared'].includes(plan.status)); assert.equal(plan.published, false);
+  assert.ok(['proposed-not-applied', 'source-prepared', 'historical'].includes(plan.status));
+  assert.equal(plan.published, plan.status === 'historical');
   assertChannelVersion(plan.designSystem, 'rc');
   const names = RELEASE_PACKAGES.filter(item => item.group === plan.selection).map(item => item.name);
   assert.deepEqual(Object.keys(plan.packages).sort(), [...names].sort());

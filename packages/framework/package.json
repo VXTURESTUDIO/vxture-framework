@@ -1,6 +1,6 @@
 {
   "name": "@vxturestudio/app-framework",
-  "version": "1.0.0-rc.0",
+  "version": "1.0.0",
   "private": false,
   "description": "Vxture product application framework",
   "type": "module",
@@ -119,7 +119,7 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "@vxture/design-system": "18.0.0-rc.0"
+    "@vxture/design-system": "18.0.0"
   },
   "peerDependenciesMeta": {
     "@vxture/design-system": {
