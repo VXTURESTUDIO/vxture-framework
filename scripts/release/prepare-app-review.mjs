@@ -17,6 +17,7 @@ assert.ok(product && /^[a-f0-9]{40}$/.test(productSha ?? ''), 'Exact clean produ
 releaseSourceState(product, productSha);
 
 const plan = await json(resolve(root, 'release-candidate.json'));
+assert.notEqual(plan.status, 'historical', 'A published historical RC is not an active review candidate');
 const workspaces = ['framework', 'framework-server'].map(name => resolve(root, 'packages', name));
 const manifests = await Promise.all(workspaces.map(directory => json(resolve(directory, 'package.json'))));
 const edits = candidateEdits(plan, manifests);
