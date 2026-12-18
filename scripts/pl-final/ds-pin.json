@@ -1,5 +1,5 @@
 {
   "repository": "vxture/vxture-design",
-  "commit": "6d8a8284d5761bcf7a6f4b701a7cf64a207f0891",
-  "basis": "Frozen approved package source candidate for isolated D validation; not reviewed or published"
+  "commit": "a323343c230cd5c294c855ed10085f0dee227326",
+  "basis": "Merged DS 18 source from vxture-design PR 169 and the exact-main stable dry run"
 }
