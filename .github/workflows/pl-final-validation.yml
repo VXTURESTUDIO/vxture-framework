@@ -47,13 +47,14 @@ jobs:
       - name: Repository and isolated Framework engineering
         run: |
           mkdir -p output/pl-final/d/engineering
+          set -o pipefail
           pnpm check 2>&1 | tee output/pl-final/d/engineering/check.txt
           node scripts/base-convergence/stage.mjs
           node -e "const fs=require('fs');fs.writeFileSync('output/pl-final/d/engineering/design-stage.json',JSON.stringify({source:process.env.DS_CANDIDATE_ROOT,stage:process.env.DS_CANDIDATE_ROOT,status:0}))"
           node -e "const fs=require('fs');fs.appendFileSync(process.env.GITHUB_ENV,'FW_D_STAGE='+require('./output/base-convergence/stage.json').stage+'\nFW_D_DESIGN_STAGE='+process.env.DS_CANDIDATE_ROOT+'\n')"
       - name: Source contracts and React fault interactions
         run: |
-          node --loader ./scripts/pl-final/stage-loader.mjs --test --test-concurrency=1 tests/*.test.mjs > output/pl-final/d/engineering/source-tests.txt
+          node --loader ./scripts/pl-final/stage-loader.mjs --test --test-reporter=tap --test-concurrency=1 tests/*.test.mjs > output/pl-final/d/engineering/source-tests.txt
           node scripts/base-convergence/bundle.mjs
           pnpm exec vitest run --maxWorkers=1 > output/pl-final/d/engineering/react.txt
       - name: Isolated storage tooling
