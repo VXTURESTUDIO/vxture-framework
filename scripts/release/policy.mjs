@@ -146,3 +146,15 @@ export function assertPrivateAppRcPreparation(policy, packages, channel, selecti
 export function assertPrivateAiRcPreparation(policy, packages, channel, selection, env) {
   return assertPrivateRcPreparation(policy, packages, channel, selection, env, 'ai');
 }
+
+export function assertPrivateStablePreparation(policy, packages, channel, selection, env) {
+  assert.equal(channel, 'stable');
+  assert.equal(selection, 'all');
+  assert.equal(env.GITHUB_ACTIONS, 'true');
+  assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch');
+  assert.equal(env.GITHUB_REF, 'refs/heads/main');
+  assert.equal(env.GITHUB_WORKFLOW_REF?.toLowerCase(),
+    policy.repository.toLowerCase() + '/.github/workflows/prepare-stable.yml@refs/heads/main');
+  assert.equal(env.GITHUB_JOB, 'prepare-stable');
+  return assertReleaseReady(policy, packages, channel, selection);
+}

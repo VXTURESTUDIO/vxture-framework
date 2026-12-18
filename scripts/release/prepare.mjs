@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { copyFile, readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { assertPrivateAiRcPreparation, assertPrivateAppRcPreparation, assertReleaseReady } from './policy.mjs';
+import { assertPrivateAiRcPreparation, assertPrivateAppRcPreparation, assertPrivateStablePreparation, assertReleaseReady } from './policy.mjs';
 import { digest, readReleaseEvidence, releaseSourceDigest, releaseSourceState } from './evidence.mjs';
 import { verifyReleaseArtifacts } from './artifacts.mjs';
 import { readReleaseArchive, runPnpm } from './runtime.mjs';
@@ -14,10 +14,12 @@ const packages = await Promise.all(policy.packages.map(item => readFile(resolve(
 const { channel, selection } = releaseTarget();
 const args = process.argv.slice(2);
 const mode = args[0];
-assert.ok(args.length === 0 || args.length === 1 && ['--private-app-rc', '--private-ai-rc'].includes(mode), 'Unknown preparation option');
+assert.ok(args.length === 0 || args.length === 1 && ['--private-app-rc', '--private-ai-rc', '--private-stable'].includes(mode), 'Unknown preparation option');
 const prepare = mode === '--private-app-rc' ? assertPrivateAppRcPreparation
   : mode === '--private-ai-rc' ? assertPrivateAiRcPreparation : assertReleaseReady;
-const selected = prepare(policy, packages, channel, selection, process.env);
+const selected = mode === '--private-stable'
+  ? assertPrivateStablePreparation(policy, packages, channel, selection, process.env)
+  : prepare(policy, packages, channel, selection, process.env);
 assert.match(process.env.GITHUB_SHA ?? '', /^[a-f0-9]{40}$/, 'An exact reviewed source SHA is required');
 const { sha } = releaseSourceState(root, process.env.GITHUB_SHA);
 const sourceDigest = await releaseSourceDigest(root);
@@ -49,6 +51,8 @@ for (const item of selected) {
     assert.equal(accepted.version, source.version);
     assert.equal(accepted.file, file);
     await copyFile(resolve(output, 'accepted-packages', file), resolve(output, file));
+  } else if (mode === '--private-stable') {
+    await copyFile(resolve(output, 'accepted-packages', file), resolve(output, file));
   } else {
     runPnpm(['--config.ignore-scripts=true', 'pack', '--json', '--out', resolve(output, file)], resolve(root, item.directory));
   }
@@ -57,6 +61,17 @@ for (const item of selected) {
   artifacts.push({ name: item.name, version: source.version, file, sha256: digest(bytes) });
 }
 const record = { schemaVersion: 1, sourceSha: sha, channel, selection, acceptanceRunId, acceptanceDigest: acceptance.digest, artifacts };
+if (mode === '--private-stable') {
+  const consumerPath = 'output/release/acceptance/stable-consumer.json';
+  assert.ok(acceptance.record.acceptance.packedConsumers.artifacts.some(item => item.path === consumerPath));
+  const consumer = JSON.parse(await readFile(resolve(root, consumerPath), 'utf8'));
+  assert.equal(consumer.frameworkSha, sha);
+  assert.equal(consumer.passed, true);
+  assert.match(consumer.productSha ?? '', /^[a-f0-9]{40}$/);
+  assert.equal(consumer.designSystem, packages[0].peerDependencies['@vxture/design-system']);
+  assert.equal(consumer.designSystem, packages[2].peerDependencies['@vxture/design-system']);
+  assert.deepEqual(consumer.packages, artifacts, 'Accepted stable tarballs differ from release bytes');
+}
 await verifyReleaseArtifacts(record, { policy, packages, channel, selection, sourceSha: sha, evidenceDigest: acceptance.digest, readArchive: file => readReleaseArchive(output, file) });
 await writeFile(resolve(output, 'manifest.json'), JSON.stringify(record, null, 2) + '\n');
 console.log('Validated selected App/AI tarballs prepared; no package was published.');

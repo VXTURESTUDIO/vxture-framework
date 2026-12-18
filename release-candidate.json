@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "channel": "rc",
   "selection": "app",
-  "status": "source-prepared",
+  "status": "historical",
   "packages": {
     "@vxturestudio/app-framework": "1.0.0-rc.0",
     "@vxturestudio/app-framework-server": "1.0.0-rc.0"
@@ -14,5 +14,5 @@
     "Exact-main CI and RC candidate evidence",
     "Protected single-maintainer PR and human release environment approval"
   ],
-  "published": false
+  "published": true
 }

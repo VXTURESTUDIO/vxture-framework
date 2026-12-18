@@ -6,7 +6,7 @@ import { assertContextPin } from './context-reference.mjs';
 import { assertWorkspace } from './check-framework-boundaries.mjs';
 import { checkOwnership } from './af01/ownership.mjs';
 import { selectReleasePackages, RELEASE_ACCEPTANCE } from './release/matrix.mjs';
-import { RC_ACCEPTANCE } from './release/channels.mjs';
+import { RC_ACCEPTANCE, assertChannelVersion } from './release/channels.mjs';
 import { candidateEdits } from './release/candidate-plan.mjs';
 
 const json = async file => JSON.parse(await readFile(file, 'utf8'));
@@ -45,6 +45,18 @@ const preparedNames = new Set([appCandidate, aiCandidate].flatMap(candidate => {
   const edits = candidateEdits(candidate, manifests);
   return candidate.status === 'source-prepared' ? edits.map(edit => edit.name) : [];
 }));
+if (policy.stableCandidate) {
+  const { version, designSystem } = policy.stableCandidate;
+  assertChannelVersion(version, 'stable');
+  assertChannelVersion(designSystem, 'stable');
+  assert.equal(root.devDependencies['@vxture/design-system'], designSystem);
+  for (const manifest of manifests) {
+    assert.equal(manifest.version, version);
+    assert.equal(manifest.private, false);
+    if (!manifest.name.endsWith('-server')) assert.equal(manifest.peerDependencies['@vxture/design-system'], designSystem);
+    preparedNames.add(manifest.name);
+  }
+}
 assert.deepEqual(Object.keys(policy.readiness).sort(), [...RELEASE_ACCEPTANCE].sort());
 assert.deepEqual(Object.keys(policy.prerelease.readiness).sort(), [...RC_ACCEPTANCE].sort());
 for (const item of policy.packages) {

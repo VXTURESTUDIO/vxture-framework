@@ -27,15 +27,22 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Check whether this source has an active RC plan
+        id: rc
+        run: |
+          node -e "const plan=require('./release-candidate.json');require('fs').appendFileSync(process.env.GITHUB_OUTPUT,'active='+(plan.status !== 'historical')+'\n')"
       - uses: actions/setup-node@v6
+        if: steps.rc.outputs.active == 'true'
         with:
           node-version: 24
           registry-url: https://npm.pkg.github.com
           scope: '@vxture'
       - uses: pnpm/action-setup@v4
+        if: steps.rc.outputs.active == 'true'
         with:
           version: 10.30.3
       - uses: actions/checkout@v6
+        if: steps.rc.outputs.active == 'true'
         with:
           repository: vxture/vx-agent-vxtpl
           ref: refs/heads/main
@@ -43,21 +50,25 @@ jobs:
           path: output/vxtpl-source
           persist-credentials: false
       - name: Checkout exact product candidate
+        if: steps.rc.outputs.active == 'true'
         working-directory: output/vxtpl-source
         run: |
           [[ "$VXTPL_CANDIDATE_SHA" =~ ^[a-f0-9]{40}$ ]]
           git rev-list --first-parent HEAD | grep -Fx -- "$VXTPL_CANDIDATE_SHA" > /dev/null
           git checkout --detach "$VXTPL_CANDIDATE_SHA"
       - name: Install frozen dependencies
+        if: steps.rc.outputs.active == 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Build and check the private review bundle
+        if: steps.rc.outputs.active == 'true'
         id: review
         env:
           NODE_AUTH_TOKEN: ${{ secrets.DS_PACKAGES_READ_TOKEN }}
         run: pnpm release:prepare-app-review
       - uses: actions/upload-artifact@v4
+        if: steps.rc.outputs.active == 'true'
         with:
           name: fw-app-rc-review-${{ github.sha }}
           path: ${{ steps.review.outputs.review_directory }}

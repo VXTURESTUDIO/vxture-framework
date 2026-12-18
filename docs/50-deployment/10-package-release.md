@@ -1,5 +1,18 @@
 # 包发布与人工review
 
+## 私有稳定版准备
+
+本批稳定候选固定 Framework `1.0.0` 与已发布 DS `18.0.0`。私有仓承接验收和只读打包。
+在受审主干运行 `pl-final-validation`，输入私有证据 ZIP 的 asset ID 与 SHA-256。
+归档包含 `acceptance.json`、`acceptance/` 下的八类证据和 `accepted-packages/` 的四份
+tarball。`acceptance/stable-consumer.json` 记录 `frameworkSha`、`productSha`、
+`designSystem`、`passed` 和有序 `packages` 列表，其中每包记录 `name`、`version`、
+`file` 和 `sha256`。真实平台、vxtpl 和视觉验收使用对应的实际记录。
+
+稳定验收和源码 readiness 审查完成后，按精确验收运行和尝试号触发 `prepare-stable`。
+该只读任务封存同一批包。控制仓通过私有请求核对归档 ID、摘要与八类证据，
+分别以原生环境审批核验并写入 registry。
+
 ## 2026-12-17 · AI RC 源码准备
 
 `release-ai-candidate.json` 登记 `ai-framework` 和 `ai-framework-server` 同版

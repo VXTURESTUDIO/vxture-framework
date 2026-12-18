@@ -1,6 +1,15 @@
 name: pl-final-validation
 on:
   workflow_dispatch:
+    inputs:
+      stable_evidence_asset_id:
+        description: Owner-uploaded stable evidence ZIP asset in this private repository
+        type: string
+        required: false
+      stable_evidence_sha256:
+        description: SHA-256 of the private evidence ZIP asset
+        type: string
+        required: false
   pull_request:
     branches: [codex/ds-framework-convergence]
 permissions:
@@ -89,3 +98,40 @@ jobs:
             output/base-convergence/stage.json
             output/base-convergence/candidate-build.txt
           if-no-files-found: error
+  stable-acceptance:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.repository.private && github.actor_id == '163819449' && (inputs.stable_evidence_asset_id != '' || inputs.stable_evidence_sha256 != '')
+    needs: isolated-acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Verify the private owner evidence bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STABLE_EVIDENCE_ID: ${{ inputs.stable_evidence_asset_id }}
+          STABLE_EVIDENCE_SHA256: ${{ inputs.stable_evidence_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$STABLE_EVIDENCE_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$STABLE_EVIDENCE_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          asset="repos/$GITHUB_REPOSITORY/releases/assets/$STABLE_EVIDENCE_ID"
+          gh api "$asset" --jq '[.name, .state, .uploader.id, .size] | @tsv' > "$RUNNER_TEMP/stable-asset.tsv"
+          read -r name state uploader size < "$RUNNER_TEMP/stable-asset.tsv"
+          [[ "$name" = fw-stable-evidence.zip && "$state" = uploaded && "$uploader" = 163819449 ]]
+          [[ "$size" =~ ^[1-9][0-9]*$ && "$size" -le 33554432 ]]
+          gh api "$asset" -H 'Accept: application/octet-stream' > "$RUNNER_TEMP/stable-evidence.zip"
+          test "$(wc -c < "$RUNNER_TEMP/stable-evidence.zip")" -eq "$size"
+          printf '%s  %s\n' "$STABLE_EVIDENCE_SHA256" "$RUNNER_TEMP/stable-evidence.zip" | sha256sum -c --status
+          python3 scripts/release/unpack-stable-evidence.py "$RUNNER_TEMP/stable-evidence.zip" output/release
+          node scripts/release/check-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: framework-release-acceptance-stable-all-${{ github.sha }}
+          path: output/release/
+          if-no-files-found: error
+          retention-days: 7
