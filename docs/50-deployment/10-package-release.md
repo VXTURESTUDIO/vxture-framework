@@ -4,14 +4,18 @@
 
 本批稳定候选固定 Framework `1.0.0` 与已发布 DS `18.0.0`。私有仓承接验收和只读打包。
 在受审主干运行 `pl-final-validation`，输入私有证据 ZIP 的 asset ID 与 SHA-256。
-归档包含 `acceptance.json`、`acceptance/` 下的八类证据和 `accepted-packages/` 的四份
+归档包含 `acceptance.json`、`acceptance/` 下的七类发包证据和 `accepted-packages/` 的四份
 tarball。`acceptance/stable-consumer.json` 记录 `frameworkSha`、`productSha`、
 `designSystem`、`passed` 和有序 `packages` 列表，其中每包记录 `name`、`version`、
-`file` 和 `sha256`。真实平台、vxtpl 和视觉验收使用对应的实际记录。
+`file` 和 `sha256`。vxtpl 候选实际安装同一批 tarball，验证构建、隔离和代表性业务流程。Figma 对照与用户视觉验收使用对应记录。
 
 稳定验收和源码 readiness 审查完成后，按精确验收运行和尝试号触发 `prepare-stable`。
-该只读任务封存同一批包。控制仓通过私有请求核对归档 ID、摘要与八类证据，
+该只读任务封存同一批包。控制仓通过私有请求核对归档 ID、摘要与七类证据，
 分别以原生环境审批核验并写入 registry。
+
+稳定版索引必须声明 `deferredAcceptance: ["realPlatformAcceptance"]`。vxtpl 从 registry 锁定正式包，
+通过产品 CI 和 Prod 审批后，验收真实客户与员工登录、权限与撤权、C2/C3 和 Atlas／Runos 回执。
+取得这些结果后才能关闭生产采用批次。生产仍由正式依赖检查保护。
 
 ## 2026-12-17 · AI RC 源码准备
 
@@ -88,7 +92,7 @@ HTTP403，写入required reviewer环境仍HTTP422（套餐不支持），已保�
 RC要求frameworkImplementation、packedConsumers、productIsolation、
 browserServerBoundary、candidateHostAcceptance五类精确材料；明确延期
 figmaParity、vxtplAcceptance、realPlatformAcceptance、userVisualAcceptance，
-不能把合成宿主测试填成真实采用。stable仍要求原八类完整材料。
+不能把合成宿主测试填成真实采用。稳定包和 Prod 的当前验收顺序见本文首节。
 两通道都要求精确main提交CI、独立代码review、受保护环境审批与审批前后复核。
 
 工作流release-framework默认rc/app；rc仅接受`-rc.N`并发布到rc，stable仅接受
@@ -100,7 +104,7 @@ App包对可先验收/发布，AI仍可保持private/0.0.0，不是App RC的发�
 tarball消费者、隔离、浏览器/RSC边界及该产品适配器在已安装包上的验证完成后
 才生成`framework-release-acceptance-rc-<selection>-<SHA>`。此工作流未远端执行；
 缺当前DS正式候选、干净提交或产品适配器提交时继续失败关闭。稳定材料仍走
-pl-final-validation及完整受审汇总，当前缺正式八类验收包的事实不变。
+pl-final-validation及完整受审汇总，发布所需证据见本文首节。
 
 prepare和publish消费相同选择和证据。publish先验证整个tarball集合，再检查所有
 版本均明确E404，E401/E403/网络错误不得当作不存在；已有版本拒绝发布，不覆盖。
@@ -128,7 +132,7 @@ admin bypass；没有修改这些配置或提升readiness。DS公开仓无main�
 
 需要组织升级到支持私有分支保护与Environment required reviewers的套餐，并重新核验API响应；本仓不改公开，也不假定某套餐名称必然覆盖所有规则。严格预检所需保护读取权限需与实际GitHub token权限核对，无法读取就保持阻断。
 
-## 实现成熟度
+## 初始实现阶段记录
 
 release-policy.stage=planned、八项readiness=false；四包private=true、版本0.0.0。真实本地实现和候选包验证不改变发布就绪状态。即使套餐问题解决，仍不能发布。实现、pack/消费者、产品隔离、浏览器边界、Figma、vxtpl采用、真实平台及用户视觉验收均须有精确材料，经review后才能变更为可发布版本。
 
@@ -154,7 +158,7 @@ PR作者与发布触发人是不同检查：前者在PR记录校验，后者由E
 | ai | ai-framework → ai-framework-server |
 | all（默认） | App 两包 → AI 两包 |
 
-不提供会遗漏核心依赖的单独 server 发布。三种选择使用相同八类验收和人审要求。`workspace:*` 必须经 pnpm pack 转换为同批核心包的精确版本；正式打包使用固定 pnpm，并明确禁用生命周期脚本。准备和发布均读取 tarball 内 package.json，对照源码检查包名、版本、exports、完整依赖和 peerDependencies。
+不提供会遗漏核心依赖的单独 server 发布。同一通道的三种选择应用相同验收范围和人审要求。`workspace:*` 必须经 pnpm pack 转换为同批核心包的精确版本；正式打包使用固定 pnpm，并明确禁用生命周期脚本。准备和发布均读取 tarball 内 package.json，对照源码检查包名、版本、exports、完整依赖和 peerDependencies。
 
 离线盘点命令 `pnpm release:audit` 写入 `output/release-audit/report.json`。报告区分代码、验收材料、未提交状态和未查询的远端保护；`publishable` 始终为 false。盘点成功只说明清单检查执行成功，`pnpm release:audit --strict` 在已知阻断未消除时退出非零。不会调用平台或GitHub，不修改任何准入标记。
 
@@ -174,9 +178,9 @@ PR作者与发布触发人是不同检查：前者在PR记录校验，后者由E
 }
 ```
 
-上例仅展示结构，不能作为通过材料。必须提供全部八类：`frameworkImplementation`、`packedConsumers`、`productIsolation`、`browserServerBoundary`、`figmaParity`、`vxtplAcceptance`、`realPlatformAcceptance`、`userVisualAcceptance`；每类至少一份独立、存在且哈希一致的产物。缺项、旧提交、旧源码摘要、文件变更、跨目录链接和复用其他类别产物均拒绝。文件哈希只能证明材料一致性，材料内容是否充分仍需人审，不能把任意JSON标成passed替代真实验收。
+上例仅展示结构，不能作为通过材料。稳定发包必须提供七类：`frameworkImplementation`、`packedConsumers`、`productIsolation`、`browserServerBoundary`、`figmaParity`、`vxtplAcceptance`、`userVisualAcceptance`。每类至少一份独立、存在且哈希一致的产物。缺项、旧提交、旧源码摘要、文件变更、跨目录链接和复用其他类别产物均拒绝。文件哈希只能证明材料一致性，材料内容是否充分仍需人审，不能把任意JSON标成passed替代真实验收。
 
-工作流另要求 `acceptance_run_id`：仅接受本仓 main 上、相同 source SHA、已成功完成的 `pl-final-validation.yml` 运行；从该运行下载 `framework-release-acceptance-<SHA>`。当前并未生成正式八类验收包，也未把本地 FW65 样本提升为正式验收；缺包继续阻断。后续真实平台、产品采用和视觉确认收口后，需受审完善该工作流的正式证据汇总，当前普通 validation artifact 不能代替这个专用包。
+工作流另要求 `acceptance_run_id`：仅接受本仓 main 上、相同 source SHA、已成功完成的 `pl-final-validation.yml` 运行；从该运行下载 `framework-release-acceptance-<SHA>`。发包使用专用验收产物，其输入是对应的候选产品和视觉确认记录。工程 validation artifact 用于提供证据和 tarball。
 
 产物清单包含 selection、sourceSha、acceptanceDigest 以及完整包名/版本/文件哈希；发布前验证整个选择集，再进行首个发布。两道保护预检均要求唯一已合并且独立人工评审的 PR、相同 SHA 的完整成功 checks、同提交的验收运行。prepare补齐冻结依赖安装；publish继续在Environment审批后重新校验，仅该job有packages:write。
 

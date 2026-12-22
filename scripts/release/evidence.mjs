@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { lstat, readFile, readdir, realpath } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
-import { RELEASE_ACCEPTANCE } from './matrix.mjs';
 import { releaseProfile } from './channels.mjs';
 
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -50,7 +49,7 @@ export async function verifyReleaseEvidence(record, { root, sourceSha, sourceDig
   assert.equal(record.sourceDigest, sourceDigest, 'Acceptance inputs are stale');
   assert.equal(record.channel ?? 'stable', channel, 'Acceptance channel differs from dispatch');
   assert.equal(record.selection ?? 'all', selection, 'Acceptance package selection differs from dispatch');
-  assert.deepEqual(record.deferredAcceptance ?? [], [...profile.deferred], 'Deferred stable acceptance must be explicit and exact');
+  assert.deepEqual(record.deferredAcceptance ?? [], [...profile.deferred], 'Deferred acceptance must match the release channel');
   assert.deepEqual(Object.keys(record.acceptance ?? {}).sort(), [...profile.acceptance].sort(), 'Acceptance evidence categories are incomplete');
   const resolvedRoot = await canonical(resolve(root, 'output/release/acceptance')), files = new Set();
   for (const category of profile.acceptance) {
