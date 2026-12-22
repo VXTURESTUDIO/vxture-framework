@@ -7,7 +7,7 @@ import { terminal, type Message, type RunStatus, type SubmitCommand, type Cancel
 import type { AiController, AiCommandLease } from '../controller/index.js';
 import {AiAttachmentComposer,AiAttachmentRows,type AiAttachmentControls} from './attachment-controls.js';
 export type {AiAttachmentControls} from './attachment-controls.js';
-import {AiModeMenu,AiSkillPicker,type AiExecutionControls} from './execution-controls.js';
+import {AiModeMenu,AiSkillPicker,isModeEnabled,type AiExecutionControls} from './execution-controls.js';
 export type {AiExecutionControls} from './execution-controls.js';
 
 export interface AiPanelLabels {
@@ -28,7 +28,7 @@ export interface AiPanelProps {
   /** Host-owned execution policy/control, never a cosmetic model-mode switch. */
   readonly headerStatus?:ReactNode;
   readonly headerLeadingActions?:ReactNode;
-  /** Host-authorized catalog; selections are frozen into the next submitted command. */
+  /** Framework confirmation modes and host skills. Selections are frozen into the next command. */
   readonly execution?:AiExecutionControls;
   readonly attachments?:AiAttachmentControls;
   readonly voicePlaceholder?:{readonly label:string;readonly hint:string};
@@ -64,7 +64,9 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
   const [historyOpen,setHistoryOpen]=useState(false),[filter,setFilter]=useState(''),[bottom,setBottom]=useState(true),[switchWarning,setSwitchWarning]=useState(false);
   const transcript=useRef<HTMLDivElement>(null),end=useRef<HTMLDivElement>(null),input=useRef<HTMLTextAreaElement>(null),composing=useRef(false);
   const ready=state.access==='ready', unresolved=!!run&&(!terminal(run.snapshot.status)||run.sync!=='current');
-  const locked=!ready||!!props.busy||['submitting','outcome-unknown'].includes(draft.status),sendDisabled=locked||unresolved||attachmentBusy||(!draft.text.trim()&&!draft.attachments?.length)||draft.context!=='current';
+  const locked=!ready||!!props.busy||['submitting','outcome-unknown'].includes(draft.status);
+  const modeUnavailable=props.execution && !isModeEnabled(props.execution,props.execution.value.confirmationMode);
+  const sendDisabled=locked||unresolved||attachmentBusy||modeUnavailable||(!draft.text.trim()&&!draft.attachments?.length)||draft.context!=='current';
   const following=useRef(true);
   useEffect(()=>{if(following.current)end.current?.scrollIntoView({block:'nearest'});},[snapshot?.revision]);
   const dispatch=<T extends SubmitCommand|CancelCommand|ConfirmationCommand,>(kind:'submit'|'cancel'|'confirmation',action:()=>AiCommandLease<T>,callback:(lease:AiCommandLease<T>)=>void|Promise<void>)=>{

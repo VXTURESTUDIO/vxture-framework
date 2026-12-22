@@ -38,7 +38,7 @@ AI `/react` 新增 `AiWorkspace`，与对话共用controller，投影当前任�
 
 ## FW68 · 确认模式、技能与画布尺寸
 
-`AiExecutionControls` 包含受控 `value`、宿主许可的 `modes` 和 `skills`、本地化文案与 `onChange`。三种请求模式为 `ask_always`（逐项确认）、`ask_high_risk`（风险确认）、`autonomous`（自主执行）。技能支持搜索、多选、清空，最多8项；不改写提示词、不自动发送。运行未结束或请求结果未确定时锁定设置，不能追改已提交任务。
+`AiExecutionControls` 包含受控 `value`、`disabledModes`、内置 `modeLocale`、宿主技能 `skills` 与 `onChange`。框架固定提供 `ask_always`（逐项确认）、`ask_high_risk`（风险确认）、`autonomous`（自主执行）的顺序、名称和规则。禁用项可见但不可选，服务端也须拒绝。旧 RC 的 `modes` 只兼容其可用性限制，忽略其文案和顺序。技能支持搜索、多选、清空，最多8项；不改写提示词、不自动发送。运行未结束或请求结果未确定时锁定设置，不能追改已提交任务。
 
 `SubmitCommand.options` 为可选的 `AiExecutionOptions`。旧命令无该字段时保持原协议；新命令经严格解析、冻结后进入意图回执与恢复日志。`controller.beginSubmission(intent, options)` 锁定同一份设置，重试/对账不读取新的界面选择。不同设置复用同一意图会冲突。
 
