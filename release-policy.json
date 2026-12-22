@@ -31,7 +31,6 @@
     "browserServerBoundary": false,
     "figmaParity": false,
     "vxtplAcceptance": false,
-    "realPlatformAcceptance": false,
     "userVisualAcceptance": false
   }
 }

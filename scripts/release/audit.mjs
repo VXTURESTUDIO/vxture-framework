@@ -1,6 +1,6 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { selectReleasePackages, RELEASE_ACCEPTANCE } from './matrix.mjs';
+import { selectReleasePackages } from './matrix.mjs';
 import { assertReleaseReady } from './policy.mjs';
 import { readReleaseEvidence, releaseSourceDigest, releaseSourceState } from './evidence.mjs';
 import { releaseTarget } from './channels.mjs';

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { RELEASE_ACCEPTANCE, selectReleasePackages } from './matrix.mjs';
+import { selectReleasePackages } from './matrix.mjs';
 import { releaseProfile, assertChannelVersion } from './channels.mjs';
 
 function singleMaintainer(policy) {

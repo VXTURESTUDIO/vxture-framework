@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { RELEASE_PACKAGES, RELEASE_ACCEPTANCE, selectReleasePackages, assertPackedManifest } from '../scripts/release/matrix.mjs';
+import { RELEASE_PACKAGES, selectReleasePackages, assertPackedManifest } from '../scripts/release/matrix.mjs';
 import { verifyReleaseArtifacts } from '../scripts/release/artifacts.mjs';
 import { digest } from '../scripts/release/evidence.mjs';
+import { STABLE_ACCEPTANCE } from '../scripts/release/channels.mjs';
 import { assertReleaseReady, assertSuccessfulChecks, assertAcceptanceRun } from '../scripts/release/policy.mjs';
 
 const policy = JSON.parse(readFileSync('release-policy.json', 'utf8'));
 const bootstrap = RELEASE_PACKAGES.map(item => JSON.parse(readFileSync(item.directory + '/package.json', 'utf8')));
 const packages = bootstrap.map(item => ({ ...item, private: false, version: '1.2.3' }));
-const ready = { ...policy, stage: 'ready', readiness: Object.fromEntries(RELEASE_ACCEPTANCE.map(key => [key, true])) };
+const ready = { ...policy, stage: 'ready', readiness: Object.fromEntries(STABLE_ACCEPTANCE.map(key => [key, true])) };
 const sourceSha = 'a'.repeat(40), evidenceDigest = 'b'.repeat(64);
 const packed = source => ({ ...structuredClone(source), dependencies: source.dependencies && Object.fromEntries(Object.entries(source.dependencies).map(([name, version]) => [name, version === 'workspace:*' ? packages.find(item => item.name === name).version : version])) });
 const record = (selection = 'all') => ({ schemaVersion: 1, sourceSha, acceptanceDigest: evidenceDigest, selection, artifacts: selectReleasePackages(policy, packages, selection).map(item => ({ name: item.name, version: '1.2.3', file: item.name.split('/')[1] + '.tgz', sha256: digest(item.name) })) });
@@ -30,7 +31,7 @@ test('publication matrix refuses missing, duplicate, foreign and loosely pinned 
 test('hypothetical reviewed four-package cohort passes while bootstrap remains blocked', () => {
   assertReleaseReady(ready, packages);
   assert.throws(() => assertReleaseReady(policy, bootstrap), /not approved/);
-  for (const key of ['realPlatformAcceptance', 'userVisualAcceptance']) assert.throws(() => assertReleaseReady({ ...ready, readiness: { ...ready.readiness, [key]: false } }, packages), /Missing release acceptance/);
+  for (const key of ['vxtplAcceptance', 'userVisualAcceptance']) assert.throws(() => assertReleaseReady({ ...ready, readiness: { ...ready.readiness, [key]: false } }, packages), /Missing release acceptance/);
 });
 test('every selected immutable artifact is inspected before a caller can publish', async () => {
   for (const selection of ['all', 'app', 'ai']) await verifyReleaseArtifacts(record(selection), options(selection));

@@ -5,8 +5,8 @@ import { assertHeaderContract } from './header-contract.mjs';
 import { assertContextPin } from './context-reference.mjs';
 import { assertWorkspace } from './check-framework-boundaries.mjs';
 import { checkOwnership } from './af01/ownership.mjs';
-import { selectReleasePackages, RELEASE_ACCEPTANCE } from './release/matrix.mjs';
-import { RC_ACCEPTANCE, assertChannelVersion } from './release/channels.mjs';
+import { selectReleasePackages } from './release/matrix.mjs';
+import { RC_ACCEPTANCE, STABLE_ACCEPTANCE, assertChannelVersion } from './release/channels.mjs';
 import { candidateEdits } from './release/candidate-plan.mjs';
 
 const json = async file => JSON.parse(await readFile(file, 'utf8'));
@@ -57,7 +57,7 @@ if (policy.stableCandidate) {
     preparedNames.add(manifest.name);
   }
 }
-assert.deepEqual(Object.keys(policy.readiness).sort(), [...RELEASE_ACCEPTANCE].sort());
+assert.deepEqual(Object.keys(policy.readiness).sort(), [...STABLE_ACCEPTANCE].sort());
 assert.deepEqual(Object.keys(policy.prerelease.readiness).sort(), [...RC_ACCEPTANCE].sort());
 for (const item of policy.packages) {
   const pkg = await json(`${item.directory}/package.json`);

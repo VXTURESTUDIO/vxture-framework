@@ -67,13 +67,16 @@ test('private stable preparation retains readiness and dedicated workflow requir
   assert.equal(assertPrivateStablePreparation(stableReady, stablePackages, 'stable', 'all', env).length, 4);
   assert.throws(() => assertPrivateStablePreparation(stableReady, rcPackages, 'stable', 'all', env));
   assert.throws(() => assertPrivateStablePreparation(stableReady, stablePackages, 'stable', 'all', { ...env, GITHUB_JOB: 'prepare-app-rc' }));
-  assert.throws(() => assertPrivateStablePreparation({ ...stableReady, readiness: { ...stableReady.readiness, realPlatformAcceptance: false } }, stablePackages, 'stable', 'all', env));
+  assert.throws(() => assertPrivateStablePreparation({ ...stableReady, readiness: { ...stableReady.readiness, vxtplAcceptance: false } }, stablePackages, 'stable', 'all', env));
 });
 test('RC and stable versions cannot borrow tags or malformed SemVer', () => {
   assertChannelVersion('1.0.0-rc.0', 'rc'); assertChannelVersion('1.0.0', 'stable');
   for (const value of ['1.0.0', '1.0.0-beta.1', '1.0.0-rc.01', '01.0.0-rc.1', '0.0.0', '1.0.0-rc']) assert.throws(() => assertChannelVersion(value, 'rc'));
   assert.throws(() => assertChannelVersion('1.0.0-rc.0', 'stable')); assert.throws(() => releaseProfile('other'));
   assert.equal(releaseProfile('rc').tag, 'rc'); assert.equal(releaseProfile('stable').tag, 'latest');
+  assert.deepEqual(releaseProfile('stable').deferred, ['realPlatformAcceptance']);
+  assert.ok(releaseProfile('stable').acceptance.includes('vxtplAcceptance'));
+  assert.ok(releaseProfile('stable').acceptance.includes('userVisualAcceptance'));
 });
 test('RC evidence declares deferred acceptance and cannot be reused as stable or a different pair', async () => {
   const root = resolve('output/fixture-only'), sourceSha = 'a'.repeat(40), sourceDigest = 'b'.repeat(64), content = Buffer.from('synthetic-check');
