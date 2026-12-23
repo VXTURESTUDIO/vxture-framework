@@ -1,5 +1,6 @@
 /* Composition only. DS controls/panels/navigation retain their own internals. */
 .vx-product-shell { height:100dvh; display:flex; flex-direction:column; overflow:hidden; color:var(--foreground); background:var(--background); }
+.vx-product-header [data-slot="shell-header-leading"] { flex-shrink:0; }
 .vx-product-header [data-group] { display:flex; align-items:center; flex:none; gap:8px; }
 .vx-product-header [data-group="G2"] { min-width:0; max-width:360px; }
 .vx-product-header nav a,.vx-product-header nav a:hover { text-decoration:none; }
@@ -22,6 +23,10 @@
 [data-region-compact] { display:none; }
 [data-region-toggle] { display:none; }
 @media(max-width:1535px) { .vx-shell-navigation nav { display:none; } .vx-shell-mobile-navigation { display:flex; } .vx-product-header [data-group="G2"] { max-width:240px; } }
+@media(max-width:1023px) {
+  .vx-shell-search-trigger { width:var(--spacing-icon-xl); justify-content:center; padding-inline:0; }
+  .vx-shell-search-trigger > :not(svg) { display:none; }
+}
 @media(max-width:767px) { .vx-product-header [data-group="G2"] { max-width:192px; }
   [data-shell-region][data-overflow="collapse"] { min-width:32px; }
   [data-overflow="collapse"] [data-region-toggle] { display:block; }

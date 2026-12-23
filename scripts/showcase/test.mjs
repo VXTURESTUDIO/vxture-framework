@@ -45,6 +45,16 @@ try{
  await go('/writes');for(const [scenario,result] of [['success','\u5df2\u63d0\u4ea4'],['denied','\u6743\u9650\u62d2\u7edd'],['conflict','\u7248\u672c\u51b2\u7a81'],['unknown','\u7ed3\u679c\u672a\u77e5']]){await page.getByRole('combobox',{name:'\u5199\u5165\u7ed3\u679c\u573a\u666f',exact:true}).selectOption(scenario);await page.getByRole('button',{name:'\u663e\u5f0f\u63d0\u4ea4\u6837\u672c\u547d\u4ee4',exact:true}).click();await page.locator('[data-write-result]').filter({hasText:result}).waitFor();assert.equal(await page.locator('[data-write-count]').textContent(),'1');await page.waitForTimeout(600);assert.equal(await page.locator('[data-write-count]').textContent(),'1');}report.cases.push('four-write-outcomes-no-automatic-retry');
  await go('/overview');const injected=await page.addStyleTag({content:'.showcase h1{font-size:17.5px!important}'});await assert.rejects(check());await injected.evaluate(e=>e.remove());await check();report.negativeControls.push('non-ds-title-size-rejected');
  for(const width of [1440,853,390]){await page.setViewportSize({width,height:1000});await check();const file='overview-'+width+'.png';await page.screenshot({path:resolve(output,file),fullPage:true});report.screenshots.push({file,sha256:digest(await readFile(resolve(output,file)))});report.cases.push('responsive-'+width);}
+ await page.setViewportSize({width:850,height:901});
+ await page.goto(url+'/operations/frame/overview');
+ const staffScopeTrigger=page.locator('[data-group="G4"] button');
+ await staffScopeTrigger.click();
+ const staffScopePanel=page.getByRole('dialog',{name:/Current scope|\u5f53\u524d\u8303\u56f4/});
+ await staffScopePanel.getByRole('button',{name:/^Permissions$|^\u6743\u9650\u7ba1\u7406$/}).waitFor();
+ await staffScopePanel.getByRole('button',{name:/^Platform integration$|^\u5e73\u53f0\u63a5\u5165$/}).waitFor();
+ assert.equal(await staffScopePanel.getByText(/AI credits|AI \u70b9\u6570/).count(),0);
+ await page.keyboard.press('Escape');
+ report.cases.push('workforce-standard-scope-panel-is-clickable-at-850');
  await page.setViewportSize({width:1440,height:900});
  await page.goto(url+'/ai');await page.getByRole('textbox',{name:'Message',exact:true}).waitFor();await page.getByRole('button',{name:'Review sample',exact:true}).click();await page.getByRole('button',{name:'Approve',exact:true}).waitFor();report.cases.push('ai-route-production-types-and-review-sample');
  await page.goto(url+'/ai-server');

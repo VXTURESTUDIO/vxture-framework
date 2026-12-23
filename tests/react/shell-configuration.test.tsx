@@ -7,9 +7,22 @@ import { AppPreferencesProvider } from '../../packages/framework/src/shell/prefe
 import { createPreferenceAdapter } from '../../packages/framework/src/shell/preferences';
 afterEach(cleanup);
 const mode = { id: 'standard', visible: { G4: true, G5: false, G6: true, G7: true }, region: null, searchConflict: 'none', buttons: [] } as const;
-function configuration(): ProductShellConfiguration {
-  return { productCode: 'example', plane: 'customer', snapshot: { schemaVersion: 1, plane: 'customer', status: 'authenticated', scopeKey: 'workspace', person: { displayName: 'Member' }, workspace: null },
-    brand: { label: 'Example', logoSrc: '/logo.svg', home: '/home' }, scope: { plane: 'customer', label: 'Org', detail: 'Workspace', title: 'Organization', rows: [], panel: { resourcesTitle: 'Resources', resources: [{ label: 'Credits', value: '100', icon: 'sparkles' }] } }, catalog: [{ id: 'home', href: '/home', label: 'Home', plane: 'customer' }, { id: 'work', href: '/work', label: 'Work', plane: 'customer' }], onNavigate: vi.fn(), buttons: {}, assistant: { staticSrc: '/a.png', onOpen: vi.fn() }, account: { onSignOut: vi.fn(), onSwitchUser: vi.fn(), onSignIn: vi.fn(), user: { displayName: 'Member', uniqueLine: 'Verified member' }, links: [{ key: 'account', label: 'Account profile', href: '/profile' }] }, locales: ['en-US'] };
+function configuration(): ProductShellConfiguration & { readonly scope: Extract<ProductShellConfiguration["scope"], { plane: "customer" }> } {
+  return {
+    productCode: 'example', plane: 'customer',
+    snapshot: { schemaVersion: 1, plane: 'customer', status: 'authenticated', scopeKey: 'workspace', person: { displayName: 'Member' },
+      workspace: { organizationName: 'Example Organization', organizationShortName: 'Example Org', workspaceName: 'default workspace' } },
+    brand: { label: 'Example', logoSrc: '/logo.svg', home: '/home' },
+    scope: { plane: 'customer', kind: 'organization', tenantPanel: {
+      tier: 'pro', appCenterHref: '/applications', tenantInfoHref: 'https://console.example/tenant',
+      quotas: { aiCredits: { limit: 100, remaining: 80 }, storageBytes: null }, switcher: { state: 'unavailable' },
+    } },
+    catalog: [{ id: 'home', href: '/home', label: 'Home', plane: 'customer' }, { id: 'work', href: '/work', label: 'Work', plane: 'customer' }],
+    onNavigate: vi.fn(), buttons: {}, assistant: { staticSrc: '/a.png', onOpen: vi.fn() },
+    account: { onSignOut: vi.fn(), onSwitchUser: vi.fn(), onSignIn: vi.fn(), identity: { uniqueLine: 'Verified member' },
+      centerHref: '/profile', badges: [{ key: 'level-1', label: 'Level one', src: '/badge.svg', earned: true }] },
+    locales: ['en-US'],
+  };
 }
 it('changes all four appearance parameters only in User Panel and preserves them across shell recipes and reload',async()=>{
   const user=userEvent.setup(),config=configuration(),saved=new Map<string,string>();
@@ -40,11 +53,14 @@ it('keeps shared scope/account panels identical when route content and sidebar c
   const { rerender } = render(tree('/home'));
   await user.click(screen.getByRole('button', { name: 'Current scope' }));
   const scope = screen.getByRole('dialog', { name: 'Current scope' }).textContent;
-  expect(scope).toContain('Credits');
+  expect(scope).toContain('AI credits');
+  expect(scope).toContain('Example Organization');
+  expect(scope).toContain('Default workspace');
   await user.keyboard('{Escape}');
   await user.click(screen.getByRole('button', { name: 'Account menu' }));
   const account = screen.getByRole('dialog').textContent;
-  expect(account).toContain('Account profile');
+  expect(account).toContain('Account center');
+  expect(screen.getByRole('group', { name: 'Account badges' })).toBeInTheDocument();
   await user.keyboard('{Escape}');
   rerender(tree('/work'));
   await user.click(screen.getByRole('button', { name: 'Current scope' }));
@@ -57,12 +73,14 @@ it('removes authenticated scope and account details on logout, even with stale h
   const user = userEvent.setup(), config = configuration();
   const tree = (value: ProductShellConfiguration) => <ThemeProvider><ProductShellConfigurationProvider configuration={value}><ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()}><h1>Home</h1></ProductShellPage></ProductShellConfigurationProvider></ThemeProvider>;
   const { rerender } = render(tree(config));
+  expect(screen.getByText('PRO')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Account menu' }));
   expect(within(screen.getByRole('dialog')).getByText('Verified member')).toBeInTheDocument();
   rerender(tree({ ...config, snapshot: { schemaVersion: 1, plane: 'customer', status: 'anonymous', scopeKey: null, person: null, workspace: null } }));
   expect(screen.queryByRole('button', { name: 'Current scope' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
   expect(screen.queryByText('Verified member')).not.toBeInTheDocument();
+  expect(screen.queryByText('PRO')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
   expect(config.account.onSignIn).toHaveBeenCalledOnce();
 });
@@ -76,12 +94,17 @@ it('keeps the catalog page recipe and rejects undeclared launcher destinations',
   expect(shell.getAttribute('data-page-kind')).toBe('home');
   expect(shell.querySelector('footer')).toBeNull();
   unmount();
-  expect(() => render(tree({ ...config, launcherGroups: [{ key: 'foreign', label: 'Foreign', items: [{ key: 'undeclared', label: 'Other plane' }] }] }))).toThrow('Launcher item is outside the product catalog');
+  expect(() => render(tree({ ...config, launcherGroups: [{ key: 'foreign', label: 'Foreign', items: [{ key: 'undeclared', icon: 'home' }] }] }))).toThrow('Launcher item is outside the product catalog');
 });
 
 it('coordinates header panels and keeps scope switching in the same anchored dialog', async () => {
-  const user = userEvent.setup(), config = configuration();
-  config.scope = { ...config.scope, switcher: { label: 'Switch workspace', render: complete => <ShellScopePanel ariaLabel="Select workspace" value="one" onSelect={() => complete()} groups={[{ key: 'organization', title: 'Organization', options: [{ key: 'one', label: 'First workspace' }, { key: 'two', label: 'Second workspace' }] }]} /> } };
+  const user = userEvent.setup();
+  const config = { ...configuration(), customPanels: { scope: {
+    reason: 'Test a deliberately customized workspace selector',
+    configuration: { plane: 'customer', label: 'Org', detail: 'Workspace', title: 'Organization', rows: [],
+      switcher: { label: 'Switch workspace', render: complete => <ShellScopePanel ariaLabel="Select workspace" value="one" onSelect={() => complete()} groups={[{ key: 'organization', title: 'Organization', options: [{ key: 'one', label: 'First workspace' }, { key: 'two', label: 'Second workspace' }] }]} /> },
+    },
+  } } } satisfies ProductShellConfiguration;
   render(<ThemeProvider><ProductShellConfigurationProvider configuration={config}><ProductShellPage activePath="/work" mode={{ ...mode, visible: { ...mode.visible, G5: true } }} onAction={vi.fn()}><h1>Work</h1></ProductShellPage></ProductShellConfigurationProvider></ThemeProvider>);
   await user.click(screen.getByRole('button', { name: 'Current scope' }));
   const dialog = screen.getByRole('dialog', { name: 'Current scope' });
@@ -93,6 +116,7 @@ it('coordinates header panels and keeps scope switching in the same anchored dia
   await user.click(screen.getByRole('button', { name: 'Account menu' }));
   await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Current scope' })).toBeNull());
   expect(screen.getAllByRole('dialog')).toHaveLength(1);
+  expect(screen.getByRole('link', { name: 'Account center' })).toHaveAttribute('href', '/profile');
   await user.click(screen.getByRole('button', { name: 'Product navigation' }));
   await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Account menu' })).toBeNull());
   expect(screen.getByRole('dialog', { name: 'Navigation destinations' })).toBeInTheDocument();
@@ -102,14 +126,14 @@ it('coordinates header panels and keeps scope switching in the same anchored dia
 });
 
 it('assembles the same product tenant resources, links and dedicated selector', async () => {
-  const user = userEvent.setup(), config = configuration(), select = vi.fn();
-  config.scope = { ...config.scope, tenantPanel: {
-    appCenterHref: "/applications", tenantInfoHref: "https://console.example/tenant",
+  const user = userEvent.setup(), base = configuration(), select = vi.fn();
+  const config = { ...base, scope: { ...base.scope, tenantPanel: {
+    tier: "pro", appCenterHref: "/applications", tenantInfoHref: "https://console.example/tenant",
     quotas: { aiCredits: { limit: 1000, remaining: 800 }, storageBytes: null },
     switcher: { state: "ready", activeKey: "one", select, groups: [
-      { key: "org", title: "Organization", options: [{ key: "one", label: "First workspace" }, { key: "two", label: "Second workspace" }] },
+      { key: "org", title: "Organization", kind: "organization", options: [{ key: "one", label: "First workspace" }, { key: "two", label: "Second workspace" }] },
     ] },
-  } };
+  } } } satisfies ProductShellConfiguration;
   const tree = (path: string) => <ThemeProvider><ProductShellConfigurationProvider configuration={config}>
     <ProductShellPage activePath={path} mode={mode} onAction={vi.fn()}><h1>Content</h1></ProductShellPage>
   </ProductShellConfigurationProvider></ThemeProvider>;
@@ -119,6 +143,7 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     await user.click(screen.getByRole("button", { name: "Current scope" }));
     const dialog = within(screen.getByRole("dialog", { name: "Current scope" }));
     expect(dialog.getByText("AI credits")).toBeInTheDocument();
+    expect(dialog.getByText("Shared workspace credits")).toBeInTheDocument();
     expect(dialog.getByText("1,000")).toBeInTheDocument();
     expect(dialog.getByText("Storage")).toBeInTheDocument();
     expect(dialog.getByText("Unavailable")).toBeInTheDocument();
@@ -132,7 +157,87 @@ it('assembles the same product tenant resources, links and dedicated selector', 
   expect(select).toHaveBeenCalledTimes(2);
 });
 
-it('keeps the C2 product-credit and workspace-storage amounts in their original scope', () => {
+it('keeps the standard panel layout across products and ignores old panel overrides', async () => {
+  const user = userEvent.setup(), base = configuration();
+  const config = {
+    ...base,
+    productCode: 'another',
+    brand: { ...base.brand, tier: 'enterprise' },
+    scope: { ...base.scope, rows: [{ id: 'legacy', label: 'Legacy row', value: 'Override' }] },
+    account: { ...base.account, user: { displayName: 'Legacy name' }, extras: <p>Legacy slot</p> },
+    launcherGroups: [{ key: 'work', label: 'Workspace', items: [{ key: 'work', icon: 'workspace' as const, label: 'Legacy label', href: '/operations' }] }],
+  };
+  render(<ThemeProvider><ProductShellConfigurationProvider configuration={config}>
+    <ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()} />
+  </ProductShellConfigurationProvider></ThemeProvider>);
+  expect(screen.getByText('PRO')).toBeInTheDocument();
+  expect(screen.queryByText('ENT')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Current scope' }));
+  const scope = within(screen.getByRole('dialog', { name: 'Current scope' }));
+  expect(scope.getByText('AI credits')).toBeInTheDocument();
+  expect(scope.getByRole('link', { name: 'Tenant information' })).toBeInTheDocument();
+  expect(scope.queryByText('Legacy row')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Account menu' }));
+  await screen.findByRole('link', { name: 'Account center' });
+  const account = within(screen.getByRole('dialog'));
+  expect(account.getByText('Member')).toBeInTheDocument();
+  expect(account.getByRole('group', { name: 'Account badges' })).toBeInTheDocument();
+  expect(account.queryByText('Legacy slot')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Function Launcher' }));
+  const launcher = within(screen.getByRole('dialog', { name: 'Launcher catalog' }));
+  expect(launcher.getByText('Workspace')).toBeInTheDocument();
+  expect(launcher.queryByText('Legacy label')).toBeNull();
+  await user.click(launcher.getByText('Work'));
+  expect(base.onNavigate).toHaveBeenCalledWith('/work');
+});
+
+it.each([
+  ['free', 'FREE'], ['starter', 'STRT'], ['pro', 'PRO'], ['business', 'BIZ'], ['enterprise', 'ENT'],
+  ['constructor', null], [null, null],
+])('renders only the standard plan abbreviation for %s', (tier, label) => {
+  const base = configuration();
+  const config = { ...base, scope: { ...base.scope, tenantPanel: { ...base.scope.tenantPanel, tier } } };
+  const { container } = render(<ThemeProvider><ProductShellConfigurationProvider configuration={config}>
+    <ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()} />
+  </ProductShellConfigurationProvider></ThemeProvider>);
+  expect(container.querySelector('[data-group="G2"] [data-slot="badge"]')?.textContent ?? null).toBe(label);
+});
+
+it('uses the workforce panel without inheriting tenant resources', async () => {
+  const user = userEvent.setup(), base = configuration();
+  const config: ProductShellConfiguration = {
+    ...base, plane: 'workforce',
+    snapshot: { schemaVersion: 1, plane: 'workforce', status: 'authenticated', scopeKey: 'staff', person: { displayName: 'Staff member' } },
+    brand: { ...base.brand, home: '/operations' }, catalog: [],
+    scope: { plane: 'workforce', permissionsHref: '/operations/permissions', integrationHref: '/operations/integration' },
+  };
+  render(<ThemeProvider><ProductShellConfigurationProvider configuration={config}>
+    <ProductShellPage activePath="/operations" mode={mode} onAction={vi.fn()} />
+  </ProductShellConfigurationProvider></ThemeProvider>);
+  await user.click(screen.getByRole('button', { name: 'Current scope' }));
+  const dialog = within(screen.getByRole('dialog', { name: 'Current scope' }));
+  expect(screen.getByText('ADMIN')).toBeInTheDocument();
+  expect(dialog.getByText('Product operations')).toBeInTheDocument();
+  expect(dialog.queryByText('AI credits')).toBeNull();
+  expect(dialog.queryByText('Switch tenant')).toBeNull();
+  expect(dialog.getByRole('button', { name: 'Platform integration' })).toBeInTheDocument();
+  await user.click(dialog.getByRole('button', { name: 'Permissions' }));
+  expect(base.onNavigate).toHaveBeenCalledWith('/operations/permissions');
+});
+
+it('requires a tenant binding and a reason for deliberate overrides', () => {
+  const base = configuration();
+  const tree = (config: ProductShellConfiguration) => <ThemeProvider><ProductShellConfigurationProvider configuration={config}>
+    <ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()} />
+  </ProductShellConfigurationProvider></ThemeProvider>;
+  expect(() => render(tree({ ...base, scope: { plane: 'customer' } as typeof base.scope })))
+    .toThrow('Standard customer header requires tenant panel bindings');
+  expect(() => render(tree({ ...base, customPanels: { account: {
+    reason: ' ', configuration: { onSwitchUser: vi.fn(), onSignOut: vi.fn() },
+  } } }))).toThrow('Product panel customization requires a reason and configuration');
+});
+
+it('keeps the C2 workspace credit and storage amounts in their original scope', () => {
   expect(productTenantQuotas([
     { metric: "ai.credit", limit: 200, remaining: 80 },
     { metric: "ai.credit", limit: 100, remaining: 40 },
