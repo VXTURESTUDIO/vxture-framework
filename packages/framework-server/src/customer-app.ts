@@ -7,12 +7,12 @@ import { createHash, randomBytes } from "node:crypto";
 import { CustomerProtocolError, createPlaneProtocolRuntime } from "./customer.js";
 import { createRedisCommercialCache, type RedisEvalPort } from "./commercial-cache.js";
 import { createRedisRpStore } from "./rp-store.js";
-import { createOidcClient, validateCustomerClaims, validateWorkforceClaims } from "./oidc.js";
+import { createOidcClient, isCustomerScopeId, type OidcAuthorizeInput, type CustomerScopeChoice, validateCustomerClaims, validateWorkforceClaims } from "./oidc.js";
 import { createWorkforceAuthority, WorkforceError, type WorkforcePolicy } from "./workforce-authority.js";
 import type { RuntimeIdentity } from "./runtime.js";
 import type { JWTPayload } from "jose";
 import type { ServerSession, CommercialEnvelope, CustomerScope } from "./customer.js";
-import type { RpStore } from "./rp-store.js";
+import type { RpStore, ScopeSwitchHandshake } from "./rp-store.js";
 import { withinPlatformSignal } from "./platform/transport.js";
 import { evaluateAccess, isProductPlanePath, productLocalPath, safePlaneReturnTo, productPlane, type AccessDecision } from "@vxturestudio/app-framework/contracts";
 
@@ -30,7 +30,8 @@ export interface BoundAppPorts {
   readonly store: RpStore;
   readonly protocols: ReturnType<typeof createPlaneProtocolRuntime>;
   readonly oidc: Pick<ReturnType<typeof createOidcClient>, "verify" | "exchangeCode" | "profile"> & {
-    authorize(input: Readonly<{ state: string; nonce: string; challenge: string; prompt?: "none" | "login" }>): Promise<string>;
+    authorize(input: OidcAuthorizeInput): Promise<string>;
+    customerScopeChoices?(token: string): Promise<readonly CustomerScopeChoice[]>;
     logout(state: string): Promise<string>;
     /** Validate the fixed client audience and workforce claims without retaining client registration here. */
     claims(claims: JWTPayload, purpose: "session" | "logout"): Promise<boolean>;
@@ -217,14 +218,40 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
       return true;
     } catch { return false; }
   }
-  async function login(req: Request): Promise<Response> {
-    const params = new URL(req.url).searchParams;
+  async function startLogin(params: URLSearchParams, scopeSwitch?: ScopeSwitchHandshake): Promise<Response> {
     const state = random(), binding = random(), verifier = random(), nonce = random();
-    const silent = params.get("silent") === "1" && params.get("switch") !== "1";
+    const silent = !!scopeSwitch || params.get("silent") === "1" && params.get("switch") !== "1";
     const location = await oidc.authorize({ state, nonce, challenge: createHash("sha256").update(verifier).digest("base64url"),
-      ...(silent ? { prompt: "none" as const } : params.get("switch") === "1" ? { prompt: "login" as const } : {}) }); await guard();
-    await store.putHandshake(namespace, state, { verifier, binding, nonce, silent, returnTo: returnTo(params.get("returnTo")) }); await guard();
+      ...(silent ? { prompt: "none" as const } : params.get("switch") === "1" ? { prompt: "login" as const } : {}),
+      ...(scopeSwitch ? { scopeHint: { organizationId: scopeSwitch.organizationId, workspaceId: scopeSwitch.workspaceId } } : {}) }); await guard();
+    await store.putHandshake(namespace, state, { verifier, binding, nonce, silent, returnTo: returnTo(params.get("returnTo")), ...(scopeSwitch ? { scopeSwitch } : {}) }); await guard();
     const res = move(location); res.headers.append("set-cookie", cookie(`${cookieName}_oidc_${state}`, binding, 600)); return res;
+  }
+  async function customerScopes(req: Request) {
+    if (!oidc.customerScopeChoices || !store.replaceForScopeSwitch) return reply(503);
+    const before = await serverContext(req);
+    if (!before) return reply(401);
+    const choices = await oidc.customerScopeChoices(before.session.accessToken);
+    const after = await serverContext(req);
+    if (!after || before.id !== after.id || before.session.accessToken !== after.session.accessToken) return reply(409);
+    return reply(200, { choices, active: { organizationId: after.claims.active_org ?? null, workspaceId: after.claims.active_workspace ?? null } });
+  }
+  async function switchCustomerScope(req: Request) {
+    if (!sameOrigin(req)) return reply(403);
+    if (req.headers.get("content-type")?.split(";")[0]?.trim() !== "application/x-www-form-urlencoded") return reply(415);
+    if (!oidc.customerScopeChoices || !store.replaceForScopeSwitch) return reply(503);
+    const params = new URLSearchParams(await boundedBody(req, 2048));
+    const organizationId = params.get("organizationId"), workspaceId = params.get("workspaceId");
+    if (!isCustomerScopeId(organizationId) || !isCustomerScopeId(workspaceId) ||
+      [...params.keys()].some(key => !["organizationId", "workspaceId", "returnTo"].includes(key) || params.getAll(key).length !== 1)) return reply(400);
+    const context = await serverContext(req);
+    if (!context) return reply(401);
+    const choices = await oidc.customerScopeChoices(context.session.accessToken);
+    if (!choices.some(choice => choice.organizationId === organizationId && choice.workspaceId === workspaceId)) return reply(403);
+    const after = await serverContext(req);
+    if (!after || after.id !== context.id || after.session.accessToken !== context.session.accessToken) return reply(409);
+    if (context.claims.active_org === organizationId && context.claims.active_workspace === workspaceId) return move(returnTo(params.get("returnTo")));
+    return startLogin(params, { organizationId, workspaceId, subject: context.session.subject, sid: context.session.sid!, previousId: context.id });
   }
   async function callback(req: Request): Promise<Response> {
     const query = new URL(req.url).searchParams, state = query.get("state");
@@ -235,6 +262,7 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
     const finish = (response: Response) => { response.headers.append("set-cookie", cookie(bindingName, "", 0)); return response; };
     if (!handshake || query.getAll("code").length > 1 || query.getAll("error").length > 1 || query.has("code") && query.has("error")) return finish(reply(400, { error: "invalid_callback" }));
     const error = query.get("error");
+    if (error && handshake.scopeSwitch) return finish(reply(409, { error: "scope_switch_unavailable" }));
     if (error) return finish(handshake.silent && ["login_required", "interaction_required", "consent_required", "account_selection_required"].includes(error)
       ? move(handshake.returnTo) : reply(400, { error: error === "access_denied" ? "cancelled" : "invalid_callback" }));
     const code = query.get("code");
@@ -246,7 +274,14 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
       if (authority && !await authority.central(session)) return finish(reply(400, { error: "session_revoked" }));
       if (!workforce && ports.customer?.central && await ports.customer.central(session) !== true) return finish(reply(400, { error: "session_revoked" }));
       const id = random();
-      if (!await store.put(namespace, id, session)) return finish(reply(400, { error: "session_revoked" }));
+      const target = handshake.scopeSwitch;
+      if (target) {
+        if (workforce || readCookie(req, cookieName) !== target.previousId || session.subject !== target.subject || session.sid !== target.sid ||
+          claims.active_org !== target.organizationId || claims.active_workspace !== target.workspaceId ||
+          !await store.replaceForScopeSwitch?.(namespace, target.previousId, id, session)) {
+          return finish(reply(409, { error: "scope_switch_unavailable" }));
+        }
+      } else if (!await store.put(namespace, id, session)) return finish(reply(400, { error: "session_revoked" }));
       await guard();
       const response = move(handshake.returnTo); response.headers.append("set-cookie", cookie(cookieName, id, ttl)); return finish(response);
     } catch (error) { return finish(reply(error instanceof CustomerProtocolError && error.retryable ? 503 : 400, { error: "authentication_failed" })); }
@@ -433,7 +468,11 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
         await guard(); const url = new URL(req.url);
         if (url.origin !== origin.origin) return reply(400);
         const route = url.pathname;
-        if (req.method === "GET" && route === authPrefix + "/login") return await login(req);
+        if (req.method === "GET" && route === authPrefix + "/login") return await startLogin(url.searchParams);
+        if (!workforce && req.method === "GET" && route === "/api/tenant-context/options") {
+          return url.search ? reply(400) : await customerScopes(req);
+        }
+        if (!workforce && req.method === "POST" && route === "/auth/switch-tenant") return url.search ? reply(400) : await switchCustomerScope(req);
         if (req.method === "GET" && route === authPrefix + "/callback") return await callback(req);
         if (req.method === "POST" && route === authPrefix + "/backchannel-logout") return await backchannel(req);
         if (req.method === "GET" && route === authPrefix + "/events") return await events(req);

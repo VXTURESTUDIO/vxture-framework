@@ -2,7 +2,7 @@ import { render, screen, within, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ThemeProvider, ShellScopePanel } from '@vxture/design-system';
-import { ProductShellConfigurationProvider, ProductShellPage, type ProductShellConfiguration } from '../../packages/framework/src/shell/react';
+import { ProductShellConfigurationProvider, ProductShellPage, productTenantQuotas, type ProductShellConfiguration } from '../../packages/framework/src/shell/react';
 import { AppPreferencesProvider } from '../../packages/framework/src/shell/preferences-react';
 import { createPreferenceAdapter } from '../../packages/framework/src/shell/preferences';
 afterEach(cleanup);
@@ -99,4 +99,45 @@ it('coordinates header panels and keeps scope switching in the same anchored dia
   expect(screen.getAllByRole('dialog')).toHaveLength(1);
   await user.keyboard('{Escape}');
   await user.keyboard('{Control>}k{/Control}'); expect(await screen.findByRole('combobox')).toBeInTheDocument();
+});
+
+it('assembles the same product tenant resources, links and dedicated selector', async () => {
+  const user = userEvent.setup(), config = configuration(), select = vi.fn();
+  config.scope = { ...config.scope, tenantPanel: {
+    appCenterHref: "/applications", tenantInfoHref: "https://console.example/tenant",
+    quotas: { aiCredits: { limit: 1000, remaining: 800 }, storageBytes: null },
+    switcher: { state: "ready", activeKey: "one", select, groups: [
+      { key: "org", title: "Organization", options: [{ key: "one", label: "First workspace" }, { key: "two", label: "Second workspace" }] },
+    ] },
+  } };
+  const tree = (path: string) => <ThemeProvider><ProductShellConfigurationProvider configuration={config}>
+    <ProductShellPage activePath={path} mode={mode} onAction={vi.fn()}><h1>Content</h1></ProductShellPage>
+  </ProductShellConfigurationProvider></ThemeProvider>;
+  const view = render(tree("/home"));
+  for (const path of ["/home", "/work"]) {
+    view.rerender(tree(path));
+    await user.click(screen.getByRole("button", { name: "Current scope" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Current scope" }));
+    expect(dialog.getByText("AI credits")).toBeInTheDocument();
+    expect(dialog.getByText("1,000")).toBeInTheDocument();
+    expect(dialog.getByText("Storage")).toBeInTheDocument();
+    expect(dialog.getByText("Unavailable")).toBeInTheDocument();
+    expect(dialog.getByRole("link", { name: "App center" })).toHaveAttribute("href", "/applications");
+    expect(dialog.getByRole("link", { name: "Tenant information" })).toHaveAttribute("href", "https://console.example/tenant");
+    await user.click(dialog.getByRole("button", { name: "Switch tenant" }));
+    await user.click(dialog.getByText("Second workspace"));
+    expect(select).toHaveBeenLastCalledWith("two");
+    await vi.waitFor(() => expect(screen.queryByRole("dialog", { name: "Current scope" })).toBeNull());
+  }
+  expect(select).toHaveBeenCalledTimes(2);
+});
+
+it('keeps the C2 product-credit and workspace-storage amounts in their original scope', () => {
+  expect(productTenantQuotas([
+    { metric: "ai.credit", limit: 200, remaining: 80 },
+    { metric: "ai.credit", limit: 100, remaining: 40 },
+    { metric: "storage.bytes", limit: 1024, remaining: -64 },
+    { metric: "other", limit: 999, remaining: 999 },
+  ])).toEqual({ aiCredits: { limit: 300, remaining: 120 }, storageBytes: { limit: 1024, remaining: -64 } });
+  expect(productTenantQuotas([])).toEqual({ aiCredits: null, storageBytes: null });
 });
