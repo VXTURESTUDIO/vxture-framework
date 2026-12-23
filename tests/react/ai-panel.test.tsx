@@ -20,10 +20,41 @@ it('failed uploads preserve text, enforce file limits and remove through the hos
 });
 it('confirmation mode and skill picker change request settings, not prompt text, and lock after submission',async()=>{
  const controller=createAiController(scope),submit=vi.fn(),user=userEvent.setup();
- function Fixture(){const [value,onChange]=useState<AiExecutionOptions>({confirmationMode:'ask_always',skillIds:[]});const config:AiExecutionControls={value,onChange,modes:[{value:'ask_always',label:'Ask each',description:'Each action'},{value:'autonomous',label:'Autonomous',description:'Authorized actions'}],skills:[{id:'summarize',label:'Summarize',description:'Read current material'}],labels:{mode:'Confirmation mode',skills:'Skills',search:'Search skills',empty:'No skills',clear:'Clear skills'}};return <ThemeProvider><AiPanel controller={controller} execution={config} agentName="Agent" now={1} createIntent={()=>'settings-intent'} onSubmit={submit}/></ThemeProvider>;}
- render(<Fixture/>);await user.click(screen.getByRole('button',{name:'Confirmation mode: Ask each'}));await user.click(await screen.findByRole('menuitemradio',{name:/Autonomous/}));expect(screen.getByRole('button',{name:'Confirmation mode: Autonomous'})).toBeEnabled();await waitFor(()=>expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+ function Fixture(){const [value,onChange]=useState<AiExecutionOptions>({confirmationMode:'ask_always',skillIds:[]});const config:AiExecutionControls={value,onChange,skills:[{id:'summarize',label:'Summarize',description:'Read current material'}],labels:{skills:'Skills',search:'Search skills',empty:'No skills',clear:'Clear skills'}};return <ThemeProvider><AiPanel controller={controller} execution={config} agentName="Agent" now={1} createIntent={()=>'settings-intent'} onSubmit={submit}/></ThemeProvider>;}
+ render(<Fixture/>);await user.click(screen.getByRole('button',{name:'Confirmation mode: Confirm each action'}));await user.click(await screen.findByRole('menuitemradio',{name:/Autonomous/}));expect(screen.getByRole('button',{name:'Confirmation mode: Autonomous'})).toBeEnabled();await waitFor(()=>expect(screen.queryByRole('menu')).not.toBeInTheDocument());
  await user.click(screen.getByRole('button',{name:'Skills',exact:true}));await user.click(await screen.findByRole('checkbox',{name:'Summarize'}));await user.keyboard('{Escape}');await waitFor(()=>expect(screen.queryByRole('checkbox')).not.toBeInTheDocument());
  const input=screen.getByRole('textbox',{name:'Message'});expect(input).toHaveValue('');await user.type(input,'Keep this prompt');await user.click(screen.getByRole('button',{name:'Send message'}));expect(submit.mock.calls[0][0].command).toMatchObject({text:'Keep this prompt',options:{confirmationMode:'autonomous',skillIds:['summarize']}});expect(screen.getByRole('button',{name:'Skills',exact:true})).toBeDisabled();expect(screen.getByRole('button',{name:'Confirmation mode: Autonomous'})).toBeDisabled();
+});
+it('keeps the three standard choices visible and prevents disabled modes from being submitted',async()=>{
+ const controller=createAiController(scope), submit=vi.fn(), onChange=vi.fn(), user=userEvent.setup();
+ controller.edit('Keep this draft');
+ const config:AiExecutionControls={
+  value:{confirmationMode:'autonomous',skillIds:[]},
+  modeLocale:'zh-CN',disabledModes:['autonomous'],skills:[],
+  modes:[
+   {value:'autonomous',label:'\u65e7\u6807\u7b7e',description:'\u65e7\u8bf4\u660e'},
+   {value:'ask_always',label:'\u65e7\u540d\u79f0',description:'\u65e7\u89c4\u5219'},
+  ],
+  labels:{mode:'\u65e7\u83dc\u5355',skills:'\u6280\u80fd',search:'\u641c\u7d22\u6280\u80fd',empty:'\u6682\u65e0\u6280\u80fd',clear:'\u6e05\u9664\u9009\u62e9'},
+  onChange,
+ };
+ render(<ThemeProvider><AiPanel controller={controller} execution={config} agentName="Agent" now={1}
+  createIntent={()=>'settings-intent'} onSubmit={submit}/></ThemeProvider>);
+ expect(screen.getByRole('button',{name:'Send message'})).toBeDisabled();
+ await user.click(screen.getByRole('button',{name:'\u786e\u8ba4\u6a21\u5f0f: \u81ea\u4e3b\u6267\u884c'}));
+ const choices=await screen.findAllByRole('menuitemradio');
+ expect(choices).toHaveLength(3);
+ expect(choices[0]).toHaveAccessibleName(/^\u9010\u9879\u786e\u8ba4/);
+ expect(choices[1]).toHaveAccessibleName(/^\u98ce\u9669\u786e\u8ba4/);
+ expect(choices[2]).toHaveAccessibleName(/^\u81ea\u4e3b\u6267\u884c/);
+ expect(choices[1]).toHaveAttribute('aria-disabled','true');
+ expect(choices[2]).toHaveAttribute('aria-disabled','true');
+ expect(screen.queryByText(/\u65e7/)).not.toBeInTheDocument();
+ await user.click(choices[2]);
+ expect(onChange).not.toHaveBeenCalled();
+ expect(submit).not.toHaveBeenCalled();
+ await user.click(choices[0]);
+ expect(onChange).toHaveBeenCalledWith({confirmationMode:'ask_always',skillIds:[]});
 });
 it('workspace projects current task and products without execution and clears all content on revoked access',()=>{
  const controller=createAiController(scope),open=vi.fn();
