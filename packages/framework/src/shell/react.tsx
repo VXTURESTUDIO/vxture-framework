@@ -134,7 +134,7 @@ export function ProductShellPage(props: ProductShellPageProps) {
         : account, launcherGroups, customPanels,
     }}>
       {logout.status !== "idle" && <ProductSessionActionFeedback action="logout" locale={shared.locales?.[0] === "en-US" ? "en-US" : "zh-CN"} pending={logout.status === "pending"} />}
-      {scope.plane === "customer" && scope.tenantPanel.switchFailed && <ProductSessionActionFeedback action="switch-tenant" locale={shared.locales?.[0] === "en-US" ? "en-US" : "zh-CN"} />}
+      {scope.plane === "customer" && scope.tenantPanel?.switchFailed && <ProductSessionActionFeedback action="switch-tenant" locale={shared.locales?.[0] === "en-US" ? "en-US" : "zh-CN"} />}
       {children}
     </ProductShellView>;
 }
