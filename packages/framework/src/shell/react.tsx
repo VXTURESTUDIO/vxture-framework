@@ -2,7 +2,9 @@
 import { AppSidebarNav } from "./sidebar-react.js";
 import { ShellInspectorContext, ShellRegionContext } from "./inspector-context.js";
 import { ProtectedInteractionContext } from "../gates/session-context.js";
+import { ProductSessionActionFeedback, useProductLogout } from "./session-actions.js";
 export { useProductTenantPanel, productTenantQuotas } from "./tenant-panel.js";
+export { ProductSessionActionFeedback, useProductLogout } from "./session-actions.js";
 export { useShellInspectorTarget } from "./inspector-context.js";
 import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
 import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -37,6 +39,7 @@ export interface ProductTenantEntitlement {
 export interface ProductTenantPanel extends ProductTenantEntitlement {
   readonly appCenterHref: string;
   readonly tenantInfoHref: string;
+  readonly switchFailed?: boolean;
   readonly switcher:
     | { readonly state: "ready"; readonly activeKey: string; readonly groups: readonly ProductTenantGroup[]; readonly select: (key: string) => void }
     | { readonly state: "unavailable" };
@@ -62,7 +65,7 @@ export interface ProductShellProps {
   readonly buttons: Readonly<Record<string, { readonly label: string; readonly icon: IconName; readonly disabled?: boolean }>>;
   readonly assistant: { readonly open?: boolean; readonly onOpenChange?: (open: boolean) => void; readonly onOpen?: () => void; readonly href?: string; readonly animatedSrc?: string; readonly staticSrc: string };
   readonly account: { readonly user?: ShellUserMenuUser; readonly extras?: ReactNode; readonly links?: readonly { readonly key: string; readonly label: string; readonly href: string; readonly icon?: IconName }[];
-    readonly onSwitchUser: () => void; readonly onSignOut: () => void; readonly onSignIn?: () => void };
+    readonly onSwitchUser: () => void; readonly onSignOut?: (() => void) | undefined; readonly onSignIn?: () => void };
   readonly region?: ReactNode; readonly regionCompact?: ReactNode; readonly children?: ReactNode;
   readonly page?: { readonly id: string; readonly kind: ProductPageKind; readonly shell: ProductShellRecipe };
   /** Product translates its own catalog/content; preferences carry no identity or authority. */
@@ -81,6 +84,7 @@ export type StandardProductScope =
 
 export interface StandardProductAccount extends Pick<ProductShellProps["account"], "onSwitchUser" | "onSignOut" | "onSignIn"> {
   readonly centerHref: string;
+  readonly logout?: "standard" | "disabled";
   readonly identity?: Pick<ShellUserMenuUser, "uniqueLine" | "phone" | "avatarSrc"> & {
     readonly statusTag?: { readonly label: string; readonly verified?: boolean };
   };
@@ -114,6 +118,7 @@ export function ProductShellConfigurationProvider({ configuration, children }: {
 /** Route content cannot override session-owned panels, catalog or account actions. */
 export function ProductShellPage(props: ProductShellPageProps) {
   const configuration = useContext(ProductShellConfigurationContext);
+  const logout = useProductLogout(configuration?.plane ?? "customer");
   if (!configuration) throw new Error("ProductShellPage requires a product shell configuration provider");
   const { scope, account, launcherGroups, customPanels, ...shared } = configuration;
   if (scope?.plane !== shared.plane || !account?.centerHref) throw new Error("Standard product header bindings required");
@@ -124,8 +129,14 @@ export function ProductShellPage(props: ProductShellPageProps) {
   const { activePath, mode, sidebar, region, regionCompact, onAction, children, page } = props;
   return <ProductShellView {...shared} activePath={activePath} mode={mode} onAction={onAction}
     {...(sidebar ? { sidebar } : {})} {...(page ? { page } : {})} region={region} regionCompact={regionCompact} header={{
-      kind: "standard", scope, account, launcherGroups, customPanels,
-    }}>{children}</ProductShellView>;
+      kind: "standard", scope, account: account.logout
+        ? { ...account, onSignOut: account.logout === "standard" ? logout.signOut : undefined }
+        : account, launcherGroups, customPanels,
+    }}>
+      {logout.status !== "idle" && <ProductSessionActionFeedback action="logout" locale={shared.locales?.[0] === "en-US" ? "en-US" : "zh-CN"} pending={logout.status === "pending"} />}
+      {scope.plane === "customer" && scope.tenantPanel.switchFailed && <ProductSessionActionFeedback action="switch-tenant" locale={shared.locales?.[0] === "en-US" ? "en-US" : "zh-CN"} />}
+      {children}
+    </ProductShellView>;
 }
 function asset(raw: string) {
   if (!raw || /[\u0000-\u001f\\]/.test(raw)) throw new Error("Invalid shell asset");
@@ -387,7 +398,8 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
         <ShellFullscreenToggle targetId={`${props.productCode}-shell`} getTargetElement={() => document.documentElement} enterLabel={word('Full screen', '\u5168\u5c4f')} exitLabel={word('Exit full screen', '\u9000\u51fa\u5168\u5c4f')} />
         {mode.buttons.map(b => { const view = props.buttons[b.labelKey]; if (!view) throw new Error('Missing Header button label'); return <ShellIconButton key={b.id} icon={view.icon} label={view.label} disabled={view.disabled ?? false} onClick={() => props.onAction(b.functionKey)} />; })}</ShellIconGroup></FullscreenProvider></div>
       <div data-group="G9" >{authenticated ? <ShellUserMenu open={!blocked && panel === "account"} onOpenChange={open => changePanel("account", open)} user={accountUser} openLabel={word('Account menu', '\u8d26\u53f7\u83dc\u5355')} online={false} extras={accountExtras} settings={preferences} links={routeLinks}
-        actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: account.onSwitchUser }, { key: 'logout', icon: 'sign-out', label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: account.onSignOut }]} /> : <Button onClick={account.onSignIn ?? account.onSwitchUser}>{word('Sign in', '\u767b\u5f55')}</Button>}</div>
+        actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: account.onSwitchUser },
+          ...(account.onSignOut ? [{ key: 'logout', icon: 'sign-out' as const, label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: account.onSignOut }] : [])]} /> : <Button onClick={account.onSignIn ?? account.onSwitchUser}>{word('Sign in', '\u767b\u5f55')}</Button>}</div>
     </ShellHeaderActions>} />
     <ShellRegionContext.Provider value={{ auxiliaryTarget, inspector: inspectorIds.length > 0, inspectorDocked:dockInspector, available, registerInspector }}><div className="vx-shell-body" data-shell-content={recipe.content}>{recipe.sidebar && props.sidebar && <ShellSidebarFrame mode={props.sidebar.collapsed ? 'collapsed' : 'expanded'}><AppSidebarNav sections={props.sidebar.sections} collapsed={props.sidebar.collapsed} onToggleCollapsed={props.sidebar.onToggle} isActive={href => href === props.activePath} namespace={`${key}:sidebar-groups`} /></ShellSidebarFrame>}
       <main ref={main} className="vx-shell-main vx-page-viewport vx-scrollbar-hidden" tabIndex={-1}><ShellInspectorContext.Provider value={dockInspector?inspectorTarget:undefined}>{recipe.content === "canvas"

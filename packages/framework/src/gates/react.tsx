@@ -6,9 +6,9 @@ import { ProtectedInteractionContext } from "./session-context.js";
 import { shellRecipe } from "../shell/layout.js";
 import type { AccessDecision } from "../contracts/access.js";
 import type { Plane, SessionSnapshot } from "../contracts/index.js";
-import { parseSessionSnapshot } from "../contracts/index.js";
+import { parseSessionSnapshot, productLocalPath, type createProductAccessNavigation, type SignInFailure } from "../contracts/index.js";
 import { entryGateSelection, gateIdentity, resolveGate, safeGateHref, safePlaneGateHref } from "./index.js";
-import type { GateActionKey, GateLocale, GateRoutes, GateSelection } from "./index.js";
+import type { CustomerGateState, GateActionKey, GateLocale, GateRoutes, GateSelection } from "./index.js";
 
 export interface GateCardProps {
   readonly selection: GateSelection;
@@ -93,6 +93,78 @@ export interface GatePageProps extends GateCardProps {
   readonly brandTag?: string;
   readonly publicLinks?: readonly { readonly label: string; readonly href: string }[];
   readonly websiteHref?: string;
+}
+
+type GateCheck = { readonly state: CustomerGateState | null; readonly retryAt?: number };
+
+/** Browser orchestration. The product projects only decisions resolved by its own server. */
+export function createCustomerGateCheck(project: (body: unknown) => CustomerGateState | null, endpoint = "/api/access") {
+  const path = productLocalPath(endpoint).href;
+  let pending: Promise<GateCheck> | undefined;
+  return () => {
+    pending ??= (async (): Promise<GateCheck> => {
+      if (!navigator.onLine) return { state: "offline" };
+      try {
+        const response = await fetch(path, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000) });
+        if (response.status === 429) {
+          const retry = response.headers.get("retry-after");
+          const seconds = retry && /^\d+$/.test(retry) ? Math.max(1, Math.min(Number(retry), 120)) : 5;
+          return { state: "limited", retryAt: Date.now() + seconds * 1000 };
+        }
+        if (response.status === 503) return { state: "unavailable" };
+        if (response.ok) return { state: project(await response.json()) };
+      } catch {
+        if (!navigator.onLine) return { state: "offline" };
+      }
+      return { state: "connection" };
+    })().finally(() => { pending = undefined; });
+    return pending;
+  };
+}
+
+export function CustomerGatePage({ check, navigation, destination, failure, routes, ...chrome }: Omit<GatePageProps,
+  "selection" | "onRecheck" | "pending"> & {
+    readonly check: () => Promise<GateCheck>;
+    readonly navigation: ReturnType<typeof createProductAccessNavigation>;
+    readonly destination: string;
+    readonly failure?: SignInFailure;
+  }) {
+  const [attempt, setAttempt] = useState(failure ? 0 : 1);
+  const [result, setResult] = useState<GateCheck>();
+  const [rateWait, setRateWait] = useState(false);
+  const target = navigation.destination(destination);
+  const checking = attempt > 0 && !result;
+
+  useEffect(() => {
+    if (!attempt) return;
+    let current = true;
+    void Promise.resolve().then(check).catch((): GateCheck => ({ state: "connection" })).then(next => {
+      if (!current) return;
+      if (next.state === null) window.location.replace(target);
+      else {
+        setResult(next);
+        setRateWait(next.retryAt !== undefined);
+      }
+    });
+    return () => { current = false; };
+  }, [attempt, check, target]);
+
+  useEffect(() => {
+    if (!result?.retryAt) return;
+    const timer = window.setTimeout(() => setRateWait(false), Math.max(0, result.retryAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [result]);
+
+  return <GatePage {...chrome}
+    selection={{ plane: "customer", state: result?.state ?? (!attempt ? failure : undefined) ?? "checking" }}
+    routes={{ ...routes, signin: navigation.signInHref(target) }}
+    onRecheck={() => {
+      if (checking || rateWait) return;
+      setResult(undefined);
+      setAttempt(count => count + 1);
+    }}
+    pending={rateWait}
+  />;
 }
 
 export interface PublicEntryShellProps {

@@ -1,6 +1,6 @@
 {
   "name": "@vxturestudio/app-framework",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": false,
   "description": "Vxture product application framework",
   "type": "module",
@@ -43,7 +43,8 @@
     },
     "./contracts": {
       "types": "./dist/contracts/index.d.ts",
-      "import": "./dist/contracts/index.js"
+      "import": "./dist/contracts/index.js",
+      "module-sync": "./dist/contracts/index.js"
     },
     "./client": {
       "types": "./dist/client/index.d.ts",

@@ -14,7 +14,7 @@ import type { JWTPayload } from "jose";
 import type { ServerSession, CommercialEnvelope, CustomerScope } from "./customer.js";
 import type { RpStore, ScopeSwitchHandshake } from "./rp-store.js";
 import { withinPlatformSignal } from "./platform/transport.js";
-import { evaluateAccess, isProductPlanePath, productLocalPath, safePlaneReturnTo, productPlane, type AccessDecision } from "@vxturestudio/app-framework/contracts";
+import { evaluateAccess, isProductPlanePath, productLocalPath, safePlaneReturnTo, productPlane, SESSION_NAVIGATION_MEDIA, type AccessDecision } from "@vxturestudio/app-framework/contracts";
 
 export interface BoundAppConfig {
   readonly plane: "customer" | "workforce";
@@ -170,6 +170,9 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
   const reply = (status: number, body: unknown = null, extra: Record<string, string> = {}) => new Response(body === null ? null : JSON.stringify(body), { status,
     headers: { "cache-control": "no-store", "referrer-policy": "no-referrer", ...(body === null ? {} : { "content-type": "application/json" }), ...extra } });
   const move = (location: string) => reply(303, null, { location });
+  const navigate = (request: Request, location: string) => request.headers.get("accept") === SESSION_NAVIGATION_MEDIA
+    ? reply(200, { location }, { "content-type": SESSION_NAVIGATION_MEDIA })
+    : move(location);
   const sameOrigin = (req: Request) => req.headers.get("origin") === origin.origin || !req.headers.get("origin") && ["same-origin", "none"].includes(req.headers.get("sec-fetch-site") ?? "");
   async function boundedBody(req: Request, maximum: number): Promise<string> {
     if (Number(req.headers.get("content-length")) > maximum) throw new CustomerProtocolError("invalid_input");
@@ -218,14 +221,15 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
       return true;
     } catch { return false; }
   }
-  async function startLogin(params: URLSearchParams, scopeSwitch?: ScopeSwitchHandshake): Promise<Response> {
+  async function startLogin(params: URLSearchParams, scopeSwitch?: { request: Request; identity: ScopeSwitchHandshake }): Promise<Response> {
     const state = random(), binding = random(), verifier = random(), nonce = random();
     const silent = !!scopeSwitch || params.get("silent") === "1" && params.get("switch") !== "1";
     const location = await oidc.authorize({ state, nonce, challenge: createHash("sha256").update(verifier).digest("base64url"),
       ...(silent ? { prompt: "none" as const } : params.get("switch") === "1" ? { prompt: "login" as const } : {}),
-      ...(scopeSwitch ? { scopeHint: { organizationId: scopeSwitch.organizationId, workspaceId: scopeSwitch.workspaceId } } : {}) }); await guard();
-    await store.putHandshake(namespace, state, { verifier, binding, nonce, silent, returnTo: returnTo(params.get("returnTo")), ...(scopeSwitch ? { scopeSwitch } : {}) }); await guard();
-    const res = move(location); res.headers.append("set-cookie", cookie(`${cookieName}_oidc_${state}`, binding, 600)); return res;
+      ...(scopeSwitch ? { scopeHint: { organizationId: scopeSwitch.identity.organizationId, workspaceId: scopeSwitch.identity.workspaceId } } : {}) }); await guard();
+    await store.putHandshake(namespace, state, { verifier, binding, nonce, silent, returnTo: returnTo(params.get("returnTo")), ...(scopeSwitch ? { scopeSwitch: scopeSwitch.identity } : {}) }); await guard();
+    const res = scopeSwitch ? navigate(scopeSwitch.request, location) : move(location);
+    res.headers.append("set-cookie", cookie(`${cookieName}_oidc_${state}`, binding, 600)); return res;
   }
   async function customerScopes(req: Request) {
     if (!oidc.customerScopeChoices || !store.replaceForScopeSwitch) return reply(503);
@@ -250,8 +254,10 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
     if (!choices.some(choice => choice.organizationId === organizationId && choice.workspaceId === workspaceId)) return reply(403);
     const after = await serverContext(req);
     if (!after || after.id !== context.id || after.session.accessToken !== context.session.accessToken) return reply(409);
-    if (context.claims.active_org === organizationId && context.claims.active_workspace === workspaceId) return move(returnTo(params.get("returnTo")));
-    return startLogin(params, { organizationId, workspaceId, subject: context.session.subject, sid: context.session.sid!, previousId: context.id });
+    if (context.claims.active_org === organizationId && context.claims.active_workspace === workspaceId) return navigate(req, returnTo(params.get("returnTo")));
+    return startLogin(params, { request: req, identity: {
+      organizationId, workspaceId, subject: context.session.subject, sid: context.session.sid!, previousId: context.id,
+    } });
   }
   async function callback(req: Request): Promise<Response> {
     const query = new URL(req.url).searchParams, state = query.get("state");
@@ -260,31 +266,38 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
     if (!opaque(binding)) return reply(400, { error: "invalid_callback" });
     const handshake = await store.takeHandshake(namespace, state, binding); await guard();
     const finish = (response: Response) => { response.headers.append("set-cookie", cookie(bindingName, "", 0)); return response; };
-    if (!handshake || query.getAll("code").length > 1 || query.getAll("error").length > 1 || query.has("code") && query.has("error")) return finish(reply(400, { error: "invalid_callback" }));
+    const fail = (status: number, error: string) => finish(reply(status, {
+      error, ...(handshake ? { returnTo: handshake.returnTo } : {}),
+    }));
+    if (!handshake || query.getAll("code").length > 1 || query.getAll("error").length > 1 || query.has("code") && query.has("error")) return fail(400, "invalid_callback");
     const error = query.get("error");
-    if (error && handshake.scopeSwitch) return finish(reply(409, { error: "scope_switch_unavailable" }));
-    if (error) return finish(handshake.silent && ["login_required", "interaction_required", "consent_required", "account_selection_required"].includes(error)
-      ? move(handshake.returnTo) : reply(400, { error: error === "access_denied" ? "cancelled" : "invalid_callback" }));
+    if (error) {
+      if (handshake.scopeSwitch) return fail(409, "scope_switch_unavailable");
+      if (handshake.silent && ["login_required", "interaction_required", "consent_required", "account_selection_required"].includes(error)) {
+        return finish(move(handshake.returnTo));
+      }
+      return fail(400, error === "access_denied" ? "cancelled" : "invalid_callback");
+    }
     const code = query.get("code");
-    if (!code || code.length > 8192) return finish(reply(400, { error: "invalid_callback" }));
+    if (!code || code.length > 8192) return fail(400, "invalid_callback");
     try {
       const session = await oidc.exchangeCode(code, handshake.verifier, handshake.nonce); await guard();
       const claims = await oidc.verify(session.accessToken); await guard();
-      if (!sessionClaims(session, claims) || await oidc.claims(claims, "session") !== true) return finish(reply(400, { error: "authentication_failed" }));
-      if (authority && !await authority.central(session)) return finish(reply(400, { error: "session_revoked" }));
-      if (!workforce && ports.customer?.central && await ports.customer.central(session) !== true) return finish(reply(400, { error: "session_revoked" }));
+      if (!sessionClaims(session, claims) || await oidc.claims(claims, "session") !== true) return fail(400, "authentication_failed");
+      if (authority && !await authority.central(session)) return fail(400, "session_revoked");
+      if (!workforce && ports.customer?.central && await ports.customer.central(session) !== true) return fail(400, "session_revoked");
       const id = random();
       const target = handshake.scopeSwitch;
       if (target) {
         if (workforce || readCookie(req, cookieName) !== target.previousId || session.subject !== target.subject || session.sid !== target.sid ||
           claims.active_org !== target.organizationId || claims.active_workspace !== target.workspaceId ||
           !await store.replaceForScopeSwitch?.(namespace, target.previousId, id, session)) {
-          return finish(reply(409, { error: "scope_switch_unavailable" }));
+          return fail(409, "scope_switch_unavailable");
         }
-      } else if (!await store.put(namespace, id, session)) return finish(reply(400, { error: "session_revoked" }));
+      } else if (!await store.put(namespace, id, session)) return fail(400, "session_revoked");
       await guard();
       const response = move(handshake.returnTo); response.headers.append("set-cookie", cookie(cookieName, id, ttl)); return finish(response);
-    } catch (error) { return finish(reply(error instanceof CustomerProtocolError && error.retryable ? 503 : 400, { error: "authentication_failed" })); }
+    } catch (error) { return fail(error instanceof CustomerProtocolError && error.retryable ? 503 : 400, "authentication_failed"); }
   }
   async function resolveAccess(req: Request) {
     const context = await serverContext(req);
@@ -516,7 +529,7 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
           let location = workforce ? "/operations" : "/";
           try { location = await oidc.logout(random()); } catch { /* Local session is already destroyed. */ }
           await guard();
-          const res = move(location); res.headers.append("set-cookie", cookie(cookieName, "", 0)); return res;
+          const res = navigate(req, location); res.headers.append("set-cookie", cookie(cookieName, "", 0)); return res;
         }
         return reply(404);
       } catch (error) { return reply(error instanceof WriteError ? ({invalid_input:400,denied:403,conflict:409,precondition:428,revision_conflict:412,unavailable:503,unknown_outcome:503,disposed:503}[error.code]) : error instanceof ResourceAccessError ? error.status : error instanceof WorkforceError ? error.code === "denied" ? 403 : error.code === "conflict" ? 409 : error.code === "invalid_response" ? 400 : 503 : error instanceof CustomerProtocolError && ["invalid_response", "invalid_grant", "invalid_input"].includes(error.code) ? 400 : 503, { error: error instanceof WriteError ? error.code : error instanceof ResourceAccessError ? "denied" : error instanceof CustomerProtocolError || error instanceof WorkforceError ? error.code : "unavailable" }); }
