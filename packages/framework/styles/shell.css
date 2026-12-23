@@ -36,3 +36,14 @@
 }
 
 .vx-product-header { overflow-x:auto; overflow-y:hidden; }
+
+@media(max-width:479px) {
+  .vx-product-header:has(.vx-shell-settings-tool) :is([data-slot="shell-header-leading"], [data-slot="shell-header-actions"]),
+  .vx-product-header:has(.vx-shell-settings-tool) > :has(> [data-slot="shell-header-actions"]) {
+    gap:var(--space-2xs);
+  }
+  .vx-product-header:has(.vx-shell-settings-tool) [data-slot="header-divider"],
+  .vx-shell-tools:has(.vx-shell-settings-tool) > :not(.vx-shell-settings-tool) {
+    display:none;
+  }
+}
