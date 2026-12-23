@@ -19,8 +19,8 @@ test('unprotected main fails', () => assert.throws(() => assertApprovalProtectio
 test('missing quality gate fails', () => assert.throws(() => assertApprovalProtection(policy, repo, env, { ...branch, required_status_checks: {} }), /required check/));
 test('changing repository visibility fails', () => assert.throws(() => assertApprovalProtection(policy, { ...repo, private: false }, env, branch), /Private/));
 test('wrong product repository cannot reuse release protection', () => assert.throws(() => assertApprovalProtection(policy, { ...repo, full_name: 'other/framework' }, env, branch), /Wrong repository/));
-test('bootstrap is not publishable even with a hypothetical approval', () => assert.throws(() => assertReleaseReady(policy, []), /not approved/));
-test('missing implementation evidence cannot be replaced by setting ready', () => assert.throws(() => assertReleaseReady({ ...policy, stage: 'ready' }, []), /Missing release acceptance/));
+test('bootstrap is not publishable even with a hypothetical approval', () => assert.throws(() => assertReleaseReady({ ...policy, stage: 'planned' }, []), /not approved/));
+test('missing implementation evidence cannot be replaced by setting ready', () => assert.throws(() => assertReleaseReady({ ...policy, stage: 'ready', readiness: { ...policy.readiness, frameworkImplementation: false } }, []), /Missing release acceptance/));
 test('private package cannot publish even when readiness flags are set', () => {
   const ready = { ...policy, stage: 'ready', readiness: Object.fromEntries(Object.keys(policy.readiness).map(key => [key, true])) };
   const packages = policy.packages.map(item => ({

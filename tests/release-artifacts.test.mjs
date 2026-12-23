@@ -30,7 +30,7 @@ test('publication matrix refuses missing, duplicate, foreign and loosely pinned 
 });
 test('hypothetical reviewed four-package cohort passes while bootstrap remains blocked', () => {
   assertReleaseReady(ready, packages);
-  assert.throws(() => assertReleaseReady(policy, bootstrap), /not approved/);
+  assert.throws(() => assertReleaseReady({ ...policy, stage: 'planned' }, bootstrap), /not approved/);
   for (const key of ['vxtplAcceptance', 'userVisualAcceptance']) assert.throws(() => assertReleaseReady({ ...ready, readiness: { ...ready.readiness, [key]: false } }, packages), /Missing release acceptance/);
 });
 test('every selected immutable artifact is inspected before a caller can publish', async () => {

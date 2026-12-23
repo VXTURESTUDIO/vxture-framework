@@ -1,7 +1,7 @@
 {
   "repository": "VXTURESTUDIO/vxture-framework",
   "visibility": "private",
-  "stage": "planned",
+  "stage": "ready",
   "stableCandidate": { "version": "1.0.0", "designSystem": "18.0.0" },
   "environment": "package-release",
   "allowedRef": "refs/heads/main",
@@ -25,12 +25,12 @@
     }
   },
   "readiness": {
-    "frameworkImplementation": false,
-    "packedConsumers": false,
-    "productIsolation": false,
-    "browserServerBoundary": false,
-    "figmaParity": false,
-    "vxtplAcceptance": false,
-    "userVisualAcceptance": false
+    "frameworkImplementation": true,
+    "packedConsumers": true,
+    "productIsolation": true,
+    "browserServerBoundary": true,
+    "figmaParity": true,
+    "vxtplAcceptance": true,
+    "userVisualAcceptance": true
   }
 }

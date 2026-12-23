@@ -15,7 +15,7 @@ test('App RC can validate while AI packages remain private bootstrap; stable rem
   const appOnly = rcPackages.map((pkg, index) => index < 2 ? pkg : { ...pkg, private: true, version: '0.0.0' });
   assertReleaseReady(ready, appOnly, 'rc', 'app');
   assert.throws(() => assertReleaseReady(ready, appOnly, 'rc', 'all'), /Private bootstrap/);
-  assert.throws(() => assertReleaseReady(ready, rcPackages, 'stable', 'app'), /not approved/);
+  assert.throws(() => assertReleaseReady({ ...ready, stage: 'planned' }, rcPackages, 'stable', 'app'), /not approved/);
   for (const key of RC_ACCEPTANCE) assert.throws(() => assertReleaseReady({ ...ready, prerelease: { ...ready.prerelease, readiness: { ...ready.prerelease.readiness, [key]: false } } }, rcPackages, 'rc', 'app'));
 });
 
