@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { UserIdentityCompact, StatusBadge, Button, Dialog, DialogContent, DialogTitle, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider } from "@vxture/design-system";
+import { UserIdentityCompact, StatusBadge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider } from "@vxture/design-system";
 import { ProtectedInteractionContext } from "./session-context.js";
 import { shellRecipe } from "../shell/layout.js";
 import type { AccessDecision } from "../contracts/access.js";
@@ -257,6 +257,39 @@ export function GateRecovery(props: GateCardProps) {
     <DialogTitle className="sr-only">{resolveGate(props.selection, props.locale).title}</DialogTitle>
     <GateCard {...props} titleId={titleId} recovery />
   </DialogContent></Dialog>;
+}
+
+export type GateRecoveryAction = { readonly label: string } & (
+  | { readonly href: string; readonly newTab?: boolean }
+  | { readonly onClick: () => void }
+);
+
+/** Preserve the mounted workspace while its host coordinates draft recovery. */
+export function GateRecoveryDialog({ selection, actions, locale, onDismiss }: {
+  readonly selection: GateSelection;
+  readonly actions: readonly GateRecoveryAction[];
+  readonly locale: GateLocale;
+  readonly onDismiss?: (() => void) | undefined;
+}) {
+  const copy = resolveGate(selection, locale);
+  return <Dialog open onOpenChange={open => { if (!open) onDismiss?.(); }}>
+    <DialogContent showCloseButton={false}>
+      <DialogHeader aria-busy={copy.busy}>
+        <DialogTitle>{copy.title}</DialogTitle>
+        <DialogDescription>{copy.hint}</DialogDescription>
+      </DialogHeader>
+      {actions.length > 0 && <DialogFooter>
+        {actions.map((action, index) => {
+          const variant = index === 0 ? "default" : "outline";
+          return "href" in action
+            ? <Button key={action.label} variant={variant} nativeButton={false}
+                render={<a href={safePlaneGateHref(selection.plane, action.href)}
+                  target={action.newTab ? "_blank" : undefined} rel={action.newTab ? "noopener noreferrer" : undefined} />}>{action.label}</Button>
+            : <Button key={action.label} type="button" variant={variant} onClick={action.onClick}>{action.label}</Button>;
+        })}
+      </DialogFooter>}
+    </DialogContent>
+  </Dialog>;
 }
 
 export interface GateSessionBoundaryProps extends Omit<GateCardProps, "selection"> {
