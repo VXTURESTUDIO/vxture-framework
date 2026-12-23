@@ -62,6 +62,7 @@ export function ShowcaseProductShell({ plane, ...page }: ProductShellPageProps &
     productCode: "showcase", plane, snapshot, brand: { label: "\u5982\u5f71", tag: "\u6a21\u677f\u667a\u80fd\u4f53", logoSrc: "/logo.svg", home: prefix + "/overview" }, scope, catalog, onNavigate: navigate,
     launcherGroups: frameNavigationGroups(plane).map(group => ({ key: group.id, label: group.title, items: group.entries.filter(entry => entry.id !== projection.home?.id).map(entry => ({ key: entry.id, icon: entry.icon, ...(entry.id === "work" ? { tags: [{ key: "tasks", label: "6", hot: true }] } : {}) })) })).filter(group => group.items.length > 0),
     buttons: { help: { label: "\u5e2e\u52a9", icon: "help" }, save: { label: "\u4fdd\u5b58\u6587\u6863", icon: "check" } },
+    settingsHref: prefix + (plane === "customer" ? "/settings" : "/config-general"),
     assistant: { animatedSrc: agentAnimatedSrc, staticSrc: agentAvatarSrc, open: page.page?.id === "assistant" || ai.open, onOpenChange: open => {
       if (!open && page.page?.id === "assistant") { const saved=sessionStorage.getItem('vxf:ai-return:'+plane); navigate(saved&&saved.startsWith(prefix+'/')&&!saved.startsWith(prefix+'/assistant')?saved:prefix+'/overview'); return; }
       if (open) ai.setRequested(page.page?.id === "work-edit" ? "embedded" : ["edit","workspace"].includes(page.page?.kind??"") ? "drawer" : "dock"); ai.setOpen(open);

@@ -64,6 +64,8 @@ export interface ProductShellProps {
   readonly scope: ProductShellScope; readonly catalog: readonly ShellDestination[]; readonly activePath: string;
   readonly onNavigate: (href: string) => void; readonly onAction: (functionKey: string) => void;
   readonly buttons: Readonly<Record<string, { readonly label: string; readonly icon: IconName; readonly disabled?: boolean }>>;
+  /** Same-plane configuration page. Products supply the protected route. */
+  readonly settingsHref?: string;
   readonly assistant: { readonly open?: boolean; readonly onOpenChange?: (open: boolean) => void; readonly onOpen?: () => void; readonly href?: string; readonly animatedSrc?: string; readonly staticSrc: string };
   readonly account: { readonly user?: ShellUserMenuUser; readonly extras?: ReactNode; readonly links?: readonly { readonly key: string; readonly label: string; readonly href: string; readonly icon?: IconName }[];
     readonly onSwitchUser: () => void; readonly onSignOut?: (() => void) | undefined; readonly onSignIn?: () => void };
@@ -211,6 +213,8 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   if (props.sidebar) validateShellDestinations(props.sidebar.sections.flatMap((section, si) => section.items.map((item, ii) => ({ id: `${si}-${ii}`, label: item.label, href: item.href, plane }))), plane);
   validateShellDestinations([{ id: 'home', label: 'Home', href: props.brand.home, plane }], plane);
   if (props.assistant.href) validateShellDestinations([{ id: 'ai', label: 'AI', href: props.assistant.href, plane }], plane);
+  const settingsHref = props.settingsHref;
+  if (settingsHref !== undefined) validateShellDestinations([{ id: 'settings', label: 'Settings', href: settingsHref, plane }], plane);
   if (mode.region && props.region === undefined) throw new Error("Header region content required");
   if (mode.region?.overflow === 'compact-variant' && props.regionCompact === undefined) throw new Error('Compact Header region content required');
   const theme = useTheme();
@@ -374,7 +378,11 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
       <div data-group="G8"><FullscreenProvider><ShellIconGroup label={word('Tools', '\u5de5\u5177')} spacing="actions">
         <ShellLocaleSwitcher open={!blocked && panel === "locale"} onOpenChange={open => changePanel("locale", open)} currentLocale={locale} locales={locales} buttonLabel={word('Language', '\u8bed\u8a00')} panelLabel={word('Choose language', '\u9009\u62e9\u8bed\u8a00')} onLocaleChange={value => { if (locales.includes(value)) remember(value, width); }} />
         <ShellFullscreenToggle targetId={`${props.productCode}-shell`} getTargetElement={() => document.documentElement} enterLabel={word('Full screen', '\u5168\u5c4f')} exitLabel={word('Exit full screen', '\u9000\u51fa\u5168\u5c4f')} />
-        {mode.buttons.map(b => { const view = props.buttons[b.labelKey]; if (!view) throw new Error('Missing Header button label'); return <ShellIconButton key={b.id} icon={view.icon} label={view.label} disabled={view.disabled ?? false} onClick={() => props.onAction(b.functionKey)} />; })}</ShellIconGroup></FullscreenProvider></div>
+        {mode.buttons.map(b => { const view = props.buttons[b.labelKey]; if (!view) throw new Error('Missing Header button label'); return <ShellIconButton key={b.id} icon={view.icon} label={view.label} disabled={view.disabled ?? false} onClick={() => props.onAction(b.functionKey)} />; })}
+        {authenticated && settingsHref !== undefined && <ShellIconButton icon="settings"
+          label={word('System settings', '\u7cfb\u7edf\u914d\u7f6e')} active={props.activePath === settingsHref}
+          disabled={blocked} onClick={() => navigate(settingsHref)} />}
+      </ShellIconGroup></FullscreenProvider></div>
       <div data-group="G9" >{authenticated ? <ShellUserMenu open={!blocked && panel === "account"} onOpenChange={open => changePanel("account", open)} user={accountUser} openLabel={word('Account menu', '\u8d26\u53f7\u83dc\u5355')} online={false} extras={accountExtras} settings={preferences} links={routeLinks}
         actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: account.onSwitchUser },
           ...(account.onSignOut ? [{ key: 'logout', icon: 'sign-out' as const, label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: account.onSignOut }] : [])]} /> : <Button onClick={account.onSignIn ?? account.onSwitchUser}>{word('Sign in', '\u767b\u5f55')}</Button>}</div>

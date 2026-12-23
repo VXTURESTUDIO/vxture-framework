@@ -269,3 +269,23 @@ it('keeps missing AI Credits first in the same resource section and displays sto
   expect(section.children[2]).toHaveTextContent(/Total 100\s*G/);
   expect(dialog.getByText('Used 1.5 G · 1.5%')).toBeVisible();
 });
+
+it('places the configured system settings destination last in the authenticated tools group', async () => {
+  const user = userEvent.setup();
+  const config = { ...configuration(), settingsHref: '/settings' };
+  const tree = (value: ProductShellConfiguration) => <ThemeProvider>
+    <ProductShellConfigurationProvider configuration={value}>
+      <ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()} />
+    </ProductShellConfigurationProvider>
+  </ThemeProvider>;
+  const view = render(tree(config));
+  const tools = screen.getByRole('group', { name: 'Tools' });
+  const settings = within(tools).getByRole('button', { name: 'System settings' });
+  expect(within(tools).getAllByRole('button').at(-1)).toBe(settings);
+  await user.click(settings);
+  expect(config.onNavigate).toHaveBeenCalledWith('/settings');
+  view.rerender(tree({ ...config, snapshot: {
+    schemaVersion: 1, plane: 'customer', status: 'anonymous', scopeKey: null, person: null, workspace: null,
+  } }));
+  expect(screen.queryByRole('button', { name: 'System settings' })).not.toBeInTheDocument();
+});
