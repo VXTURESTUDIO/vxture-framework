@@ -6,6 +6,31 @@ import { createHash } from "node:crypto";
 const noStore = { cache: "no-store" as const };
 
 export interface OidcClientConfig { readonly issuer: string; readonly clientId: string; readonly productCode: string; readonly redirectUri: string; readonly plane?: "customer" | "workforce" }
+export const isCustomerScopeId = (value: unknown): value is string =>
+  typeof value === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+
+export interface CustomerScopeChoice {
+  readonly organizationId: string;
+  readonly workspaceId: string;
+  readonly organizationName: string;
+  readonly organizationShortName: string;
+  readonly workspaceName: string;
+  readonly kind: "organization" | "personal";
+}
+
+interface ScopeHint {
+  readonly organizationId: string;
+  readonly workspaceId: string;
+}
+
+export interface OidcAuthorizeInput {
+  readonly state: string;
+  readonly nonce: string;
+  readonly challenge: string;
+  readonly prompt?: "none" | "login";
+  readonly scopeHint?: ScopeHint;
+}
+
 export interface VerifiedResourceTicket extends Omit<VerifiedTicket, "scope"> { readonly scope: string }
 /** Customer sessions cannot be employee identities or delegated service/resource tickets. */
 export function validateCustomerClaims(claims: JWTPayload, clientId: string): void {
@@ -149,12 +174,49 @@ function createOidcOperations(config: OidcClientConfig, authorization: () => Pro
     exchangeResource,
     discovery, verify, centralStatus,
     central: async (session: ServerSession) => (await centralStatus(session)).valid,
-    async authorize(input: Readonly<{ state: string; nonce: string; challenge: string; prompt?: "none" | "login" }>) {
+    async customerScopeChoices(token: string): Promise<readonly CustomerScopeChoice[]> {
+      if (cfg.plane === "workforce") throw new CustomerProtocolError("invalid_input");
+      const endpoint = new URL(cfg.issuer + "/oidc/tenant-context/options");
+      endpoint.searchParams.set("limit", "100");
+      const signal = AbortSignal.timeout(8000);
+      const choices: CustomerScopeChoice[] = [];
+      const cursors = new Set<string>(), keys = new Set<string>();
+      for (let page = 0; page < 20; page++) {
+        const response = await send(endpoint.href, {
+          headers: { authorization: "Bearer " + token, accept: "application/json" }, ...noStore, redirect: "error", signal,
+        });
+        if (!response.ok) throw new CustomerProtocolError("unavailable");
+        const result = await readJson(response);
+        if (result.authorization !== "membership_only" || !Array.isArray(result.items) || result.items.length > 100) throw new CustomerProtocolError("invalid_response");
+        for (const item of result.items) {
+          const org = item?.tenant_id, workspace = item?.workspace?.id, kind = item?.type;
+          if (!isCustomerScopeId(org) || !isCustomerScopeId(workspace) || !["organization", "personal"].includes(kind)) throw new CustomerProtocolError("invalid_response");
+          const key = org + ":" + workspace;
+          if (keys.has(key)) throw new CustomerProtocolError("invalid_response");
+          keys.add(key);
+          const label = (raw: unknown) => typeof raw === "string" ? raw.replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, 256) : "";
+          const organizationName = label(item.name);
+          const organizationShortName = label(item.display_name);
+          const workspaceName = label(item.workspace.name);
+          if (!organizationName || !workspaceName) throw new CustomerProtocolError("invalid_response");
+          choices.push({ organizationId: org, workspaceId: workspace, organizationName, organizationShortName, workspaceName, kind });
+        }
+        if (result.nextCursor === null) return choices;
+        if (typeof result.nextCursor !== "string" || !result.nextCursor || result.nextCursor.length > 512 || cursors.has(result.nextCursor)) throw new CustomerProtocolError("invalid_response");
+        cursors.add(result.nextCursor);
+        endpoint.searchParams.set("cursor", result.nextCursor);
+      }
+      throw new CustomerProtocolError("unavailable");
+    },
+    async authorize(input: OidcAuthorizeInput) {
       if (![input.state, input.nonce, input.challenge].every(v => /^[A-Za-z0-9_-]{43}$/.test(v)) || input.prompt !== undefined && !["none", "login"].includes(input.prompt)) throw new CustomerProtocolError("invalid_input");
+      const scope = input.scopeHint;
+      if (scope && (cfg.plane === "workforce" || input.prompt !== "none" || !isCustomerScopeId(scope.organizationId) || !isCustomerScopeId(scope.workspaceId))) throw new CustomerProtocolError("invalid_input");
       const info = await discovery(), url = new URL(String(info.authorization_endpoint));
       url.search = new URLSearchParams({ client_id: cfg.clientId, response_type: "code", redirect_uri: cfg.redirectUri,
         scope: cfg.plane === "workforce" ? "openid profile email" : "openid profile email phone", state: input.state, nonce: input.nonce,
-        code_challenge: input.challenge, code_challenge_method: "S256", ...(input.prompt ? { prompt: input.prompt } : {}) }).toString();
+        code_challenge: input.challenge, code_challenge_method: "S256", ...(input.prompt ? { prompt: input.prompt } : {}),
+        ...(scope ? { tenant_hint: scope.organizationId, workspace_hint: scope.workspaceId } : {}) }).toString();
       return url.href;
     },
     async logout(state: string, postLogoutRedirectUri: string) {
@@ -274,6 +336,7 @@ export function createBoundOidcClient(namespace: string, plane: "customer" | "wo
       const value = await withinPlatformSignal(() => pending!, signal);
       await check(signal); return value;
     },
+    customerScopeChoices: (token: string) => use(client => client.customerScopeChoices(token)),
     authorize: (input: Parameters<ReturnType<typeof createOidcOperations>["authorize"]>[0]) => use(client => client.authorize(input)),
     logout: (state: string) => use((client, uri) => client.logout(state, uri)),
     claims: (claims: JWTPayload, purpose: "session" | "logout") => use(client => client.claims(claims, purpose)),

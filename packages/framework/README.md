@@ -49,3 +49,21 @@ const items = createCommonActionMenuItems([
 The product implements the callbacks and destinations and performs server authorization. The adapter never supplies a shared platform route or product credential. `delete` requires the DS confirmation/exemption contract; the preset cannot bypass it. `pin` means persistent pinning; `moveToTop` changes ordering. `copy` copies content; `duplicate` creates an independent copy.
 
 Use `getCommonActionGroupLabels(locale)` from `/actions` only when headings are needed, then pass the result to `ActionMenu.groupLabels`. Default menus omit group headings while retaining separators.
+
+
+## Product tenant panel
+
+Use `useProductTenantPanel` from `/shell/react` in the shared customer shell,
+then pass its result as `scope.tenantPanel`. This is the product recipe. The
+Framework assembles the DS resource panel with AI credits, storage, app center,
+tenant information and an inline tenant/workspace selector. The product
+supplies its approved destinations and authorized resource reader. Use
+`productTenantQuotas` with the bound C2 `quota_pools`. Missing readings have
+an explicit unavailable state. The product recipe has no billing section.
+
+Mount `GET /api/tenant-context/options` and `POST /auth/switch-tenant` on the
+registered customer app. The former reads Accounts membership choices using
+the current RP session. The latter rechecks the selected membership, performs
+top-level Accounts authorization, and replaces the local session only when the
+same subject and central session return the exact selected scope. Give the
+hook the current customer scope key so old results cannot follow a switch.

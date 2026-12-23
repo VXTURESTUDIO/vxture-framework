@@ -79,6 +79,10 @@ function fixture(plane, overrides = {}) {
     async takeHandshake(_ns, key, binding) { const value = handshakes.get(key); if (value?.binding !== binding) return null; handshakes.delete(key); return value; },
     async put(_ns, key, value) { state.commits++; sessions.set(key, value); return true; },
     async read(_ns, key) { return sessions.get(key) ?? null; },
+    async replaceForScopeSwitch(_ns, previous, key, value) {
+      if (!sessions.has(previous)) return false;
+      sessions.delete(previous); sessions.set(key, value); state.commits++; return true;
+    },
     async destroy(_ns, key) { sessions.delete(key); },
     async revoke() { sessions.clear(); },
   };
@@ -108,6 +112,46 @@ test('bound entry uses plane-safe post-login destinations', async () => {
   assert.equal((await signIn(customer, '/operations/frame/overview')).response.headers.get('location'), '/');
   assert.equal((await signIn(staff, '/frame/overview')).response.headers.get('location'), '/operations');
   assert.equal((await signIn(customer, '/frame/work?record=one')).response.headers.get('location'), '/frame/work?record=one');
+});
+
+test('customer tenant switch uses verified membership, exact callback claims and one RP replacement', async () => {
+  const f = fixture('customer');
+  const current = await signIn(f, '/home');
+  const organizationId = '11111111-1111-4111-8111-111111111111';
+  const workspaceId = '22222222-2222-4222-8222-222222222222';
+  f.ports.oidc.customerScopeChoices = async () => [{ organizationId, workspaceId, organizationName: 'Partner',
+    organizationShortName: 'Partner', workspaceName: 'Operations', kind: 'organization' }];
+  let hints;
+  f.ports.oidc.authorize = async input => { hints = input; return 'https://accounts.example/authorize?state=' + input.state; };
+  const choose = (workspace = workspaceId, origin = f.config.appOrigin) => f.app.handle(f.request('/auth/switch-tenant', current.cookie, {
+    method: 'POST', headers: { origin, 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ organizationId, workspaceId: workspace, returnTo: '/home/work' }),
+  }));
+  assert.equal((await f.app.handle(f.request('/api/tenant-context/options'))).status, 401);
+  const options = await (await f.app.handle(f.request('/api/tenant-context/options', current.cookie))).json();
+  assert.equal(options.choices[0].workspaceId, workspaceId);
+  assert.doesNotMatch(JSON.stringify(options), /sample-access|sample-refresh/);
+  assert.equal((await choose(workspaceId, 'https://other.example')).status, 403);
+  assert.equal((await choose(organizationId)).status, 403);
+
+  const callback = async start => {
+    const state = new URL(start.headers.get('location')).searchParams.get('state');
+    const binding = start.headers.getSetCookie()[0].split(';')[0];
+    return f.app.handle(f.request('/auth/callback?state=' + state + '&code=sample', current.cookie + '; ' + binding));
+  };
+  const first = await choose();
+  assert.equal(first.status, 303);
+  assert.equal(hints.prompt, 'none');
+  assert.deepEqual(hints.scopeHint, { organizationId, workspaceId });
+  assert.equal((await callback(first)).status, 409);
+  assert.equal(f.state.commits, 1);
+  const second = await choose(), concurrent = await choose();
+  f.state.claimsOverride = { ...f.claims(), active_org: organizationId, active_workspace: workspaceId };
+  const result = await callback(second);
+  assert.equal(result.headers.get('location'), '/home/work');
+  assert.equal((await callback(concurrent)).status, 409);
+  assert.equal(f.state.commits, 2);
+  assert.equal(await f.app.serverContext(f.request('/home', current.cookie)), null);
 });
 
 test('bound entry rejects mixed plane ports and rejects employee/customer claims before persisting a session', async () => {

@@ -2,19 +2,38 @@
 import { AppSidebarNav } from "./sidebar-react.js";
 import { ShellInspectorContext, ShellRegionContext } from "./inspector-context.js";
 import { ProtectedInteractionContext } from "../gates/session-context.js";
+export { useProductTenantPanel, productTenantQuotas } from "./tenant-panel.js";
 export { useShellInspectorTarget } from "./inspector-context.js";
 import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
 import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, ContentWidthProvider, ContentWidthContainer, ShellContentRegion, useOptionalContentWidth, ShellAgentButton, ShellSearchBox, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Badge, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
   ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellUserMenu, ShellPreferencePanel,
-  ShellPanelPage, ShellSidebarFrame, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellLauncherGroup } from "@vxture/design-system";
+  ShellPanelPage, ShellSidebarFrame, ShellScopePanel, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellScopeGroup, type ShellLauncherGroup } from "@vxture/design-system";
 import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
 import type { DisplayPreferences } from "./preferences.js";
 import { safeShellHref, validateHeaderMode, validateShellDestinations, shellRecipe, nextShellPanel, type ShellPanelKey, type HeaderMode, type ShellDestination, type ProductPageKind, type ProductShellRecipe } from "./index.js";
 
+export interface ProductTenantQuota {
+  readonly limit: number;
+  readonly remaining: number;
+}
+
+export interface ProductTenantPanel {
+  readonly quotas: {
+    readonly aiCredits: ProductTenantQuota | null;
+    readonly storageBytes: ProductTenantQuota | null;
+  };
+  readonly appCenterHref: string;
+  readonly tenantInfoHref: string;
+  readonly switcher:
+    | { readonly state: "ready"; readonly activeKey: string; readonly groups: readonly ShellScopeGroup[]; readonly select: (key: string) => void }
+    | { readonly state: "unavailable" };
+}
+
 export interface ProductShellScope {
   readonly switcher?: { readonly label: string; readonly render: (complete: () => void) => ReactNode };
   readonly resources?: ResourcePanelProps;
+  readonly tenantPanel?: ProductTenantPanel;
   readonly logoSrc?: string;
   readonly kind?: "organization" | "personal";
   readonly panel?: Omit<ShellResourcePanelProps, "header" | "className">;
@@ -66,6 +85,25 @@ function externalOrLocal(raw: string): string {
   if (raw.startsWith('/')) return safeShellHref(raw);
   const url = new URL(raw); if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid shell link'); return url.href;
 }
+function tenantQuotaRows(panel: ProductTenantPanel, locale: string, word: (en: string, zh: string) => string) {
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const resources: ShellResourcePanelProps["resources"][number][] = [];
+  const missing: { icon: IconName; label: string; description: string }[] = [];
+  const meter = (quota: ProductTenantQuota | null, icon: IconName, label: string, description: string, format: (value: number) => string, unit: string) => {
+    if (!quota || !Number.isFinite(quota.limit) || quota.limit < 0 || !Number.isFinite(quota.remaining) || quota.remaining > quota.limit) {
+      missing.push({ icon, label, description });
+      return;
+    }
+    const used = quota.limit - quota.remaining;
+    resources.push({ icon, label, description, value: format(quota.limit), unit, percent: quota.limit > 0 ? used / quota.limit * 100 : used > 0 ? 100 : 0,
+      valueLabel: word("Used","\u5df2\u7528") + " " + format(used) + " " + unit, chevron: false });
+  };
+  const mib = (n: number) => number.format(n / 1048576);
+  meter(panel.quotas.aiCredits, "sparkles", word("AI credits","AI \u70b9\u6570"), word("Available to this product","\u5f53\u524d\u4ea7\u54c1\u53ef\u7528\u989d\u5ea6"), n => number.format(n), word("credits","\u5206"));
+  meter(panel.quotas.storageBytes, "database", word("Storage","\u5b58\u50a8\u5bb9\u91cf"), word("Shared workspace storage","\u5de5\u4f5c\u533a\u5171\u4eab\u5b58\u50a8"), mib, "MiB");
+  return { resources, missing };
+}
+
 const tiers: Record<string, string> = { free: "FREE", starter: "STARTER", pro: "PRO", business: "BIZ", enterprise: "ENT" };
 /** Framework owns composition only; DS owns controls, panels, typography and preference sizing. */
 export function ProductShell(props: ProductShellProps) {
@@ -113,7 +151,26 @@ export function ProductShell(props: ProductShellProps) {
   const changePanel = (key: ShellPanelKey, open: boolean) => { setPanel(old => nextShellPanel(old, key, open, blocked)); if (open || panel === key) setPanelPage(null); };
   const navigationOpen = !blocked && panel === "navigation";
   const setNavigationOpen = (open: boolean) => changePanel("navigation", open);
-  const scopeSwitcher = () => scope.switcher ? <ShellPanelPage title={scope.switcher.label} backLabel={word('Back', '\u8fd4\u56de')} onBack={() => { setPanelPage(null); requestAnimationFrame(() => subpageReturn.current?.focus()); }}>{scope.switcher.render(() => { setPanelPage(null); setPanel(null); })}</ShellPanelPage> : undefined;
+  const tenantPanel = plane === "customer" ? scope.tenantPanel : undefined;
+  const tenantSwitcher = tenantPanel?.switcher;
+  const closeScope = () => { setPanelPage(null); setPanel(null); };
+  const scopeSwitcher = () => {
+    const title = tenantSwitcher ? word('Switch tenant','\u5207\u6362\u79df\u6237') : scope.switcher?.label;
+    if (!title) return undefined;
+    return <ShellPanelPage title={title} backLabel={word('Back','\u8fd4\u56de')} onBack={() => {
+      setPanelPage(null);
+      requestAnimationFrame(() => subpageReturn.current?.focus());
+    }}>
+      {tenantSwitcher?.state === "ready" ? <ShellScopePanel ariaLabel={title}
+        value={tenantSwitcher.activeKey} groups={[...tenantSwitcher.groups]} onSelect={key => {
+          if (key === tenantSwitcher.activeKey || !tenantSwitcher.groups.some(group => group.options.some(option => option.key === key && !option.disabled))) return;
+          closeScope();
+          tenantSwitcher.select(key);
+        }} />
+        : tenantSwitcher ? <p role="status" className="text-body-small text-muted-foreground">{word('Tenant choices are unavailable','\u6682\u65f6\u65e0\u6cd5\u8bfb\u53d6\u79df\u6237\u9009\u9879')}</p>
+        : scope.switcher?.render(closeScope)}
+    </ShellPanelPage>;
+  };
   const [query, setQuery] = useState(""), [results, setResults] = useState<readonly ShellDestination[]>([]), [searchState, setSearchState] = useState("idle");
   const [atBottom, setAtBottom] = useState(false), [canScroll, setCanScroll] = useState(false);
   const [regionExpanded, setRegionExpanded] = useState(false);
@@ -123,6 +180,7 @@ export function ProductShell(props: ProductShellProps) {
   const preferenceCallback = useRef(props.onPreferencesChange); preferenceCallback.current = props.onPreferencesChange;
   useEffect(() => { preferenceCallback.current?.(Object.freeze({ mode:theme.mode, density:theme.density, fontSize:theme.fontSize, locale, contentWidth: width })); }, [theme.mode, theme.density, theme.fontSize, locale, width]);
   const zh = locale === "zh-CN", word = (en: string, cn: string) => zh ? cn : en;
+  const tenantQuotas = tenantPanel ? tenantQuotaRows(tenantPanel, locale, word) : null;
   useEffect(() => { setLocale(locales[0]!); try { const saved = JSON.parse(localStorage.getItem(key) ?? '{}'); if (locales.includes(saved.locale)) setLocale(saved.locale); } catch {} }, [key, localeKey]);
   const remember = (nextLocale: string, nextWidth: typeof width) => { setLocale(nextLocale); if (nextWidth !== width) setWidth(nextWidth); try { localStorage.setItem(key, JSON.stringify({ locale: nextLocale })); } catch {} };
   const closeSearch = () => { setQuery(''); setResults([]); generation.current++; };
@@ -158,10 +216,21 @@ export function ProductShell(props: ProductShellProps) {
       {authenticated && mode.visible.G4 && <div data-group="G4" ><ShellResourceMenu open={!blocked && panel === "scope"} onOpenChange={open => changePanel("scope", open)} panelPage={panelPage === "scope" ? scopeSwitcher() : undefined}
         trigger={{icon:'buildings',ariaLabel:word('Current scope','\u5f53\u524d\u8303\u56f4'),label:scope.label||word('Organization','\u7ec4\u7ec7'),contextLabel:scope.detail||word('Pending','\u5f85\u540c\u6b65')}}
         header={{title:scope.title||word('Details pending','\u8be6\u60c5\u5f85\u540c\u6b65'),lead:scope.logoSrc?'logo':'icon',icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{avatarSrc:asset(scope.logoSrc)}:{}),titleAside:scope.kind?<Badge>{scope.kind==='organization'?word('Organization','\u7ec4\u7ec7'):word('Personal','\u4e2a\u4eba')}</Badge>:undefined,metaRows:[{key:'detail',content:scope.detail||word('Pending','\u5f85\u540c\u6b65')}]}}
-        resources={scope.panel?.resources??[]}
-        resourcesTitle={scope.panel?.resourcesTitle}
-        summary={scope.panel?scope.panel.summary:<>{scope.resources && snapshot.status==='authenticated' && scope.resources.report.plane===plane && scope.resources.report.scopeKey===snapshot.scopeKey && <ResourcePanel {...scope.resources} />}{scope.rows.length>0 && <ShellPanelSection>{scope.rows.map(row=><ShellPanelRow key={row.id} label={row.label} value={row.value} description={row.description}/>)}</ShellPanelSection>}</>}
-        actions={<>{scope.panel?scope.panel.actions:scope.links?.map(link=><ShellPanelRow key={link.id} icon="buildings" label={link.label} onClick={()=>navigate(link.href)}/>)}{scope.switcher && <ShellPanelRow ref={subpageReturn} data-panel-page-trigger icon="arrow-left-right" label={scope.switcher.label} chevron onClick={() => setPanelPage("scope")} />}</>}
+        resources={tenantQuotas?.resources ?? scope.panel?.resources ?? []}
+        resourcesTitle={tenantPanel ? word("Resources","\u8d44\u6e90") : scope.panel?.resourcesTitle}
+        summary={tenantQuotas ? (tenantQuotas.missing.length > 0 && (
+          <ShellPanelSection title={tenantQuotas.resources.length ? undefined : word("Resources","\u8d44\u6e90")}>
+            {tenantQuotas.missing.map(row => <ShellPanelRow key={row.label} {...row} value={word("Unavailable","\u6682\u65e0\u6570\u636e")} />)}
+          </ShellPanelSection>
+        )) : scope.panel?scope.panel.summary:<>{scope.resources && snapshot.status==='authenticated' && scope.resources.report.plane===plane && scope.resources.report.scopeKey===snapshot.scopeKey && <ResourcePanel {...scope.resources} />}{scope.rows.length>0 && <ShellPanelSection>{scope.rows.map(row=><ShellPanelRow key={row.id} label={row.label} value={row.value} description={row.description}/>)}</ShellPanelSection>}</>}
+        actions={<>{tenantPanel ? <>
+          <ShellPanelRow icon="squares-four" label={word("App center","\u5e94\u7528\u4e2d\u5fc3")} href={externalOrLocal(tenantPanel.appCenterHref)} onClick={closeScope} />
+          <ShellPanelRow icon="buildings" label={word("Tenant information","\u79df\u6237\u4fe1\u606f")} href={externalOrLocal(tenantPanel.tenantInfoHref)} onClick={closeScope} />
+        </> : scope.panel ? scope.panel.actions : scope.links?.map(link => <ShellPanelRow key={link.id} icon="buildings" label={link.label} onClick={() => navigate(link.href)} />)}
+          {(tenantPanel || scope.switcher) && <ShellPanelRow ref={subpageReturn} data-panel-page-trigger icon="arrow-left-right"
+            label={tenantPanel ? word("Switch tenant","\u5207\u6362\u79df\u6237") : scope.switcher!.label}
+            chevron onClick={() => setPanelPage("scope")} />}
+        </>}
       /></div>}
     </>} center={<>
       {mode.region?.from === 'G5' && region}

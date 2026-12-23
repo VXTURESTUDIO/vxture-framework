@@ -2,11 +2,19 @@ import { createHash } from "node:crypto";
 import { CustomerProtocolError, type ServerSession, type SessionPort } from "./customer.js";
 import type { RedisEvalPort } from "./commercial-cache.js";
 
-export interface LoginHandshake { readonly verifier: string; readonly nonce: string; readonly returnTo: string; readonly binding: string; readonly silent: boolean }
+export interface ScopeSwitchHandshake {
+  readonly organizationId: string;
+  readonly workspaceId: string;
+  readonly subject: string;
+  readonly sid: string;
+  readonly previousId: string;
+}
+export interface LoginHandshake { readonly scopeSwitch?: ScopeSwitchHandshake; readonly verifier: string; readonly nonce: string; readonly returnTo: string; readonly binding: string; readonly silent: boolean }
 export interface RpStore extends SessionPort {
   putHandshake(namespace: string, state: string, data: LoginHandshake): Promise<void>;
   takeHandshake(namespace: string, state: string, binding: string): Promise<LoginHandshake | null>;
   put(namespace: string, id: string, data: ServerSession): Promise<boolean>;
+  replaceForScopeSwitch?(namespace: string, previousId: string, id: string, data: ServerSession): Promise<boolean>;
   destroy(namespace: string, id: string): Promise<void>;
   revoke(namespace: string, sid: string, jti: string): Promise<void>;
 }
@@ -53,6 +61,18 @@ if redis.call('SET', KEYS[1], ARGV[1], 'EX', ARGV[2], 'NX') == false then return
 redis.call('SADD', KEYS[2], KEYS[1]); redis.call('EXPIRE', KEYS[2], ARGV[2]); return 1`,
         [key(ns, "sess", id), key(ns, "sid", data.sid), key(ns, "revoked", data.sid)], [JSON.stringify(data), String(ttlSeconds)]);
       return result === 1;
+    },
+    async replaceForScopeSwitch(ns, previousId, id, data) {
+      if (!data.sid) throw new CustomerProtocolError("invalid_input");
+      return await evaluate(`local raw = redis.call('GET', KEYS[1])
+if not raw or redis.call('EXISTS', KEYS[3]) == 1 then return 0 end
+local previous = cjson.decode(raw); local next = cjson.decode(ARGV[1])
+if previous.subject ~= next.subject or previous.sid ~= next.sid then return 0 end
+if not redis.call('SET', KEYS[2], ARGV[1], 'EX', ARGV[2], 'NX') then return 0 end
+redis.call('DEL', KEYS[1]); redis.call('SREM', KEYS[4], KEYS[1])
+redis.call('SADD', KEYS[4], KEYS[2]); redis.call('EXPIRE', KEYS[4], ARGV[2]); return 1`,
+        [key(ns, "sess", previousId), key(ns, "sess", id), key(ns, "revoked", data.sid), key(ns, "sid", data.sid)],
+        [JSON.stringify(data), String(ttlSeconds)]) === 1;
     },
     async rotate(ns, id, previous, next) {
       if (!previous.sid || next.sid !== previous.sid || next.subject !== previous.subject) return false;

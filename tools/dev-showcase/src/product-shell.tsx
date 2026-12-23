@@ -1,7 +1,7 @@
 "use client";
 /** One local product fixture for every route. It contains no real session or credentials. */
 import { createContext, useContext, useEffect, useState, type ReactNode, type ReactElement } from "react";
-import { Badge, Button, Icon, ShellScopePanel, ShellPanelRow, ShellPanelSlots, tenantDefaultLogoSrc, agentAvatarSrc, agentAnimatedSrc } from "@vxture/design-system";
+import { Badge, Button, Icon, ShellPanelRow, ShellPanelSlots, tenantDefaultLogoSrc, agentAvatarSrc, agentAnimatedSrc } from "@vxture/design-system";
 import { ProductShellConfigurationProvider, ProductShellPage, type ProductShellConfiguration, type ProductShellPageProps } from "@vxturestudio/app-framework/shell/react";
 import type { Plane, SessionSnapshot } from "@vxturestudio/app-framework/contracts";
 import { AiEnvironmentProvider, useProductAi, ProductAiHost } from "./ai-composition";
@@ -43,16 +43,17 @@ export function ShowcaseProductShell({ plane, ...page }: ProductShellPageProps &
   const ai=useProductAi(plane);
   const { workspaceKey, setWorkspaceKey, organization, tenantName, workspaceName, snapshot } = useShowcaseProductState(plane);
   const prefix = framePrefix(plane), navigate = (href: string) => window.location.assign(href);
-  const switcher = (complete: () => void) => <ShellScopePanel ariaLabel="Switch tenant and workspace" value={workspaceKey} onSelect={key => { if (key === "organization-default" || key === "personal-default") { setWorkspaceKey(key); complete(); } }} groups={[
+  const groups = [
     { key: "organization", title: "\u5982\u5f71\u667a\u80fd\u79d1\u6280\u6709\u9650\u516c\u53f8", logoSrc: tenantDefaultLogoSrc, icon: "buildings", titleAside: <Badge>{"\u7ec4\u7ec7"}</Badge>, options: [{ key: "organization-default", label: "\u9ed8\u8ba4\u5de5\u4f5c\u533a", icon: "workspace" }] },
     { key: "personal", title: "\u4e2a\u4eba\u79df\u6237", icon: "building-office", titleAside: <Badge>{"\u4e2a\u4eba"}</Badge>, options: [{ key: "personal-default", label: "\u4e2a\u4eba\u5de5\u4f5c\u533a", icon: "workspace" }] },
-  ]} />;
+  ] as const;
   const scope: ProductShellConfiguration["scope"] = plane === "customer" ? {
-    plane, switcher: { label: "\u5207\u6362\u79df\u6237", render: switcher }, kind: organization ? "organization" : "personal", ...(organization ? { logoSrc: tenantDefaultLogoSrc } : {}), label: organization ? "\u5982\u5f71" : tenantName, detail: workspaceName, title: tenantName, rows: [],
-    panel: { resourcesTitle: "\u8d44\u6e90", resources: [
-      { icon: "sparkles", label: "AI \u70b9\u6570", description: "\u5de5\u4f5c\u533a\u5171\u4eab\u989d\u5ea6", value: "100,000", unit: "\u5206", percent: 12.8, valueLabel: "\u5df2\u7528 12,800 \u5206", chevron: false },
-      { icon: "database", label: "\u5b58\u50a8\u5bb9\u91cf", description: "\u5de5\u4f5c\u533a\u5171\u4eab\u5b58\u50a8", value: "10", unit: "GB", percent: 24, valueLabel: "\u5df2\u7528 2.4 GB", chevron: false },
-    ], actions: <><ShellPanelRow icon="squares-four" label={"\u5e94\u7528\u4e2d\u5fc3"} onClick={() => navigate(prefix + "/work")} /><ShellPanelRow icon="buildings" label={"\u79df\u6237\u4fe1\u606f"} onClick={() => navigate("/tenant/profile")} /></> },
+    plane, kind: organization ? "organization" : "personal", ...(organization ? { logoSrc: tenantDefaultLogoSrc } : {}), label: organization ? "\u5982\u5f71" : tenantName, detail: workspaceName, title: tenantName, rows: [],
+    tenantPanel: { appCenterHref: prefix + "/work", tenantInfoHref: "/tenant/profile",
+      switcher: { state: "ready", activeKey: workspaceKey, groups, select: key => {
+        if (key === "organization-default" || key === "personal-default") setWorkspaceKey(key);
+      } }, quotas: { aiCredits: { limit: 100_000, remaining: 87_200 },
+        storageBytes: { limit: 10_737_418_240, remaining: 8_160_437_862 } } },
   } : { plane, label: "\u4ea7\u54c1\u8fd0\u8425", detail: "\u5185\u90e8\u5458\u5de5", title: "\u4ea7\u54c1\u8fd0\u8425", rows: [], panel: { resources: [], actions: <><ShellPanelRow icon="shield-check" label={"\u6743\u9650\u7ba1\u7406"} onClick={() => navigate(prefix + "/permissions")} /><ShellPanelRow icon="plugs-connected" label={"\u5e73\u53f0\u63a5\u5165"} onClick={() => navigate(prefix + "/integration")} /></> } };
   const projection = frameProjection(plane);
   const active = projection.active(page.activePath)?.href ?? page.activePath;
