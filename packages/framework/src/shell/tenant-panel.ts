@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { navigateProductSession } from "../client/session-navigation.js";
 import type { ProductTenantEntitlement, ProductTenantGroup, ProductTenantPanel } from "./react.js";
 
 interface ScopeChoice {
@@ -41,7 +42,7 @@ export function productTenantQuotas(pools: readonly { metric: string; limit: num
   return { aiCredits: quota("ai.credit"), storageBytes: quota("storage.bytes") };
 }
 
-async function readSwitcher(signal: AbortSignal, expectedActiveKey: string | undefined): Promise<ProductTenantPanel["switcher"]> {
+async function readSwitcher(signal: AbortSignal, expectedActiveKey: string | undefined, reportFailure: (failed: boolean) => void): Promise<ProductTenantPanel["switcher"]> {
   const response = await fetch("/api/tenant-context/options", { cache: "no-store", signal });
   if (!response.ok) return unavailable;
   const data = await response.json();
@@ -66,27 +67,23 @@ async function readSwitcher(signal: AbortSignal, expectedActiveKey: string | und
     }] });
   }
   if (!choices.size || activeKey && !choices.has(activeKey)) return unavailable;
+  let switching = false;
   return {
     state: "ready", activeKey, groups: [...groups.values()],
     select(key) {
       const choice = choices.get(key);
-      if (!choice || key === activeKey) return;
-      const form = document.createElement("form");
-      form.hidden = true;
-      form.method = "post";
-      form.action = "/auth/switch-tenant";
-      const fields = {
+      if (!choice || key === activeKey || switching) return;
+      switching = true;
+      reportFailure(false);
+      const fields = new URLSearchParams({
         organizationId: choice.organizationId,
         workspaceId: choice.workspaceId,
         returnTo: location.pathname + location.search + location.hash,
-      };
-      for (const [name, value] of Object.entries(fields)) {
-        const input = document.createElement("input");
-        input.type = "hidden"; input.name = name; input.value = value;
-        form.append(input);
-      }
-      document.body.append(form);
-      form.requestSubmit();
+      });
+      void navigateProductSession("customer", "switch-tenant", fields).catch(() => {
+        switching = false;
+        reportFailure(true);
+      });
     },
   };
 }
@@ -99,22 +96,26 @@ export function useProductTenantPanel(input: {
   readonly activeOrganizationId?: string | null;
   readonly activeWorkspaceId?: string | null;
   readonly readEntitlement: (signal: AbortSignal, scopeKey: string) => Promise<ProductTenantEntitlement>;
-}): ProductTenantPanel {
+}): ProductTenantPanel & { readonly switchFailed: boolean } {
   const { scopeKey, readEntitlement } = input;
   const expectedActiveKey = input.activeOrganizationId && input.activeWorkspaceId ?
     keyFor(input.activeOrganizationId, input.activeWorkspaceId) : undefined;
   const [entitlement, setEntitlement] = useState<{ key: string; value: ProductTenantEntitlement }>();
   const [switcher, setSwitcher] = useState<{ key: string; value: ProductTenantPanel["switcher"] }>();
+  const [switchFailed, setSwitchFailed] = useState(false);
   useEffect(() => {
     if (!scopeKey) return;
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]);
     setEntitlement(undefined);
     setSwitcher(undefined);
+    setSwitchFailed(false);
     void readEntitlement(signal, scopeKey).then(value => {
       if (!signal.aborted) setEntitlement({ key: scopeKey, value });
     }).catch(() => {});
-    void readSwitcher(signal, expectedActiveKey).then(value => {
+    void readSwitcher(signal, expectedActiveKey, failed => {
+      if (!controller.signal.aborted) setSwitchFailed(failed);
+    }).then(value => {
       if (!signal.aborted) setSwitcher({ key: scopeKey, value });
     }).catch(() => {});
     return () => controller.abort();
@@ -123,5 +124,6 @@ export function useProductTenantPanel(input: {
     appCenterHref: input.appCenterHref, tenantInfoHref: input.tenantInfoHref,
     ...(entitlement?.key === scopeKey ? entitlement.value : emptyEntitlement),
     switcher: switcher?.key === scopeKey ? switcher.value : unavailable,
+    switchFailed,
   };
 }

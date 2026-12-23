@@ -1,6 +1,7 @@
 /** Presentation contracts only. None of these values grant API authority. */
 export * from "./access.js";
 export * from "./planes.js";
+export * from "./session-navigation.js";
 export * from "./outcome.js";
 export * from "./configuration.js";
 export const CONTRACT_VERSION = 1 as const;

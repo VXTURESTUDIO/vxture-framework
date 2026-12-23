@@ -1,5 +1,6 @@
 export interface ScopeLease { readonly scopeKey: string; readonly generation: number }
 export { createEntryAccessClient } from "./entry.js";
+export { navigateProductSession } from "./session-navigation.js";
 export { createCustomerSessionClient, createWorkforceSessionClient, SessionClientError } from "./customer.js";
 export type { CustomerSessionClientOptions, AccessPresentation } from "./customer.js";
 /** Coordinates display requests only; never validates identity or grants permissions. */

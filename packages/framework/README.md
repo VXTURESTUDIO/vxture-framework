@@ -91,3 +91,17 @@ the current RP session. The latter rechecks the selected membership, performs
 top-level Accounts authorization, and replaces the local session only when the
 same subject and central session return the exact selected scope. Give the
 hook the current customer scope key so old results cannot follow a switch.
+
+## Product session navigation
+
+Standard product headers select `account.logout: "standard"` for a real
+session or `"disabled"` for a local sample. A custom surface can use
+`useProductLogout(plane)` with `ProductSessionActionFeedback`. The FW client
+submits the same-origin request and navigates after FW Server confirms it.
+The registered server configuration supplies the logout destination.
+
+`createProductAccessNavigation` builds the login, gate and recovery routes for
+each plane. `CustomerGatePage` coordinates checks and retries. A product
+supplies its default destination, its server decision, and its workspace and
+subscription links. The server still checks access to every protected page
+and API.

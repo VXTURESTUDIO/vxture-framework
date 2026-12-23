@@ -39,7 +39,8 @@ export function assertGateSource(source, css) {
     const selector = decl.parent.selector ?? '';
     if (/vxf-gate-actions\s*[> :]/.test(selector)) assert.ok(['white-space', 'overflow-wrap'].includes(decl.prop), 'Gate actions cannot override DS visual geometry');
   });
-  assert.ok(source.includes('<Dialog open onOpenChange={() => {}}>') && source.includes('showCloseButton={false}'), 'Recovery must block dismissal');
+  const blockingRecovery = ast.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'GateRecovery')?.getText(ast);
+  assert.ok(blockingRecovery?.includes('<Dialog open onOpenChange={() => {}}>') && blockingRecovery.includes('showCloseButton={false}'), 'Blocking recovery must prevent dismissal');
   assert.ok(source.includes('safePlaneGateHref(plane, props.brandHref') && source.includes('safeGateHref(link.href)'), 'Gate chrome requires safe destinations');
 }
 const source = await readFile(resolve(root, 'packages/framework/src/gates/react.tsx'), 'utf8');

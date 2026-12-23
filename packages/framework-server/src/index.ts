@@ -1,5 +1,6 @@
 export { createFrameworkRuntime } from "./runtime.js";
 export { createAccessResolver } from "./access.js";
+export { productBrowserCallback } from "./browser-callback.js";
 export type { AccessResolutionPort } from "./access.js";
 export type { RuntimeIdentity, DisplayScopeInput } from "./runtime.js";
 export { createCustomerProtocolRuntime, createBoundProtocolRuntime, CustomerProtocolError, parseCommercialEnvelope } from "./customer.js";

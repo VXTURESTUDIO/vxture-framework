@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { UserIdentityCompact, StatusBadge, Button, Dialog, DialogContent, DialogTitle, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider } from "@vxture/design-system";
+import { UserIdentityCompact, StatusBadge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider } from "@vxture/design-system";
 import { ProtectedInteractionContext } from "./session-context.js";
 import { shellRecipe } from "../shell/layout.js";
 import type { AccessDecision } from "../contracts/access.js";
 import type { Plane, SessionSnapshot } from "../contracts/index.js";
-import { parseSessionSnapshot } from "../contracts/index.js";
+import { parseSessionSnapshot, productLocalPath, type createProductAccessNavigation, type SignInFailure } from "../contracts/index.js";
 import { entryGateSelection, gateIdentity, resolveGate, safeGateHref, safePlaneGateHref } from "./index.js";
-import type { GateActionKey, GateLocale, GateRoutes, GateSelection } from "./index.js";
+import type { CustomerGateState, GateActionKey, GateLocale, GateRoutes, GateSelection } from "./index.js";
 
 export interface GateCardProps {
   readonly selection: GateSelection;
@@ -27,6 +27,21 @@ export interface GateCardProps {
   readonly pending?: boolean;
   readonly accountSummary?: { readonly title: string; readonly description: string };
   readonly accountCenter?: { readonly label: string; readonly href: string };
+}
+
+function GateActionButton({ plane, action, index, disabled }: {
+  readonly plane: Plane;
+  readonly action: { readonly label: string; readonly href?: string | undefined; readonly newTab?: boolean | undefined;
+    readonly onClick?: (() => void) | undefined };
+  readonly index: number;
+  readonly disabled?: boolean;
+}) {
+  const variant = index === 0 ? "default" : "outline";
+  return action.href
+    ? <Button size="xl" variant={variant} nativeButton={false}
+        render={<a href={safePlaneGateHref(plane, action.href)}
+          target={action.newTab ? "_blank" : undefined} rel={action.newTab ? "noopener noreferrer" : undefined} />}>{action.label}</Button>
+    : <Button size="xl" type="button" variant={variant} disabled={disabled} onClick={action.onClick}>{action.label}</Button>;
 }
 
 /** One card for standalone, landing and blocking recovery presentations. */
@@ -63,13 +78,9 @@ export function GateCard(props: GateCardProps & { readonly titleId?: string; rea
           />}
         </div>
         <div className="vxf-gate-actions">
-          {model.actions.map((action, index) => {
-            const label = props.actionLabels?.[action.key] ?? action.label;
-            const variant = index === 0 ? "default" : "outline";
-            return action.href
-              ? <Button size="xl" variant={variant} key={action.key} nativeButton={false} render={<a href={action.href} target={action.newTab || props.recovery ? "_blank" : undefined} rel={action.newTab || props.recovery ? "noopener noreferrer" : undefined}/>}>{label}</Button>
-              : <Button size="xl" variant={variant} type="button" key={action.key} disabled={pending} onClick={onRecheck}>{label}</Button>;
-          })}
+          {model.actions.map((action, index) => <GateActionButton key={action.key} plane={selection.plane} index={index}
+            disabled={pending} action={{ label: props.actionLabels?.[action.key] ?? action.label,
+              href: action.href, newTab: action.newTab || props.recovery, onClick: onRecheck }} />)}
         </div>
       </div>
       <div className="vxf-gate-hint">
@@ -93,6 +104,78 @@ export interface GatePageProps extends GateCardProps {
   readonly brandTag?: string;
   readonly publicLinks?: readonly { readonly label: string; readonly href: string }[];
   readonly websiteHref?: string;
+}
+
+type GateCheck = { readonly state: CustomerGateState | null; readonly retryAt?: number };
+
+/** Browser orchestration. The product projects only decisions resolved by its own server. */
+export function createCustomerGateCheck(project: (body: unknown) => CustomerGateState | null, endpoint = "/api/access") {
+  const path = productLocalPath(endpoint).href;
+  let pending: Promise<GateCheck> | undefined;
+  return () => {
+    pending ??= (async (): Promise<GateCheck> => {
+      if (!navigator.onLine) return { state: "offline" };
+      try {
+        const response = await fetch(path, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000) });
+        if (response.status === 429) {
+          const retry = response.headers.get("retry-after");
+          const seconds = retry && /^\d+$/.test(retry) ? Math.max(1, Math.min(Number(retry), 120)) : 5;
+          return { state: "limited", retryAt: Date.now() + seconds * 1000 };
+        }
+        if (response.status === 503) return { state: "unavailable" };
+        if (response.ok) return { state: project(await response.json()) };
+      } catch {
+        if (!navigator.onLine) return { state: "offline" };
+      }
+      return { state: "connection" };
+    })().finally(() => { pending = undefined; });
+    return pending;
+  };
+}
+
+export function CustomerGatePage({ check, navigation, destination, failure, routes, ...chrome }: Omit<GatePageProps,
+  "selection" | "onRecheck" | "pending"> & {
+    readonly check: () => Promise<GateCheck>;
+    readonly navigation: ReturnType<typeof createProductAccessNavigation>;
+    readonly destination: string;
+    readonly failure?: SignInFailure;
+  }) {
+  const [attempt, setAttempt] = useState(failure ? 0 : 1);
+  const [result, setResult] = useState<GateCheck>();
+  const [rateWait, setRateWait] = useState(false);
+  const target = navigation.destination(destination);
+  const checking = attempt > 0 && !result;
+
+  useEffect(() => {
+    if (!attempt) return;
+    let current = true;
+    void Promise.resolve().then(check).catch((): GateCheck => ({ state: "connection" })).then(next => {
+      if (!current) return;
+      if (next.state === null) window.location.replace(target);
+      else {
+        setResult(next);
+        setRateWait(next.retryAt !== undefined);
+      }
+    });
+    return () => { current = false; };
+  }, [attempt, check, target]);
+
+  useEffect(() => {
+    if (!result?.retryAt) return;
+    const timer = window.setTimeout(() => setRateWait(false), Math.max(0, result.retryAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [result]);
+
+  return <GatePage {...chrome}
+    selection={{ plane: "customer", state: result?.state ?? (!attempt ? failure : undefined) ?? "checking" }}
+    routes={{ ...routes, signin: navigation.signInHref(target) }}
+    onRecheck={() => {
+      if (checking || rateWait) return;
+      setResult(undefined);
+      setAttempt(count => count + 1);
+    }}
+    pending={rateWait}
+  />;
 }
 
 export interface PublicEntryShellProps {
@@ -185,6 +268,32 @@ export function GateRecovery(props: GateCardProps) {
     <DialogTitle className="sr-only">{resolveGate(props.selection, props.locale).title}</DialogTitle>
     <GateCard {...props} titleId={titleId} recovery />
   </DialogContent></Dialog>;
+}
+
+export type GateRecoveryAction = { readonly label: string } & (
+  | { readonly href: string; readonly newTab?: boolean }
+  | { readonly onClick: () => void }
+);
+
+/** Preserve the mounted workspace while its host coordinates draft recovery. */
+export function GateRecoveryDialog({ selection, actions, locale, onDismiss }: {
+  readonly selection: GateSelection;
+  readonly actions: readonly GateRecoveryAction[];
+  readonly locale: GateLocale;
+  readonly onDismiss?: (() => void) | undefined;
+}) {
+  const copy = resolveGate(selection, locale);
+  return <Dialog open onOpenChange={open => { if (!open) onDismiss?.(); }}>
+    <DialogContent showCloseButton={false}>
+      <DialogHeader aria-busy={copy.busy}>
+        <DialogTitle>{copy.title}</DialogTitle>
+        <DialogDescription>{copy.hint}</DialogDescription>
+      </DialogHeader>
+      {actions.length > 0 && <DialogFooter>
+        {actions.map((action, index) => <GateActionButton key={action.label} plane={selection.plane} action={action} index={index} />)}
+      </DialogFooter>}
+    </DialogContent>
+  </Dialog>;
 }
 
 export interface GateSessionBoundaryProps extends Omit<GateCardProps, "selection"> {
