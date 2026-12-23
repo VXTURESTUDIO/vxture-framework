@@ -1,5 +1,5 @@
 {
   "repository": "vxture/vxture-design",
-  "commit": "a323343c230cd5c294c855ed10085f0dee227326",
-  "basis": "Merged DS 18 source from vxture-design PR 169 and the exact-main stable dry run"
+  "commit": "418dbc9ce329dbd79e83f96f324d2539ee63e985",
+  "basis": "Merged Design System 18.0.1 source from vxture-design PR 170"
 }

@@ -11,7 +11,7 @@ export function checkShellDesign(source,styles){
   assert.ok(!/\.vx-product-shell\s+(?:button|input)|\[data-radix|\.vx-shell-(?:scope|account).*font-size/.test(styles),'No internal control overrides');
   const typography=[...styles.matchAll(/(?:font(?:-family|-size|-weight)?|line-height|letter-spacing)\s*:\s*([^;}]+)/g)].map(m=>m[1]);
   for(const value of typography)assert.ok(value.includes('var(')&&!/[0-9](?:px|rem|vw)/.test(value),'Typography requires DS tokens');
-  assert.ok(styles.includes('gap:var(--space-2xs)'));
+  assert.match(styles, /\.vx-shell-navigation nav\s*\{[^}]*\bgap:\s*var\(--space-2xs\)/);
 }
 checkShellDesign(tsx,css);
 for(const change of [s=>s.replaceAll('ShellUserMenu','CustomUserMenu'),s=>s.replace('gutter="page"','gutter="none"'),s=>s.replace('controller.abort()','void 0')])assert.throws(()=>checkShellDesign(change(tsx),css));
