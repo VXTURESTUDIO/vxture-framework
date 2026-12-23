@@ -46,7 +46,7 @@ try{
  await go('/overview');const injected=await page.addStyleTag({content:'.showcase h1{font-size:17.5px!important}'});await assert.rejects(check());await injected.evaluate(e=>e.remove());await check();report.negativeControls.push('non-ds-title-size-rejected');
  for(const width of [1440,853,390]){await page.setViewportSize({width,height:1000});await check();const file='overview-'+width+'.png';await page.screenshot({path:resolve(output,file),fullPage:true});report.screenshots.push({file,sha256:digest(await readFile(resolve(output,file)))});report.cases.push('responsive-'+width);}
  await page.setViewportSize({width:850,height:901});
- await go('/operations/frame/overview');
+ await page.goto(url+'/operations/frame/overview');
  const staffScopeTrigger=page.locator('[data-group="G4"] button');
  await staffScopeTrigger.click();
  const staffScopePanel=page.getByRole('dialog',{name:/Current scope|\u5f53\u524d\u8303\u56f4/});
