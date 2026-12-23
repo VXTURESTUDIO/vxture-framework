@@ -145,7 +145,7 @@ function tenantQuotaRows(panel: ProductTenantPanel, locale: string, word: (en: s
       valueLabel: word("Used","\u5df2\u7528") + " " + format(used) + " " + unit, chevron: false });
   };
   const mib = (n: number) => number.format(n / 1048576);
-  meter(panel.quotas.aiCredits, "sparkles", word("AI credits","AI \u70b9\u6570"), word("Available to this product","\u5f53\u524d\u4ea7\u54c1\u53ef\u7528\u989d\u5ea6"), n => number.format(n), word("credits","\u5206"));
+  meter(panel.quotas.aiCredits, "sparkles", word("AI credits","AI \u70b9\u6570"), word("Shared workspace credits","\u5de5\u4f5c\u533a\u5171\u4eab\u989d\u5ea6"), n => number.format(n), word("credits","\u5206"));
   meter(panel.quotas.storageBytes, "database", word("Storage","\u5b58\u50a8\u5bb9\u91cf"), word("Shared workspace storage","\u5de5\u4f5c\u533a\u5171\u4eab\u5b58\u50a8"), mib, "MiB");
   return { resources, missing };
 }

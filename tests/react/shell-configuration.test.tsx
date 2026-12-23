@@ -141,6 +141,7 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     await user.click(screen.getByRole("button", { name: "Current scope" }));
     const dialog = within(screen.getByRole("dialog", { name: "Current scope" }));
     expect(dialog.getByText("AI credits")).toBeInTheDocument();
+    expect(dialog.getByText("Shared workspace credits")).toBeInTheDocument();
     expect(dialog.getByText("1,000")).toBeInTheDocument();
     expect(dialog.getByText("Storage")).toBeInTheDocument();
     expect(dialog.getByText("Unavailable")).toBeInTheDocument();
@@ -218,7 +219,7 @@ it('requires a tenant binding and a reason for deliberate overrides', () => {
   } } }))).toThrow('Product panel customization requires a reason and configuration');
 });
 
-it('keeps the C2 product-credit and workspace-storage amounts in their original scope', () => {
+it('keeps the C2 workspace credit and storage amounts in their original scope', () => {
   expect(productTenantQuotas([
     { metric: "ai.credit", limit: 200, remaining: 80 },
     { metric: "ai.credit", limit: 100, remaining: 40 },

@@ -61,6 +61,8 @@ Header mode. FW composes the panels with DS controls.
 - Customer `scope.tenantPanel` is required. The verified workspace snapshot
   supplies the organization and workspace names. The panel includes AI
   credits, storage, app center, tenant information and an inline selector.
+  AI credits are a shared workspace resource. C2 supplies the pools
+  available under the tenant's policy for the current product.
   Missing resource readings are shown as unavailable. Use
   `useProductTenantPanel` with a bound C2 `productTenantQuotas` reader.
 - Workforce `scope` binds `permissionsHref` and `integrationHref` to authorized
