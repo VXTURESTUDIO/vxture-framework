@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
+import { CONTENT_WIDTH_LIMITS } from "@vxture/design-system/server";
 import { createPreferenceBootstrap } from "../packages/framework/dist/shell/preference-bootstrap.js";
 test("pre-paint preferences set the usable content width and reject invalid stored choices", () => {
   const initial = {
@@ -11,9 +12,9 @@ test("pre-paint preferences set the usable content width and reject invalid stor
     contentWidth: "default",
   };
   for (const [stored, expected] of [
-    [{ ...initial, contentWidth: "wide" }, "1920px"],
-    [{ ...initial, contentWidth: "narrow" }, "1200px"],
-    [{ ...initial, contentWidth: "unsafe" }, "1440px"],
+    [{ ...initial, contentWidth: "wide" }, `${CONTENT_WIDTH_LIMITS.wide}px`],
+    [{ ...initial, contentWidth: "narrow" }, `${CONTENT_WIDTH_LIMITS.narrow}px`],
+    [{ ...initial, contentWidth: "unsafe" }, `${CONTENT_WIDTH_LIMITS.default}px`],
   ]) {
     const properties = new Map(),
       root = {
