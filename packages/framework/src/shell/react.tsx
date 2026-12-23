@@ -8,7 +8,7 @@ import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
 import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, ContentWidthProvider, ContentWidthContainer, ShellContentRegion, useOptionalContentWidth, ShellAgentButton, ShellSearchBox, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Badge, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
   ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellUserMenu, ShellPreferencePanel,
-  ShellPanelPage, ShellSidebarFrame, ShellScopePanel, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellScopeGroup, type ShellLauncherGroup } from "@vxture/design-system";
+  ShellPanelPage, ShellPanelSlots, ShellSidebarFrame, ShellScopePanel, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellPanelSlot, type ShellLauncherGroup } from "@vxture/design-system";
 import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
 import type { DisplayPreferences } from "./preferences.js";
 import { safeShellHref, validateHeaderMode, validateShellDestinations, shellRecipe, nextShellPanel, type ShellPanelKey, type HeaderMode, type ShellDestination, type ProductPageKind, type ProductShellRecipe } from "./index.js";
@@ -16,6 +16,14 @@ import { safeShellHref, validateHeaderMode, validateShellDestinations, shellReci
 export interface ProductTenantQuota {
   readonly limit: number;
   readonly remaining: number;
+}
+
+export interface ProductTenantGroup {
+  readonly key: string;
+  readonly title: string;
+  readonly kind: "organization" | "personal";
+  readonly logoSrc?: string;
+  readonly options: readonly { readonly key: string; readonly label: string; readonly disabled?: boolean }[];
 }
 
 export interface ProductTenantPanel {
@@ -26,7 +34,7 @@ export interface ProductTenantPanel {
   readonly appCenterHref: string;
   readonly tenantInfoHref: string;
   readonly switcher:
-    | { readonly state: "ready"; readonly activeKey: string; readonly groups: readonly ShellScopeGroup[]; readonly select: (key: string) => void }
+    | { readonly state: "ready"; readonly activeKey: string; readonly groups: readonly ProductTenantGroup[]; readonly select: (key: string) => void }
     | { readonly state: "unavailable" };
 }
 
@@ -63,7 +71,35 @@ export interface ProductShellProps {
 /** The host configures identity and header panels once for the product session. */
 export type ProductShellPageProps = Pick<ProductShellProps,
   "activePath" | "mode" | "sidebar" | "region" | "regionCompact" | "onAction" | "children" | "page">;
-export type ProductShellConfiguration = Omit<ProductShellProps, keyof ProductShellPageProps>;
+export type StandardProductScope =
+  | { readonly plane: "customer"; readonly tenantPanel: ProductTenantPanel; readonly kind?: "organization" | "personal"; readonly logoSrc?: string }
+  | { readonly plane: "workforce"; readonly permissionsHref: string; readonly integrationHref: string };
+
+export interface StandardProductAccount extends Pick<ProductShellProps["account"], "onSwitchUser" | "onSignOut" | "onSignIn"> {
+  readonly centerHref: string;
+  readonly identity?: Pick<ShellUserMenuUser, "uniqueLine" | "phone" | "avatarSrc"> & {
+    readonly statusTag?: { readonly label: string; readonly verified?: boolean };
+  };
+  readonly badges?: readonly ShellPanelSlot[];
+}
+
+export interface ProductLauncherGroup {
+  readonly key: string;
+  readonly label: string;
+  readonly items: readonly Pick<ShellLauncherGroup["items"][number], "key" | "icon" | "description" | "tags" | "disabled">[];
+}
+
+type PanelCustomization<T> = { readonly reason: string; readonly configuration: T };
+
+export type ProductShellConfiguration = Omit<ProductShellProps, keyof ProductShellPageProps | "scope" | "account" | "launcherGroups"> & {
+  readonly scope: StandardProductScope;
+  readonly account: StandardProductAccount;
+  readonly launcherGroups?: readonly ProductLauncherGroup[];
+  readonly customPanels?: {
+    readonly scope?: PanelCustomization<ProductShellScope>;
+    readonly account?: PanelCustomization<ProductShellProps["account"]>;
+  };
+};
 const ProductShellConfigurationContext = createContext<ProductShellConfiguration | null>(null);
 export function ProductShellConfigurationProvider({ configuration, children }: {
   readonly configuration: ProductShellConfiguration; readonly children: ReactNode;
@@ -74,7 +110,17 @@ export function ProductShellConfigurationProvider({ configuration, children }: {
 export function ProductShellPage(props: ProductShellPageProps) {
   const configuration = useContext(ProductShellConfigurationContext);
   if (!configuration) throw new Error("ProductShellPage requires a product shell configuration provider");
-  return <ProductShell {...props} {...configuration} />;
+  const { scope, account, launcherGroups, customPanels, ...shared } = configuration;
+  if (scope?.plane !== shared.plane || !account?.centerHref) throw new Error("Standard product header bindings required");
+  for (const panel of [customPanels?.scope, customPanels?.account]) {
+    if (panel && (!panel.reason?.trim() || !panel.configuration)) throw new Error("Product panel customization requires a reason and configuration");
+  }
+  // Route props cannot supply product-level panel configuration, even in JavaScript.
+  const { activePath, mode, sidebar, region, regionCompact, onAction, children, page } = props;
+  return <ProductShellView {...shared} activePath={activePath} mode={mode} onAction={onAction}
+    {...(sidebar ? { sidebar } : {})} {...(page ? { page } : {})} region={region} regionCompact={regionCompact} header={{
+      kind: "standard", scope, account, launcherGroups, customPanels,
+    }}>{children}</ProductShellView>;
 }
 function asset(raw: string) {
   if (!raw || /[\u0000-\u001f\\]/.test(raw)) throw new Error("Invalid shell asset");
@@ -104,9 +150,47 @@ function tenantQuotaRows(panel: ProductTenantPanel, locale: string, word: (en: s
   return { resources, missing };
 }
 
+type HeaderConfiguration =
+  | { readonly kind: "standard"; readonly scope: StandardProductScope; readonly account: StandardProductAccount;
+      readonly launcherGroups: ProductShellConfiguration["launcherGroups"]; readonly customPanels: ProductShellConfiguration["customPanels"] }
+  | { readonly kind: "custom"; readonly scope: ProductShellScope; readonly account: ProductShellProps["account"];
+      readonly launcherGroups: ProductShellProps["launcherGroups"] };
+
+function standardScope(scope: StandardProductScope, snapshot: SessionSnapshot, word: (en: string, zh: string) => string): ProductShellScope {
+  if (scope.plane === "customer") {
+    if (!scope.tenantPanel) throw new Error("Standard customer header requires tenant panel bindings");
+    const workspace = snapshot.plane === "customer" ? snapshot.workspace : null;
+    const kind = scope.kind;
+    const organization = kind === "personal" ? word("Personal", "\u4e2a\u4eba") : word("Organization", "\u7ec4\u7ec7");
+    const pending = word("Pending", "\u5f85\u540c\u6b65");
+    const workspaceName = workspace?.workspaceName?.trim();
+    return {
+      plane: scope.plane, ...(kind ? { kind } : {}), ...(scope.logoSrc ? { logoSrc: scope.logoSrc } : {}),
+      label: workspace?.organizationShortName?.trim() || workspace?.organizationName?.trim() || organization,
+      title: workspace?.organizationName?.trim() || organization,
+      detail: workspaceName === "default workspace" ? word("Default workspace", "\u9ed8\u8ba4\u5de5\u4f5c\u533a") : workspaceName || pending,
+      rows: [], tenantPanel: scope.tenantPanel,
+    };
+  }
+  const title = word("Product operations", "\u4ea7\u54c1\u8fd0\u8425");
+  return {
+    plane: scope.plane, label: title, title, detail: word("Staff workspace", "\u5458\u5de5\u5de5\u4f5c\u53f0"), rows: [],
+    links: [
+      { id: "permissions", label: word("Permissions", "\u6743\u9650\u7ba1\u7406"), href: scope.permissionsHref, plane: scope.plane },
+      { id: "integration", label: word("Platform integration", "\u5e73\u53f0\u63a5\u5165"), href: scope.integrationHref, plane: scope.plane },
+    ],
+  };
+}
+
 const tiers: Record<string, string> = { free: "FREE", starter: "STARTER", pro: "PRO", business: "BIZ", enterprise: "ENT" };
-/** Framework owns composition only; DS owns controls, panels, typography and preference sizing. */
-export function ProductShell(props: ProductShellProps) {
+/** Low-level shell for deliberate custom layouts. Prefer ProductShellPage. */
+export function ProductShell({ customizationReason, scope, account, launcherGroups, ...props }: ProductShellProps & { readonly customizationReason: string }) {
+  if (!customizationReason?.trim()) throw new Error("Custom product shell requires a customization reason");
+  return <ProductShellView {...props} header={{ kind: "custom", scope, account, launcherGroups }} />;
+}
+
+/** Framework owns composition; DS owns controls, panels, typography and preference sizing. */
+function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "launcherGroups"> & { readonly header: HeaderConfiguration }) {
   const blocked = useContext(ProtectedInteractionContext);
   const [inspectorTarget, setInspectorTarget] = useState<HTMLElement | null>(null);
   const [auxiliaryTarget, setAuxiliaryTarget] = useState<HTMLElement | null>(null);
@@ -115,22 +199,15 @@ export function ProductShell(props: ProductShellProps) {
   const [available, setAvailable] = useState(0);
   const [dockInspector,setDockInspector]=useState(true);
   useEffect(()=>{const query=window.matchMedia('(min-width: 1024px)'),update=()=>setDockInspector(query.matches);update();query.addEventListener('change',update);return()=>query.removeEventListener('change',update);},[]);
-  const { plane, scope, catalog, onNavigate } = props;
+  const { plane, catalog, onNavigate, header } = props;
   const recipe = shellRecipe(props.page?.shell ?? "workspace");
   const ambient = recipe.recipe === "home" || recipe.recipe === "focus";
   const mode = !recipe.sidebar ? { ...props.mode, visible: { ...props.mode.visible, G5: false } } : props.mode;
   const snapshot = parseSessionSnapshot(props.snapshot); validateHeaderMode(mode);
   const authenticated = snapshot.status === 'authenticated';
   if (props.page && (!['home','workspace','page','full','focus'].includes(props.page.shell) || props.page.shell === 'home' && (props.page.kind !== 'home' || props.sidebar))) throw new Error('Invalid page shell recipe');
-  if (snapshot.plane !== plane || scope.plane !== plane || !/^[a-z][a-z0-9_-]{0,31}$/.test(props.productCode)) throw new Error("Shell identity plane mismatch");
-  validateShellDestinations(catalog, plane); validateShellDestinations(scope.links ?? [], plane);
-  if (props.launcherGroups) {
-    const seen = new Set<string>();
-    for (const group of props.launcherGroups) for (const item of group.items) {
-      if (seen.has(item.key) || !catalog.some(destination => destination.id === item.key)) throw new Error('Launcher item is outside the product catalog');
-      seen.add(item.key);
-    }
-  }
+  if (snapshot.plane !== plane || header.scope.plane !== plane || !/^[a-z][a-z0-9_-]{0,31}$/.test(props.productCode)) throw new Error("Shell identity plane mismatch");
+  validateShellDestinations(catalog, plane);
   if (props.sidebar) validateShellDestinations(props.sidebar.sections.flatMap((section, si) => section.items.map((item, ii) => ({ id: `${si}-${ii}`, label: item.label, href: item.href, plane }))), plane);
   validateShellDestinations([{ id: 'home', label: 'Home', href: props.brand.home, plane }], plane);
   if (props.assistant.href) validateShellDestinations([{ id: 'ai', label: 'AI', href: props.assistant.href, plane }], plane);
@@ -151,6 +228,10 @@ export function ProductShell(props: ProductShellProps) {
   const changePanel = (key: ShellPanelKey, open: boolean) => { setPanel(old => nextShellPanel(old, key, open, blocked)); if (open || panel === key) setPanelPage(null); };
   const navigationOpen = !blocked && panel === "navigation";
   const setNavigationOpen = (open: boolean) => changePanel("navigation", open);
+  const zh = locale === "zh-CN", word = (en: string, cn: string) => zh ? cn : en;
+  const scope = header.kind === "custom" ? header.scope : header.customPanels?.scope?.configuration ?? standardScope(header.scope, snapshot, word);
+  if (scope.plane !== plane) throw new Error("Shell identity plane mismatch");
+  validateShellDestinations(scope.links ?? [], plane);
   const tenantPanel = plane === "customer" ? scope.tenantPanel : undefined;
   const tenantSwitcher = tenantPanel?.switcher;
   const closeScope = () => { setPanelPage(null); setPanel(null); };
@@ -162,7 +243,15 @@ export function ProductShell(props: ProductShellProps) {
       requestAnimationFrame(() => subpageReturn.current?.focus());
     }}>
       {tenantSwitcher?.state === "ready" ? <ShellScopePanel ariaLabel={title}
-        value={tenantSwitcher.activeKey} groups={[...tenantSwitcher.groups]} onSelect={key => {
+        value={tenantSwitcher.activeKey} groups={tenantSwitcher.groups.map(group => ({
+          key: group.key, title: group.title,
+          logoSrc: group.logoSrc ? asset(group.logoSrc) : undefined,
+          icon: group.kind === "personal" ? "user" : "buildings",
+          titleAside: <Badge>{group.kind === "personal" ? word("Personal", "\u4e2a\u4eba") : word("Organization", "\u7ec4\u7ec7")}</Badge>,
+          options: group.options.map(({ key, label, disabled }) => ({
+            key, label: label === "default workspace" ? word("Default workspace", "\u9ed8\u8ba4\u5de5\u4f5c\u533a") : label, disabled, icon: "workspace",
+          })),
+        }))} onSelect={key => {
           if (key === tenantSwitcher.activeKey || !tenantSwitcher.groups.some(group => group.options.some(option => option.key === key && !option.disabled))) return;
           closeScope();
           tenantSwitcher.select(key);
@@ -179,7 +268,6 @@ export function ProductShell(props: ProductShellProps) {
   const generation = useRef(0);
   const preferenceCallback = useRef(props.onPreferencesChange); preferenceCallback.current = props.onPreferencesChange;
   useEffect(() => { preferenceCallback.current?.(Object.freeze({ mode:theme.mode, density:theme.density, fontSize:theme.fontSize, locale, contentWidth: width })); }, [theme.mode, theme.density, theme.fontSize, locale, width]);
-  const zh = locale === "zh-CN", word = (en: string, cn: string) => zh ? cn : en;
   const tenantQuotas = tenantPanel ? tenantQuotaRows(tenantPanel, locale, word) : null;
   useEffect(() => { setLocale(locales[0]!); try { const saved = JSON.parse(localStorage.getItem(key) ?? '{}'); if (locales.includes(saved.locale)) setLocale(saved.locale); } catch {} }, [key, localeKey]);
   const remember = (nextLocale: string, nextWidth: typeof width) => { setLocale(nextLocale); if (nextWidth !== width) setWidth(nextWidth); try { localStorage.setItem(key, JSON.stringify({ locale: nextLocale })); } catch {} };
@@ -201,7 +289,51 @@ export function ProductShell(props: ProductShellProps) {
     labels={zh ? { title:'\u504f\u597d\u8bbe\u7f6e',locale:'\u8bed\u8a00',theme:'\u4e3b\u9898',density:'\u5bc6\u5ea6',fontSize:'\u5b57\u53f7',contentWidth:'\u5185\u5bb9\u5bbd\u5ea6',themeOptions:{system:'\u7cfb\u7edf',light:'\u6d45\u8272',dark:'\u6df1\u8272'},densityOptions:{compact:'\u7d27\u51d1',default:'\u9ed8\u8ba4',comfortable:'\u5bbd\u677e'},fontSizeOptions:{small:'\u8f83\u5c0f',default:'\u9ed8\u8ba4',large:'\u8f83\u5927'},contentWidthOptions:{narrow:'\u7a84\u5c4f',default:'\u9ed8\u8ba4',wide:'\u5bbd\u5c4f'}} : {title:'Preferences',locale:'Language',theme:'Appearance',density:'Density',fontSize:'Font size',contentWidth:'Content width'}} />;
   const navigation = <ShellPanelSection>{catalog.map(d => <ShellPanelRow key={d.id} label={d.label} active={props.activePath === d.href} onClick={() => navigate(d.href)} />)}</ShellPanelSection>;
   const menu = <Popover open={navigationOpen} onOpenChange={open => { if (open) closeSearch(); setNavigationOpen(open); }}><PopoverTrigger  render={<ShellIconButton icon="list" label={word('Product navigation', '\u4ea7\u54c1\u5bfc\u822a')} />} /><ShellPanelContent aria-label={word('Navigation destinations', '\u5bfc\u822a\u76ee\u5f55')}>{navigation}</ShellPanelContent></Popover>;
-  const routeLinks = (props.account.links ?? []).map(link => ({ ...link, href: externalOrLocal(link.href) }));
+  const customAccount = header.kind === "custom" ? header.account : header.customPanels?.account?.configuration;
+  const account = customAccount ?? header.account;
+  const displayName = snapshot.person?.displayName || word("Member", "\u7528\u6237");
+  const identity = header.kind === "standard" ? header.account.identity : undefined;
+  const standardAccount = header.kind === "standard" && !customAccount ? header.account : undefined;
+  const accountUser = customAccount ? { displayName, ...customAccount.user } : {
+    displayName, uniqueLine: identity?.uniqueLine, avatarSrc: identity?.avatarSrc ? asset(identity.avatarSrc) : undefined,
+    phone: identity?.phone ? { callingCode: identity.phone.callingCode, number: identity.phone.number } : undefined,
+    statusTag: identity?.statusTag ? { label: identity.statusTag.label, verified: identity.statusTag.verified } : undefined,
+  };
+  const accountExtras = standardAccount
+    ? <ShellPanelSlots label={word("Account badges", "\u8d26\u53f7\u5fbd\u7ae0")} capacity={5}
+        slots={(standardAccount.badges ?? []).slice(0, 5).map(({ key, src, label, earned }) => ({ key, src: asset(src), label, earned }))} />
+    : customAccount?.extras;
+  const routeLinks = standardAccount
+    ? [{ key: "account-center", label: word("Account center", "\u8d26\u53f7\u4e2d\u5fc3"), href: externalOrLocal(standardAccount.centerHref), icon: "user-circle" as const }]
+    : (customAccount?.links ?? []).map(link => ({ ...link, href: externalOrLocal(link.href) }));
+  const seen = new Set<string>();
+  const launcherGroups = header.launcherGroups?.map(group => ({
+    key: group.key, label: group.label, items: group.items.map(item => {
+      const destination = catalog.find(entry => entry.id === item.key);
+      if (!destination || seen.has(item.key)) throw new Error("Launcher item is outside the product catalog");
+      seen.add(item.key);
+      if (header.kind === "custom") return item as ShellLauncherGroup["items"][number];
+      const { key, icon, description, tags, disabled } = item;
+      return {
+        key, icon, label: destination.label, active: destination.href === props.activePath,
+        ...(description !== undefined ? { description } : {}), ...(tags ? { tags } : {}),
+        ...(disabled !== undefined ? { disabled } : {}),
+      };
+    }),
+  }));
+  const launcherItems = catalog.map(entry => ({
+    key: entry.id, label: entry.label, icon: "squares-four" as const, active: entry.href === props.activePath,
+  }));
+  const ungrouped = launcherItems.filter(item => !seen.has(item.key));
+  const launcherQuickAccess = header.kind === "standard"
+    ? ungrouped.slice(0, 1)
+    : launcherGroups ? launcherItems.slice(0, 1) : launcherItems;
+  const additionalPages = ungrouped.slice(1);
+  const groupedLauncher = header.kind === "standard"
+    ? [...(launcherGroups ?? []).filter(group => group.items.length), ...(additionalPages.length
+      ? [{ key: "other-destinations", label: word("Pages", "\u9875\u9762"), items: additionalPages }]
+      : [])]
+    : launcherGroups;
   const tier = plane === 'workforce' ? 'ADMIN' : props.brand.tier ? tiers[props.brand.tier] ?? '\u2014' : '\u2014';
   const region = mode.region ? <div data-shell-region data-overflow={mode.region.overflow} data-expanded={regionExpanded}>
     {mode.region.overflow === 'collapse' && <div data-region-toggle><ShellIconButton icon="settings" label="Page tools" active={regionExpanded} onClick={() => setRegionExpanded(v => !v)} /></div>}
@@ -209,7 +341,7 @@ export function ProductShell(props: ProductShellProps) {
   </div> : null;
   return <ContentWidthProvider value={width} onValueChange={setWidth} bootstrap={widthPreference?.bootstrap ?? false} {...(widthPreference ? {limits:widthPreference.limits} : {})}><div className="vx-product-shell vx-shell-surface" data-surface={ambient ? "ambient" : "default"} data-plane={plane} data-page={props.page?.id} data-page-kind={props.page?.kind} data-shell-recipe={recipe.recipe} data-width={width} data-mode={mode.id} lang={locale}>
     <ShellHeader surface={ambient ? "ambient" : "background"} className="vx-product-header" leading={<>
-      <div data-group="G1" ><ShellLauncher open={!blocked && panel === "launcher"} onOpenChange={open => changePanel("launcher", open)} buttonLabel={word('Function Launcher', '\u529f\u80fd Launcher')} panelLabel="Launcher catalog" items={(props.launcherGroups ? catalog.slice(0,1) : catalog).map(d => ({key:d.id,label:d.label,icon:'squares-four',active:d.href===props.activePath}))} {...(props.launcherGroups?{groups:props.launcherGroups}:{})} onSelect={id => {const target=catalog.find(d=>d.id===id);if(target)navigate(target.href);}} /></div>
+      <div data-group="G1" ><ShellLauncher open={!blocked && panel === "launcher"} onOpenChange={open => changePanel("launcher", open)} buttonLabel={word('Function Launcher', '\u529f\u80fd Launcher')} panelLabel="Launcher catalog" items={launcherQuickAccess} {...(groupedLauncher?.length ? { groups: groupedLauncher } : {})} onSelect={id => {const target=catalog.find(d=>d.id===id);if(target)navigate(target.href);}} /></div>
       <div data-group="G2" className="vx-shell-brand"><ShellProductBrand recipe="application" href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} {...(props.brand.tag?{tag:props.brand.tag}:{})} /><StatusBadge tone="brand" icon={false}>{tier}</StatusBadge></div>
       <ShellHeaderDivider />
       {mode.region?.from === 'G4' && region}
@@ -226,7 +358,7 @@ export function ProductShell(props: ProductShellProps) {
         actions={<>{tenantPanel ? <>
           <ShellPanelRow icon="squares-four" label={word("App center","\u5e94\u7528\u4e2d\u5fc3")} href={externalOrLocal(tenantPanel.appCenterHref)} onClick={closeScope} />
           <ShellPanelRow icon="buildings" label={word("Tenant information","\u79df\u6237\u4fe1\u606f")} href={externalOrLocal(tenantPanel.tenantInfoHref)} onClick={closeScope} />
-        </> : scope.panel ? scope.panel.actions : scope.links?.map(link => <ShellPanelRow key={link.id} icon="buildings" label={link.label} onClick={() => navigate(link.href)} />)}
+        </> : scope.panel ? scope.panel.actions : scope.links?.map(link => <ShellPanelRow key={link.id} icon={header.kind === "standard" && !header.customPanels?.scope && plane === "workforce" ? link.id === "permissions" ? "shield-check" : "plugs-connected" : "buildings"} label={link.label} onClick={() => navigate(link.href)} />)}
           {(tenantPanel || scope.switcher) && <ShellPanelRow ref={subpageReturn} data-panel-page-trigger icon="arrow-left-right"
             label={tenantPanel ? word("Switch tenant","\u5207\u6362\u79df\u6237") : scope.switcher!.label}
             chevron onClick={() => setPanelPage("scope")} />}
@@ -238,15 +370,15 @@ export function ProductShell(props: ProductShellProps) {
     </>} trailing={<ShellHeaderActions>
       <div className="vx-shell-mobile-navigation">{mode.visible.G5 && menu}</div>
       {mode.region?.from === 'G6' && region}
-      {mode.visible.G6 && <div data-group="G6" className="vx-shell-search"><ShellSearchBox open={!blocked && panel === "search"} onOpenChange={open => changePanel("search", open)} query={query} onQueryChange={value => { setNavigationOpen(false); setQuery(value); }} loading={searchState === 'loading'} labels={{placeholder:word('Search', '\u641c\u7d22'),empty:searchState === 'unavailable'?word('Search unavailable','\u641c\u7d22\u6682\u4e0d\u53ef\u7528'):word('No results','\u65e0\u7ed3\u679c'),loading:word('Searching','\u641c\u7d22\u4e2d'),resultsLabel:word('Search results','\u641c\u7d22\u7ed3\u679c')}} initialGroups={[{key:'common',heading:word('Common destinations','\u5e38\u7528\u5165\u53e3'),items:catalog.slice(0,6).map(item=>({key:item.id,label:item.label,icon:'squares-four' as IconName,onSelect:()=>navigate(item.href)}))}]} groups={[{key:'destinations',heading:word('Pages','\u9875\u9762'),items:results.map(result=>({key:result.id,label:result.label,onSelect:()=>navigate(result.href)}))}]} /></div>}
+      {mode.visible.G6 && <div data-group="G6" className="vx-shell-search"><ShellSearchBox className="vx-shell-search-trigger" open={!blocked && panel === "search"} onOpenChange={open => changePanel("search", open)} query={query} onQueryChange={value => { setNavigationOpen(false); setQuery(value); }} loading={searchState === 'loading'} labels={{placeholder:word('Search', '\u641c\u7d22'),empty:searchState === 'unavailable'?word('Search unavailable','\u641c\u7d22\u6682\u4e0d\u53ef\u7528'):word('No results','\u65e0\u7ed3\u679c'),loading:word('Searching','\u641c\u7d22\u4e2d'),resultsLabel:word('Search results','\u641c\u7d22\u7ed3\u679c')}} initialGroups={[{key:'common',heading:word('Common destinations','\u5e38\u7528\u5165\u53e3'),items:catalog.slice(0,6).map(item=>({key:item.id,label:item.label,icon:'squares-four' as IconName,onSelect:()=>navigate(item.href)}))}]} groups={[{key:'destinations',heading:word('Pages','\u9875\u9762'),items:results.map(result=>({key:result.id,label:result.label,onSelect:()=>navigate(result.href)}))}]} /></div>}
       {mode.region?.from === 'G7' && region}
       {mode.visible.G7 && <div data-group="G7"><ShellAgentButton label={word('AI assistant', 'AI \u52a9\u624b')} active={!blocked && !!props.assistant.open} running {...(props.assistant.animatedSrc?{animatedSrc:asset(props.assistant.animatedSrc)}:{})} staticSrc={asset(props.assistant.staticSrc)} disabled={!props.assistant.onOpenChange && !props.assistant.onOpen && !props.assistant.href} onClick={() => { if (blocked) return; setPanel(null); if (props.assistant.onOpenChange) props.assistant.onOpenChange(!props.assistant.open); else if (props.assistant.onOpen) props.assistant.onOpen(); else if (props.assistant.href) navigate(props.assistant.href); }} /></div>}
       <div data-group="G8"><FullscreenProvider><ShellIconGroup label={word('Tools', '\u5de5\u5177')} spacing="actions">
         <ShellLocaleSwitcher open={!blocked && panel === "locale"} onOpenChange={open => changePanel("locale", open)} currentLocale={locale} locales={locales} buttonLabel={word('Language', '\u8bed\u8a00')} panelLabel={word('Choose language', '\u9009\u62e9\u8bed\u8a00')} onLocaleChange={value => { if (locales.includes(value)) remember(value, width); }} />
         <ShellFullscreenToggle targetId={`${props.productCode}-shell`} getTargetElement={() => document.documentElement} enterLabel={word('Full screen', '\u5168\u5c4f')} exitLabel={word('Exit full screen', '\u9000\u51fa\u5168\u5c4f')} />
         {mode.buttons.map(b => { const view = props.buttons[b.labelKey]; if (!view) throw new Error('Missing Header button label'); return <ShellIconButton key={b.id} icon={view.icon} label={view.label} disabled={view.disabled ?? false} onClick={() => props.onAction(b.functionKey)} />; })}</ShellIconGroup></FullscreenProvider></div>
-      <div data-group="G9" >{authenticated ? <ShellUserMenu open={!blocked && panel === "account"} onOpenChange={open => changePanel("account", open)} user={{ displayName: snapshot.person?.displayName || word('Member', '\u7528\u6237'), ...props.account.user }} openLabel={word('Account menu', '\u8d26\u53f7\u83dc\u5355')} online={false} extras={props.account.extras} settings={preferences} links={routeLinks}
-        actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: props.account.onSwitchUser }, { key: 'logout', icon: 'sign-out', label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: props.account.onSignOut }]} /> : <Button onClick={props.account.onSignIn ?? props.account.onSwitchUser}>{word('Sign in', '\u767b\u5f55')}</Button>}</div>
+      <div data-group="G9" >{authenticated ? <ShellUserMenu open={!blocked && panel === "account"} onOpenChange={open => changePanel("account", open)} user={accountUser} openLabel={word('Account menu', '\u8d26\u53f7\u83dc\u5355')} online={false} extras={accountExtras} settings={preferences} links={routeLinks}
+        actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: account.onSwitchUser }, { key: 'logout', icon: 'sign-out', label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: account.onSignOut }]} /> : <Button onClick={account.onSignIn ?? account.onSwitchUser}>{word('Sign in', '\u767b\u5f55')}</Button>}</div>
     </ShellHeaderActions>} />
     <ShellRegionContext.Provider value={{ auxiliaryTarget, inspector: inspectorIds.length > 0, inspectorDocked:dockInspector, available, registerInspector }}><div className="vx-shell-body" data-shell-content={recipe.content}>{recipe.sidebar && props.sidebar && <ShellSidebarFrame mode={props.sidebar.collapsed ? 'collapsed' : 'expanded'}><AppSidebarNav sections={props.sidebar.sections} collapsed={props.sidebar.collapsed} onToggleCollapsed={props.sidebar.onToggle} isActive={href => href === props.activePath} namespace={`${key}:sidebar-groups`} /></ShellSidebarFrame>}
       <main ref={main} className="vx-shell-main vx-page-viewport vx-scrollbar-hidden" tabIndex={-1}><ShellInspectorContext.Provider value={dockInspector?inspectorTarget:undefined}>{recipe.content === "canvas"

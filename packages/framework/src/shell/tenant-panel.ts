@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ShellScopeGroup } from "@vxture/design-system";
-import type { ProductTenantPanel } from "./react.js";
+import type { ProductTenantGroup, ProductTenantPanel } from "./react.js";
 
 interface ScopeChoice {
   organizationId: string;
@@ -40,7 +39,7 @@ export function productTenantQuotas(pools: readonly { metric: string; limit: num
   return { aiCredits: quota("ai.credit"), storageBytes: quota("storage.bytes") };
 }
 
-async function readSwitcher(signal: AbortSignal, defaultWorkspaceLabel: string, expectedActiveKey: string | undefined): Promise<ProductTenantPanel["switcher"]> {
+async function readSwitcher(signal: AbortSignal, expectedActiveKey: string | undefined): Promise<ProductTenantPanel["switcher"]> {
   const response = await fetch("/api/tenant-context/options", { cache: "no-store", signal });
   if (!response.ok) return unavailable;
   const data = await response.json();
@@ -49,7 +48,7 @@ async function readSwitcher(signal: AbortSignal, defaultWorkspaceLabel: string, 
   const activeKey = id(active?.organizationId) && id(active?.workspaceId) ? keyFor(active.organizationId, active.workspaceId) : "";
   if (expectedActiveKey !== undefined && activeKey !== expectedActiveKey) return unavailable;
   const choices = new Map<string, ScopeChoice>();
-  const groups = new Map<string, ShellScopeGroup>();
+  const groups = new Map<string, ProductTenantGroup>();
   for (const choice of data.choices as ScopeChoice[]) {
     const key = keyFor(choice.organizationId, choice.workspaceId);
     if (choices.has(key)) return unavailable;
@@ -57,11 +56,11 @@ async function readSwitcher(signal: AbortSignal, defaultWorkspaceLabel: string, 
     const group = groups.get(choice.organizationId) ?? {
       key: choice.organizationId,
       title: choice.organizationName,
-      icon: choice.kind === "personal" ? "user" : "buildings",
+      kind: choice.kind,
       options: [],
     };
     groups.set(choice.organizationId, { ...group, options: [...group.options, {
-      key, icon: "workspace", label: choice.workspaceName === "default workspace" ? defaultWorkspaceLabel : choice.workspaceName,
+      key, label: choice.workspaceName,
     }] });
   }
   if (!choices.size || activeKey && !choices.has(activeKey)) return unavailable;
@@ -95,12 +94,11 @@ export function useProductTenantPanel(input: {
   readonly scopeKey: string | null;
   readonly appCenterHref: string;
   readonly tenantInfoHref: string;
-  readonly defaultWorkspaceLabel: string;
   readonly activeOrganizationId?: string | null;
   readonly activeWorkspaceId?: string | null;
   readonly readQuotas: (signal: AbortSignal, scopeKey: string) => Promise<ProductTenantPanel["quotas"]>;
 }): ProductTenantPanel {
-  const { scopeKey, readQuotas, defaultWorkspaceLabel } = input;
+  const { scopeKey, readQuotas } = input;
   const expectedActiveKey = input.activeOrganizationId && input.activeWorkspaceId ?
     keyFor(input.activeOrganizationId, input.activeWorkspaceId) : undefined;
   const [quotas, setQuotas] = useState<{ key: string; value: ProductTenantPanel["quotas"] }>();
@@ -114,11 +112,11 @@ export function useProductTenantPanel(input: {
     void readQuotas(signal, scopeKey).then(value => {
       if (!signal.aborted) setQuotas({ key: scopeKey, value });
     }).catch(() => {});
-    void readSwitcher(signal, defaultWorkspaceLabel, expectedActiveKey).then(value => {
+    void readSwitcher(signal, expectedActiveKey).then(value => {
       if (!signal.aborted) setSwitcher({ key: scopeKey, value });
     }).catch(() => {});
     return () => controller.abort();
-  }, [scopeKey, readQuotas, defaultWorkspaceLabel, expectedActiveKey]);
+  }, [scopeKey, readQuotas, expectedActiveKey]);
   return {
     appCenterHref: input.appCenterHref, tenantInfoHref: input.tenantInfoHref,
     quotas: quotas?.key === scopeKey ? quotas.value : emptyQuotas,

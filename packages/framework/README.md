@@ -51,15 +51,34 @@ The product implements the callbacks and destinations and performs server author
 Use `getCommonActionGroupLabels(locale)` from `/actions` only when headings are needed, then pass the result to `ActionMenu.groupLabels`. Default menus omit group headings while retaining separators.
 
 
-## Product tenant panel
+## Standard product Header panels
 
-Use `useProductTenantPanel` from `/shell/react` in the shared customer shell,
-then pass its result as `scope.tenantPanel`. This is the product recipe. The
-Framework assembles the DS resource panel with AI credits, storage, app center,
-tenant information and an inline tenant/workspace selector. The product
-supplies its approved destinations and authorized resource reader. Use
-`productTenantQuotas` with the bound C2 `quota_pools`. Missing readings have
-an explicit unavailable state. The product recipe has no billing section.
+Mount `ProductShellConfigurationProvider` at the product host and use
+`ProductShellPage` for every application route. The host binds verified session
+data, destinations and actions. The page selects a layout and a declared
+Header mode. FW composes the panels with DS controls.
+
+- Customer `scope.tenantPanel` is required. The verified workspace snapshot
+  supplies the organization and workspace names. The panel includes AI
+  credits, storage, app center, tenant information and an inline selector.
+  Missing resource readings are shown as unavailable. Use
+  `useProductTenantPanel` with a bound C2 `productTenantQuotas` reader.
+- Workforce `scope` binds `permissionsHref` and `integrationHref` to authorized
+  staff routes. The workforce panel has its own fixed composition.
+- `account` supplies `centerHref`, optional identity details and badge data, and
+  session actions. FW renders the account center, a five-position badge region,
+  the personal preferences and session actions. The account name comes from
+  the verified session snapshot.
+- Launcher groups reference destination IDs in the authorized catalog. FW
+  renders the groups and resolves labels, active state and navigation.
+
+Use root-level `customPanels.scope` or `customPanels.account` with a nonblank
+`reason` and explicitly supplied `configuration` for a deliberate panel
+exception. Use low-level `ProductShell` with a nonblank `customizationReason`
+for deliberately custom Header composition. Existing callers upgrading from
+1.0 that previously supplied DS panels, arbitrary account extras or links
+must migrate those inputs to the standard data bindings or explicitly declare
+the customization.
 
 Mount `GET /api/tenant-context/options` and `POST /auth/switch-tenant` on the
 registered customer app. The former reads Accounts membership choices using
