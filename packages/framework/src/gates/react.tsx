@@ -29,6 +29,21 @@ export interface GateCardProps {
   readonly accountCenter?: { readonly label: string; readonly href: string };
 }
 
+function GateActionButton({ plane, action, index, disabled }: {
+  readonly plane: Plane;
+  readonly action: { readonly label: string; readonly href?: string | undefined; readonly newTab?: boolean | undefined;
+    readonly onClick?: (() => void) | undefined };
+  readonly index: number;
+  readonly disabled?: boolean;
+}) {
+  const variant = index === 0 ? "default" : "outline";
+  return action.href
+    ? <Button size="xl" variant={variant} nativeButton={false}
+        render={<a href={safePlaneGateHref(plane, action.href)}
+          target={action.newTab ? "_blank" : undefined} rel={action.newTab ? "noopener noreferrer" : undefined} />}>{action.label}</Button>
+    : <Button size="xl" type="button" variant={variant} disabled={disabled} onClick={action.onClick}>{action.label}</Button>;
+}
+
 /** One card for standalone, landing and blocking recovery presentations. */
 export function GateCard(props: GateCardProps & { readonly titleId?: string; readonly recovery?: boolean }) {
   const { selection, productName, locale, routes, onRecheck, pending = false } = props;
@@ -63,13 +78,9 @@ export function GateCard(props: GateCardProps & { readonly titleId?: string; rea
           />}
         </div>
         <div className="vxf-gate-actions">
-          {model.actions.map((action, index) => {
-            const label = props.actionLabels?.[action.key] ?? action.label;
-            const variant = index === 0 ? "default" : "outline";
-            return action.href
-              ? <Button size="xl" variant={variant} key={action.key} nativeButton={false} render={<a href={action.href} target={action.newTab || props.recovery ? "_blank" : undefined} rel={action.newTab || props.recovery ? "noopener noreferrer" : undefined}/>}>{label}</Button>
-              : <Button size="xl" variant={variant} type="button" key={action.key} disabled={pending} onClick={onRecheck}>{label}</Button>;
-          })}
+          {model.actions.map((action, index) => <GateActionButton key={action.key} plane={selection.plane} index={index}
+            disabled={pending} action={{ label: props.actionLabels?.[action.key] ?? action.label,
+              href: action.href, newTab: action.newTab || props.recovery, onClick: onRecheck }} />)}
         </div>
       </div>
       <div className="vxf-gate-hint">
@@ -279,14 +290,7 @@ export function GateRecoveryDialog({ selection, actions, locale, onDismiss }: {
         <DialogDescription>{copy.hint}</DialogDescription>
       </DialogHeader>
       {actions.length > 0 && <DialogFooter>
-        {actions.map((action, index) => {
-          const variant = index === 0 ? "default" : "outline";
-          return "href" in action
-            ? <Button key={action.label} variant={variant} nativeButton={false}
-                render={<a href={safePlaneGateHref(selection.plane, action.href)}
-                  target={action.newTab ? "_blank" : undefined} rel={action.newTab ? "noopener noreferrer" : undefined} />}>{action.label}</Button>
-            : <Button key={action.label} type="button" variant={variant} onClick={action.onClick}>{action.label}</Button>;
-        })}
+        {actions.map((action, index) => <GateActionButton key={action.label} plane={selection.plane} action={action} index={index} />)}
       </DialogFooter>}
     </DialogContent>
   </Dialog>;
