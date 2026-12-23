@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ProductTenantGroup, ProductTenantPanel } from "./react.js";
+import type { ProductTenantEntitlement, ProductTenantGroup, ProductTenantPanel } from "./react.js";
 
 interface ScopeChoice {
   organizationId: string;
@@ -11,7 +11,9 @@ interface ScopeChoice {
   kind: "organization" | "personal";
 }
 
-const emptyQuotas = { aiCredits: null, storageBytes: null } as const;
+const emptyEntitlement: ProductTenantEntitlement = {
+  tier: null, quotas: { aiCredits: null, storageBytes: null },
+};
 const unavailable = { state: "unavailable" } as const;
 const keyFor = (organizationId: string, workspaceId: string) => organizationId + ":" + workspaceId;
 const id = (value: unknown): value is string =>
@@ -96,30 +98,30 @@ export function useProductTenantPanel(input: {
   readonly tenantInfoHref: string;
   readonly activeOrganizationId?: string | null;
   readonly activeWorkspaceId?: string | null;
-  readonly readQuotas: (signal: AbortSignal, scopeKey: string) => Promise<ProductTenantPanel["quotas"]>;
+  readonly readEntitlement: (signal: AbortSignal, scopeKey: string) => Promise<ProductTenantEntitlement>;
 }): ProductTenantPanel {
-  const { scopeKey, readQuotas } = input;
+  const { scopeKey, readEntitlement } = input;
   const expectedActiveKey = input.activeOrganizationId && input.activeWorkspaceId ?
     keyFor(input.activeOrganizationId, input.activeWorkspaceId) : undefined;
-  const [quotas, setQuotas] = useState<{ key: string; value: ProductTenantPanel["quotas"] }>();
+  const [entitlement, setEntitlement] = useState<{ key: string; value: ProductTenantEntitlement }>();
   const [switcher, setSwitcher] = useState<{ key: string; value: ProductTenantPanel["switcher"] }>();
   useEffect(() => {
     if (!scopeKey) return;
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]);
-    setQuotas(undefined);
+    setEntitlement(undefined);
     setSwitcher(undefined);
-    void readQuotas(signal, scopeKey).then(value => {
-      if (!signal.aborted) setQuotas({ key: scopeKey, value });
+    void readEntitlement(signal, scopeKey).then(value => {
+      if (!signal.aborted) setEntitlement({ key: scopeKey, value });
     }).catch(() => {});
     void readSwitcher(signal, expectedActiveKey).then(value => {
       if (!signal.aborted) setSwitcher({ key: scopeKey, value });
     }).catch(() => {});
     return () => controller.abort();
-  }, [scopeKey, readQuotas, expectedActiveKey]);
+  }, [scopeKey, readEntitlement, expectedActiveKey]);
   return {
     appCenterHref: input.appCenterHref, tenantInfoHref: input.tenantInfoHref,
-    quotas: quotas?.key === scopeKey ? quotas.value : emptyQuotas,
+    ...(entitlement?.key === scopeKey ? entitlement.value : emptyEntitlement),
     switcher: switcher?.key === scopeKey ? switcher.value : unavailable,
   };
 }

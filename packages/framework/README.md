@@ -64,7 +64,10 @@ Header mode. FW composes the panels with DS controls.
   AI credits are a shared workspace resource. C2 supplies the pools
   available under the tenant's policy for the current product.
   Missing resource readings are shown as unavailable. Use
-  `useProductTenantPanel` with a bound C2 `productTenantQuotas` reader.
+  `useProductTenantPanel` with a bound C2 reader that returns the authorized
+  tier and `productTenantQuotas`. FW displays one of `FREE`, `STRT`, `PRO`,
+  `BIZ` or `ENT` next to the product identity for a signed-in customer with a
+  confirmed tier.
 - Workforce `scope` binds `permissionsHref` and `integrationHref` to authorized
   staff routes. The workforce panel has its own fixed composition.
 - `account` supplies `centerHref`, optional identity details and badge data, and

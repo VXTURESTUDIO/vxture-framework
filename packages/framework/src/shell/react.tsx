@@ -26,11 +26,15 @@ export interface ProductTenantGroup {
   readonly options: readonly { readonly key: string; readonly label: string; readonly disabled?: boolean }[];
 }
 
-export interface ProductTenantPanel {
+export interface ProductTenantEntitlement {
+  readonly tier: string | null;
   readonly quotas: {
     readonly aiCredits: ProductTenantQuota | null;
     readonly storageBytes: ProductTenantQuota | null;
   };
+}
+
+export interface ProductTenantPanel extends ProductTenantEntitlement {
   readonly appCenterHref: string;
   readonly tenantInfoHref: string;
   readonly switcher:
@@ -91,7 +95,8 @@ export interface ProductLauncherGroup {
 
 type PanelCustomization<T> = { readonly reason: string; readonly configuration: T };
 
-export type ProductShellConfiguration = Omit<ProductShellProps, keyof ProductShellPageProps | "scope" | "account" | "launcherGroups"> & {
+export type ProductShellConfiguration = Omit<ProductShellProps, keyof ProductShellPageProps | "scope" | "account" | "launcherGroups" | "brand"> & {
+  readonly brand: Omit<ProductShellProps["brand"], "tier">;
   readonly scope: StandardProductScope;
   readonly account: StandardProductAccount;
   readonly launcherGroups?: readonly ProductLauncherGroup[];
@@ -182,7 +187,9 @@ function standardScope(scope: StandardProductScope, snapshot: SessionSnapshot, w
   };
 }
 
-const tiers: Record<string, string> = { free: "FREE", starter: "STARTER", pro: "PRO", business: "BIZ", enterprise: "ENT" };
+const tierLabels = new Map([
+  ["free", "FREE"], ["starter", "STRT"], ["pro", "PRO"], ["business", "BIZ"], ["enterprise", "ENT"],
+]);
 /** Low-level shell for deliberate custom layouts. Prefer ProductShellPage. */
 export function ProductShell({ customizationReason, scope, account, launcherGroups, ...props }: ProductShellProps & { readonly customizationReason: string }) {
   if (!customizationReason?.trim()) throw new Error("Custom product shell requires a customization reason");
@@ -334,7 +341,9 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
       ? [{ key: "other-destinations", label: word("Pages", "\u9875\u9762"), items: additionalPages }]
       : [])]
     : launcherGroups;
-  const tier = plane === 'workforce' ? 'ADMIN' : props.brand.tier ? tiers[props.brand.tier] ?? '\u2014' : '\u2014';
+  const customerTier = header.kind === "custom" ? props.brand.tier
+    : header.scope.plane === "customer" ? header.scope.tenantPanel?.tier : null;
+  const tier = plane === "workforce" ? "ADMIN" : authenticated ? tierLabels.get(customerTier ?? "") : undefined;
   const region = mode.region ? <div data-shell-region data-overflow={mode.region.overflow} data-expanded={regionExpanded}>
     {mode.region.overflow === 'collapse' && <div data-region-toggle><ShellIconButton icon="settings" label="Page tools" active={regionExpanded} onClick={() => setRegionExpanded(v => !v)} /></div>}
     <div data-region-wide>{props.region}</div>{mode.region.overflow === 'compact-variant' && <div data-region-compact>{props.regionCompact}</div>}
@@ -342,7 +351,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   return <ContentWidthProvider value={width} onValueChange={setWidth} bootstrap={widthPreference?.bootstrap ?? false} {...(widthPreference ? {limits:widthPreference.limits} : {})}><div className="vx-product-shell vx-shell-surface" data-surface={ambient ? "ambient" : "default"} data-plane={plane} data-page={props.page?.id} data-page-kind={props.page?.kind} data-shell-recipe={recipe.recipe} data-width={width} data-mode={mode.id} lang={locale}>
     <ShellHeader surface={ambient ? "ambient" : "background"} className="vx-product-header" leading={<>
       <div data-group="G1" ><ShellLauncher open={!blocked && panel === "launcher"} onOpenChange={open => changePanel("launcher", open)} buttonLabel={word('Function Launcher', '\u529f\u80fd Launcher')} panelLabel="Launcher catalog" items={launcherQuickAccess} {...(groupedLauncher?.length ? { groups: groupedLauncher } : {})} onSelect={id => {const target=catalog.find(d=>d.id===id);if(target)navigate(target.href);}} /></div>
-      <div data-group="G2" className="vx-shell-brand"><ShellProductBrand recipe="application" href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} {...(props.brand.tag?{tag:props.brand.tag}:{})} /><StatusBadge tone="brand" icon={false}>{tier}</StatusBadge></div>
+      <div data-group="G2" className="vx-shell-brand"><ShellProductBrand recipe="application" href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} {...(props.brand.tag?{tag:props.brand.tag}:{})} />{tier && <StatusBadge tone="brand" icon={false}>{tier}</StatusBadge>}</div>
       <ShellHeaderDivider />
       {mode.region?.from === 'G4' && region}
       {authenticated && mode.visible.G4 && <div data-group="G4" ><ShellResourceMenu open={!blocked && panel === "scope"} onOpenChange={open => changePanel("scope", open)} panelPage={panelPage === "scope" ? scopeSwitcher() : undefined}

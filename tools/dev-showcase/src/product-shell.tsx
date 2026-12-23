@@ -49,7 +49,7 @@ export function ShowcaseProductShell({ plane, ...page }: ProductShellPageProps &
   ] as const;
   const scope: ProductShellConfiguration["scope"] = plane === "customer" ? {
     plane, kind: organization ? "organization" : "personal", ...(organization ? { logoSrc: tenantDefaultLogoSrc } : {}),
-    tenantPanel: { appCenterHref: prefix + "/work", tenantInfoHref: "/tenant/profile",
+    tenantPanel: { tier: "pro", appCenterHref: prefix + "/work", tenantInfoHref: "/tenant/profile",
       switcher: { state: "ready", activeKey: workspaceKey, groups, select: key => {
         if (key === "organization-default" || key === "personal-default") setWorkspaceKey(key);
       } }, quotas: { aiCredits: { limit: 100_000, remaining: 87_200 },
@@ -59,7 +59,7 @@ export function ShowcaseProductShell({ plane, ...page }: ProductShellPageProps &
   const active = projection.active(page.activePath)?.href ?? page.activePath;
   const catalog = projection.navigation.map(entry => ({ id: entry.id, label: entry.label, href: entry.href, plane }));
   const configuration: ProductShellConfiguration = {
-    productCode: "showcase", plane, snapshot, brand: { label: "\u5982\u5f71", tag: "\u6a21\u677f\u667a\u80fd\u4f53", logoSrc: "/logo.svg", home: prefix + "/overview", tier: "pro" }, scope, catalog, onNavigate: navigate,
+    productCode: "showcase", plane, snapshot, brand: { label: "\u5982\u5f71", tag: "\u6a21\u677f\u667a\u80fd\u4f53", logoSrc: "/logo.svg", home: prefix + "/overview" }, scope, catalog, onNavigate: navigate,
     launcherGroups: frameNavigationGroups(plane).map(group => ({ key: group.id, label: group.title, items: group.entries.filter(entry => entry.id !== projection.home?.id).map(entry => ({ key: entry.id, icon: entry.icon, ...(entry.id === "work" ? { tags: [{ key: "tasks", label: "6", hot: true }] } : {}) })) })).filter(group => group.items.length > 0),
     buttons: { help: { label: "\u5e2e\u52a9", icon: "help" }, save: { label: "\u4fdd\u5b58\u6587\u6863", icon: "check" } },
     assistant: { animatedSrc: agentAnimatedSrc, staticSrc: agentAvatarSrc, open: page.page?.id === "assistant" || ai.open, onOpenChange: open => {
