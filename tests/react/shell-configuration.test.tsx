@@ -53,7 +53,7 @@ it('keeps shared scope/account panels identical when route content and sidebar c
   const { rerender } = render(tree('/home'));
   await user.click(screen.getByRole('button', { name: 'Current scope' }));
   const scope = screen.getByRole('dialog', { name: 'Current scope' }).textContent;
-  expect(scope).toContain('AI credits');
+  expect(scope).toContain('AI Credits');
   expect(scope).toContain('Example Organization');
   expect(scope).toContain('Default workspace');
   await user.keyboard('{Escape}');
@@ -142,9 +142,10 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     view.rerender(tree(path));
     await user.click(screen.getByRole("button", { name: "Current scope" }));
     const dialog = within(screen.getByRole("dialog", { name: "Current scope" }));
-    expect(dialog.getByText("AI credits")).toBeInTheDocument();
+    expect(dialog.getByText("AI Credits")).toBeInTheDocument();
     expect(dialog.getByText("Shared workspace credits")).toBeInTheDocument();
-    expect(dialog.getByText("1,000")).toBeInTheDocument();
+    expect(dialog.getByText("Used 200 · 20%")).toBeVisible();
+    expect(dialog.getByRole("progressbar", { name: "AI Credits" })).toHaveAttribute("aria-valuenow", "20");
     expect(dialog.getByText("Storage")).toBeInTheDocument();
     expect(dialog.getByText("Unavailable")).toBeInTheDocument();
     expect(dialog.getByRole("link", { name: "App center" })).toHaveAttribute("href", "/applications");
@@ -174,7 +175,7 @@ it('keeps the standard panel layout across products and ignores old panel overri
   expect(screen.queryByText('ENT')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Current scope' }));
   const scope = within(screen.getByRole('dialog', { name: 'Current scope' }));
-  expect(scope.getByText('AI credits')).toBeInTheDocument();
+  expect(scope.getByText('AI Credits')).toBeInTheDocument();
   expect(scope.getByRole('link', { name: 'Tenant information' })).toBeInTheDocument();
   expect(scope.queryByText('Legacy row')).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Account menu' }));
@@ -218,7 +219,7 @@ it('uses the workforce panel without inheriting tenant resources', async () => {
   const dialog = within(screen.getByRole('dialog', { name: 'Current scope' }));
   expect(screen.getByText('ADMIN')).toBeInTheDocument();
   expect(dialog.getByText('Product operations')).toBeInTheDocument();
-  expect(dialog.queryByText('AI credits')).toBeNull();
+  expect(dialog.queryByText('AI Credits')).toBeNull();
   expect(dialog.queryByText('Switch tenant')).toBeNull();
   expect(dialog.getByRole('button', { name: 'Platform integration' })).toBeInTheDocument();
   await user.click(dialog.getByRole('button', { name: 'Permissions' }));
@@ -245,4 +246,26 @@ it('keeps the C2 workspace credit and storage amounts in their original scope', 
     { metric: "other", limit: 999, remaining: 999 },
   ])).toEqual({ aiCredits: { limit: 300, remaining: 120 }, storageBytes: { limit: 1024, remaining: -64 } });
   expect(productTenantQuotas([])).toEqual({ aiCredits: null, storageBytes: null });
+});
+
+it('keeps missing AI Credits first in the same resource section and displays storage usage inline', async () => {
+  const user = userEvent.setup(), base = configuration();
+  const GiB = 1024 ** 3;
+  const config = { ...base, scope: { ...base.scope, tenantPanel: {
+    ...base.scope.tenantPanel,
+    quotas: { aiCredits: null, storageBytes: { limit: 100 * GiB, remaining: 98.5 * GiB } },
+  } } } satisfies ProductShellConfiguration;
+  render(<ThemeProvider><ProductShellConfigurationProvider configuration={config}>
+    <ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()} />
+  </ProductShellConfigurationProvider></ThemeProvider>);
+  await user.click(screen.getByRole('button', { name: 'Current scope' }));
+  const dialog = within(screen.getByRole('dialog', { name: 'Current scope' }));
+  const section = dialog.getByText('Resources').parentElement!;
+  expect(section.children).toHaveLength(3);
+  expect(section.children[1]).toHaveTextContent('AI Credits');
+  expect(section.children[1]).toHaveTextContent('Unavailable');
+  expect(section.children[1]).not.toContainElement(dialog.getByRole('progressbar', { name: 'Storage' }));
+  expect(section.children[2]).toHaveTextContent('Storage');
+  expect(section.children[2]).toHaveTextContent(/Total 100\s*G/);
+  expect(dialog.getByText('Used 1.5 G · 1.5%')).toBeVisible();
 });

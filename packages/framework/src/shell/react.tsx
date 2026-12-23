@@ -3,6 +3,7 @@ import { AppSidebarNav } from "./sidebar-react.js";
 import { ShellInspectorContext, ShellRegionContext } from "./inspector-context.js";
 import { ProtectedInteractionContext } from "../gates/session-context.js";
 import { ProductSessionActionFeedback, useProductLogout } from "./session-actions.js";
+import { TenantQuotaSection } from "./tenant-quota-section.js";
 export { useProductTenantPanel, productTenantQuotas } from "./tenant-panel.js";
 export { ProductSessionActionFeedback, useProductLogout } from "./session-actions.js";
 export { useShellInspectorTarget } from "./inspector-context.js";
@@ -147,25 +148,6 @@ function externalOrLocal(raw: string): string {
   if (raw.startsWith('/')) return safeShellHref(raw);
   const url = new URL(raw); if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid shell link'); return url.href;
 }
-function tenantQuotaRows(panel: ProductTenantPanel, locale: string, word: (en: string, zh: string) => string) {
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  const resources: ShellResourcePanelProps["resources"][number][] = [];
-  const missing: { icon: IconName; label: string; description: string }[] = [];
-  const meter = (quota: ProductTenantQuota | null, icon: IconName, label: string, description: string, format: (value: number) => string, unit: string) => {
-    if (!quota || !Number.isFinite(quota.limit) || quota.limit < 0 || !Number.isFinite(quota.remaining) || quota.remaining > quota.limit) {
-      missing.push({ icon, label, description });
-      return;
-    }
-    const used = quota.limit - quota.remaining;
-    resources.push({ icon, label, description, value: format(quota.limit), unit, percent: quota.limit > 0 ? used / quota.limit * 100 : used > 0 ? 100 : 0,
-      valueLabel: word("Used","\u5df2\u7528") + " " + format(used) + " " + unit, chevron: false });
-  };
-  const mib = (n: number) => number.format(n / 1048576);
-  meter(panel.quotas.aiCredits, "sparkles", word("AI credits","AI \u70b9\u6570"), word("Shared workspace credits","\u5de5\u4f5c\u533a\u5171\u4eab\u989d\u5ea6"), n => number.format(n), word("credits","\u5206"));
-  meter(panel.quotas.storageBytes, "database", word("Storage","\u5b58\u50a8\u5bb9\u91cf"), word("Shared workspace storage","\u5de5\u4f5c\u533a\u5171\u4eab\u5b58\u50a8"), mib, "MiB");
-  return { resources, missing };
-}
-
 type HeaderConfiguration =
   | { readonly kind: "standard"; readonly scope: StandardProductScope; readonly account: StandardProductAccount;
       readonly launcherGroups: ProductShellConfiguration["launcherGroups"]; readonly customPanels: ProductShellConfiguration["customPanels"] }
@@ -286,7 +268,6 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   const generation = useRef(0);
   const preferenceCallback = useRef(props.onPreferencesChange); preferenceCallback.current = props.onPreferencesChange;
   useEffect(() => { preferenceCallback.current?.(Object.freeze({ mode:theme.mode, density:theme.density, fontSize:theme.fontSize, locale, contentWidth: width })); }, [theme.mode, theme.density, theme.fontSize, locale, width]);
-  const tenantQuotas = tenantPanel ? tenantQuotaRows(tenantPanel, locale, word) : null;
   useEffect(() => { setLocale(locales[0]!); try { const saved = JSON.parse(localStorage.getItem(key) ?? '{}'); if (locales.includes(saved.locale)) setLocale(saved.locale); } catch {} }, [key, localeKey]);
   const remember = (nextLocale: string, nextWidth: typeof width) => { setLocale(nextLocale); if (nextWidth !== width) setWidth(nextWidth); try { localStorage.setItem(key, JSON.stringify({ locale: nextLocale })); } catch {} };
   const closeSearch = () => { setQuery(''); setResults([]); generation.current++; };
@@ -368,13 +349,10 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
       {authenticated && mode.visible.G4 && <div data-group="G4" ><ShellResourceMenu open={!blocked && panel === "scope"} onOpenChange={open => changePanel("scope", open)} panelPage={panelPage === "scope" ? scopeSwitcher() : undefined}
         trigger={{icon:'buildings',ariaLabel:word('Current scope','\u5f53\u524d\u8303\u56f4'),label:scope.label||word('Organization','\u7ec4\u7ec7'),contextLabel:scope.detail||word('Pending','\u5f85\u540c\u6b65')}}
         header={{title:scope.title||word('Details pending','\u8be6\u60c5\u5f85\u540c\u6b65'),lead:scope.logoSrc?'logo':'icon',icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{avatarSrc:asset(scope.logoSrc)}:{}),titleAside:scope.kind?<Badge>{scope.kind==='organization'?word('Organization','\u7ec4\u7ec7'):word('Personal','\u4e2a\u4eba')}</Badge>:undefined,metaRows:[{key:'detail',content:scope.detail||word('Pending','\u5f85\u540c\u6b65')}]}}
-        resources={tenantQuotas?.resources ?? scope.panel?.resources ?? []}
-        resourcesTitle={tenantPanel ? word("Resources","\u8d44\u6e90") : scope.panel?.resourcesTitle}
-        summary={tenantQuotas ? (tenantQuotas.missing.length > 0 && (
-          <ShellPanelSection title={tenantQuotas.resources.length ? undefined : word("Resources","\u8d44\u6e90")}>
-            {tenantQuotas.missing.map(row => <ShellPanelRow key={row.label} {...row} value={word("Unavailable","\u6682\u65e0\u6570\u636e")} />)}
-          </ShellPanelSection>
-        )) : scope.panel?scope.panel.summary:<>{scope.resources && snapshot.status==='authenticated' && scope.resources.report.plane===plane && scope.resources.report.scopeKey===snapshot.scopeKey && <ResourcePanel {...scope.resources} />}{scope.rows.length>0 && <ShellPanelSection>{scope.rows.map(row=><ShellPanelRow key={row.id} label={row.label} value={row.value} description={row.description}/>)}</ShellPanelSection>}</>}
+        resources={tenantPanel ? [] : scope.panel?.resources ?? []}
+        resourcesTitle={scope.panel?.resourcesTitle}
+        summary={tenantPanel ? <TenantQuotaSection quotas={tenantPanel.quotas} locale={locale} />
+          : scope.panel?scope.panel.summary:<>{scope.resources && snapshot.status==='authenticated' && scope.resources.report.plane===plane && scope.resources.report.scopeKey===snapshot.scopeKey && <ResourcePanel {...scope.resources} />}{scope.rows.length>0 && <ShellPanelSection>{scope.rows.map(row=><ShellPanelRow key={row.id} label={row.label} value={row.value} description={row.description}/>)}</ShellPanelSection>}</>}
         actions={<>{tenantPanel ? <>
           <ShellPanelRow icon="squares-four" label={word("App center","\u5e94\u7528\u4e2d\u5fc3")} href={externalOrLocal(tenantPanel.appCenterHref)} onClick={closeScope} />
           <ShellPanelRow icon="buildings" label={word("Tenant information","\u79df\u6237\u4fe1\u606f")} href={externalOrLocal(tenantPanel.tenantInfoHref)} onClick={closeScope} />
