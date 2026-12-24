@@ -61,11 +61,12 @@ Header mode. FW composes the panels with DS controls.
 - Customer `scope.tenantPanel` is required. The verified workspace snapshot
   supplies the organization and workspace names. The panel includes AI
   credits, storage, app center, tenant information and an inline selector.
-  AI credits are a shared workspace resource. C2 supplies the pools
-  available under the tenant's policy for the current product.
-  Missing resource readings are shown as unavailable. Use
-  `useProductTenantPanel` with a bound C2 reader that returns the authorized
-  tier and `productTenantQuotas`. FW displays one of `FREE`, `STRT`, `PRO`,
+  Read shared AI credits and storage from the authorized Platform
+  `GET /platform/workspace-resources` endpoint using the active user's
+  workspace ticket. The product server validates the response with
+  `parseWorkspaceResourceQuotas` from `@vxturestudio/app-framework-server/platform`.
+  Bind those quotas and the authorized C2 tier through `useProductTenantPanel`.
+  Missing resource readings are shown as unavailable. FW displays one of `FREE`, `STRT`, `PRO`,
   `BIZ` or `ENT` next to the product identity for a signed-in customer with a
   confirmed tier.
 - Workforce `scope` binds `permissionsHref` and `integrationHref` to authorized

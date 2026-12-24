@@ -1,5 +1,5 @@
 {
- "name":"@vxturestudio/ai-framework-server","version":"2.0.2","private":false,
+ "name":"@vxturestudio/ai-framework-server","version":"2.0.3","private":false,
  "description":"Product-hosted AI command coordination and durable event runtime",
  "type":"module","sideEffects":false,"files":["dist","README.md"],
  "repository":{"type":"git","url":"https://github.com/VXTURESTUDIO/vxture-framework.git","directory":"packages/ai-framework-server"},

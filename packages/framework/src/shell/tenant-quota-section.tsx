@@ -1,11 +1,16 @@
-import { ShellPanelMeterRow, ShellPanelRow, ShellPanelSection, type IconName } from "@vxture/design-system";
+import {
+  ShellPanelMeterRow, ShellPanelRow, ShellPanelSection,
+  Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
+  type IconName,
+} from "@vxture/design-system";
 import type { ProductTenantEntitlement, ProductTenantQuota } from "./react.js";
 
 const storageUnits = [
-  { unit: "T", bytes: 1024 ** 4 },
-  { unit: "G", bytes: 1024 ** 3 },
-  { unit: "M", bytes: 1024 ** 2 },
-  { unit: "K", bytes: 1024 },
+  { unit: "PB", bytes: 1024 ** 5 },
+  { unit: "TB", bytes: 1024 ** 4 },
+  { unit: "GB", bytes: 1024 ** 3 },
+  { unit: "MB", bytes: 1024 ** 2 },
+  { unit: "KB", bytes: 1024 },
   { unit: "B", bytes: 1 },
 ];
 
@@ -19,7 +24,9 @@ export function TenantQuotaSection({ quotas, locale }: {
 
   function formatStorage(bytes: number) {
     const scale = storageUnits.find(unit => bytes >= unit.bytes) ?? storageUnits[storageUnits.length - 1]!;
-    return { value: number.format(bytes / scale.bytes), unit: scale.unit };
+    const amount = bytes / scale.bytes;
+    const format = new Intl.NumberFormat(locale, { maximumFractionDigits: amount >= 100 || scale.unit === "B" ? 0 : 1 });
+    return { value: format.format(amount), unit: scale.unit };
   }
 
   function renderQuota(quota: ProductTenantQuota | null, row: {
@@ -48,11 +55,15 @@ export function TenantQuotaSection({ quotas, locale }: {
 
     if (ratio === null) {
       return <ShellPanelRow {...row} valueTone="strong"
-        value={<>{value}{total.unit && <span className="text-label-small text-muted-foreground"> {total.unit}</span>}
-          <span className="block text-body-small text-muted-foreground">{usage}</span></>} />;
+        value={<TooltipProvider><Tooltip>
+          <TooltipTrigger render={<span tabIndex={0} />}>
+            {value}{total.unit && <span className="text-label-small text-muted-foreground"> {total.unit}</span>}
+          </TooltipTrigger>
+          <TooltipContent>{usage}</TooltipContent>
+        </Tooltip></TooltipProvider>} />;
     }
     return <ShellPanelMeterRow {...row} value={value} unit={total.unit} percent={Math.min(ratio * 100, 100)}
-      valueLabel={usage} detailsMode="inline" chevron={false} />;
+      valueLabel={usage} detailsMode="tooltip" chevron={false} />;
   }
 
   return <ShellPanelSection title={zh ? "\u8d44\u6e90" : "Resources"}>
