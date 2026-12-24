@@ -1,4 +1,8 @@
-import { ShellPanelMeterRow, ShellPanelRow, ShellPanelSection, type IconName } from "@vxture/design-system";
+import {
+  ShellPanelMeterRow, ShellPanelRow, ShellPanelSection,
+  Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
+  type IconName,
+} from "@vxture/design-system";
 import type { ProductTenantEntitlement, ProductTenantQuota } from "./react.js";
 
 const storageUnits = [
@@ -51,11 +55,15 @@ export function TenantQuotaSection({ quotas, locale }: {
 
     if (ratio === null) {
       return <ShellPanelRow {...row} valueTone="strong"
-        value={<>{value}{total.unit && <span className="text-label-small text-muted-foreground"> {total.unit}</span>}
-          <span className="block text-body-small text-muted-foreground">{usage}</span></>} />;
+        value={<TooltipProvider><Tooltip>
+          <TooltipTrigger render={<span tabIndex={0} />}>
+            {value}{total.unit && <span className="text-label-small text-muted-foreground"> {total.unit}</span>}
+          </TooltipTrigger>
+          <TooltipContent>{usage}</TooltipContent>
+        </Tooltip></TooltipProvider>} />;
     }
     return <ShellPanelMeterRow {...row} value={value} unit={total.unit} percent={Math.min(ratio * 100, 100)}
-      valueLabel={usage} detailsMode="inline" chevron={false} />;
+      valueLabel={usage} detailsMode="tooltip" chevron={false} />;
   }
 
   return <ShellPanelSection title={zh ? "\u8d44\u6e90" : "Resources"}>

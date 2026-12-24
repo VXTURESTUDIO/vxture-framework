@@ -144,8 +144,9 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     const dialog = within(screen.getByRole("dialog", { name: "Current scope" }));
     expect(dialog.getByText("AI Credits")).toBeInTheDocument();
     expect(dialog.getByText("Shared workspace credits")).toBeInTheDocument();
-    expect(dialog.getByText("Used 200 · 20%")).toBeVisible();
+    expect(dialog.queryByText("Used 200 · 20%")).not.toBeInTheDocument();
     expect(dialog.getByRole("progressbar", { name: "AI Credits" })).toHaveAttribute("aria-valuenow", "20");
+    expect(dialog.getByLabelText("Used 200 · 20%")).toHaveAttribute("tabindex", "0");
     expect(dialog.getByText("Storage")).toBeInTheDocument();
     expect(dialog.getByText("Unavailable")).toBeInTheDocument();
     expect(dialog.getByRole("link", { name: "App center" })).toHaveAttribute("href", "/applications");
@@ -248,7 +249,7 @@ it('keeps the C2 workspace credit and storage amounts in their original scope', 
   expect(productTenantQuotas([])).toEqual({ aiCredits: null, storageBytes: null });
 });
 
-it('keeps missing AI Credits first in the same resource section and displays storage usage inline', async () => {
+it('keeps AI Credits first and shows storage usage on hover', async () => {
   const user = userEvent.setup(), base = configuration();
   const GiB = 1024 ** 3;
   const config = { ...base, scope: { ...base.scope, tenantPanel: {
@@ -267,7 +268,27 @@ it('keeps missing AI Credits first in the same resource section and displays sto
   expect(section.children[1]).not.toContainElement(dialog.getByRole('progressbar', { name: 'Storage' }));
   expect(section.children[2]).toHaveTextContent('Storage');
   expect(section.children[2]).toHaveTextContent(/Total 100\s*GB/);
-  expect(dialog.getByText('Used 1.5 GB · 1.5%')).toBeVisible();
+  expect(dialog.queryByText('Used 1.5 GB · 1.5%')).not.toBeInTheDocument();
+  await user.hover(dialog.getByLabelText('Used 1.5 GB · 1.5%'));
+  expect(await screen.findByRole('tooltip')).toHaveTextContent('Used 1.5 GB · 1.5%');
+});
+
+it('keeps zero-limit use in a keyboard-accessible tooltip without showing a percentage bar', async () => {
+  const user = userEvent.setup(), base = configuration();
+  const config = { ...base, scope: { ...base.scope, tenantPanel: {
+    ...base.scope.tenantPanel,
+    quotas: { aiCredits: { limit: 0, remaining: -5 }, storageBytes: null },
+  } } } satisfies ProductShellConfiguration;
+  render(<ThemeProvider><ProductShellConfigurationProvider configuration={config}>
+    <ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()} />
+  </ProductShellConfigurationProvider></ThemeProvider>);
+  await user.click(screen.getByRole('button', { name: 'Current scope' }));
+  const dialog = within(screen.getByRole('dialog', { name: 'Current scope' }));
+  expect(dialog.queryByRole('progressbar', { name: 'AI Credits' })).not.toBeInTheDocument();
+  expect(dialog.queryByText('Used 5 · —')).not.toBeInTheDocument();
+  await user.tab();
+  expect(document.activeElement).toHaveTextContent('Total 0');
+  expect(await screen.findByRole('tooltip')).toHaveTextContent('Used 5 · —');
 });
 
 it('places the configured system settings destination last in the authenticated tools group', async () => {
