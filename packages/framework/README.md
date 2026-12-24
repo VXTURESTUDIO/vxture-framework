@@ -59,7 +59,8 @@ data, destinations and actions. The page selects a layout and a declared
 Header mode. FW composes the panels with DS controls.
 
 - Customer `scope.tenantPanel` is required. The verified workspace snapshot
-  supplies the organization and workspace names. The panel includes AI
+  supplies the organization and workspace names. The panel uses the DS tenant
+  logo fallback when the host has no authorized `scope.logoSrc`. It includes AI
   credits, storage, app center, tenant information and the DS adjacent scope
   picker. Tenant and account action rows use DS sizing. Bind tenant switching
   for every supported customer session source through `/api/tenant-context/options`

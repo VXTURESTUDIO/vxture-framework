@@ -142,6 +142,7 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     view.rerender(tree(path));
     await user.click(screen.getByRole("button", { name: "Current scope" }));
     const dialog = within(screen.getByRole("dialog", { name: "Current scope" }));
+    expect(dialog.getByRole("img", { name: "Example Organization" })).toBeInTheDocument();
     expect(dialog.getByText("AI Credits")).toBeInTheDocument();
     expect(dialog.getByText("Shared workspace credits")).toBeInTheDocument();
     expect(dialog.queryByText("Used 200 · 20%")).not.toBeInTheDocument();
