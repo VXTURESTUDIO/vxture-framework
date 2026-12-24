@@ -122,7 +122,7 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
       {props.onRecover&&(run?.sync!=='current'&&!!run||draft.status==='outcome-unknown')&&<Button variant="outline" onClick={props.onRecover}>{l.recover}</Button>}
     </>}
     <form className="vx-ai-composer" onSubmit={e=>{e.preventDefault();send();}}>
-      <InputGroup appearance="composer" aria-label={l.input}>
+      <InputGroup appearance="composer" className="rounded-lg border-border bg-muted/40 shadow-none dark:bg-muted/40" aria-label={l.input}>
       <InputGroupTextarea ref={input} aria-label={l.input} placeholder={l.input} value={ready?draft.text:''} disabled={locked} maxLength={32768} onChange={e=>controller.edit(e.target.value)} rows={3}
         onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={()=>{composing.current=false;}}
         onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!composing.current&&!e.nativeEvent.isComposing){e.preventDefault();send();}}}/>
