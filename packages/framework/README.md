@@ -96,6 +96,9 @@ the current RP session. The latter rechecks the selected membership, performs
 top-level Accounts authorization, and replaces the local session only when the
 same subject and central session return the exact selected scope. Give the
 hook the current customer scope key so old results cannot follow a switch.
+When a signed-in customer is blocked by workspace entitlement, subscription or
+seat requirements, `CustomerGatePage` reuses the tenant picker. It sends the
+original business destination and lets the server recheck admission there.
 
 ## Product session navigation
 

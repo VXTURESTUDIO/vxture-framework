@@ -44,7 +44,7 @@ export function productTenantQuotas(pools: readonly { metric: string; limit: num
   return { aiCredits: quota("ai.credit"), storageBytes: quota("storage.bytes") };
 }
 
-async function readSwitcher(signal: AbortSignal, expectedActiveKey: string | undefined, reportFailure: (failed: boolean) => void): Promise<ProductTenantPanel["switcher"]> {
+async function readSwitcher(signal: AbortSignal, expectedActiveKey: string | undefined, destination: string | undefined, reportFailure: (failed: boolean) => void): Promise<ProductTenantPanel["switcher"]> {
   const response = await fetch("/api/tenant-context/options", { cache: "no-store", signal });
   if (!response.ok) return unavailable;
   const data = await response.json();
@@ -81,7 +81,7 @@ async function readSwitcher(signal: AbortSignal, expectedActiveKey: string | und
       const fields = new URLSearchParams({
         organizationId: choice.organizationId,
         workspaceId: choice.workspaceId,
-        returnTo: location.pathname + location.search + location.hash,
+        returnTo: destination ?? (location.pathname + location.search + location.hash),
       });
       void navigateProductSession("customer", "switch-tenant", fields).catch(() => {
         switching = false;
@@ -103,20 +103,36 @@ export function useProductTenantPanel(input: {
   const { scopeKey, readEntitlement } = input;
   const expectedActiveKey = input.activeOrganizationId && input.activeWorkspaceId ?
     keyFor(input.activeOrganizationId, input.activeWorkspaceId) : undefined;
+  const { switcher, switchFailed } = useProductTenantSwitcher(scopeKey, expectedActiveKey);
   const [entitlement, setEntitlement] = useState<{ key: string; value: ProductTenantEntitlement }>();
+  useEffect(() => {
+    if (!scopeKey) return;
+    const controller = new AbortController();
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]);
+    setEntitlement(undefined);
+    void readEntitlement(signal, scopeKey).then(value => {
+      if (!signal.aborted) setEntitlement({ key: scopeKey, value });
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [scopeKey, readEntitlement]);
+
+  return {
+    appCenterHref: input.appCenterHref, tenantInfoHref: input.tenantInfoHref,
+    ...(entitlement?.key === scopeKey ? entitlement.value : emptyEntitlement),
+    switcher, switchFailed,
+  };
+}
+
+export function useProductTenantSwitcher(scopeKey: string | null, expectedActiveKey?: string, destination?: string) {
   const [switcher, setSwitcher] = useState<{ key: string; value: ProductTenantPanel["switcher"] }>();
   const [switchFailed, setSwitchFailed] = useState(false);
   useEffect(() => {
     if (!scopeKey) return;
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]);
-    setEntitlement(undefined);
     setSwitcher(undefined);
     setSwitchFailed(false);
-    void readEntitlement(signal, scopeKey).then(value => {
-      if (!signal.aborted) setEntitlement({ key: scopeKey, value });
-    }).catch(() => {});
-    void readSwitcher(signal, expectedActiveKey, failed => {
+    void readSwitcher(signal, expectedActiveKey, destination, failed => {
       if (!controller.signal.aborted) setSwitchFailed(failed);
     }).then(value => {
       if (!controller.signal.aborted) setSwitcher({ key: scopeKey, value: signal.aborted ? unavailable : value });
@@ -124,11 +140,9 @@ export function useProductTenantPanel(input: {
       if (!controller.signal.aborted) setSwitcher({ key: scopeKey, value: unavailable });
     });
     return () => controller.abort();
-  }, [scopeKey, readEntitlement, expectedActiveKey]);
+  }, [scopeKey, expectedActiveKey, destination]);
   return {
-    appCenterHref: input.appCenterHref, tenantInfoHref: input.tenantInfoHref,
-    ...(entitlement?.key === scopeKey ? entitlement.value : emptyEntitlement),
-    switcher: switcher?.key === scopeKey ? switcher.value : scopeKey ? { state: "loading" } : unavailable,
+    switcher: switcher?.key === scopeKey ? switcher.value : scopeKey ? { state: "loading" } as const : unavailable,
     switchFailed,
   };
 }
