@@ -16,6 +16,7 @@ export interface CustomerScopeChoice {
   readonly organizationShortName: string;
   readonly workspaceName: string;
   readonly kind: "organization" | "personal";
+  readonly isDefault?: boolean;
 }
 
 interface ScopeHint {
@@ -199,7 +200,8 @@ function createOidcOperations(config: OidcClientConfig, authorization: () => Pro
           const organizationShortName = label(item.display_name);
           const workspaceName = label(item.workspace.name);
           if (!organizationName || !workspaceName) throw new CustomerProtocolError("invalid_response");
-          choices.push({ organizationId: org, workspaceId: workspace, organizationName, organizationShortName, workspaceName, kind });
+          choices.push({ organizationId: org, workspaceId: workspace, organizationName, organizationShortName, workspaceName, kind,
+            ...(item.is_default === true && item.workspace.is_default === true ? { isDefault: true } : {}) });
         }
         if (result.nextCursor === null) return choices;
         if (typeof result.nextCursor !== "string" || !result.nextCursor || result.nextCursor.length > 512 || cursors.has(result.nextCursor)) throw new CustomerProtocolError("invalid_response");

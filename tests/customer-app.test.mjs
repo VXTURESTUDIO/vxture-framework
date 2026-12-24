@@ -38,3 +38,33 @@ test('direct OIDC client construction rejects untrusted or credentialed issuer U
     assert.throws(() => createOidcClient({ issuer, clientId: 'a', productCode: 'fixturea', redirectUri: config.redirectUri }, ports.authorization));
   }
 });
+
+test('marks the default sign-in destination only when both tenant and workspace are default', async () => {
+  const options = [
+    { tenantDefault: false, workspaceDefault: true },
+    { tenantDefault: true, workspaceDefault: false },
+    { tenantDefault: true, workspaceDefault: true },
+  ];
+  const items = options.map(({ tenantDefault, workspaceDefault }, index) => ({
+    tenant_id: tenantDefault ? '10000000-0000-4000-a000-000000000100' : '10000000-0000-4000-a000-000000000101',
+    name: 'Tenant',
+    display_name: 'Tenant',
+    type: 'organization',
+    is_default: tenantDefault,
+    workspace: {
+      id: '10000000-0000-4000-a000-00000000020' + index,
+      name: 'Workspace ' + index,
+      is_default: workspaceDefault,
+    },
+  }));
+  const client = createOidcClient(config, ports.authorization, {
+    async request(url, { headers }) {
+      assert.equal(url, config.issuer + '/oidc/tenant-context/options?limit=100');
+      assert.equal(new Headers(headers).get('authorization'), 'Bearer fixture-session');
+      return Response.json({ authorization: 'membership_only', items, nextCursor: null });
+    },
+    keys() { throw Error('Options should only call the membership endpoint'); },
+  });
+  const choices = await client.customerScopeChoices('fixture-session');
+  assert.deepEqual(choices.map(choice => choice.isDefault === true), [false, false, true]);
+});

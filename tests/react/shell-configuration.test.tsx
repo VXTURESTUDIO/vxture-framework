@@ -131,7 +131,7 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     tier: "pro", appCenterHref: "/applications", tenantInfoHref: "https://console.example/tenant",
     quotas: { aiCredits: { limit: 1000, remaining: 800 }, storageBytes: null },
     switcher: { state: "ready", activeKey: "one", select, groups: [
-      { key: "org", title: "Organization", kind: "organization", options: [{ key: "one", label: "First workspace" }, { key: "two", label: "Second workspace" }] },
+      { key: "org", title: "Organization", kind: "organization", options: [{ key: "one", label: "First workspace", isDefault: true }, { key: "two", label: "Second workspace" }] },
     ] },
   } } } satisfies ProductShellConfiguration;
   const tree = (path: string) => <ThemeProvider><ProductShellConfigurationProvider configuration={config}>
@@ -142,6 +142,7 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     view.rerender(tree(path));
     await user.click(screen.getByRole("button", { name: "Current scope" }));
     const dialog = within(screen.getByRole("dialog", { name: "Current scope" }));
+    expect(dialog.getByRole("img", { name: "Example Organization" })).toBeInTheDocument();
     expect(dialog.getByText("AI Credits")).toBeInTheDocument();
     expect(dialog.getByText("Shared workspace credits")).toBeInTheDocument();
     expect(dialog.queryByText("Used 200 · 20%")).not.toBeInTheDocument();
@@ -149,10 +150,20 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     expect(dialog.getByLabelText("Used 200 · 20%")).toHaveAttribute("tabindex", "0");
     expect(dialog.getByText("Storage")).toBeInTheDocument();
     expect(dialog.getByText("Unavailable")).toBeInTheDocument();
-    expect(dialog.getByRole("link", { name: "App center" })).toHaveAttribute("href", "/applications");
-    expect(dialog.getByRole("link", { name: "Tenant information" })).toHaveAttribute("href", "https://console.example/tenant");
-    await user.click(dialog.getByRole("button", { name: "Switch tenant" }));
-    await user.click(dialog.getByText("Second workspace"));
+    const appCenter = dialog.getByRole("link", { name: /^App center/ });
+    expect(appCenter).toHaveAttribute("href", "/applications");
+    expect(within(appCenter).getByText("Browse available apps")).toBeVisible();
+    const tenantInfo = dialog.getByRole("link", { name: /^Tenant information/ });
+    expect(tenantInfo).toHaveAttribute("href", "https://console.example/tenant");
+    expect(within(tenantInfo).getByText("View tenant profile and verification")).toBeVisible();
+    const switchTenant = dialog.getByRole("button", { name: /^Switch tenant/ });
+    expect(within(switchTenant).getByText("Choose a tenant and workspace")).toBeVisible();
+    await user.click(switchTenant);
+    const picker = within(await screen.findByRole("dialog", { name: "Switch tenant" }));
+    expect(dialog.getByText("AI Credits")).toBeVisible();
+    expect(picker.getByRole("radio", { name: /^First workspace/ })).toBeChecked();
+    expect(picker.getByText("Default after sign-in")).toBeVisible();
+    await user.click(picker.getByText("Second workspace"));
     expect(select).toHaveBeenLastCalledWith("two");
     await vi.waitFor(() => expect(screen.queryByRole("dialog", { name: "Current scope" })).toBeNull());
   }
@@ -177,7 +188,7 @@ it('keeps the standard panel layout across products and ignores old panel overri
   await user.click(screen.getByRole('button', { name: 'Current scope' }));
   const scope = within(screen.getByRole('dialog', { name: 'Current scope' }));
   expect(scope.getByText('AI Credits')).toBeInTheDocument();
-  expect(scope.getByRole('link', { name: 'Tenant information' })).toBeInTheDocument();
+  expect(scope.getByRole('link', { name: /^Tenant information/ })).toBeInTheDocument();
   expect(scope.queryByText('Legacy row')).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Account menu' }));
   await screen.findByRole('link', { name: 'Account center' });
@@ -267,7 +278,8 @@ it('keeps AI Credits first and shows storage usage on hover', async () => {
   expect(section.children[1]).toHaveTextContent('Unavailable');
   expect(section.children[1]).not.toContainElement(dialog.getByRole('progressbar', { name: 'Storage' }));
   expect(section.children[2]).toHaveTextContent('Storage');
-  expect(section.children[2]).toHaveTextContent(/Total 100\s*GB/);
+  expect(section.children[2]).toHaveTextContent(/100\s*GB/);
+  expect(section.children[2]).not.toHaveTextContent('Total');
   expect(dialog.queryByText('Used 1.5 GB · 1.5%')).not.toBeInTheDocument();
   await user.hover(dialog.getByLabelText('Used 1.5 GB · 1.5%'));
   expect(await screen.findByRole('tooltip')).toHaveTextContent('Used 1.5 GB · 1.5%');
@@ -287,7 +299,7 @@ it('keeps zero-limit use in a keyboard-accessible tooltip without showing a perc
   expect(dialog.queryByRole('progressbar', { name: 'AI Credits' })).not.toBeInTheDocument();
   expect(dialog.queryByText('Used 5 · —')).not.toBeInTheDocument();
   await user.tab();
-  expect(document.activeElement).toHaveTextContent('Total 0');
+  expect(document.activeElement).toHaveTextContent(/^0$/);
   expect(await screen.findByRole('tooltip')).toHaveTextContent('Used 5 · —');
 });
 

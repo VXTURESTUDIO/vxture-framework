@@ -10,6 +10,7 @@ interface ScopeChoice {
   organizationName: string;
   workspaceName: string;
   kind: "organization" | "personal";
+  isDefault?: boolean;
 }
 
 const emptyEntitlement: ProductTenantEntitlement = {
@@ -26,6 +27,7 @@ function isChoice(value: unknown): value is ScopeChoice {
   return id(choice.organizationId) && id(choice.workspaceId) &&
     typeof choice.organizationName === "string" && !!choice.organizationName.trim() &&
     typeof choice.workspaceName === "string" && !!choice.workspaceName.trim() &&
+    (choice.isDefault === undefined || typeof choice.isDefault === "boolean") &&
     (choice.kind === "organization" || choice.kind === "personal");
 }
 
@@ -50,6 +52,7 @@ async function readSwitcher(signal: AbortSignal, expectedActiveKey: string | und
   const active = data.active;
   const activeKey = id(active?.organizationId) && id(active?.workspaceId) ? keyFor(active.organizationId, active.workspaceId) : "";
   if (expectedActiveKey !== undefined && activeKey !== expectedActiveKey) return unavailable;
+  if (!data.choices.length) return { state: "empty" };
   const choices = new Map<string, ScopeChoice>();
   const groups = new Map<string, ProductTenantGroup>();
   for (const choice of data.choices as ScopeChoice[]) {
@@ -63,10 +66,10 @@ async function readSwitcher(signal: AbortSignal, expectedActiveKey: string | und
       options: [],
     };
     groups.set(choice.organizationId, { ...group, options: [...group.options, {
-      key, label: choice.workspaceName,
+      key, label: choice.workspaceName, ...(choice.isDefault ? { isDefault: true } : {}),
     }] });
   }
-  if (!choices.size || activeKey && !choices.has(activeKey)) return unavailable;
+  if (activeKey && !choices.has(activeKey)) return unavailable;
   let switching = false;
   return {
     state: "ready", activeKey, groups: [...groups.values()],
@@ -116,14 +119,16 @@ export function useProductTenantPanel(input: {
     void readSwitcher(signal, expectedActiveKey, failed => {
       if (!controller.signal.aborted) setSwitchFailed(failed);
     }).then(value => {
-      if (!signal.aborted) setSwitcher({ key: scopeKey, value });
-    }).catch(() => {});
+      if (!controller.signal.aborted) setSwitcher({ key: scopeKey, value: signal.aborted ? unavailable : value });
+    }).catch(() => {
+      if (!controller.signal.aborted) setSwitcher({ key: scopeKey, value: unavailable });
+    });
     return () => controller.abort();
   }, [scopeKey, readEntitlement, expectedActiveKey]);
   return {
     appCenterHref: input.appCenterHref, tenantInfoHref: input.tenantInfoHref,
     ...(entitlement?.key === scopeKey ? entitlement.value : emptyEntitlement),
-    switcher: switcher?.key === scopeKey ? switcher.value : unavailable,
+    switcher: switcher?.key === scopeKey ? switcher.value : scopeKey ? { state: "loading" } : unavailable,
     switchFailed,
   };
 }
