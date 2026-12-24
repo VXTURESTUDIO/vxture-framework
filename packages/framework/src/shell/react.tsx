@@ -151,6 +151,11 @@ function externalOrLocal(raw: string): string {
   if (raw.startsWith('/')) return safeShellHref(raw);
   const url = new URL(raw); if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid shell link'); return url.href;
 }
+function standardPanelLink(raw: string) {
+  const href = externalOrLocal(raw);
+  return href.startsWith("/") ? { href } : { href, newTab: true, trailingIcon: "external-link" as const };
+}
+
 type HeaderConfiguration =
   | { readonly kind: "standard"; readonly scope: StandardProductScope; readonly account: StandardProductAccount;
       readonly launcherGroups: ProductShellConfiguration["launcherGroups"]; readonly customPanels: ProductShellConfiguration["customPanels"] }
@@ -293,7 +298,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
         slots={(standardAccount.badges ?? []).slice(0, 5).map(({ key, src, label, earned }) => ({ key, src: asset(src), label, earned }))} />
     : customAccount?.extras;
   const routeLinks = standardAccount
-    ? [{ key: "account-center", label: word("Account center", "\u8d26\u53f7\u4e2d\u5fc3"), href: externalOrLocal(standardAccount.centerHref), icon: "user-circle" as const }]
+    ? [{ key: "account-center", label: word("Account center", "\u8d26\u53f7\u4e2d\u5fc3"), ...standardPanelLink(standardAccount.centerHref), icon: "user-circle" as const }]
     : (customAccount?.links ?? []).map(link => ({ ...link, href: externalOrLocal(link.href) }));
   const seen = new Set<string>();
   const launcherGroups = header.launcherGroups?.map(group => ({
@@ -347,11 +352,11 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
           <ShellPanelRow icon="squares-four"
             label={word("App center","\u5e94\u7528\u4e2d\u5fc3")}
             description={word("Browse available apps","\u67e5\u770b\u53ef\u7528\u5e94\u7528")}
-            href={externalOrLocal(tenantPanel.appCenterHref)} onClick={closeScope} />
+            {...standardPanelLink(tenantPanel.appCenterHref)} onClick={closeScope} />
           <ShellPanelRow icon="buildings"
             label={word("Tenant information","\u79df\u6237\u4fe1\u606f")}
             description={word("View tenant profile and verification","\u67e5\u770b\u79df\u6237\u8d44\u6599\u4e0e\u8ba4\u8bc1")}
-            href={externalOrLocal(tenantPanel.tenantInfoHref)} onClick={closeScope} />
+            {...standardPanelLink(tenantPanel.tenantInfoHref)} onClick={closeScope} />
           <TenantScopePicker locale={locale} switcher={tenantPanel.switcher} placement="adjacent" open={panelPage === "scope"}
             onOpenChange={open => setPanelPage(open ? "scope" : null)} onSelecting={closeScope} logoAsset={asset}
             trigger={<ShellPanelRow data-panel-page-trigger icon="arrow-left-right"
