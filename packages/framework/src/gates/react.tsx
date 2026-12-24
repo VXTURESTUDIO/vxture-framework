@@ -3,6 +3,9 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { UserIdentityCompact, StatusBadge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider } from "@vxture/design-system";
 import { ProtectedInteractionContext } from "./session-context.js";
+import { TenantScopePicker, tenantScopeLabel } from "../shell/tenant-scope-picker.js";
+import { useProductTenantSwitcher } from "../shell/tenant-panel.js";
+import { ProductSessionActionFeedback } from "../shell/session-actions.js";
 import { shellRecipe } from "../shell/layout.js";
 import type { AccessDecision } from "../contracts/access.js";
 import type { Plane, SessionSnapshot } from "../contracts/index.js";
@@ -13,6 +16,8 @@ import type { CustomerGateState, GateActionKey, GateLocale, GateRoutes, GateSele
 export interface GateCardProps {
   readonly selection: GateSelection;
   readonly presentation?: "entry" | "gate";
+  /** Original business destination for authenticated customer scope recovery. */
+  readonly tenantRecoveryDestination?: string;
   readonly productName: string;
   readonly welcomeName?: string;
   readonly locale: GateLocale;
@@ -81,6 +86,9 @@ export function GateCard(props: GateCardProps & { readonly titleId?: string; rea
           {model.actions.map((action, index) => <GateActionButton key={action.key} plane={selection.plane} index={index}
             disabled={pending} action={{ label: props.actionLabels?.[action.key] ?? action.label,
               href: action.href, newTab: action.newTab || props.recovery, onClick: onRecheck }} />)}
+          {props.tenantRecoveryDestination && selection.plane === "customer" &&
+            customerScopeRecoveryStates.has(selection.state) && !props.recovery &&
+            <CustomerGateTenantRecovery locale={locale} destination={props.tenantRecoveryDestination} />}
         </div>
       </div>
       <div className="vxf-gate-hint">
@@ -91,6 +99,22 @@ export function GateCard(props: GateCardProps & { readonly titleId?: string; rea
     </div>
   </section>;
 }
+
+function CustomerGateTenantRecovery({ locale, destination }: {
+  readonly locale: GateLocale;
+  readonly destination: string;
+}) {
+  const { switcher, switchFailed } = useProductTenantSwitcher(destination, undefined, destination);
+  return <>
+    <TenantScopePicker locale={locale} switcher={switcher} placement="adjacent"
+      trigger={<Button size="xl" variant="outline" type="button">{tenantScopeLabel(locale)}</Button>} />
+    {switchFailed && <ProductSessionActionFeedback action="switch-tenant" locale={locale} />}
+  </>;
+}
+
+const customerScopeRecoveryStates = new Set<CustomerGateState>([
+  "subscription", "subscription-member", "renew", "renew-member", "seat-required",
+]);
 
 export interface GatePageProps extends GateCardProps {
   readonly brandHref: string;
@@ -134,7 +158,7 @@ export function createCustomerGateCheck(project: (body: unknown) => CustomerGate
 }
 
 export function CustomerGatePage({ check, navigation, destination, failure, routes, ...chrome }: Omit<GatePageProps,
-  "selection" | "onRecheck" | "pending"> & {
+  "selection" | "onRecheck" | "pending" | "tenantRecoveryDestination"> & {
     readonly check: () => Promise<GateCheck>;
     readonly navigation: ReturnType<typeof createProductAccessNavigation>;
     readonly destination: string;
@@ -169,6 +193,7 @@ export function CustomerGatePage({ check, navigation, destination, failure, rout
   return <GatePage {...chrome}
     selection={{ plane: "customer", state: result?.state ?? (!attempt ? failure : undefined) ?? "checking" }}
     routes={{ ...routes, signin: navigation.signInHref(target) }}
+    tenantRecoveryDestination={target}
     onRecheck={() => {
       if (checking || rateWait) return;
       setResult(undefined);
