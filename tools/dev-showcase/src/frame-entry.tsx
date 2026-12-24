@@ -61,8 +61,8 @@ export function FrameEntryFlow({ plane, view, state, chrome, returnTo }: {
     welcomeName: plane === "workforce" ? "RUYIN WORK ADMIN" : "RUYIN WORK",
     ...(plane === "customer" ? { accountCenter: { label: zh ? "\u8d26\u53f7\u4e2d\u5fc3" : "Account center", href: "https://accounts.vxture.com" } } : {}),
     positioning: plane === "customer" ? "YOUR WORK, CONNECTED" : "PRODUCT OPERATIONS",
-    description: zh ? (plane === "customer" ? "\u8fde\u63a5\u4e1a\u52a1\u3001\u534f\u4f5c\u4e0e\u667a\u80fd\u80fd\u529b" : "\u7ba1\u7406\u4ea7\u54c1\u80fd\u529b\u3001\u5185\u5bb9\u4e0e\u914d\u7f6e") : (plane === "customer" ? "Work, collaboration and intelligence, connected" : "Product capabilities, content and configuration"),
-    descriptionSecondary: zh ? "\u7edf\u4e00\u5165\u53e3\uff0c\u8fde\u63a5\u6bcf\u4e00\u9879\u5de5\u4f5c" : "ONE FRAMEWORK. CONNECTED EXPERIENCES.",
+    description: plane === "customer" ? "连接业务、协作与智能能力" : "管理产品能力、内容与配置",
+    descriptionSecondary: plane === "customer" ? "Connect work, collaboration and intelligence" : "Manage product capabilities, content and configuration",
     accountSummary: {
       title: zh ? (plane === "customer" ? "\u5168\u5c40\u7edf\u4e00\u8d26\u53f7" : "\u5185\u90e8\u5458\u5de5\u8d26\u53f7") : (plane === "customer" ? "One connected account" : "Employee account"),
       description: zh ? (plane === "customer" ? "\u8d26\u53f7\u3001\u5355\u4f4d\u4e0e\u5de5\u4f5c\u7a7a\u95f4\uff0c\u4e00\u5904\u8fde\u63a5" : "\u4f7f\u7528\u5df2\u83b7\u6388\u6743\u7684\u5458\u5de5\u8d26\u53f7\u8fdb\u5165\u4ea7\u54c1\u8fd0\u8425\u7aef") : (plane === "customer" ? "Your account, organization and workspace, connected" : "Use your authorized employee account"),
