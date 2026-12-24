@@ -131,7 +131,7 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     tier: "pro", appCenterHref: "/applications", tenantInfoHref: "https://console.example/tenant",
     quotas: { aiCredits: { limit: 1000, remaining: 800 }, storageBytes: null },
     switcher: { state: "ready", activeKey: "one", select, groups: [
-      { key: "org", title: "Organization", kind: "organization", options: [{ key: "one", label: "First workspace" }, { key: "two", label: "Second workspace" }] },
+      { key: "org", title: "Organization", kind: "organization", options: [{ key: "one", label: "First workspace", isDefault: true }, { key: "two", label: "Second workspace" }] },
     ] },
   } } } satisfies ProductShellConfiguration;
   const tree = (path: string) => <ThemeProvider><ProductShellConfigurationProvider configuration={config}>
@@ -158,7 +158,11 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     const switchTenant = dialog.getByRole("button", { name: /^Switch tenant/ });
     expect(within(switchTenant).getByText("Choose a tenant and workspace")).toBeVisible();
     await user.click(switchTenant);
-    await user.click(dialog.getByText("Second workspace"));
+    const picker = within(await screen.findByRole("dialog", { name: "Switch tenant" }));
+    expect(dialog.getByText("AI Credits")).toBeVisible();
+    expect(picker.getByRole("radio", { name: /^First workspace/ })).toBeChecked();
+    expect(picker.getByText("Default after sign-in")).toBeVisible();
+    await user.click(picker.getByText("Second workspace"));
     expect(select).toHaveBeenLastCalledWith("two");
     await vi.waitFor(() => expect(screen.queryByRole("dialog", { name: "Current scope" })).toBeNull());
   }

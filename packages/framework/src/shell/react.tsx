@@ -11,7 +11,7 @@ import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
 import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, ContentWidthProvider, ContentWidthContainer, ShellContentRegion, useOptionalContentWidth, ShellAgentButton, ShellSearchBox, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Badge, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
   ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellUserMenu, ShellPreferencePanel,
-  ShellPanelPage, ShellPanelSlots, ShellSidebarFrame, ShellScopePanel, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellPanelSlot, type ShellLauncherGroup } from "@vxture/design-system";
+  ShellPanelPage, ShellPanelSlots, ShellSidebarFrame, ShellScopePanel, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellPanelSlot, type ShellLauncherGroup, type ShellScopeGroup } from "@vxture/design-system";
 import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
 import type { DisplayPreferences } from "./preferences.js";
 import { safeShellHref, validateHeaderMode, validateShellDestinations, shellRecipe, nextShellPanel, type ShellPanelKey, type HeaderMode, type ShellDestination, type ProductPageKind, type ProductShellRecipe } from "./index.js";
@@ -26,7 +26,7 @@ export interface ProductTenantGroup {
   readonly title: string;
   readonly kind: "organization" | "personal";
   readonly logoSrc?: string;
-  readonly options: readonly { readonly key: string; readonly label: string; readonly disabled?: boolean }[];
+  readonly options: readonly { readonly key: string; readonly label: string; readonly disabled?: boolean; readonly isDefault?: boolean }[];
 }
 
 export interface ProductTenantEntitlement {
@@ -43,7 +43,7 @@ export interface ProductTenantPanel extends ProductTenantEntitlement {
   readonly switchFailed?: boolean;
   readonly switcher:
     | { readonly state: "ready"; readonly activeKey: string; readonly groups: readonly ProductTenantGroup[]; readonly select: (key: string) => void }
-    | { readonly state: "unavailable" };
+    | { readonly state: "loading" | "empty" | "unavailable" };
 }
 
 export interface ProductShellScope {
@@ -238,32 +238,35 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   validateShellDestinations(scope.links ?? [], plane);
   const tenantPanel = plane === "customer" ? scope.tenantPanel : undefined;
   const tenantSwitcher = tenantPanel?.switcher;
+  const scopePickerTitle = word("Switch tenant", "\u5207\u6362\u79df\u6237");
   const closeScope = () => { setPanelPage(null); setPanel(null); };
   const scopeSwitcher = () => {
-    const title = tenantSwitcher ? word('Switch tenant','\u5207\u6362\u79df\u6237') : scope.switcher?.label;
+    const title = scope.switcher?.label;
     if (!title) return undefined;
     return <ShellPanelPage title={title} backLabel={word('Back','\u8fd4\u56de')} onBack={() => {
       setPanelPage(null);
       requestAnimationFrame(() => subpageReturn.current?.focus());
     }}>
-      {tenantSwitcher?.state === "ready" ? <ShellScopePanel ariaLabel={title}
-        value={tenantSwitcher.activeKey} groups={tenantSwitcher.groups.map(group => ({
-          key: group.key, title: group.title,
-          logoSrc: group.logoSrc ? asset(group.logoSrc) : undefined,
-          icon: group.kind === "personal" ? "user" : "buildings",
-          titleAside: <Badge>{group.kind === "personal" ? word("Personal", "\u4e2a\u4eba") : word("Organization", "\u7ec4\u7ec7")}</Badge>,
-          options: group.options.map(({ key, label, disabled }) => ({
-            key, label: label === "default workspace" ? word("Default workspace", "\u9ed8\u8ba4\u5de5\u4f5c\u533a") : label, disabled, icon: "workspace",
-          })),
-        }))} onSelect={key => {
-          if (key === tenantSwitcher.activeKey || !tenantSwitcher.groups.some(group => group.options.some(option => option.key === key && !option.disabled))) return;
-          closeScope();
-          tenantSwitcher.select(key);
-        }} />
-        : tenantSwitcher ? <p role="status" className="text-body-small text-muted-foreground">{word('Tenant choices are unavailable','\u6682\u65f6\u65e0\u6cd5\u8bfb\u53d6\u79df\u6237\u9009\u9879')}</p>
-        : scope.switcher?.render(closeScope)}
+      {scope.switcher?.render(closeScope)}
     </ShellPanelPage>;
   };
+  const tenantScopeGroups: ShellScopeGroup[] = tenantSwitcher?.state === "ready" ? tenantSwitcher.groups.map(group => ({
+    key: group.key,
+    title: group.title,
+    logoSrc: group.logoSrc ? asset(group.logoSrc) : undefined,
+    icon: group.kind === "personal" ? "user" : "buildings",
+    titleAside: <Badge>{group.kind === "personal" ? word("Personal", "\u4e2a\u4eba") : word("Organization", "\u7ec4\u7ec7")}</Badge>,
+    options: group.options.map(({ key, label, disabled, isDefault }) => ({
+      key, label: label === "default workspace" ? word("Default workspace", "\u9ed8\u8ba4\u5de5\u4f5c\u533a") : label,
+      disabled, icon: "workspace",
+      ...(isDefault ? { description: word("Default after sign-in", "\u767b\u5f55\u540e\u9ed8\u8ba4\u8fdb\u5165") } : {}),
+    })),
+  })) : [];
+  const tenantScopeStatus = <p role="status" className="text-body-small text-muted-foreground">
+      {tenantSwitcher?.state === "loading" ? word("Loading tenant choices", "\u6b63\u5728\u8bfb\u53d6\u79df\u6237\u9009\u9879")
+        : tenantSwitcher?.state === "empty" ? word("No available tenants and workspaces", "\u6ca1\u6709\u53ef\u7528\u7684\u79df\u6237\u548c\u5de5\u4f5c\u7a7a\u95f4")
+        : word("Tenant choices are unavailable", "\u6682\u65f6\u65e0\u6cd5\u8bfb\u53d6\u79df\u6237\u9009\u9879")}
+    </p>;
   const [query, setQuery] = useState(""), [results, setResults] = useState<readonly ShellDestination[]>([]), [searchState, setSearchState] = useState("idle");
   const [atBottom, setAtBottom] = useState(false), [canScroll, setCanScroll] = useState(false);
   const [regionExpanded, setRegionExpanded] = useState(false);
@@ -339,7 +342,6 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
     : launcherGroups;
   const customerTier = header.kind === "custom" ? props.brand.tier
     : header.scope.plane === "customer" ? header.scope.tenantPanel?.tier : null;
-  const tenantActionClass = "min-h-control-xl py-0";
   const tier = plane === "workforce" ? "ADMIN" : authenticated ? tierLabels.get(customerTier ?? "") : undefined;
   const region = mode.region ? <div data-shell-region data-overflow={mode.region.overflow} data-expanded={regionExpanded}>
     {mode.region.overflow === 'collapse' && <div data-region-toggle><ShellIconButton icon="settings" label="Page tools" active={regionExpanded} onClick={() => setRegionExpanded(v => !v)} /></div>}
@@ -351,7 +353,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
       <div data-group="G2" className="vx-shell-brand"><ShellProductBrand recipe="application" href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} {...(props.brand.tag?{tag:props.brand.tag}:{})} />{tier && <StatusBadge tone="brand" icon={false}>{tier}</StatusBadge>}</div>
       <ShellHeaderDivider />
       {mode.region?.from === 'G4' && region}
-      {authenticated && mode.visible.G4 && <div data-group="G4" ><ShellResourceMenu open={!blocked && panel === "scope"} onOpenChange={open => changePanel("scope", open)} panelPage={panelPage === "scope" ? scopeSwitcher() : undefined}
+      {authenticated && mode.visible.G4 && <div data-group="G4" ><ShellResourceMenu open={!blocked && panel === "scope"} onOpenChange={open => changePanel("scope", open)} panelPage={!tenantPanel && panelPage === "scope" ? scopeSwitcher() : undefined}
         trigger={{icon:'buildings',ariaLabel:word('Current scope','\u5f53\u524d\u8303\u56f4'),label:scope.label||word('Organization','\u7ec4\u7ec7'),contextLabel:scope.detail||word('Pending','\u5f85\u540c\u6b65')}}
         header={{title:scope.title||word('Details pending','\u8be6\u60c5\u5f85\u540c\u6b65'),lead:scope.logoSrc?'logo':'icon',icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{avatarSrc:asset(scope.logoSrc)}:{}),titleAside:scope.kind?<Badge>{scope.kind==='organization'?word('Organization','\u7ec4\u7ec7'):word('Personal','\u4e2a\u4eba')}</Badge>:undefined,metaRows:[{key:'detail',content:scope.detail||word('Pending','\u5f85\u540c\u6b65')}]}}
         resources={tenantPanel ? [] : scope.panel?.resources ?? []}
@@ -359,19 +361,31 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
         summary={tenantPanel ? <TenantQuotaSection quotas={tenantPanel.quotas} locale={locale} />
           : scope.panel?scope.panel.summary:<>{scope.resources && snapshot.status==='authenticated' && scope.resources.report.plane===plane && scope.resources.report.scopeKey===snapshot.scopeKey && <ResourcePanel {...scope.resources} />}{scope.rows.length>0 && <ShellPanelSection>{scope.rows.map(row=><ShellPanelRow key={row.id} label={row.label} value={row.value} description={row.description}/>)}</ShellPanelSection>}</>}
         actions={<>{tenantPanel ? <>
-          <ShellPanelRow icon="squares-four" className={tenantActionClass}
+          <ShellPanelRow icon="squares-four"
             label={word("App center","\u5e94\u7528\u4e2d\u5fc3")}
             description={word("Browse available apps","\u67e5\u770b\u53ef\u7528\u5e94\u7528")}
             href={externalOrLocal(tenantPanel.appCenterHref)} onClick={closeScope} />
-          <ShellPanelRow icon="buildings" className={tenantActionClass}
+          <ShellPanelRow icon="buildings"
             label={word("Tenant information","\u79df\u6237\u4fe1\u606f")}
             description={word("View tenant profile and verification","\u67e5\u770b\u79df\u6237\u8d44\u6599\u4e0e\u8ba4\u8bc1")}
             href={externalOrLocal(tenantPanel.tenantInfoHref)} onClick={closeScope} />
+          <ShellScopePanel ariaLabel={scopePickerTitle} placement="adjacent" open={panelPage === "scope"}
+            onOpenChange={open => setPanelPage(open ? "scope" : null)}
+            trigger={<ShellPanelRow data-panel-page-trigger icon="arrow-left-right"
+              active={panelPage === "scope"} chevron label={scopePickerTitle}
+              description={word("Choose a tenant and workspace","\u9009\u62e9\u79df\u6237\u53ca\u5176\u5de5\u4f5c\u7a7a\u95f4")}
+              onClick={() => {}} />}
+            groups={tenantScopeGroups} emptyContent={tenantScopeStatus}
+            value={tenantSwitcher?.state === "ready" ? tenantSwitcher.activeKey : undefined}
+            onSelect={key => {
+              if (tenantSwitcher?.state !== "ready" || key === tenantSwitcher.activeKey ||
+                  !tenantSwitcher.groups.some(group => group.options.some(option => option.key === key && !option.disabled))) return;
+              closeScope();
+              tenantSwitcher.select(key);
+            }} />
         </> : scope.panel ? scope.panel.actions : scope.links?.map(link => <ShellPanelRow key={link.id} icon={header.kind === "standard" && !header.customPanels?.scope && plane === "workforce" ? link.id === "permissions" ? "shield-check" : "plugs-connected" : "buildings"} label={link.label} onClick={() => navigate(link.href)} />)}
-          {(tenantPanel || scope.switcher) && <ShellPanelRow ref={subpageReturn} data-panel-page-trigger icon="arrow-left-right"
-            label={tenantPanel ? word("Switch tenant","\u5207\u6362\u79df\u6237") : scope.switcher!.label}
-            {...(tenantPanel ? { className: tenantActionClass,
-              description: word("Choose a tenant and workspace","\u9009\u62e9\u79df\u6237\u53ca\u5176\u5de5\u4f5c\u7a7a\u95f4") } : {})}
+          {!tenantPanel && scope.switcher && <ShellPanelRow ref={subpageReturn} data-panel-page-trigger icon="arrow-left-right"
+            label={scope.switcher.label}
             chevron onClick={() => setPanelPage("scope")} />}
         </>}
       /></div>}

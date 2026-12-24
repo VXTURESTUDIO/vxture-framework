@@ -60,7 +60,10 @@ Header mode. FW composes the panels with DS controls.
 
 - Customer `scope.tenantPanel` is required. The verified workspace snapshot
   supplies the organization and workspace names. The panel includes AI
-  credits, storage, app center, tenant information and an inline selector.
+  credits, storage, app center, tenant information and the DS adjacent scope
+  picker. Tenant and account action rows use DS sizing. Bind tenant switching
+  for every supported customer session source through `/api/tenant-context/options`
+  and `/auth/switch-tenant`, with current membership checked again at selection.
   Read shared AI credits and storage from the authorized Platform
   `GET /platform/workspace-resources` endpoint using the active user's
   workspace ticket. The product server validates the response with
