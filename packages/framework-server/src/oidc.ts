@@ -201,7 +201,7 @@ function createOidcOperations(config: OidcClientConfig, authorization: () => Pro
           const workspaceName = label(item.workspace.name);
           if (!organizationName || !workspaceName) throw new CustomerProtocolError("invalid_response");
           choices.push({ organizationId: org, workspaceId: workspace, organizationName, organizationShortName, workspaceName, kind,
-            ...(item.workspace.is_default === true ? { isDefault: true } : {}) });
+            ...(item.is_default === true && item.workspace.is_default === true ? { isDefault: true } : {}) });
         }
         if (result.nextCursor === null) return choices;
         if (typeof result.nextCursor !== "string" || !result.nextCursor || result.nextCursor.length > 512 || cursors.has(result.nextCursor)) throw new CustomerProtocolError("invalid_response");
