@@ -2,10 +2,11 @@ import { ShellPanelMeterRow, ShellPanelRow, ShellPanelSection, type IconName } f
 import type { ProductTenantEntitlement, ProductTenantQuota } from "./react.js";
 
 const storageUnits = [
-  { unit: "T", bytes: 1024 ** 4 },
-  { unit: "G", bytes: 1024 ** 3 },
-  { unit: "M", bytes: 1024 ** 2 },
-  { unit: "K", bytes: 1024 },
+  { unit: "PB", bytes: 1024 ** 5 },
+  { unit: "TB", bytes: 1024 ** 4 },
+  { unit: "GB", bytes: 1024 ** 3 },
+  { unit: "MB", bytes: 1024 ** 2 },
+  { unit: "KB", bytes: 1024 },
   { unit: "B", bytes: 1 },
 ];
 
@@ -19,7 +20,9 @@ export function TenantQuotaSection({ quotas, locale }: {
 
   function formatStorage(bytes: number) {
     const scale = storageUnits.find(unit => bytes >= unit.bytes) ?? storageUnits[storageUnits.length - 1]!;
-    return { value: number.format(bytes / scale.bytes), unit: scale.unit };
+    const amount = bytes / scale.bytes;
+    const format = new Intl.NumberFormat(locale, { maximumFractionDigits: amount >= 100 || scale.unit === "B" ? 0 : 1 });
+    return { value: format.format(amount), unit: scale.unit };
   }
 
   function renderQuota(quota: ProductTenantQuota | null, row: {

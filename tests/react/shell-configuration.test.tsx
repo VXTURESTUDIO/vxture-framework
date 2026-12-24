@@ -266,8 +266,8 @@ it('keeps missing AI Credits first in the same resource section and displays sto
   expect(section.children[1]).toHaveTextContent('Unavailable');
   expect(section.children[1]).not.toContainElement(dialog.getByRole('progressbar', { name: 'Storage' }));
   expect(section.children[2]).toHaveTextContent('Storage');
-  expect(section.children[2]).toHaveTextContent(/Total 100\s*G/);
-  expect(dialog.getByText('Used 1.5 G · 1.5%')).toBeVisible();
+  expect(section.children[2]).toHaveTextContent(/Total 100\s*GB/);
+  expect(dialog.getByText('Used 1.5 GB · 1.5%')).toBeVisible();
 });
 
 it('places the configured system settings destination last in the authenticated tools group', async () => {
