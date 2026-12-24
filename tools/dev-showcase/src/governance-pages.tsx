@@ -3,7 +3,7 @@ import { productCapabilities } from "./governance-model";
 import { useEffect, useMemo, useState } from "react";
 import { ConfigurationError, type Plane } from "@vxturestudio/app-framework/contracts";
 import { createConfigurationEditor, type ConfigurationEditor, type ConfigurationEditorStore, type WorkflowContext } from "@vxturestudio/app-framework/pages";
-import { ConfigurationWorkspace, RoleWorkspace, type LocalRoleAdapter, type LocalRoleJournal } from "@vxturestudio/app-framework/pages/react";
+import { ConfigurationWorkspace, RoleWorkspace, SettingsPageTemplate, type LocalRoleAdapter, type LocalRoleJournal } from "@vxturestudio/app-framework/pages/react";
 import { ViewLayout, ViewHeader, Button, EmptyState, Spinner, DataTable, StatusBadge, Field, FieldLabel, FieldDescription, NativeSelect, Popover, PopoverTrigger, PopoverContent, Icon } from "@vxture/design-system";
 import { useShowcaseProductState } from "./product-shell";
 import { actionLabels } from "./governance-model";
@@ -68,9 +68,35 @@ export function FrameGovernancePage({ plane, section, scenario = "normal", capab
     const active = connected?.client === client ? connected : null, prefix = plane === "workforce" ? "/operations/frame" : "/frame";
     const sectionPath = (value: string) => prefix + "/" + (value === "settings-versions" ? "settings/versions" : value === "settings-audit" ? "settings/audit" : value);
     const path = sectionPath(section), tools = <><SampleTools scenario={sample} path={path} navigate={navigate}/><Button variant="ghost" onClick={() => navigate(sectionPath(plane === "workforce" ? "audit" : "settings-audit") + (sample === "normal" ? "" : "?scenario=" + sample))}>{"\u53d8\u66f4\u5ba1\u8ba1"}</Button></>;
-    if (!active)
-        return <ViewLayout><ViewHeader title={"\u914d\u7f6e\u4e0e\u6743\u9650"}/>{failed ? <EmptyState title={"\u672c\u5730\u6837\u672c\u6682\u4e0d\u53ef\u7528"} action={<Button onClick={() => setRetry(n => n + 1)}>{"\u91cd\u65b0\u8bfb\u53d6"}</Button>}/> : <Spinner />}</ViewLayout>;
-    return <ConnectedGovernance key={JSON.stringify(active.context) + sample} {...{ active, plane, section, sample, navigate, prefix, tools }} {...(capability?{capability}:{})}/>;
+    const content = active
+        ? <ConnectedGovernance key={JSON.stringify(active.context) + sample} {...{ active, plane, section, sample, navigate, prefix, tools }} {...(capability?{capability}:{})}/>
+        : <ViewLayout><ViewHeader title={"\u914d\u7f6e\u4e0e\u6743\u9650"}/>{failed ? <EmptyState title={"\u672c\u5730\u6837\u672c\u6682\u4e0d\u53ef\u7528"} action={<Button onClick={() => setRetry(n => n + 1)}>{"\u91cd\u65b0\u8bfb\u53d6"}</Button>}/> : <Spinner />}</ViewLayout>;
+    if (plane === "workforce") return content;
+
+    const item = (id: string, label: string) => ({
+        label,
+        href: sectionPath(id) + (sample === "normal" ? "" : "?scenario=" + sample),
+        active: section === id,
+    });
+    return <SettingsPageTemplate
+        navigationLabel={"\u7a7a\u95f4\u8bbe\u7f6e\u5bfc\u822a"}
+        navigationGroups={[
+            {
+                label: "\u7a7a\u95f4\u7ba1\u7406",
+                items: [
+                    item("settings", "\u7a7a\u95f4\u8bbe\u7f6e"),
+                    item("settings-roles", "\u7a7a\u95f4\u6743\u9650"),
+                ],
+            },
+            {
+                label: "\u8bb0\u5f55",
+                items: [
+                    item("settings-versions", "\u7248\u672c\u8bb0\u5f55"),
+                    item("settings-audit", "\u53d8\u66f4\u8bb0\u5f55"),
+                ],
+            },
+        ]}
+    >{content}</SettingsPageTemplate>;
 }
 function ConnectedGovernance({ active, plane, section, sample, navigate, prefix, tools, capability }: {
     active: {

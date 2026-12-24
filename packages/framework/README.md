@@ -115,3 +115,10 @@ each plane. `CustomerGatePage` coordinates checks and retries. A product
 supplies its default destination, its server decision, and its workspace and
 subscription links. The server still checks access to every protected page
 and API.
+
+### Settings pages
+
+`SettingsPageTemplate` renders grouped section links on the right when the
+content area is wide enough. On narrow layouts they appear above the content,
+in the same keyboard order. Supply `navigationGroups` with labels, destinations
+and the current item. The product owns section content, routes and permissions.

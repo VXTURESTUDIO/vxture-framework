@@ -56,6 +56,26 @@ try{
  await page.keyboard.press('Escape');
  report.cases.push('workforce-standard-scope-panel-is-clickable-at-850');
  await page.setViewportSize({width:1440,height:900});
+ await page.goto(url+'/frame/settings');
+ const settingsNav=page.getByRole('navigation',{name:'\u7a7a\u95f4\u8bbe\u7f6e\u5bfc\u822a'});
+ const settingsLink=settingsNav.getByRole('link',{name:'\u7a7a\u95f4\u8bbe\u7f6e',exact:true});
+ const historyLink=settingsNav.getByRole('link',{name:'\u7248\u672c\u8bb0\u5f55',exact:true});
+ await settingsLink.waitFor();
+ assert.equal(await settingsNav.getByRole('group').count(),2);
+ assert.equal(await settingsLink.getAttribute('aria-current'),'page');
+ const settingsGeometry=()=>settingsNav.evaluate(nav=>{
+   const navigation=nav.getBoundingClientRect(),content=nav.nextElementSibling.getBoundingClientRect();
+   return {right:navigation.left>content.right,above:navigation.bottom<content.top,overflow:document.documentElement.scrollWidth>innerWidth};
+ });
+ assert.deepEqual(await settingsGeometry(),{right:true,above:false,overflow:false});
+ await page.setViewportSize({width:390,height:900});
+ await settle();
+ assert.deepEqual(await settingsGeometry(),{right:false,above:true,overflow:false});
+ await historyLink.click();
+ await page.waitForURL(url+'/frame/settings/versions');
+ assert.equal(await historyLink.getAttribute('aria-current'),'page');
+ report.cases.push('grouped-settings-navigation-desktop-mobile');
+ await page.setViewportSize({width:1440,height:900});
  await page.goto(url+'/ai');await page.getByRole('textbox',{name:'Message',exact:true}).waitFor();await page.getByRole('button',{name:'Review sample',exact:true}).click();await page.getByRole('button',{name:'Approve',exact:true}).waitFor();report.cases.push('ai-route-production-types-and-review-sample');
  await page.goto(url+'/ai-server');
  await page.getByRole('textbox',{name:'Message',exact:true}).fill('Production sample review');
