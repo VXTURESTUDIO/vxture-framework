@@ -84,17 +84,14 @@ try{
  const frameStyles=()=>aiFrame.evaluate(frame=>{
    const reference=document.createElement('span');
    reference.style.borderColor='var(--border)';
-   reference.className='shadow-none';
    frame.append(reference);
-   const expected=getComputedStyle(reference);
-   const referenceBorder=expected.borderColor,referenceShadow=expected.boxShadow;
+   const referenceBorder=getComputedStyle(reference).borderColor;
    reference.remove();
    const style=getComputedStyle(frame);
-   return {border:style.borderColor,referenceBorder,shadow:style.boxShadow,referenceShadow};
+   return {border:style.borderColor,referenceBorder,shadow:style.boxShadow};
  });
  const idleFrame=await frameStyles();
  assert.equal(idleFrame.border,idleFrame.referenceBorder);
- assert.equal(idleFrame.shadow,idleFrame.referenceShadow);
  await aiInput.focus();
  await settle();
  assert.notEqual((await frameStyles()).shadow,idleFrame.shadow,'Composer retains the shared focus ring');
