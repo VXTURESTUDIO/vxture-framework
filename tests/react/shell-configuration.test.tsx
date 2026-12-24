@@ -1,7 +1,7 @@
 import { render, screen, within, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
-import { ThemeProvider, ShellScopePanel } from '@vxture/design-system';
+import { ThemeProvider, ShellScopePanel, Icon } from '@vxture/design-system';
 import { ProductShellConfigurationProvider, ProductShellPage, productTenantQuotas, type ProductShellConfiguration } from '../../packages/framework/src/shell/react';
 import { AppPreferencesProvider } from '../../packages/framework/src/shell/preferences-react';
 import { createPreferenceAdapter } from '../../packages/framework/src/shell/preferences';
@@ -152,6 +152,7 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     expect(dialog.getByText("Unavailable")).toBeInTheDocument();
     const appCenter = dialog.getByRole("link", { name: /^App center/ });
     expect(appCenter).toHaveAttribute("href", "/applications");
+    expect(appCenter).not.toHaveAttribute("target");
     expect(within(appCenter).getByText("Browse available apps")).toBeVisible();
     const tenantInfo = dialog.getByRole("link", { name: /^Tenant information/ });
     expect(tenantInfo).toHaveAttribute("href", "https://console.example/tenant");
@@ -321,4 +322,38 @@ it('places the configured system settings destination last in the authenticated 
     schemaVersion: 1, plane: 'customer', status: 'anonymous', scopeKey: null, person: null, workspace: null,
   } }));
   expect(screen.queryByRole('button', { name: 'System settings' })).not.toBeInTheDocument();
+});
+
+it("opens the standard platform links in a new tab with the DS external-link icon", async () => {
+  const user = userEvent.setup();
+  const base = configuration();
+  const config = {
+    ...base,
+    scope: { ...base.scope, tenantPanel: {
+      ...base.scope.tenantPanel,
+      appCenterHref: "https://ruyin.work/apps",
+      tenantInfoHref: "https://console.vxture.com/tenant",
+    } },
+    account: { ...base.account, centerHref: "https://accounts.vxture.com/account" },
+  } satisfies ProductShellConfiguration;
+  const reference = render(<Icon name="external-link" />);
+  const icon = reference.container.querySelector("svg")?.innerHTML;
+  expect(icon).toBeTruthy();
+  reference.unmount();
+  render(<ThemeProvider><ProductShellConfigurationProvider configuration={config}>
+    <ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()} />
+  </ProductShellConfigurationProvider></ThemeProvider>);
+  function assertPlatformLink(link: HTMLElement, href: string) {
+    expect(link).toHaveAttribute("href", href);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect((link as HTMLAnchorElement).relList.contains("noopener")).toBe(true);
+    expect((link as HTMLAnchorElement).relList.contains("noreferrer")).toBe(true);
+    expect([...link.querySelectorAll("svg")].at(-1)?.innerHTML).toBe(icon);
+  }
+  await user.click(screen.getByRole("button", { name: "Current scope" }));
+  assertPlatformLink(screen.getByRole("link", { name: /^App center/ }), "https://ruyin.work/apps");
+  assertPlatformLink(screen.getByRole("link", { name: /^Tenant information/ }), "https://console.vxture.com/tenant");
+  await user.keyboard("{Escape}");
+  await user.click(screen.getByRole("button", { name: "Account menu" }));
+  assertPlatformLink(screen.getByRole("link", { name: "Account center" }), "https://accounts.vxture.com/account");
 });

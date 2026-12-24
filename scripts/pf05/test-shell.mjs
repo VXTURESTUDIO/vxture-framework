@@ -35,7 +35,8 @@ try{
     const ref=document.querySelector('[data-ds-references]'),brandRef=ref.querySelector('.vx-identity-product');
     const size=e=>e?{w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height}:null;
     const region=document.querySelector('.vx-shell-main > [data-content-gutter="page"][data-safe-bottom]');
-    return{groups:[...header.querySelectorAll('[data-group], [data-slot="header-divider"]')].map(e=>e.getAttribute('data-group')??'G3'),gap:style.gap,launcher:size(launcher),glyph:size(glyph),brand:size(brand.querySelector('img')),brandRef:size(brandRef.querySelector('img')),ai:size(ai),aiRef:size(ref.querySelector('button[aria-label="DS assistant reference"]')),avatar:size(avatar),word:getComputedStyle(brand).fontSize,wordRef:getComputedStyle(brandRef).fontSize,underline:getComputedStyle(brand).textDecorationLine,overflow:document.documentElement.scrollWidth>innerWidth,safe:region?getComputedStyle(region).paddingBottom:null};
+    const wordmark=getComputedStyle(brand),wordmarkRef=getComputedStyle(brandRef);
+    return{groups:[...header.querySelectorAll('[data-group], [data-slot="header-divider"]')].map(e=>e.getAttribute('data-group')??'G3'),gap:style.gap,launcher:size(launcher),glyph:size(glyph),brand:size(brand.querySelector('img')),brandRef:size(brandRef.querySelector('img')),ai:size(ai),aiRef:size(ref.querySelector('button[aria-label="DS assistant reference"]')),avatar:size(avatar),word:wordmark.fontSize,wordRef:wordmarkRef.fontSize,weight:wordmark.fontWeight,weightRef:wordmarkRef.fontWeight,underline:wordmark.textDecorationLine,overflow:document.documentElement.scrollWidth>innerWidth,safe:region?getComputedStyle(region).paddingBottom:null};
   });}
   function check(m,mode){
     assert.equal(m.gap,'16px');
@@ -43,7 +44,7 @@ try{
     assert.deepEqual(m.glyph,{w:24,h:24});
     assert.deepEqual(m.brand,m.brandRef);
     if(mode==='standard')assert.deepEqual(m.ai,m.aiRef);
-    assert.equal(m.word,m.wordRef);assert.equal(m.underline,'none');assert.equal(m.overflow,false);
+    assert.equal(m.word,m.wordRef);assert.equal(m.weight,m.weightRef);assert.equal(m.underline,'none');assert.equal(m.overflow,false);
     for(const g of ['G1','G2','G3','G8','G9'])assert.ok(m.groups.includes(g));
     if(mode==='standard')assert.deepEqual(m.groups,['G1','G2','G3','G4','G5','G6','G7','G8','G9']);
   }
@@ -110,10 +111,18 @@ try{
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('[data-group="G7"] img')?.src.endsWith('.png'));
   await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForFunction(()=>document.querySelector('[data-group="G7"] img')?.src.endsWith('.gif'));
   await page.evaluate(()=>window.pf05.theme.setMode('dark'));await settle();assert.ok(await page.locator('html').evaluate(e=>e.classList.contains('dark')));
-  for(const [name,css]of [['launcher-outer','[data-group="G1"] button{width:24px!important;height:24px!important}'],['launcher-inner','[data-group="G1"] svg{width:16px!important;height:16px!important}'],['group-gap','.vx-product-header{gap:8px!important}'],['brand-underline','.vx-product-header .vx-identity-product{text-decoration:underline!important}'],['brand-size','.vx-product-header .vx-identity-product{font-size:24px!important}']]){
+  const invalidStyles=[
+    ['launcher-outer','[data-group="G1"] button{width:24px!important;height:24px!important}'],
+    ['launcher-inner','[data-group="G1"] svg{width:16px!important;height:16px!important}'],
+    ['group-gap','.vx-product-header{gap:8px!important}'],
+    ['brand-underline','.vx-product-header .vx-identity-product{text-decoration:underline!important}'],
+    ['brand-size','.vx-product-header .vx-identity-product{font-size:18px!important}'],
+    ['brand-weight','.vx-product-header .vx-identity-product{font-weight:600!important}'],
+  ];
+  for(const [name,css]of invalidStyles){
     const style=await page.addStyleTag({content:css});let rejected=false;try{check(await metrics(),'standard');}catch{rejected=true;}assert.ok(rejected,name);report.negativeControls.push(name);await style.evaluate(e=>e.remove());
   }
   assert.deepEqual(errors,[]);await writeFile(resolve(directory,'shell.html'),await page.content());report.passed=true;await writeFile(resolve(directory,'report.json'),JSON.stringify(report,null,2)+'\n');
-  console.log('PF05 packed shell passed: '+report.cases.length+' modes/planes/viewports, '+report.preferences.length+' preferences, DS parity, interactions and five mutation controls.');
+  console.log('PF05 packed shell passed: '+report.cases.length+' modes/planes/viewports, '+report.preferences.length+' preferences, DS parity, interactions and '+report.negativeControls.length+' mutation controls.');
 }catch(error){report.error=error.message;await writeFile(resolve(directory,'report.json'),JSON.stringify(report,null,2)+'\n');throw error;}
 finally{await browser?.close();server.kill();await Promise.race([new Promise(r=>server.once('exit',r)),delay(5000)]);}

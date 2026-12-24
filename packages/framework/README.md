@@ -78,7 +78,9 @@ Header mode. FW composes the panels with DS controls.
 - `account` supplies `centerHref`, optional identity details and badge data, and
   session actions. FW renders the account center, a five-position badge region,
   the personal preferences and session actions. The account name comes from
-  the verified session snapshot.
+  the verified session snapshot. Standard platform links for App Center, Tenant
+  Information and Account Center use the DS external-link icon and open a new
+  tab when the product binds an absolute HTTPS destination.
 - Launcher groups reference destination IDs in the authorized catalog. FW
   renders the groups and resolves labels, active state and navigation.
 
