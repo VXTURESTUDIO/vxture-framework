@@ -339,6 +339,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
     : launcherGroups;
   const customerTier = header.kind === "custom" ? props.brand.tier
     : header.scope.plane === "customer" ? header.scope.tenantPanel?.tier : null;
+  const tenantActionClass = "min-h-control-xl py-0";
   const tier = plane === "workforce" ? "ADMIN" : authenticated ? tierLabels.get(customerTier ?? "") : undefined;
   const region = mode.region ? <div data-shell-region data-overflow={mode.region.overflow} data-expanded={regionExpanded}>
     {mode.region.overflow === 'collapse' && <div data-region-toggle><ShellIconButton icon="settings" label="Page tools" active={regionExpanded} onClick={() => setRegionExpanded(v => !v)} /></div>}
@@ -358,11 +359,19 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
         summary={tenantPanel ? <TenantQuotaSection quotas={tenantPanel.quotas} locale={locale} />
           : scope.panel?scope.panel.summary:<>{scope.resources && snapshot.status==='authenticated' && scope.resources.report.plane===plane && scope.resources.report.scopeKey===snapshot.scopeKey && <ResourcePanel {...scope.resources} />}{scope.rows.length>0 && <ShellPanelSection>{scope.rows.map(row=><ShellPanelRow key={row.id} label={row.label} value={row.value} description={row.description}/>)}</ShellPanelSection>}</>}
         actions={<>{tenantPanel ? <>
-          <ShellPanelRow icon="squares-four" label={word("App center","\u5e94\u7528\u4e2d\u5fc3")} href={externalOrLocal(tenantPanel.appCenterHref)} onClick={closeScope} />
-          <ShellPanelRow icon="buildings" label={word("Tenant information","\u79df\u6237\u4fe1\u606f")} href={externalOrLocal(tenantPanel.tenantInfoHref)} onClick={closeScope} />
+          <ShellPanelRow icon="squares-four" className={tenantActionClass}
+            label={word("App center","\u5e94\u7528\u4e2d\u5fc3")}
+            description={word("Browse available apps","\u67e5\u770b\u53ef\u7528\u5e94\u7528")}
+            href={externalOrLocal(tenantPanel.appCenterHref)} onClick={closeScope} />
+          <ShellPanelRow icon="buildings" className={tenantActionClass}
+            label={word("Tenant information","\u79df\u6237\u4fe1\u606f")}
+            description={word("View tenant profile and verification","\u67e5\u770b\u79df\u6237\u8d44\u6599\u4e0e\u8ba4\u8bc1")}
+            href={externalOrLocal(tenantPanel.tenantInfoHref)} onClick={closeScope} />
         </> : scope.panel ? scope.panel.actions : scope.links?.map(link => <ShellPanelRow key={link.id} icon={header.kind === "standard" && !header.customPanels?.scope && plane === "workforce" ? link.id === "permissions" ? "shield-check" : "plugs-connected" : "buildings"} label={link.label} onClick={() => navigate(link.href)} />)}
           {(tenantPanel || scope.switcher) && <ShellPanelRow ref={subpageReturn} data-panel-page-trigger icon="arrow-left-right"
             label={tenantPanel ? word("Switch tenant","\u5207\u6362\u79df\u6237") : scope.switcher!.label}
+            {...(tenantPanel ? { className: tenantActionClass,
+              description: word("Choose a tenant and workspace","\u9009\u62e9\u79df\u6237\u53ca\u5176\u5de5\u4f5c\u7a7a\u95f4") } : {})}
             chevron onClick={() => setPanelPage("scope")} />}
         </>}
       /></div>}

@@ -44,25 +44,23 @@ export function TenantQuotaSection({ quotas, locale }: {
     const ratio = quota.limit > 0 ? used / quota.limit : null;
     const total = format(quota.limit);
     const consumption = format(used);
-    const totalLabel = zh ? "\u603b\u91cf" : "Total";
     const usedLabel = zh ? "\u5df2\u7528" : "Used";
     const usedAmount = [consumption.value, consumption.unit].filter(Boolean).join(" ");
     const percent = ratio === null ? "\u2014" : ratio > 0 && ratio < 0.0001
       ? `<${percentFormat.format(0.0001)}`
       : percentFormat.format(ratio);
-    const value = <><span className="text-body-small text-muted-foreground">{totalLabel}</span>{" "}{total.value}</>;
     const usage = `${usedLabel} ${usedAmount} \u00b7 ${percent}`;
 
     if (ratio === null) {
       return <ShellPanelRow {...row} valueTone="strong"
         value={<TooltipProvider><Tooltip>
           <TooltipTrigger render={<span tabIndex={0} />}>
-            {value}{total.unit && <span className="text-label-small text-muted-foreground"> {total.unit}</span>}
+            {total.value}{total.unit && <span className="text-label-small text-muted-foreground"> {total.unit}</span>}
           </TooltipTrigger>
           <TooltipContent>{usage}</TooltipContent>
         </Tooltip></TooltipProvider>} />;
     }
-    return <ShellPanelMeterRow {...row} value={value} unit={total.unit} percent={Math.min(ratio * 100, 100)}
+    return <ShellPanelMeterRow {...row} value={total.value} unit={total.unit} percent={Math.min(ratio * 100, 100)}
       valueLabel={usage} detailsMode="tooltip" chevron={false} />;
   }
 
