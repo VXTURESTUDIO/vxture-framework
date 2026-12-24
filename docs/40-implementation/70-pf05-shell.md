@@ -13,7 +13,7 @@ DS17拥有Button/Icon/Input、ScopeButton、ShellPanelContent/Header/Section/Row
 ## Header和页面
 
 - G1 Launcher外32/内24，公开iconClassName指定DS图标刻度；面板使用DS原生ShellPanel语法，框架仅加浅渐变背景。
-- G2 Logo32、18px品牌、档位简写；FREE/STARTER/PRO/BIZ/ENT，未知破折号；员工ADMIN。标题链接永远无下划线。品牌使用DS原生className/logoClassName/labelClassName，按用户明确规格应用DS字体token。
+- G2 使用 DS 品牌组件和档位简写（FREE/STARTER/PRO/BIZ/ENT，未知显示破折号，员工显示 ADMIN）。DS 18.0.3 在应用和公共 Header 共用字号 `2xl` 与字重 `bold`，默认值为 24px／700。品牌链接无下划线。
 - G3固定分隔；G4按钮公司简称与工作区有主副字体/颜色，面板全称；员工G4是产品/环境，不冒充租户。数据缺失保留结构与pending/unknown，不能自动隐藏。
 - G5菜单两侧padding24、gap24、DS label token加粗。中宽/窄屏折为菜单图标，全部目的地仍可达。
 - G6默认icon；点击后Header内展开DS Input，G5折图标。Escape回触发器，点菜单先关闭搜索；异步请求scope/generation隔离、清理取消，IME Enter不误提交。
@@ -22,7 +22,7 @@ DS17拥有Button/Icon/Input、ScopeButton、ShellPanelContent/Header/Section/Row
 - 窄屏Header仍维持目标尺寸和组间距，优先折菜单，剩余身份/操作可在Header单行横向滚动中访问；不会使整个页面横向溢出。侧栏原样组合DS标准导航，产品传路由数据和收放状态。
 - 正文独立滚动，DS sidebar安全区默认80px（密度偏好仍遵循DS token）。Footer消费DS LegalFooter。箭头与已到页底标记固定浏览器底部；两侧是真正短线，短页面不渲染半空标记。
 
-外壳自定义CSS仅负责上述布局和用户已确认的品牌/菜单角色；不覆盖面板、输入、按钮或侧栏内部。`check-design`检查字体token、DS组合和六个负向源码样本；运行时五个错误样式注入分别证明Launcher外/内、组gap、标题下划线、品牌字号不能回退。
+外壳自定义CSS仅负责上述布局和用户已确认的品牌/菜单角色；不覆盖面板、输入、按钮或侧栏内部。`check-design` 检查字体 token、DS 组合和六个负向源码样本。浏览器分别注入六种错误样式，覆盖 Launcher 外框和图标、组间距、标题下划线、品牌字号与字重。
 
 ## 偏好
 
