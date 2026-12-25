@@ -146,10 +146,11 @@ describe("ShellHeaderTools · 交互", () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
   });
 
-  it("配置：当前标签页跳转到后台配置", () => {
+  it("opens settings in a new tab", () => {
     renderTools({ settings: ALL.settings });
     const link = screen.getByRole("link", { name: "配置" });
     expect(link).toHaveAttribute("href", "/admin/settings");
-    expect(link).not.toHaveAttribute("target");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 });

@@ -2,7 +2,7 @@
   "repository": "VXTURESTUDIO/vxture-framework",
   "visibility": "private",
   "stage": "ready",
-  "stableCandidate": { "version": "2.0.8", "designSystem": "18.0.3" },
+  "stableCandidate": { "version": "2.0.9", "designSystem": "18.0.3" },
   "environment": "package-release",
   "allowedRef": "refs/heads/main",
   "reviewerIds": [163819449],

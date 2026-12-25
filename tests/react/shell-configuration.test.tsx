@@ -5,6 +5,7 @@ import { ThemeProvider, ShellScopePanel, Icon } from '@vxture/design-system';
 import { ProductShellConfigurationProvider, ProductShellPage, productTenantQuotas, type ProductShellConfiguration } from '../../packages/framework/src/shell/react';
 import { AppPreferencesProvider } from '../../packages/framework/src/shell/preferences-react';
 import { createPreferenceAdapter } from '../../packages/framework/src/shell/preferences';
+import { ProtectedInteractionContext } from '../../packages/framework/src/gates/session-context';
 afterEach(cleanup);
 const mode = { id: 'standard', visible: { G4: true, G5: false, G6: true, G7: true }, region: null, searchConflict: 'none', buttons: [] } as const;
 function configuration(): ProductShellConfiguration & { readonly scope: Extract<ProductShellConfiguration["scope"], { plane: "customer" }> } {
@@ -304,24 +305,32 @@ it('keeps zero-limit use in a keyboard-accessible tooltip without showing a perc
   expect(await screen.findByRole('tooltip')).toHaveTextContent('Used 5 · —');
 });
 
-it('places the configured system settings destination last in the authenticated tools group', async () => {
+it('opens the configured system settings in a new tab from the authenticated tools group', async () => {
   const user = userEvent.setup();
   const config = { ...configuration(), settingsHref: '/settings' };
-  const tree = (value: ProductShellConfiguration) => <ThemeProvider>
-    <ProductShellConfigurationProvider configuration={value}>
-      <ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()} />
-    </ProductShellConfigurationProvider>
+  const tree = (value: ProductShellConfiguration, blocked = false) => <ThemeProvider>
+    <ProtectedInteractionContext.Provider value={blocked}>
+      <ProductShellConfigurationProvider configuration={value}>
+        <ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()} />
+      </ProductShellConfigurationProvider>
+    </ProtectedInteractionContext.Provider>
   </ThemeProvider>;
   const view = render(tree(config));
   const tools = screen.getByRole('group', { name: 'Tools' });
-  const settings = within(tools).getByRole('button', { name: 'System settings' });
-  expect(within(tools).getAllByRole('button').at(-1)).toBe(settings);
+  const settings = within(tools).getByRole('link', { name: 'System settings' });
+  expect(tools.lastElementChild).toBe(settings);
+  expect(settings).toHaveAttribute('href', '/settings');
+  expect(settings).toHaveAttribute('target', '_blank');
+  expect(settings).toHaveAttribute('rel', 'noopener noreferrer');
   await user.click(settings);
-  expect(config.onNavigate).toHaveBeenCalledWith('/settings');
+  expect(config.onNavigate).not.toHaveBeenCalled();
+  view.rerender(tree(config, true));
+  expect(screen.queryByRole('link', { name: 'System settings' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'System settings' })).toBeDisabled();
   view.rerender(tree({ ...config, snapshot: {
     schemaVersion: 1, plane: 'customer', status: 'anonymous', scopeKey: null, person: null, workspace: null,
   } }));
-  expect(screen.queryByRole('button', { name: 'System settings' })).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('System settings')).not.toBeInTheDocument();
 });
 
 it("opens the standard platform links in a new tab with the DS external-link icon", async () => {
