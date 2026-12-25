@@ -95,10 +95,15 @@ export interface StandardProductAccount extends Pick<ProductShellProps["account"
   readonly badges?: readonly ShellPanelSlot[];
 }
 
+export type ProductLauncherItem = Pick<ShellLauncherGroup["items"][number], "key" | "icon" | "description" | "tags" | "disabled"> & {
+  /** Open the same-plane catalog destination in a new tab. */
+  readonly newTab?: boolean;
+};
+
 export interface ProductLauncherGroup {
   readonly key: string;
   readonly label: string;
-  readonly items: readonly Pick<ShellLauncherGroup["items"][number], "key" | "icon" | "description" | "tags" | "disabled">[];
+  readonly items: readonly ProductLauncherItem[];
 }
 
 type PanelCustomization<T> = { readonly reason: string; readonly configuration: T };
@@ -107,6 +112,8 @@ export type ProductShellConfiguration = Omit<ProductShellProps, keyof ProductShe
   readonly brand: Omit<ProductShellProps["brand"], "tier">;
   readonly scope: StandardProductScope;
   readonly account: StandardProductAccount;
+  /** Ordered first-row destinations. Defaults to the first ungrouped catalog item. */
+  readonly launcherShortcuts?: readonly ProductLauncherItem[];
   readonly launcherGroups?: readonly ProductLauncherGroup[];
   readonly customPanels?: {
     readonly scope?: PanelCustomization<ProductShellScope>;
@@ -124,7 +131,7 @@ export function ProductShellPage(props: ProductShellPageProps) {
   const configuration = useContext(ProductShellConfigurationContext);
   const logout = useProductLogout(configuration?.plane ?? "customer");
   if (!configuration) throw new Error("ProductShellPage requires a product shell configuration provider");
-  const { scope, account, launcherGroups, customPanels, ...shared } = configuration;
+  const { scope, account, launcherShortcuts, launcherGroups, customPanels, ...shared } = configuration;
   if (scope?.plane !== shared.plane || !account?.centerHref) throw new Error("Standard product header bindings required");
   for (const panel of [customPanels?.scope, customPanels?.account]) {
     if (panel && (!panel.reason?.trim() || !panel.configuration)) throw new Error("Product panel customization requires a reason and configuration");
@@ -135,7 +142,7 @@ export function ProductShellPage(props: ProductShellPageProps) {
     {...(sidebar ? { sidebar } : {})} {...(page ? { page } : {})} region={region} regionCompact={regionCompact} header={{
       kind: "standard", scope, account: account.logout
         ? { ...account, onSignOut: account.logout === "standard" ? logout.signOut : undefined }
-        : account, launcherGroups, customPanels,
+        : account, launcherShortcuts, launcherGroups, customPanels,
     }}>
       {logout.status !== "idle" && <ProductSessionActionFeedback action="logout" locale={shared.locales?.[0] === "en-US" ? "en-US" : "zh-CN"} pending={logout.status === "pending"} />}
       {scope.plane === "customer" && scope.tenantPanel?.switchFailed && <ProductSessionActionFeedback action="switch-tenant" locale={shared.locales?.[0] === "en-US" ? "en-US" : "zh-CN"} />}
@@ -158,6 +165,7 @@ function standardPanelLink(raw: string) {
 
 type HeaderConfiguration =
   | { readonly kind: "standard"; readonly scope: StandardProductScope; readonly account: StandardProductAccount;
+      readonly launcherShortcuts: ProductShellConfiguration["launcherShortcuts"];
       readonly launcherGroups: ProductShellConfiguration["launcherGroups"]; readonly customPanels: ProductShellConfiguration["customPanels"] }
   | { readonly kind: "custom"; readonly scope: ProductShellScope; readonly account: ProductShellProps["account"];
       readonly launcherGroups: ProductShellProps["launcherGroups"] };
@@ -301,28 +309,33 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
     ? [{ key: "account-center", label: word("Account center", "\u8d26\u53f7\u4e2d\u5fc3"), ...standardPanelLink(standardAccount.centerHref), icon: "user-circle" as const }]
     : (customAccount?.links ?? []).map(link => ({ ...link, href: externalOrLocal(link.href) }));
   const seen = new Set<string>();
+  const launcherNewTabs = new Set<string>();
+  const resolveLauncherItem = (item: ProductLauncherItem | ShellLauncherGroup["items"][number]): ShellLauncherGroup["items"][number] => {
+    const destination = catalog.find(entry => entry.id === item.key);
+    if (!destination || seen.has(item.key)) throw new Error("Launcher item is outside the product catalog or assigned more than once");
+    seen.add(item.key);
+    if (header.kind === "custom") return item as ShellLauncherGroup["items"][number];
+    const { key, icon, description, tags, disabled, newTab } = item as ProductLauncherItem;
+    if (newTab) launcherNewTabs.add(key);
+    return {
+      key, icon, label: destination.label, active: destination.href === props.activePath,
+      ...(description !== undefined ? { description } : {}), ...(tags ? { tags } : {}),
+      ...(disabled !== undefined ? { disabled } : {}),
+      ...(newTab ? { href: safeShellHref(destination.href), external: true } : {}),
+    };
+  };
+  const configuredShortcuts = header.kind === "standard" ? header.launcherShortcuts?.map(resolveLauncherItem) : undefined;
   const launcherGroups = header.launcherGroups?.map(group => ({
-    key: group.key, label: group.label, items: group.items.map(item => {
-      const destination = catalog.find(entry => entry.id === item.key);
-      if (!destination || seen.has(item.key)) throw new Error("Launcher item is outside the product catalog");
-      seen.add(item.key);
-      if (header.kind === "custom") return item as ShellLauncherGroup["items"][number];
-      const { key, icon, description, tags, disabled } = item;
-      return {
-        key, icon, label: destination.label, active: destination.href === props.activePath,
-        ...(description !== undefined ? { description } : {}), ...(tags ? { tags } : {}),
-        ...(disabled !== undefined ? { disabled } : {}),
-      };
-    }),
+    key: group.key, label: group.label, items: group.items.map(resolveLauncherItem),
   }));
   const launcherItems = catalog.map(entry => ({
     key: entry.id, label: entry.label, icon: "squares-four" as const, active: entry.href === props.activePath,
   }));
   const ungrouped = launcherItems.filter(item => !seen.has(item.key));
   const launcherQuickAccess = header.kind === "standard"
-    ? ungrouped.slice(0, 1)
+    ? configuredShortcuts ?? ungrouped.slice(0, 1)
     : launcherGroups ? launcherItems.slice(0, 1) : launcherItems;
-  const additionalPages = ungrouped.slice(1);
+  const additionalPages = configuredShortcuts ? ungrouped : ungrouped.slice(1);
   const groupedLauncher = header.kind === "standard"
     ? [...(launcherGroups ?? []).filter(group => group.items.length), ...(additionalPages.length
       ? [{ key: "other-destinations", label: word("Pages", "\u9875\u9762"), items: additionalPages }]
@@ -337,7 +350,11 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   </div> : null;
   return <ContentWidthProvider value={width} onValueChange={setWidth} bootstrap={widthPreference?.bootstrap ?? false} {...(widthPreference ? {limits:widthPreference.limits} : {})}><div className="vx-product-shell vx-shell-surface" data-surface={ambient ? "ambient" : "default"} data-plane={plane} data-page={props.page?.id} data-page-kind={props.page?.kind} data-shell-recipe={recipe.recipe} data-width={width} data-mode={mode.id} lang={locale}>
     <ShellHeader surface={ambient ? "ambient" : "background"} className="vx-product-header" leading={<>
-      <div data-group="G1" ><ShellLauncher open={!blocked && panel === "launcher"} onOpenChange={open => changePanel("launcher", open)} buttonLabel={word('Function Launcher', '\u529f\u80fd Launcher')} panelLabel="Launcher catalog" items={launcherQuickAccess} {...(groupedLauncher?.length ? { groups: groupedLauncher } : {})} onSelect={id => {const target=catalog.find(d=>d.id===id);if(target)navigate(target.href);}} /></div>
+      <div data-group="G1" ><ShellLauncher open={!blocked && panel === "launcher"} onOpenChange={open => changePanel("launcher", open)} buttonLabel={word('Function Launcher', '\u529f\u80fd Launcher')} panelLabel="Launcher catalog" items={launcherQuickAccess} {...(groupedLauncher?.length ? { groups: groupedLauncher } : {})} onSelect={id => {
+        if (launcherNewTabs.has(id)) return;
+        const target = catalog.find(destination => destination.id === id);
+        if (target) navigate(target.href);
+      }} /></div>
       <div data-group="G2" className="vx-shell-brand"><ShellProductBrand recipe="application" href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} {...(props.brand.tag?{tag:props.brand.tag}:{})} />{tier && <StatusBadge tone="brand" icon={false}>{tier}</StatusBadge>}</div>
       <ShellHeaderDivider />
       {mode.region?.from === 'G4' && region}

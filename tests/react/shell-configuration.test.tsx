@@ -98,6 +98,43 @@ it('keeps the catalog page recipe and rejects undeclared launcher destinations',
   expect(() => render(tree({ ...config, launcherGroups: [{ key: 'foreign', label: 'Foreign', items: [{ key: 'undeclared', icon: 'home' }] }] }))).toThrow('Launcher item is outside the product catalog');
 });
 
+it('places ordered launcher shortcuts before groups and uses a native new tab for independent pages', async () => {
+  const user = userEvent.setup();
+  const base = configuration();
+  const config: ProductShellConfiguration = {
+    ...base,
+    catalog: [
+      ...base.catalog,
+      { id: 'assistant', href: '/assistant', label: 'Assistant', plane: 'customer' },
+      { id: 'play', href: '/play', label: 'Play', plane: 'customer' },
+    ],
+    launcherShortcuts: [{ key: 'home', icon: 'home' }, { key: 'assistant', icon: 'workspace' }],
+    launcherGroups: [{ key: 'work', label: 'Workspace', items: [{ key: 'play', icon: 'play', newTab: true }] }],
+  };
+  render(<ThemeProvider><ProductShellConfigurationProvider configuration={config}><ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()} /></ProductShellConfigurationProvider></ThemeProvider>);
+
+  const launcher = screen.getByRole('button', { name: 'Function Launcher' });
+  await user.click(launcher);
+  const dialog = screen.getByRole('dialog', { name: 'Launcher catalog' });
+  const shortcuts = within(dialog.querySelector<HTMLElement>('[data-slot="launcher-shortcuts"]')!);
+  expect(shortcuts.getAllByRole('button').map(item => item.textContent)).toEqual(['Home', 'Assistant']);
+  const groups = within(dialog.querySelector<HTMLElement>('[data-slot="launcher-groups"]')!);
+  expect(groups.queryByText('Assistant')).toBeNull();
+  expect(groups.getByRole('button', { name: 'Work' })).toBeInTheDocument();
+  const play = groups.getByRole('link', { name: 'Play' });
+  expect(play).toHaveAttribute('href', '/play');
+  expect(play).toHaveAttribute('target', '_blank');
+  expect(play.getAttribute('rel')?.split(' ')).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
+  play.addEventListener('click', event => event.preventDefault());
+  await user.click(play);
+  expect(config.onNavigate).not.toHaveBeenCalled();
+
+  await user.click(launcher);
+  await user.click(screen.getByRole('button', { name: 'Assistant', exact: true }));
+  expect(config.onNavigate).toHaveBeenCalledExactlyOnceWith('/assistant');
+});
+
+
 it('coordinates header panels and keeps scope switching in the same anchored dialog', async () => {
   const user = userEvent.setup();
   const config = { ...configuration(), customPanels: { scope: {

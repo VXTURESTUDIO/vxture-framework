@@ -81,8 +81,12 @@ Header mode. FW composes the panels with DS controls.
   the verified session snapshot. Standard platform links for App Center, Tenant
   Information and Account Center use the DS external-link icon and open a new
   tab when the product binds an absolute HTTPS destination.
-- Launcher groups reference destination IDs in the authorized catalog. FW
-  renders the groups and resolves labels, active state and navigation.
+- Launcher shortcuts and groups reference destination IDs in the authorized catalog.
+  Set `launcherShortcuts` for the ordered horizontal first row. When omitted,
+  FW shows the first ungrouped destination there. Set `newTab: true` on a
+  shortcut or group item for an independent page. FW binds the same-plane
+  catalog URL to a native link and resolves labels and active state. Each
+  destination can be assigned only once.
 
 Use root-level `customPanels.scope` or `customPanels.account` with a nonblank
 `reason` and explicitly supplied `configuration` for a deliberate panel
