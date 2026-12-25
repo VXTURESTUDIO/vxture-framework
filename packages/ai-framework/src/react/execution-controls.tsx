@@ -17,15 +17,15 @@ export interface AiExecutionControls {
 const confirmationCopy = {
  en: {
   menu: 'Confirmation mode',
-  ask_always: {label:'Confirm each action', description:'Confirm each action before it runs.'},
-  ask_high_risk: {label:'Confirm high-risk actions', description:'Authorized low-risk actions run directly. High-risk actions require confirmation.'},
-  autonomous: {label:'Autonomous', description:'Run within existing permissions and honor mandatory server-side confirmation.'},
+  ask_always: {label:'Confirm each action', description:'Confirm each AI business action. Chat messages send directly.'},
+  ask_high_risk: {label:'Confirm high-risk actions', description:'Authorized low-risk business actions run directly. High-risk business actions require confirmation.'},
+  autonomous: {label:'Autonomous', description:'Run business actions within existing permissions and honor mandatory server-side confirmation.'},
  },
  'zh-CN': {
   menu: '\u786e\u8ba4\u6a21\u5f0f',
-  ask_always: {label:'\u9010\u9879\u786e\u8ba4', description:'\u6bcf\u4e00\u9879\u6267\u884c\u52a8\u4f5c\u90fd\u5148\u7531\u4f60\u786e\u8ba4\u3002'},
-  ask_high_risk: {label:'\u98ce\u9669\u786e\u8ba4', description:'\u5df2\u6388\u6743\u7684\u4f4e\u98ce\u9669\u52a8\u4f5c\u76f4\u63a5\u6267\u884c\uff0c\u9ad8\u98ce\u9669\u52a8\u4f5c\u9700\u8981\u786e\u8ba4\u3002'},
-  autonomous: {label:'\u81ea\u4e3b\u6267\u884c', description:'\u5728\u5f53\u524d\u6388\u6743\u8303\u56f4\u5185\u6267\u884c\uff0c\u4ecd\u987b\u9075\u5b88\u670d\u52a1\u7aef\u5f3a\u5236\u786e\u8ba4\u3002'},
+  ask_always: {label:'\u9010\u9879\u786e\u8ba4', description:'AI \u6bcf\u9879\u4e1a\u52a1\u64cd\u4f5c\u90fd\u7531\u4f60\u786e\u8ba4\uff0c\u666e\u901a\u6d88\u606f\u76f4\u63a5\u53d1\u9001\u3002'},
+  ask_high_risk: {label:'\u98ce\u9669\u786e\u8ba4', description:'\u5df2\u6388\u6743\u7684\u4f4e\u98ce\u9669\u4e1a\u52a1\u64cd\u4f5c\u76f4\u63a5\u6267\u884c\uff0c\u9ad8\u98ce\u9669\u4e1a\u52a1\u64cd\u4f5c\u5148\u786e\u8ba4\u3002'},
+  autonomous: {label:'\u81ea\u4e3b\u6267\u884c', description:'AI \u5728\u5df2\u6709\u6743\u9650\u5185\u6267\u884c\u4e1a\u52a1\u64cd\u4f5c\uff0c\u4ecd\u987b\u9075\u5b88\u670d\u52a1\u7aef\u5f3a\u5236\u786e\u8ba4\u3002'},
  },
 } as const;
 

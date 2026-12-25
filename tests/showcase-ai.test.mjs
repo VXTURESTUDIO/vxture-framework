@@ -15,7 +15,15 @@ test('sample skills and three confirmation modes are enforced by the backend rat
  const request=async(operation,body,runId)=>{const r=await showcaseAi(new Request('http://127.0.0.1:4117/api/dev/ai?'+new URLSearchParams({operation,workspace:'organization-default',scenario:'normal',...(runId?{runId}:{})}),{method:body?'POST':'GET',headers:{host:'127.0.0.1:4117',origin:'http://127.0.0.1:4117',cookie,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})}),'customer');return r;};
  try{
   const boot=await request('bootstrap');cookie=boot.headers.get('set-cookie').split(';')[0];const {scope}=await boot.json(),discussion={key:'general',label:'General',revision:null};
-  for(const [confirmationMode,text,status]of [['ask_always','Summarize this material','awaiting-confirmation'],['ask_high_risk','Summarize this material','succeeded'],['autonomous','Summarize this material [review]','succeeded']]){
+  for(const [confirmationMode,text,status]of [
+   ['ask_always','Summarize this material','succeeded'],
+   ['ask_high_risk','Summarize this material','succeeded'],
+   ['autonomous','Summarize this material','succeeded'],
+   ['ask_always','Apply the draft [apply]','awaiting-confirmation'],
+   ['ask_high_risk','Apply the draft [apply]','succeeded'],
+   ['ask_high_risk','Approve the record [review]','awaiting-confirmation'],
+   ['autonomous','Approve the record [review]','succeeded'],
+  ]){
    const command={schemaVersion:1,scope,conversationId:null,expectedDraftVersion:2,intentId:crypto.randomUUID(),text,options:{confirmationMode,skillIds:['summarize']}};
    const response=await request('submit',{command,discussion});assert.equal(response.status,200);const created=await response.json();await new Promise(r=>setTimeout(r,1350));const result=await(await request('snapshot',undefined,created.snapshot.runId)).json();assert.equal(result.status,status);assert.ok(result.messages.some(message=>message.role==='assistant'&&message.text.includes('\u6574\u7406\u8d44\u6599\u4e2d\u7684\u4e3b\u8981\u4e8b\u5b9e')));
   }

@@ -1,6 +1,6 @@
 {
   "name": "@vxturestudio/app-framework-server",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "private": false,
   "description": "Server runtime for the Vxture product application framework",
   "type": "module",
