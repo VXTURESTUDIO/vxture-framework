@@ -85,8 +85,7 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
   })??[];
   const progress=snapshot?.status;
   const replying=progress==='queued'||progress==='running';
-  const operationCompleted=progress==='succeeded'&&confirmation?.state==='approved';
-  const showStatus=progress&&(operationCompleted||['cancelling','failed','partial','cancelled','outcome-unknown'].includes(progress));
+  const showStatus=progress&&['cancelling','failed','partial','cancelled','outcome-unknown'].includes(progress);
   const showCancel=props.onCancel&&progress&&!terminal(progress)&&progress!=='outcome-unknown';
   const finishScroll=()=>{end.current?.scrollIntoView({block:'nearest'});following.current=true;setBottom(true);};
   const composerActions=<>
@@ -126,7 +125,7 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
         {draft.status==='failed'&&<Banner tone="warning" title={l.submitFailed}/>}
         {snapshot&&(replying||showStatus||showCancel)&&<div className="vx-ai-run" role="status">
           {replying&&<p className="text-body-small text-muted-foreground">{snapshot.modelCompleted?l.modelCompleted:l.statuses.running}</p>}
-          {showStatus&&<StatusBadge icon={false} tone={progress==='failed'?'danger':operationCompleted?'success':'neutral'}>{l.statuses[progress]}</StatusBadge>}
+          {showStatus&&<StatusBadge icon={false} tone={progress==='failed'?'danger':'neutral'}>{l.statuses[progress]}</StatusBadge>}
           {showCancel&&<Button variant="outline" disabled={!!props.busy||run?.sync!=='current'||run.cancelRequest!=='none'||snapshot.cancellation!=='none'||run.confirmationRequest!=='none'} onClick={()=>dispatch('cancel',()=>controller.beginCancel(props.createIntent()),props.onCancel!)}>{run?.cancelRequest==='requested'?l.cancelling:l.cancel}</Button>}
         </div>}
         {pendingConfirmation&&<Card><div className="vx-ai-confirmation"><h3 className="text-label">{l.confirmation}</h3><p className="text-body">{confirmation.summary}</p>{props.confirmationDetails}<p className="text-body-small text-muted-foreground">{expired?l.expired:run?.confirmationRequest==='submitting'?l.confirming:''}</p><div className="vx-ai-controls">

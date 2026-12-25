@@ -24,7 +24,17 @@ try{
  const css=await inlineFonts((await postcss([tailwind()]).process(input,{from:resolve(out,'consumer.css')})).css,out);report.cssSha256=digest(css);await writeFile(resolve(out,'consumer.css'),css);
  const hosted=await startSampleHttp({sample,js,css});server=hosted.server;const origin=hosted.origin;
  browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(origin);const message=page.getByRole('textbox',{name:'Message',exact:true});await message.fill('Review the draft');await page.getByRole('button',{name:'Send message',exact:true}).click();await page.getByRole('button',{name:'Approve',exact:true}).waitFor();assert.equal(await message.inputValue(),'');report.cases.push('http-receipt-stream-and-confirmation');
- await page.getByRole('button',{name:'Disconnect stream',exact:true}).click();await page.getByText('Connection interrupted; the task may still be running.',{exact:true}).waitFor();await page.getByRole('button',{name:'Reconnect with snapshot',exact:true}).click();await page.getByRole('button',{name:'Approve',exact:true}).waitFor({state:'visible'});await page.getByRole('button',{name:'Approve',exact:true}).click();await page.getByText('Completed',{exact:true}).waitFor();report.cases.push('disconnect-snapshot-recovery-and-approved-completion');
+ await page.getByRole('button',{name:'Disconnect stream',exact:true}).click();
+ await page.getByText('Connection interrupted; the task may still be running.',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Reconnect with snapshot',exact:true}).click();
+ const approve=page.getByRole('button',{name:'Approve',exact:true});
+ await approve.waitFor({state:'visible'});
+ const [approval]=await Promise.all([page.waitForResponse(response=>response.url()===origin+'/api/ai-sample/confirm'),approve.click()]);
+ const {snapshot:approved}=await approval.json();
+ await page.getByRole('button',{name:'New conversation',exact:true}).and(page.locator(':enabled')).waitFor();
+ assert.equal((await sample.runtime.snapshot(sample.actor,approved.runId)).status,'succeeded');
+ assert.equal(await page.getByText('Completed',{exact:true}).count(),0);
+ report.cases.push('disconnect-snapshot-recovery-and-approved-completion');
  await page.getByRole('button',{name:'New conversation',exact:true}).click();await message.fill('Cancel this reviewed task');await page.getByRole('button',{name:'Send message',exact:true}).click();await page.getByRole('button',{name:'Approve',exact:true}).waitFor();await page.getByRole('button',{name:'Request cancellation',exact:true}).click();await page.getByText('Cancelled',{exact:true}).waitFor();report.cases.push('cancel-request-to-durable-terminal');
  await page.getByRole('button',{name:'New conversation',exact:true}).click();await message.fill('unknown');await page.getByRole('button',{name:'Send message',exact:true}).click();await page.getByText('Outcome unknown',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Send message',exact:true}).isEnabled(),false);await page.getByRole('button',{name:'Reconnect with snapshot',exact:true}).click();await page.getByText('Outcome unknown',{exact:true}).waitFor();report.cases.push('uncertain-execution-no-replay');
  const assistant = page.getByRole('button', { name: 'Open server assistant', exact: true });
