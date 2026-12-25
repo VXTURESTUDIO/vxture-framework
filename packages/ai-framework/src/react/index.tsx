@@ -47,7 +47,7 @@ export interface AiPanelProps {
   readonly onRecover?:()=>void; readonly onHistory?:()=>void; readonly hasMoreHistory?:boolean;
   readonly onMoreHistory?:()=>void; readonly onSelectConversation?:(id:string)=>void;
   readonly onNewConversation?:()=>void; readonly onArtifact?:(reference:string)=>void;
-  /** Trusted product renderer, never HTML supplied by a model. Plain text is the safe default. */
+  /** Trusted product renderer. Return null to omit an entry. By default, system records stay out of the transcript. */
   readonly renderMessage?:(message:Message)=>ReactNode;
 }
 export function AiPanel(props:AiPanelProps) {
@@ -77,9 +77,26 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
   const send=()=>{if(!sendDisabled)dispatch('submit',()=>controller.beginSubmission(props.createIntent(),props.execution?.value),props.onSubmit);};
   const canSwitch=()=>{if((draft.text||draft.attachments?.length)&&!props.preserveDrafts||unresolved||locked||attachmentBusy){setSwitchWarning(true);return false;}setSwitchWarning(false);return true;};
   const confirmation=snapshot?.confirmation,expired=!!confirmation&&props.now>=confirmation.expiresAt;
+  const pendingConfirmation=confirmation?.state==='pending';
   const confirmationDisabled=!ready||!!props.busy||run?.sync!=='current'||run?.confirmationRequest!=='none'||run?.cancelRequest!=='none'||expired;
+  const messages=snapshot?.messages.flatMap(message=>{
+    const content=props.renderMessage?props.renderMessage(message):message.role==='system'?null:message.text;
+    return content===null||content===undefined?[]:[{message,content}];
+  })??[];
+  const progress=snapshot?.status;
+  const replying=progress==='queued'||progress==='running';
+  const showStatus=progress&&['cancelling','failed','partial','cancelled','outcome-unknown'].includes(progress);
+  const showCancel=props.onCancel&&progress&&!terminal(progress)&&progress!=='outcome-unknown'&&
+    (!pendingConfirmation||expired||!props.onConfirm);
   const finishScroll=()=>{end.current?.scrollIntoView({block:'nearest'});following.current=true;setBottom(true);};
-  const composerActions=<>{ready&&props.execution&&<AiSkillPicker config={props.execution} disabled={locked||unresolved||attachmentBusy}/>}{ready&&props.composerTools}{props.voicePlaceholder&&<Button type="button" variant="ghost" size="icon-sm" aria-label={props.voicePlaceholder.label} aria-disabled="true" title={props.voicePlaceholder.hint} onClick={event=>event.preventDefault()}><Icon name="microphone" size="sm"/></Button>}<InputGroupButton className="ml-auto" type="submit" variant="default" size="icon-sm" aria-label={l.send} title={l.send} disabled={sendDisabled}><Icon name="arrow-up" size="sm"/></InputGroupButton></>;
+  const composerActions=<>
+    {ready&&props.execution&&<AiSkillPicker config={props.execution} disabled={locked||unresolved||attachmentBusy}/>}
+    {ready&&props.composerTools}
+    <span className="vx-ai-send-actions">
+      {props.voicePlaceholder&&<Button type="button" variant="ghost" size="icon-sm" aria-label={props.voicePlaceholder.label} aria-disabled="true" title={props.voicePlaceholder.hint}><Icon name="microphone" size="sm"/></Button>}
+      <InputGroupButton type="submit" variant="default" size="icon-sm" aria-label={l.send} title={l.send} disabled={sendDisabled}><Icon name="arrow-up" size="sm"/></InputGroupButton>
+    </span>
+  </>;
   return <section className="vx-ai-panel" aria-label={l.title} data-ai-plane={state.scope.plane} data-sample={props.sample||undefined}>
     <ShellPanelToolbar title={props.agentName} overflowLabel={l.moreActions??'More actions'} lead={<AgentAvatar size="md" state={snapshot&&!terminal(snapshot.status)?'working':'completed'}/>}
       titleAside={<>{props.execution&&<AiModeMenu config={props.execution} disabled={locked||unresolved}/>}{props.headerStatus}</>} actions={<>
@@ -102,16 +119,17 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
     {!ready?<div className="vx-ai-body"><Banner tone="warning" title={state.access==='denied'?l.denied:l.revalidating}/></div>:<>
       <div ref={transcript} role="log" aria-label={l.title} aria-live="off" className="vx-ai-transcript" onScroll={()=>{const el=transcript.current;if(el){const value=el.scrollHeight-el.scrollTop-el.clientHeight<32;following.current=value;setBottom(value);}}}>
         {switchWarning&&<Banner tone="warning" title={l.unsent}/>}
-        {!snapshot?.messages.length&&<div className="vx-ai-greeting"><Icon name="sparkles" size="lg"/><h3 className="text-heading-3">{l.greeting}</h3><p className="text-body text-muted-foreground">{l.greetingHint}</p></div>}
-        {snapshot?.messages.map(message=><article key={message.id} data-ai-role={message.role} className="vx-ai-message"><p className="text-label-small text-muted-foreground">{message.role==='assistant'?props.agentName:l.roles[message.role]}</p><div className="text-body vx-ai-message-content">{props.renderMessage?props.renderMessage(message):message.text}</div>{!!message.attachments?.length&&<AiAttachmentRows files={message.attachments}/>}</article>)}
+        {!snapshot&&!messages.length&&<div className="vx-ai-greeting"><Icon name="sparkles" size="lg"/><h3 className="text-heading-3">{l.greeting}</h3><p className="text-body text-muted-foreground">{l.greetingHint}</p></div>}
+        {messages.map(({message,content})=><article key={message.id} data-ai-role={message.role} className="vx-ai-message"><p className="text-label-small text-muted-foreground">{message.role==='assistant'?props.agentName:l.roles[message.role]}</p><div className="text-body vx-ai-message-content">{content}</div>{!!message.attachments?.length&&<AiAttachmentRows files={message.attachments}/>}</article>)}
         {run&&run.sync!=='current'&&<Banner tone="warning" title={run.sync==='disconnected'?l.disconnected:l.recoveryRequired}/>}
         {draft.status==='outcome-unknown'&&<Banner tone="warning" title={l.submitUnknown}/>}
         {draft.status==='failed'&&<Banner tone="warning" title={l.submitFailed}/>}
-        {snapshot?.modelCompleted&&snapshot.status==='running'&&<p className="text-body-small text-muted-foreground">{l.modelCompleted}</p>}
-        {snapshot&&<div className="vx-ai-run" role="status"><StatusBadge icon={false} tone={snapshot.status==='failed'?'danger':snapshot.status==='succeeded'?'success':'neutral'}>{l.statuses[snapshot.status]}</StatusBadge>
-          {props.onCancel&&!terminal(snapshot.status)&&snapshot.status!=='outcome-unknown'&&<Button variant="outline" disabled={!!props.busy||run?.sync!=='current'||run.cancelRequest!=='none'||snapshot.cancellation!=='none'||run.confirmationRequest!=='none'} onClick={()=>dispatch('cancel',()=>controller.beginCancel(props.createIntent()),props.onCancel!)}>{run?.cancelRequest==='requested'?l.cancelling:l.cancel}</Button>}
+        {snapshot&&(replying||showStatus||showCancel)&&<div className="vx-ai-run" role="status">
+          {replying&&<p className="text-body-small text-muted-foreground">{snapshot.modelCompleted?l.modelCompleted:l.statuses.running}</p>}
+          {showStatus&&<StatusBadge icon={false} tone={progress==='failed'?'danger':'neutral'}>{l.statuses[progress]}</StatusBadge>}
+          {showCancel&&<Button variant="outline" disabled={!!props.busy||run?.sync!=='current'||run.cancelRequest!=='none'||snapshot.cancellation!=='none'||run.confirmationRequest!=='none'} onClick={()=>dispatch('cancel',()=>controller.beginCancel(props.createIntent()),props.onCancel!)}>{run?.cancelRequest==='requested'?l.cancelling:l.cancel}</Button>}
         </div>}
-        {confirmation?.state==='pending'&&<Card><div className="vx-ai-confirmation"><h3 className="text-label">{l.confirmation}</h3><p className="text-body">{confirmation.summary}</p>{props.confirmationDetails}<p className="text-body-small text-muted-foreground">{expired?l.expired:run?.confirmationRequest==='submitting'?l.confirming:''}</p><div className="vx-ai-controls">
+        {pendingConfirmation&&<Card><div className="vx-ai-confirmation"><h3 className="text-label">{l.confirmation}</h3><p className="text-body">{confirmation.summary}</p>{props.confirmationDetails}<p className="text-body-small text-muted-foreground">{expired?l.expired:run?.confirmationRequest==='submitting'?l.confirming:''}</p><div className="vx-ai-controls">
           <Button disabled={confirmationDisabled||!props.onConfirm} onClick={()=>dispatch('confirmation',()=>controller.beginConfirmation('approve',props.now),props.onConfirm!)}>{l.approve}</Button>
           <Button variant="outline" disabled={confirmationDisabled||!props.onConfirm} onClick={()=>dispatch('confirmation',()=>controller.beginConfirmation('reject',props.now),props.onConfirm!)}>{l.reject}</Button>
         </div></div></Card>}

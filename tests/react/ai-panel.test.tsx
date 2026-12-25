@@ -12,7 +12,31 @@ const attachmentConfig=(upload:AiAttachmentControls['upload'],remove=vi.fn(async
 it('uploads real selected files before allowing a file-only submission and never edits the prompt',async()=>{
  const controller=createAiController(scope),submit=vi.fn(),user=userEvent.setup(),uploaded={id:'uploaded',name:'notes.txt',mediaType:'text/plain',bytes:5};let resolve!:(files:readonly typeof uploaded[])=>void;
  const upload=vi.fn(()=>new Promise<readonly typeof uploaded[]>(r=>{resolve=r;}));const {container}=render(<ThemeProvider><AiPanel controller={controller} agentName="Agent" now={1} createIntent={()=>'files-intent'} attachments={attachmentConfig(upload)} voicePlaceholder={{label:'Voice input, planned',hint:'Not implemented'}} onSubmit={submit}/></ThemeProvider>);
+ const voice=screen.getByRole('button',{name:'Voice input, planned'}),send=screen.getByRole('button',{name:'Send message'});
+ expect(voice).toHaveAttribute('aria-disabled','true');
+ expect(voice.nextElementSibling).toBe(send);
+ expect(voice.parentElement).toBe(send.parentElement);
+ expect(voice.parentElement).not.toContainElement(screen.getByRole('button',{name:'Upload files'}));
  const file=new File(['hello'],'notes.txt',{type:'text/plain'});await user.upload(container.querySelector('input[type=file]')!,file);expect(upload).toHaveBeenCalledWith([file],expect.any(AbortSignal));expect(screen.getByRole('status')).toHaveTextContent('Uploading files');expect(screen.getByRole('button',{name:'Send message'})).toBeDisabled();await act(async()=>resolve([uploaded]));expect(screen.getByRole('textbox',{name:'Message'})).toHaveValue('');expect(await screen.findByRole('button',{name:'Remove file: notes.txt'})).toBeEnabled();await user.click(screen.getByRole('button',{name:'Voice input, planned'}));expect(submit).not.toHaveBeenCalled();await user.click(screen.getByRole('button',{name:'Send message'}));expect(submit.mock.calls[0][0].command).toMatchObject({text:'',attachments:[uploaded]});expect(screen.getByRole('button',{name:'Upload files'})).toBeDisabled();
+});
+it('shows the conversation without internal records or a completed badge',()=>{
+ const controller=createAiController(scope);
+ const {getByRole}=render(<ThemeProvider><AiPanel controller={controller} agentName="Agent" now={1} createIntent={()=>'intent'} onSubmit={vi.fn()}/></ThemeProvider>);
+ act(()=>controller.installRun(controller.currentToken(),{
+  schemaVersion:1,scope,conversationId:'c',runId:'r',revision:1,status:'succeeded',lastSeq:0,cursor:null,
+  modelCompleted:true,cancellation:'none',confirmation:null,artifacts:[],
+  messages:[
+   {id:'m1',revision:1,role:'user',state:'complete',text:'Hi'},
+   {id:'m2',revision:1,role:'system',state:'complete',text:'Internal task reference'},
+   {id:'m3',revision:1,role:'assistant',state:'complete',text:'Hello'},
+   {id:'m4',revision:1,role:'system',state:'complete',text:'Provider receipt'},
+  ],
+ }));
+ const log=getByRole('log');
+ expect(log).toHaveTextContent('Hi');
+ expect(log).toHaveTextContent('Hello');
+ expect(log).not.toHaveTextContent(/Internal task reference|Provider receipt|Completed/);
+ expect(controller.getSnapshot().run?.snapshot.messages).toHaveLength(4);
 });
 it('failed uploads preserve text, enforce file limits and remove through the host before updating references',async()=>{
  const controller=createAiController(scope),user=userEvent.setup(),upload=vi.fn(async()=>{throw Error();}),remove=vi.fn(async()=>{}),file={id:'one',name:'ready.txt',mediaType:'text/plain',bytes:5};controller.edit('Keep draft');controller.setAttachments([file]);const {container}=render(<ThemeProvider><AiPanel controller={controller} agentName="Agent" now={1} createIntent={()=>'files'} attachments={attachmentConfig(upload,remove)} onSubmit={vi.fn()}/></ThemeProvider>);
