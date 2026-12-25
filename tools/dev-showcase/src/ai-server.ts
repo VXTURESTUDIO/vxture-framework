@@ -21,7 +21,16 @@ function sample():Sample{const uploads=new Map<string,Uploaded>(),values=new Map
   await context.emit({type:'message.upsert',payload:{id:'answer-'+context.run.runId,revision:1,role:'assistant',state:'complete',text:'\u5df2\u6574\u7406\u4e3a\u53ef\u4fee\u6539\u7684\u884c\u52a8\u8349\u7a3f\u3002\u8bf7\u5148\u6838\u5bf9\uff0c\u518d\u51b3\u5b9a\u662f\u5426\u91c7\u7eb3\u3002\n'+body}});
   await context.emit({type:'artifact.upsert',payload:{id:'plan-'+context.run.runId,revision:1,state:'ready',title:'\u884c\u52a8\u8349\u7a3f',reference:'sample-plan:'+context.run.runId}});
   await context.emit({type:'model.completed',payload:{}});
-  if(context.submission.options?needsAiConfirmation(context.submission.options.confirmationMode,text.includes('[review]')?'high':'low'):text.includes('[review]')){await context.emit({type:'confirmation.required',payload:{id:'review-'+context.run.runId,operationId:'complete-local-sample',version:1,intentId:'decision-'+context.run.runId,expiresAt:Date.now()+(context.submission.options?300000:30000),summary:'\u786e\u8ba4\u5b8c\u6210\u8fd9\u6b21\u672c\u5730\u6837\u672c\u9a8c\u8bc1\u3002\u4e0d\u53d1\u5e03\u914d\u7f6e\u6216\u4fdd\u5b58\u4e1a\u52a1\u5185\u5bb9\u3002',state:'pending'}});return;}
+  // Local fixtures explicitly simulate an operation after the draft is returned.
+  const risk = text.includes('[review]') ? 'high' : text.includes('[apply]') ? 'low' : null;
+  const mode = context.submission.options?.confirmationMode ?? 'ask_always';
+  if (risk && needsAiConfirmation(mode, risk)) {
+   await context.emit({type:'confirmation.required',payload:{
+    id:'review-'+context.run.runId,operationId:'apply-local-sample',version:1,intentId:'decision-'+context.run.runId,
+    expiresAt:Date.now()+(context.submission.options?300000:30000),summary:'\u5c06\u5f53\u524d\u8349\u7a3f\u5e94\u7528\u5230\u672c\u5730\u6837\u672c\u8bb0\u5f55\u3002',state:'pending',
+   }});
+   return;
+  }
   await context.emit({type:'run.status',payload:{status:'succeeded'}});
  }});return {uploads,id:randomBytes(24).toString('hex'),generation:Date.now(),expires:Date.now()+86400000,values,focus,runtime};}
 /** Development-only BFF. No model, platform grant or external business effect. */

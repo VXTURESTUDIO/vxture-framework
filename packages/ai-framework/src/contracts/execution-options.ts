@@ -8,7 +8,11 @@ export function parseAiExecutionOptions(raw:unknown):AiExecutionOptions {
  const value=object(raw,['confirmationMode','skillIds']),skillIds=list(value.skillIds,8,id);unique(skillIds,item=>item);
  return Object.freeze({confirmationMode:choice(value.confirmationMode,AI_CONFIRMATION_MODES),skillIds});
 }
-/** Risk and mandatory confirmation come from the trusted product executor, never model prose. */
+/**
+ * Evaluate confirmation for a concrete AI business operation before execution.
+ * Message submission, inference and conversation-only drafts do not use this policy.
+ * The trusted product executor supplies risk and mandatory confirmation.
+ */
 export function needsAiConfirmation(mode:AiConfirmationMode,risk:'low'|'high',mandatory=false):boolean {
  choice(mode,AI_CONFIRMATION_MODES);choice(risk,['low','high']);
  return mandatory||mode==='ask_always'||mode==='ask_high_risk'&&risk==='high';
