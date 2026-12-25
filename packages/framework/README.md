@@ -118,6 +118,10 @@ and API.
 
 ### Settings pages
 
+Set `settingsHref` on the product shell to expose the standard settings tool.
+Framework opens the protected same-plane route in a new browser tab. Links
+between settings sections navigate in that tab.
+
 `SettingsPageTemplate` renders grouped section links on the right when the
 content area is wide enough. On narrow layouts they appear above the content,
 in the same keyboard order. Supply `navigationGroups` with labels, destinations

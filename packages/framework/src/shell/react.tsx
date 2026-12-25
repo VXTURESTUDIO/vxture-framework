@@ -11,7 +11,7 @@ export { useShellInspectorTarget } from "./inspector-context.js";
 import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
 import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, ContentWidthProvider, ContentWidthContainer, ShellContentRegion, useOptionalContentWidth, ShellAgentButton, ShellSearchBox, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Badge, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
-  ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellUserMenu, ShellPreferencePanel,
+  ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellToolboxLink, ShellUserMenu, ShellPreferencePanel,
   ShellPanelPage, ShellPanelSlots, ShellSidebarFrame, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellPanelSlot, type ShellLauncherGroup } from "@vxture/design-system";
 import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
 import type { DisplayPreferences } from "./preferences.js";
@@ -65,7 +65,7 @@ export interface ProductShellProps {
   readonly scope: ProductShellScope; readonly catalog: readonly ShellDestination[]; readonly activePath: string;
   readonly onNavigate: (href: string) => void; readonly onAction: (functionKey: string) => void;
   readonly buttons: Readonly<Record<string, { readonly label: string; readonly icon: IconName; readonly disabled?: boolean }>>;
-  /** Same-plane configuration page. Products supply the protected route. */
+  /** Protected same-plane configuration route, opened in a new tab. */
   readonly settingsHref?: string;
   readonly assistant: { readonly open?: boolean; readonly onOpenChange?: (open: boolean) => void; readonly onOpen?: () => void; readonly href?: string; readonly animatedSrc?: string; readonly staticSrc: string };
   readonly account: { readonly user?: ShellUserMenuUser; readonly extras?: ReactNode; readonly links?: readonly { readonly key: string; readonly label: string; readonly href: string; readonly icon?: IconName }[];
@@ -382,9 +382,11 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
         <ShellLocaleSwitcher open={!blocked && panel === "locale"} onOpenChange={open => changePanel("locale", open)} currentLocale={locale} locales={locales} buttonLabel={word('Language', '\u8bed\u8a00')} panelLabel={word('Choose language', '\u9009\u62e9\u8bed\u8a00')} onLocaleChange={value => { if (locales.includes(value)) remember(value, width); }} />
         <ShellFullscreenToggle targetId={`${props.productCode}-shell`} getTargetElement={() => document.documentElement} enterLabel={word('Full screen', '\u5168\u5c4f')} exitLabel={word('Exit full screen', '\u9000\u51fa\u5168\u5c4f')} />
         {mode.buttons.map(b => { const view = props.buttons[b.labelKey]; if (!view) throw new Error('Missing Header button label'); return <ShellIconButton key={b.id} icon={view.icon} label={view.label} disabled={view.disabled ?? false} onClick={() => props.onAction(b.functionKey)} />; })}
-        {authenticated && settingsHref !== undefined && <ShellIconButton icon="settings" className="vx-shell-settings-tool"
-          label={word('System settings', '\u7cfb\u7edf\u914d\u7f6e')} active={props.activePath === settingsHref}
-          disabled={blocked} onClick={() => navigate(settingsHref)} />}
+        {authenticated && settingsHref !== undefined && (blocked
+          ? <ShellIconButton icon="settings" className="vx-shell-settings-tool" label={word('System settings', '\u7cfb\u7edf\u914d\u7f6e')} disabled />
+          : <ShellToolboxLink icon="settings" href={safeShellHref(settingsHref)} newTab
+              className={props.activePath === settingsHref ? "vx-shell-settings-tool bg-primary-muted-hover text-primary-text" : "vx-shell-settings-tool"}
+              label={word('System settings', '\u7cfb\u7edf\u914d\u7f6e')} />)}
       </ShellIconGroup></FullscreenProvider></div>
       <div data-group="G9" >{authenticated ? <ShellUserMenu open={!blocked && panel === "account"} onOpenChange={open => changePanel("account", open)} user={accountUser} openLabel={word('Account menu', '\u8d26\u53f7\u83dc\u5355')} online={false} extras={accountExtras} settings={preferences} links={routeLinks}
         actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: account.onSwitchUser },

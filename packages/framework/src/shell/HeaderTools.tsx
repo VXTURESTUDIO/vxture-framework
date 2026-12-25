@@ -131,6 +131,7 @@ export function ShellHeaderTools({
           icon="settings"
           label={settings.label}
           href={settings.href}
+          newTab
           linkComponent={linkComponent}
         />
       ) : null}

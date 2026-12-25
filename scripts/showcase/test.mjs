@@ -56,6 +56,17 @@ try{
  await page.keyboard.press('Escape');
  report.cases.push('workforce-standard-scope-panel-is-clickable-at-850');
  await page.setViewportSize({width:1440,height:900});
+ for (const [overview, destination] of [['/frame/overview', '/frame/settings'], ['/operations/frame/overview', '/operations/frame/config-general']]) {
+  await page.goto(url+overview);
+  const settingsTool=page.locator('a.vx-shell-settings-tool');
+  assert.equal(await settingsTool.getAttribute('href'), destination);
+  const [settingsTab]=await Promise.all([page.waitForEvent('popup'),settingsTool.click()]);
+  await settingsTab.waitForURL(url+destination);
+  assert.equal(page.url(), url+overview);
+  assert.equal(await settingsTab.evaluate(()=>window.opener===null),true);
+  await settingsTab.close();
+ }
+ report.cases.push('standard-settings-opens-new-tab-in-both-planes');
  await page.goto(url+'/frame/settings');
  const settingsNav=page.getByRole('navigation',{name:'\u7a7a\u95f4\u8bbe\u7f6e\u5bfc\u822a'});
  const settingsLink=settingsNav.getByRole('link',{name:'\u7a7a\u95f4\u8bbe\u7f6e',exact:true});
