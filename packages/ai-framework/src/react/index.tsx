@@ -102,7 +102,8 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
   const slowProgress=progressKey!==null&&slowProgressKey===progressKey;
   const interrupted=run&&run.sync!=='current';
   const needsAttention=progress==='failed'||progress==='partial'||progress==='outcome-unknown';
-  const progressText=interrupted?(run.sync==='disconnected'?l.disconnected:l.recoveryRequired)
+  const progressText=progress==='outcome-unknown'?l.statuses[progress]
+    :interrupted?(run.sync==='disconnected'?l.disconnected:l.recoveryRequired)
     :slowProgress?(l.slowProgress??'No new progress for 30 seconds. The outcome is not yet confirmed.')
     :reportingProgress&&progress==='running'&&snapshot?.modelCompleted?l.modelCompleted
     :progress&&(reportingProgress||needsAttention||progress==='cancelled')?l.statuses[progress]
