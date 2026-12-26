@@ -105,3 +105,62 @@ it('compact shared chrome and integrated composer retain IME, newline and unknow
   act(()=>controller.unknown(submit.mock.calls[0][0].token,'submit'));
   expect(input).toHaveValue('Keep draft');expect(input).toBeDisabled();fireEvent.click(send);expect(submit).toHaveBeenCalledTimes(1);
 });
+
+it('uses a lighter named toolbar and keeps expired operation recovery inside the card', () => {
+ const controller=createAiController(scope), confirm=vi.fn(), cancel=vi.fn();
+ controller.installRun(controller.currentToken(),{
+  schemaVersion:1,scope,conversationId:'c',runId:'r',revision:1,status:'awaiting-confirmation',lastSeq:0,cursor:null,
+  modelCompleted:false,cancellation:'none',artifacts:[],
+  confirmation:{id:'confirm',operationId:'operation',version:1,intentId:'approval',expiresAt:100,summary:'Change the record owner.',state:'pending'},
+  messages:[{id:'m',revision:1,role:'user',state:'complete',text:'Update the record'}],
+ });
+ const panel=(now:number)=><ThemeProvider><AiPanel controller={controller} agentName="Agent" toolbarTitle="Agent workspace"
+   now={now} createIntent={()=>'intent'} onSubmit={vi.fn()} onConfirm={confirm} onCancel={cancel}/></ThemeProvider>;
+ const {rerender}=render(panel(1));
+ expect(screen.getByRole('heading',{name:'Agent workspace'})).toHaveClass('text-body-default','font-medium');
+ expect(screen.getByRole('article',{name:'You'})).toHaveTextContent(/^Update the record$/);
+ const operation=screen.getByRole('region',{name:'Review operation'});
+ const pendingStatus=screen.getByRole('status');
+ expect(pendingStatus).toHaveTextContent('Awaiting confirmation');
+ expect(pendingStatus.parentElement).toContainElement(screen.getByRole('heading',{name:'Review operation'}));
+ expect(operation).toContainElement(screen.getByRole('button',{name:'Approve'}));
+ expect(operation).toContainElement(screen.getByRole('button',{name:'Reject'}));
+ rerender(panel(101));
+ const expiryNotice=screen.getByRole('status');
+ expect(expiryNotice).toHaveTextContent('Confirmation expired');
+ expect(operation).toContainElement(expiryNotice);
+ expect(expiryNotice.parentElement).not.toBe(pendingStatus.parentElement);
+ expect(screen.queryByRole('button',{name:'Approve'})).toBeNull();
+ expect(screen.queryByRole('button',{name:'Reject'})).toBeNull();
+ const cancelButton=screen.getByRole('button',{name:'Request cancellation'});
+ expect(operation).toContainElement(cancelButton);
+ fireEvent.click(cancelButton);
+ expect(cancel).toHaveBeenCalledTimes(1);
+ expect(confirm).not.toHaveBeenCalled();
+});
+
+it('updates small execution feedback when a run stalls, advances and fails', () => {
+ vi.useFakeTimers();
+ try {
+  const controller=createAiController(scope);
+  const base={schemaVersion:1 as const,scope,conversationId:'c',runId:'r',revision:1,status:'running' as const,
+    lastSeq:0,cursor:null,modelCompleted:false,cancellation:'none' as const,confirmation:null,messages:[],artifacts:[]};
+  controller.installRun(controller.currentToken(),base);
+  const {container,unmount}=render(<ThemeProvider><AiPanel controller={controller} agentName="Agent" now={1}
+    createIntent={()=>'intent'} onSubmit={vi.fn()}/></ThemeProvider>);
+  const progress=container.querySelector('[data-slot=conversation-progress]');
+  expect(progress).toHaveTextContent('Running');
+  expect(progress?.querySelector('svg')).toBeTruthy();
+  expect(progress).toHaveAttribute('data-state','running');
+  act(()=>vi.advanceTimersByTime(30_000));
+  expect(progress).toHaveTextContent(/No new progress/);
+  expect(progress).toHaveAttribute('data-state','attention');
+  act(()=>controller.recover(controller.currentToken(),{...base,revision:2,lastSeq:1,cursor:'response',modelCompleted:true}));
+  expect(progress).toHaveTextContent(/Response generated/);
+  expect(progress).toHaveAttribute('data-state','running');
+  act(()=>controller.recover(controller.currentToken(),{...base,revision:3,lastSeq:2,cursor:'failure',status:'failed'}));
+  expect(progress).toHaveTextContent('Failed');
+  expect(progress).toHaveAttribute('data-state','attention');
+  unmount();
+ } finally { vi.useRealTimers(); }
+});

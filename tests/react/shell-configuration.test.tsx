@@ -259,7 +259,7 @@ it.each([
   const { container } = render(<ThemeProvider><ProductShellConfigurationProvider configuration={config}>
     <ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()} />
   </ProductShellConfigurationProvider></ThemeProvider>);
-  expect(container.querySelector('[data-group="G2"] [data-slot="badge"]')?.textContent ?? null).toBe(label);
+  expect(container.querySelector('[data-group="G2"] [data-slot="header-superscript"]')?.textContent ?? null).toBe(label);
 });
 
 it('uses the workforce panel without inheriting tenant resources', async () => {
@@ -275,7 +275,7 @@ it('uses the workforce panel without inheriting tenant resources', async () => {
   </ProductShellConfigurationProvider></ThemeProvider>);
   await user.click(screen.getByRole('button', { name: 'Current scope' }));
   const dialog = within(screen.getByRole('dialog', { name: 'Current scope' }));
-  expect(screen.getByText('ADMIN')).toBeInTheDocument();
+  expect(screen.getByText('ADMIN')).toHaveAttribute('data-header-domain-badge', 'operations');
   expect(dialog.getByText('Product operations')).toBeInTheDocument();
   expect(dialog.queryByText('AI Credits')).toBeNull();
   expect(dialog.queryByText('Switch tenant')).toBeNull();

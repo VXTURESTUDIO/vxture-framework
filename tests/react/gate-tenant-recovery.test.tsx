@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@vxture/design-system";
 import { createProductAccessNavigation } from "../../packages/framework/src/contracts/index.js";
-import { CustomerGatePage } from "../../packages/framework/src/gates/react.js";
+import { CustomerGatePage, PublicEntryShell } from "../../packages/framework/src/gates/react.js";
 
 const personal = { organizationId: "10000000-0000-4000-a000-000000000100", workspaceId: "10000000-0000-4000-a000-000000000110" };
 const organization = { organizationId: "10000000-0000-4000-a000-000000000200", workspaceId: "10000000-0000-4000-a000-000000000210" };
@@ -43,6 +43,17 @@ it("uses the shared member selector to switch from an unlicensed workspace and k
   const request = network.mock.calls.find(([path]) => path === "/auth/switch-tenant");
   expect(request?.[1]?.method).toBe("POST");
   expect(Object.fromEntries(request?.[1]?.body as URLSearchParams)).toEqual({ ...organization, returnTo: destination });
+});
+
+it("uses the DS footer for the public entry and preserves same-tab legal links", () => {
+  render(<ThemeProvider><PublicEntryShell productName="Example" locale="en-US" brandHref="/"
+    copyright="Example copyright" legalLinks={[{ href: "/privacy", label: "Privacy" }]}><main>Entry</main></PublicEntryShell></ThemeProvider>);
+  const footer = screen.getByRole("contentinfo");
+  expect(footer).toHaveAttribute("data-slot", "shell-footer");
+  expect(within(footer).getByText("Example copyright")).toBeVisible();
+  const policy = within(footer).getByRole("link", { name: "Privacy" });
+  expect(policy).toHaveAttribute("href", "/privacy");
+  expect(policy).not.toHaveAttribute("target");
 });
 
 it.each(["signin", "unavailable"] as const)("does not expose tenant options when the gate is %s", async state => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { UserIdentityCompact, StatusBadge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider } from "@vxture/design-system";
+import { UserIdentityCompact, ShellAdminBadge, ShellFooter, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider } from "@vxture/design-system";
 import { ProtectedInteractionContext } from "./session-context.js";
 import { TenantScopePicker, tenantScopeLabel } from "../shell/tenant-scope-picker.js";
 import { useProductTenantSwitcher } from "../shell/tenant-panel.js";
@@ -232,13 +232,15 @@ export function PublicEntryShell(props: PublicEntryShellProps) {
   const brandHref = safePlaneGateHref(plane, props.brandHref);
   return <div className="vxf-gate-page" lang={props.locale} data-plane={plane} data-shell-recipe={recipe.recipe}>
     <PublicEntryBackground />
-    <header className="vxf-gate-header"><div className="vxf-gate-chrome"><div className="flex min-w-0 items-center gap-sm">{props.logoSrc ? <ShellBrandIdentity recipe="public" product={{label: props.productName, href: brandHref, logoSrc: props.logoSrc}} /> : <ShellPlatformBrand recipe="public" />}{props.plane === "workforce" && <StatusBadge tone="warning" icon={false}>ADMIN</StatusBadge>}</div><div className="vxf-gate-header-trailing">{props.publicLinks?.length ? <nav className="vxf-gate-public-links" aria-label={zh ? "\u516c\u5171\u5bfc\u822a" : "Public navigation"}>{props.publicLinks.map(link => <Button key={link.href} variant="ghost" nativeButton={false} render={<a href={safeGateHref(link.href)} />}>{link.label}</Button>)}</nav> : null}<FullscreenProvider><ShellIconGroup label={zh ? "\u663e\u793a\u8bbe\u7f6e" : "Display controls"} spacing="actions">
+    <header className="vxf-gate-header"><div className="vxf-gate-chrome"><div className="flex min-w-0 items-center gap-sm">{props.logoSrc ? <ShellBrandIdentity recipe="public" product={{label: props.productName, href: brandHref, logoSrc: props.logoSrc}} /> : <ShellPlatformBrand recipe="public" />}{plane === "workforce" && <ShellAdminBadge />}</div><div className="vxf-gate-header-trailing">{props.publicLinks?.length ? <nav className="vxf-gate-public-links" aria-label={zh ? "\u516c\u5171\u5bfc\u822a" : "Public navigation"}>{props.publicLinks.map(link => <Button key={link.href} variant="ghost" nativeButton={false} render={<a href={safeGateHref(link.href)} />}>{link.label}</Button>)}</nav> : null}<FullscreenProvider><ShellIconGroup label={zh ? "\u663e\u793a\u8bbe\u7f6e" : "Display controls"} spacing="actions">
       {props.onLocaleChange && <ShellLocaleSwitcher currentLocale={props.locale} locales={["zh-CN", "en-US"]} buttonLabel={zh ? "\u8bed\u8a00" : "Language"} panelLabel={zh ? "\u9009\u62e9\u8bed\u8a00" : "Choose language"} onLocaleChange={value => { if (value === "zh-CN" || value === "en-US") props.onLocaleChange?.(value); }} />}
       <ShellFullscreenToggle targetId="public-entry" getTargetElement={() => document.documentElement} enterLabel={zh ? "\u5168\u5c4f" : "Full screen"} exitLabel={zh ? "\u9000\u51fa\u5168\u5c4f" : "Exit full screen"} />
       {props.websiteHref && <ShellIconButton icon="home" label={zh ? "\u5e73\u53f0\u9996\u9875" : "Platform website"} onClick={() => window.location.assign(safeGateHref(props.websiteHref!))} />}
     </ShellIconGroup></FullscreenProvider></div></div></header>
     {props.children}
-    <footer className="vxf-gate-footer"><div className="vxf-gate-chrome"><p>{props.copyright}</p><nav aria-label={zh ? "\u6cd5\u5f8b\u4fe1\u606f" : "Legal"}>{props.legalLinks.map(link => <a key={link.href} href={safeGateHref(link.href)}>{link.label}</a>)}</nav></div></footer>
+    <ShellFooter className="vxf-gate-footer" innerClassName="vxf-gate-chrome" layout="centered"
+      copyright={props.copyright} legalLabel={zh ? "\u6cd5\u5f8b\u4fe1\u606f" : "Legal"}
+      links={props.legalLinks.map(link => ({ ...link, href: safeGateHref(link.href) }))} />
   </div>;
 }
 

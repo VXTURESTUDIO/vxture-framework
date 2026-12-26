@@ -11,8 +11,8 @@ export { useShellInspectorTarget } from "./inspector-context.js";
 import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
 import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, ContentWidthProvider, ContentWidthContainer, ShellContentRegion, useOptionalContentWidth, ShellAgentButton, ShellSearchBox, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Badge, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
-  ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellToolboxLink, ShellUserMenu, ShellPreferencePanel,
-  ShellPanelPage, ShellPanelSlots, ShellSidebarFrame, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellPanelSlot, type ShellLauncherGroup } from "@vxture/design-system";
+  ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellAdminBadge, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellToolboxLink, ShellUserMenu, ShellPreferencePanel,
+  ShellPanelPage, ShellPanelSlots, ShellSidebarFrame, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellPanelSlot, type ShellLauncherGroup } from "@vxture/design-system";
 import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
 import type { DisplayPreferences } from "./preferences.js";
 import { safeShellHref, validateHeaderMode, validateShellDestinations, shellRecipe, nextShellPanel, type ShellPanelKey, type HeaderMode, type ShellDestination, type ProductPageKind, type ProductShellRecipe } from "./index.js";
@@ -345,7 +345,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
     : launcherGroups;
   const customerTier = header.kind === "custom" ? props.brand.tier
     : header.scope.plane === "customer" ? header.scope.tenantPanel?.tier : null;
-  const tier = plane === "workforce" ? "ADMIN" : authenticated ? tierLabels.get(customerTier ?? "") : undefined;
+  const tier = plane === "customer" && authenticated ? tierLabels.get(customerTier ?? "") : undefined;
   const region = mode.region ? <div data-shell-region data-overflow={mode.region.overflow} data-expanded={regionExpanded}>
     {mode.region.overflow === 'collapse' && <div data-region-toggle><ShellIconButton icon="settings" label="Page tools" active={regionExpanded} onClick={() => setRegionExpanded(v => !v)} /></div>}
     <div data-region-wide>{props.region}</div>{mode.region.overflow === 'compact-variant' && <div data-region-compact>{props.regionCompact}</div>}
@@ -357,7 +357,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
         const target = catalog.find(destination => destination.id === id);
         if (target) navigate(target.href);
       }} /></div>
-      <div data-group="G2" className="vx-shell-brand"><ShellProductBrand recipe="application" href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} {...(props.brand.tag?{tag:props.brand.tag}:{})} />{tier && <StatusBadge tone="brand" icon={false}>{tier}</StatusBadge>}</div>
+      <div data-group="G2" className="vx-shell-brand"><ShellProductBrand recipe="application" href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} {...(props.brand.tag?{tag:props.brand.tag}:{})} {...(tier?{tier}:{})} />{plane === "workforce" && <ShellAdminBadge />}</div>
       <ShellHeaderDivider />
       {mode.region?.from === 'G4' && region}
       {authenticated && mode.visible.G4 && <div data-group="G4" ><ShellResourceMenu open={!blocked && panel === "scope"} onOpenChange={open => changePanel("scope", open)} panelPage={!tenantPanel && panelPage === "scope" ? scopeSwitcher() : undefined}
@@ -417,6 +417,6 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
         ? <ShellContentRegion inset="none" className="vx-shell-content h-full">{props.children}</ShellContentRegion>
         : <ContentWidthContainer gutter="page" className="vx-shell-content">{props.children}</ContentWidthContainer>}</ShellInspectorContext.Provider></main>
       <div ref={setInspectorTarget} className="vx-shell-inspector" /><div ref={setAuxiliaryTarget} className="vx-shell-auxiliary" /></div></ShellRegionContext.Provider>
-    <ShellScrollFeedback visible={canScroll} atEnd={atBottom} endLabel={word('End of page', '\u5df2\u5230\u9875\u9762\u5e95\u90e8')} scrollLabel={word('More content below', '\u4e0b\u65b9\u8fd8\u6709\u5185\u5bb9')} />
+    <ShellScrollFeedback visible={canScroll} atEnd={atBottom} scrollLabel={word('More content below', '\u4e0b\u65b9\u8fd8\u6709\u5185\u5bb9')} />
   </div></ContentWidthProvider>;
 }
