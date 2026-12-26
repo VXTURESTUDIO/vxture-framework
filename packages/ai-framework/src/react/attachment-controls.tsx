@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {FileTrigger,Icon,InputGroupAddon,ShellPanelRow,Stack} from '@vxture/design-system';
+import {ConversationComposerActions,FileTrigger,Icon,InputGroupAddon,ShellPanelRow,Stack} from '@vxture/design-system';
 import {parseAiAttachments,sameScope,type AiAttachment} from '../contracts/index.js';
 import type {AiController} from '../controller/index.js';
 
@@ -13,7 +13,7 @@ export interface AiAttachmentControls {
 export function AiAttachmentRows({files,remove,disabled=false,label='Remove attachment'}:{readonly files:readonly AiAttachment[];readonly remove?:(file:AiAttachment)=>void;readonly disabled?:boolean;readonly label?:string}){
  return <Stack gap="xs" className="w-full min-w-0">{files.map(file=><ShellPanelRow key={file.id} icon="file-text" label={file.name} value={Math.ceil(file.bytes/1024)+' KB'} trailingIcon={remove?'x':undefined} chevron={false} aria-label={remove?label+': '+file.name:undefined} disabled={disabled} onClick={remove?()=>remove(file):undefined}/>)}</Stack>;
 }
-export function AiAttachmentComposer({controller,config,disabled,onBusy,children}:{readonly controller:AiController;readonly config:AiAttachmentControls;readonly disabled:boolean;readonly onBusy:(busy:boolean)=>void;readonly children:ReactNode}){
+export function AiAttachmentComposer({controller,config,disabled,onBusy,children,trailing}:{readonly controller:AiController;readonly config:AiAttachmentControls;readonly disabled:boolean;readonly onBusy:(busy:boolean)=>void;readonly children:ReactNode;readonly trailing:ReactNode}){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),abort=useRef<AbortController|null>(null);
  useEffect(()=>()=>{abort.current?.abort();onBusy(false);},[onBusy]);
  const files=controller.getSnapshot().draft.attachments??[],l=config.labels;
@@ -31,6 +31,6 @@ export function AiAttachmentComposer({controller,config,disabled,onBusy,children
  return <>
   {!!files.length&&<InputGroupAddon align="block-start"><AiAttachmentRows files={files} disabled={disabled||busy} label={l.remove} remove={file=>void operation(async signal=>{await config.remove?.(file,signal);return files.filter(item=>item.id!==file.id);})}/></InputGroupAddon>}
   {(busy||error)&&<InputGroupAddon align="block-start"><span className="text-body-small text-muted-foreground" role={error?'alert':'status'}>{error||l.uploading}</span></InputGroupAddon>}
-  <InputGroupAddon align="block-end"><FileTrigger variant="ghost" size="icon-sm" title={l.hint} disabled={disabled||busy||files.length>=config.maxFiles} accept={config.accept} multiple onSelect={select}><Icon name="paperclip" size="sm"/><span className="sr-only">{l.upload}</span></FileTrigger>{children}</InputGroupAddon>
+  <ConversationComposerActions trailing={trailing} leading={<><FileTrigger variant="ghost" size="icon-default" title={l.hint} disabled={disabled||busy||files.length>=config.maxFiles} accept={config.accept} multiple onSelect={select}><Icon name="plus" size="sm"/><span className="sr-only">{l.upload}</span></FileTrigger>{children}</>}/>
  </>;
 }

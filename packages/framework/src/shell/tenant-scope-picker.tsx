@@ -26,8 +26,8 @@ export function TenantScopePicker({ locale, switcher, trigger, placement, open, 
     icon: group.kind === "personal" ? "user" : "buildings",
     titleAside: <Badge>{group.kind === "personal" ? word("Personal", "\u4e2a\u4eba") : word("Organization", "\u7ec4\u7ec7")}</Badge>,
     options: group.options.map(({ key, label, disabled, isDefault }) => ({
-      key, label: label === "default workspace" ? word("Default workspace", "\u9ed8\u8ba4\u5de5\u4f5c\u533a") : label,
-      disabled, icon: "workspace",
+      key, label,
+      disabled, icon: "folder",
       ...(isDefault ? { description: word("Default after sign-in", "\u767b\u5f55\u540e\u9ed8\u8ba4\u8fdb\u5165") } : {}),
     })),
   })) : [];

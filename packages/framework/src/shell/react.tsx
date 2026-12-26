@@ -11,8 +11,8 @@ export { useShellInspectorTarget } from "./inspector-context.js";
 import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
 import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, ContentWidthProvider, ContentWidthContainer, ShellContentRegion, useOptionalContentWidth, ShellAgentButton, ShellSearchBox, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Badge, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
-  ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellToolboxLink, ShellUserMenu, ShellPreferencePanel,
-  ShellPanelPage, ShellPanelSlots, ShellSidebarFrame, StatusBadge, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellPanelSlot, type ShellLauncherGroup } from "@vxture/design-system";
+  ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellAdminBadge, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellToolboxLink, ShellUserMenu, ShellPreferencePanel,
+  ShellPanelPage, ShellPanelSlots, ShellSidebarFrame, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellPanelSlot, type ShellLauncherGroup } from "@vxture/design-system";
 import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
 import type { DisplayPreferences } from "./preferences.js";
 import { safeShellHref, validateHeaderMode, validateShellDestinations, shellRecipe, nextShellPanel, type ShellPanelKey, type HeaderMode, type ShellDestination, type ProductPageKind, type ProductShellRecipe } from "./index.js";
@@ -92,6 +92,7 @@ export interface StandardProductAccount extends Pick<ProductShellProps["account"
   readonly identity?: Pick<ShellUserMenuUser, "uniqueLine" | "phone" | "avatarSrc"> & {
     readonly statusTag?: { readonly label: string; readonly verified?: boolean };
   };
+  /** One entry per badge type. The key identifies the type, including any level variants. */
   readonly badges?: readonly ShellPanelSlot[];
 }
 
@@ -182,7 +183,7 @@ function standardScope(scope: StandardProductScope, snapshot: SessionSnapshot, w
       plane: scope.plane, ...(kind ? { kind } : {}), ...(scope.logoSrc ? { logoSrc: scope.logoSrc } : {}),
       label: workspace?.organizationShortName?.trim() || workspace?.organizationName?.trim() || organization,
       title: workspace?.organizationName?.trim() || organization,
-      detail: workspaceName === "default workspace" ? word("Default workspace", "\u9ed8\u8ba4\u5de5\u4f5c\u533a") : workspaceName || pending,
+      detail: workspaceName || pending,
       rows: [], tenantPanel: scope.tenantPanel,
     };
   }
@@ -301,9 +302,10 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
     phone: identity?.phone ? { callingCode: identity.phone.callingCode, number: identity.phone.number } : undefined,
     statusTag: identity?.statusTag ? { label: identity.statusTag.label, verified: identity.statusTag.verified } : undefined,
   };
+  const badgeTypes = new Map(standardAccount?.badges?.map(badge => [badge.key, badge]));
   const accountExtras = standardAccount
     ? <ShellPanelSlots label={word("Account badges", "\u8d26\u53f7\u5fbd\u7ae0")} capacity={5}
-        slots={(standardAccount.badges ?? []).slice(0, 5).map(({ key, src, label, earned }) => ({ key, src: asset(src), label, earned }))} />
+        slots={Array.from(badgeTypes.values()).slice(0, 5).map(({ key, src, label, earned }) => ({ key, src: asset(src), label, earned }))} />
     : customAccount?.extras;
   const routeLinks = standardAccount
     ? [{ key: "account-center", label: word("Account center", "\u8d26\u53f7\u4e2d\u5fc3"), ...standardPanelLink(standardAccount.centerHref), icon: "user-circle" as const }]
@@ -343,7 +345,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
     : launcherGroups;
   const customerTier = header.kind === "custom" ? props.brand.tier
     : header.scope.plane === "customer" ? header.scope.tenantPanel?.tier : null;
-  const tier = plane === "workforce" ? "ADMIN" : authenticated ? tierLabels.get(customerTier ?? "") : undefined;
+  const tier = plane === "customer" && authenticated ? tierLabels.get(customerTier ?? "") : undefined;
   const region = mode.region ? <div data-shell-region data-overflow={mode.region.overflow} data-expanded={regionExpanded}>
     {mode.region.overflow === 'collapse' && <div data-region-toggle><ShellIconButton icon="settings" label="Page tools" active={regionExpanded} onClick={() => setRegionExpanded(v => !v)} /></div>}
     <div data-region-wide>{props.region}</div>{mode.region.overflow === 'compact-variant' && <div data-region-compact>{props.regionCompact}</div>}
@@ -355,12 +357,12 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
         const target = catalog.find(destination => destination.id === id);
         if (target) navigate(target.href);
       }} /></div>
-      <div data-group="G2" className="vx-shell-brand"><ShellProductBrand recipe="application" href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} {...(props.brand.tag?{tag:props.brand.tag}:{})} />{tier && <StatusBadge tone="brand" icon={false}>{tier}</StatusBadge>}</div>
+      <div data-group="G2" className="vx-shell-brand"><ShellProductBrand recipe="application" href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} {...(props.brand.tag?{tag:props.brand.tag}:{})} {...(tier?{tier}:{})} />{plane === "workforce" && <ShellAdminBadge />}</div>
       <ShellHeaderDivider />
       {mode.region?.from === 'G4' && region}
       {authenticated && mode.visible.G4 && <div data-group="G4" ><ShellResourceMenu open={!blocked && panel === "scope"} onOpenChange={open => changePanel("scope", open)} panelPage={!tenantPanel && panelPage === "scope" ? scopeSwitcher() : undefined}
-        trigger={{icon:'buildings',ariaLabel:word('Current scope','\u5f53\u524d\u8303\u56f4'),label:scope.label||word('Organization','\u7ec4\u7ec7'),contextLabel:scope.detail||word('Pending','\u5f85\u540c\u6b65')}}
-        header={{title:scope.title||word('Details pending','\u8be6\u60c5\u5f85\u540c\u6b65'),lead:tenantPanel || scope.logoSrc?'logo':'icon',icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{avatarSrc:asset(scope.logoSrc)}:{}),titleAside:scope.kind?<Badge>{scope.kind==='organization'?word('Organization','\u7ec4\u7ec7'):word('Personal','\u4e2a\u4eba')}</Badge>:undefined,metaRows:[{key:'detail',content:scope.detail||word('Pending','\u5f85\u540c\u6b65')}]}}
+        trigger={{icon:scope.kind === "personal" ? "user" : "buildings",ariaLabel:word('Current scope','\u5f53\u524d\u8303\u56f4'),label:scope.label||word('Organization','\u7ec4\u7ec7'),contextLabel:scope.detail||word('Pending','\u5f85\u540c\u6b65')}}
+        header={{...(tenantPanel ? { titleWrap: true } : {}),title:scope.title||word('Details pending','\u8be6\u60c5\u5f85\u540c\u6b65'),lead:tenantPanel || scope.logoSrc?'logo':'icon',icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{avatarSrc:asset(scope.logoSrc)}:{}),titleAside:scope.kind?<Badge>{scope.kind==='organization'?word('Organization','\u7ec4\u7ec7'):word('Personal','\u4e2a\u4eba')}</Badge>:undefined,metaRows:[{key:'detail',content:scope.detail||word('Pending','\u5f85\u540c\u6b65')}]}}
         resources={tenantPanel ? [] : scope.panel?.resources ?? []}
         resourcesTitle={scope.panel?.resourcesTitle}
         summary={tenantPanel ? <TenantQuotaSection quotas={tenantPanel.quotas} locale={locale} />
@@ -378,6 +380,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
             onOpenChange={open => setPanelPage(open ? "scope" : null)} onSelecting={closeScope} logoAsset={asset}
             trigger={<ShellPanelRow data-panel-page-trigger icon="arrow-left-right"
               active={panelPage === "scope"} chevron label={scopePickerTitle}
+              className={panelPage === "scope" ? "bg-primary-muted text-primary-muted-foreground hover:bg-primary-muted-hover aria-expanded:bg-primary-muted aria-expanded:text-primary-muted-foreground" : undefined}
               description={word("Choose a tenant and workspace","\u9009\u62e9\u79df\u6237\u53ca\u5176\u5de5\u4f5c\u7a7a\u95f4")}
               onClick={() => {}} />} />
         </> : scope.panel ? scope.panel.actions : scope.links?.map(link => <ShellPanelRow key={link.id} icon={header.kind === "standard" && !header.customPanels?.scope && plane === "workforce" ? link.id === "permissions" ? "shield-check" : "plugs-connected" : "buildings"} label={link.label} onClick={() => navigate(link.href)} />)}
@@ -414,6 +417,6 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
         ? <ShellContentRegion inset="none" className="vx-shell-content h-full">{props.children}</ShellContentRegion>
         : <ContentWidthContainer gutter="page" className="vx-shell-content">{props.children}</ContentWidthContainer>}</ShellInspectorContext.Provider></main>
       <div ref={setInspectorTarget} className="vx-shell-inspector" /><div ref={setAuxiliaryTarget} className="vx-shell-auxiliary" /></div></ShellRegionContext.Provider>
-    <ShellScrollFeedback visible={canScroll} atEnd={atBottom} endLabel={word('End of page', '\u5df2\u5230\u9875\u9762\u5e95\u90e8')} scrollLabel={word('More content below', '\u4e0b\u65b9\u8fd8\u6709\u5185\u5bb9')} />
+    <ShellScrollFeedback visible={canScroll} atEnd={atBottom} scrollLabel={word('More content below', '\u4e0b\u65b9\u8fd8\u6709\u5185\u5bb9')} />
   </div></ContentWidthProvider>;
 }

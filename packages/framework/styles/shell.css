@@ -37,6 +37,26 @@
 
 .vx-product-header { overflow-x:auto; overflow-y:hidden; }
 
+@media (max-width: 767px) {
+  /* The customer range stays readable beside compact tools. A long name can scroll within its row. */
+  .vx-product-shell[data-plane="customer"] > .vx-product-header:has([data-group="G4"]):not(:has([data-shell-region])) {
+    display: grid;
+    grid-template-columns: auto minmax(var(--space-3xl), 1fr) auto;
+    grid-template-rows: var(--spacing-header-md) auto;
+    column-gap: var(--space-2xs);
+    row-gap: 0;
+    height: auto;
+    & > [data-slot="shell-header-leading"] { display: contents; }
+    & [data-slot="header-divider"],
+    & > :not([data-slot="shell-header-leading"]):not(:has(> [data-slot="shell-header-actions"])) { display: none; }
+    & [data-group="G1"] { grid-area: 1 / 1; }
+    & [data-group="G2"] { grid-area: 1 / 2; max-width: 100%; overflow: hidden; }
+    & [data-group="G2"] .vx-identity-product { min-inline-size: var(--spacing-icon-lg); }
+    & > :has(> [data-slot="shell-header-actions"]) { grid-area: 1 / 3; }
+    & [data-group="G4"] { grid-area: 2 / 1 / auto / -1; overflow-x: auto; padding-block-end: var(--space-2xs); }
+  }
+}
+
 @media(max-width:479px) {
   .vx-product-header:has(.vx-shell-settings-tool) :is([data-slot="shell-header-leading"], [data-slot="shell-header-actions"]),
   .vx-product-header:has(.vx-shell-settings-tool) > :has(> [data-slot="shell-header-actions"]) {

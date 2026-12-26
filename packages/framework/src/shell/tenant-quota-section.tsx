@@ -67,11 +67,11 @@ export function TenantQuotaSection({ quotas, locale }: {
   return <ShellPanelSection title={zh ? "\u8d44\u6e90" : "Resources"}>
     {renderQuota(quotas.aiCredits, {
       icon: "sparkles", label: "AI Credits",
-      description: zh ? "\u5de5\u4f5c\u533a\u5171\u4eab\u989d\u5ea6" : "Shared workspace credits",
+      description: "workspace",
     }, amount => ({ value: number.format(amount) }))}
     {renderQuota(quotas.storageBytes, {
       icon: "database", label: zh ? "\u5b58\u50a8\u5bb9\u91cf" : "Storage",
-      description: zh ? "\u5de5\u4f5c\u533a\u5171\u4eab\u5b58\u50a8" : "Shared workspace storage",
+      description: "workspace",
     }, formatStorage)}
   </ShellPanelSection>;
 }

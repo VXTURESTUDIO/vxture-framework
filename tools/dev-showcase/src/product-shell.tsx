@@ -10,11 +10,7 @@ import { clearFrameEntry } from "./frame-entry";
 import { AppPreferencesProvider } from "@vxturestudio/app-framework/shell/preferences/react";
 import { createPreferenceAdapter } from "@vxturestudio/app-framework/shell/preferences";
 import { DISPLAY_DEFAULTS, DISPLAY_LOCALES, DISPLAY_PREFERENCE_NAMESPACE } from "./display-preferences";
-import level1 from "@vxture/design-system/assets/badges/levels/level-01.svg";
-import level2 from "@vxture/design-system/assets/badges/levels/level-02.svg";
-import level3 from "@vxture/design-system/assets/badges/levels/level-03.svg";
-import level4 from "@vxture/design-system/assets/badges/levels/level-04.svg";
-import level5 from "@vxture/design-system/assets/badges/levels/level-05.svg";
+import growthBadge from "@vxture/design-system/assets/badges/levels/level-04.svg";
 
 type WorkspaceKey = "organization-default" | "personal-default";
 const State = createContext<{ workspaceKey: WorkspaceKey; setWorkspaceKey: (key: WorkspaceKey) => void } | null>(null);
@@ -33,7 +29,7 @@ export function useShowcaseProductState(plane: Plane) {
   if (!state) throw new Error("Showcase shell state provider required");
   const organization = state.workspaceKey === "organization-default";
   const tenantName = organization ? "\u5982\u5f71\u667a\u80fd\u79d1\u6280\u6709\u9650\u516c\u53f8" : "\u4e2a\u4eba\u79df\u6237";
-  const workspaceName = organization ? "\u9ed8\u8ba4\u5de5\u4f5c\u533a" : "\u4e2a\u4eba\u5de5\u4f5c\u533a";
+  const workspaceName = organization ? "default workspace" : "\u4e2a\u4eba\u5de5\u4f5c\u533a";
   const snapshot: SessionSnapshot = plane === "customer" ? { schemaVersion: 1, plane, status: "authenticated", scopeKey: "showcase-customer:" + state.workspaceKey, person: { displayName: "Stone" }, workspace: { organizationName: tenantName, organizationShortName: organization ? "\u5982\u5f71" : tenantName, workspaceName } } : { schemaVersion: 1, plane, status: "authenticated", scopeKey: "showcase-staff", person: { displayName: "\u4ea7\u54c1\u8fd0\u8425\u5458" } };
   return { ...state, organization, tenantName, workspaceName, snapshot };
 }
@@ -69,7 +65,7 @@ export function ShowcaseProductShell({ plane, ...page }: ProductShellPageProps &
     } },
     account: {
       identity: { phone: { callingCode: "+86", number: "18022228888" }, statusTag: { label: "\u4e2a\u4eba\u8ba4\u8bc1", verified: true } },
-      badges: [level1, level2, level3, level4, level5].map((art, index) => ({ key: String(index), src: art.src, label: "\u8d26\u6237\u5fbd\u7ae0 " + (index + 1), earned: index < 4 })),
+      badges: [{ key: "growth", src: growthBadge.src, label: "\u6210\u957f\u7b49\u7ea7 4" }],
       centerHref: plane === "customer" ? "/account/profile" : "/operations/account/profile",
       onSwitchUser: async () => { ai.clear(); await clearFrameEntry(plane); navigate(prefix + "/gate"); }, onSignOut: async () => { ai.clear(); await clearFrameEntry(plane); navigate(prefix + "/landing"); }, onSignIn: () => navigate(prefix + "/access"),
     }, locales: ["zh-CN", "en-US"],

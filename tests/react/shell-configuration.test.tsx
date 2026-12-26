@@ -21,7 +21,11 @@ function configuration(): ProductShellConfiguration & { readonly scope: Extract<
     catalog: [{ id: 'home', href: '/home', label: 'Home', plane: 'customer' }, { id: 'work', href: '/work', label: 'Work', plane: 'customer' }],
     onNavigate: vi.fn(), buttons: {}, assistant: { staticSrc: '/a.png', onOpen: vi.fn() },
     account: { onSignOut: vi.fn(), onSwitchUser: vi.fn(), onSignIn: vi.fn(), identity: { uniqueLine: 'Verified member' },
-      centerHref: '/profile', badges: [{ key: 'level-1', label: 'Level one', src: '/badge.svg', earned: true }] },
+      centerHref: '/profile', badges: [
+        { key: 'growth', label: 'Growth level one', src: '/level-one.svg' },
+        { key: 'participation', label: 'Participation', src: '/participation.svg' },
+        { key: 'growth', label: 'Growth level two', src: '/level-two.svg' },
+      ] },
     locales: ['en-US'],
   };
 }
@@ -56,12 +60,15 @@ it('keeps shared scope/account panels identical when route content and sidebar c
   const scope = screen.getByRole('dialog', { name: 'Current scope' }).textContent;
   expect(scope).toContain('AI Credits');
   expect(scope).toContain('Example Organization');
-  expect(scope).toContain('Default workspace');
+  expect(scope).toContain('default workspace');
   await user.keyboard('{Escape}');
   await user.click(screen.getByRole('button', { name: 'Account menu' }));
   const account = screen.getByRole('dialog').textContent;
   expect(account).toContain('Account center');
-  expect(screen.getByRole('group', { name: 'Account badges' })).toBeInTheDocument();
+  const badges = within(screen.getByRole('group', { name: 'Account badges' }));
+  expect(badges.getAllByRole('img')).toHaveLength(2);
+  expect(badges.getByRole('img', { name: 'Growth level two' })).toBeInTheDocument();
+  expect(badges.getByRole('img', { name: 'Participation' })).toBeInTheDocument();
   await user.keyboard('{Escape}');
   rerender(tree('/work'));
   await user.click(screen.getByRole('button', { name: 'Current scope' }));
@@ -152,13 +159,15 @@ it('coordinates header panels and keeps scope switching in the same anchored dia
   expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus();
   await user.click(screen.getByRole('button', { name: 'Back' }));
   await user.click(screen.getByRole('button', { name: 'Account menu' }));
-  await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Current scope' })).toBeNull());
-  expect(screen.getAllByRole('dialog')).toHaveLength(1);
-  expect(screen.getByRole('link', { name: 'Account center' })).toHaveAttribute('href', '/profile');
+  await vi.waitFor(() => {
+    const accountDialog = screen.getByRole('dialog');
+    expect(within(accountDialog).getByRole('link', { name: 'Account center' })).toHaveAttribute('href', '/profile');
+  });
   await user.click(screen.getByRole('button', { name: 'Product navigation' }));
-  await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Account menu' })).toBeNull());
-  expect(screen.getByRole('dialog', { name: 'Navigation destinations' })).toBeInTheDocument();
-  expect(screen.getAllByRole('dialog')).toHaveLength(1);
+  await vi.waitFor(() => {
+    const navigationDialog = screen.getByRole('dialog', { name: 'Navigation destinations' });
+    expect(screen.getAllByRole('dialog')).toEqual([navigationDialog]);
+  });
   await user.keyboard('{Escape}');
   await user.keyboard('{Control>}k{/Control}'); expect(await screen.findByRole('combobox')).toBeInTheDocument();
 });
@@ -182,7 +191,7 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     const dialog = within(screen.getByRole("dialog", { name: "Current scope" }));
     expect(dialog.getByRole("img", { name: "Example Organization" })).toBeInTheDocument();
     expect(dialog.getByText("AI Credits")).toBeInTheDocument();
-    expect(dialog.getByText("Shared workspace credits")).toBeInTheDocument();
+    expect(dialog.getAllByText("workspace", { exact: true })).toHaveLength(2);
     expect(dialog.queryByText("Used 200 · 20%")).not.toBeInTheDocument();
     expect(dialog.getByRole("progressbar", { name: "AI Credits" })).toHaveAttribute("aria-valuenow", "20");
     expect(dialog.getByLabelText("Used 200 · 20%")).toHaveAttribute("tabindex", "0");
@@ -252,7 +261,7 @@ it.each([
   const { container } = render(<ThemeProvider><ProductShellConfigurationProvider configuration={config}>
     <ProductShellPage activePath="/home" mode={mode} onAction={vi.fn()} />
   </ProductShellConfigurationProvider></ThemeProvider>);
-  expect(container.querySelector('[data-group="G2"] [data-slot="badge"]')?.textContent ?? null).toBe(label);
+  expect(container.querySelector('[data-group="G2"] [data-slot="header-superscript"]')?.textContent ?? null).toBe(label);
 });
 
 it('uses the workforce panel without inheriting tenant resources', async () => {
@@ -268,7 +277,7 @@ it('uses the workforce panel without inheriting tenant resources', async () => {
   </ProductShellConfigurationProvider></ThemeProvider>);
   await user.click(screen.getByRole('button', { name: 'Current scope' }));
   const dialog = within(screen.getByRole('dialog', { name: 'Current scope' }));
-  expect(screen.getByText('ADMIN')).toBeInTheDocument();
+  expect(screen.getByText('ADMIN')).toHaveAttribute('data-header-domain-badge', 'operations');
   expect(dialog.getByText('Product operations')).toBeInTheDocument();
   expect(dialog.queryByText('AI Credits')).toBeNull();
   expect(dialog.queryByText('Switch tenant')).toBeNull();
