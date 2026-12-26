@@ -159,13 +159,15 @@ it('coordinates header panels and keeps scope switching in the same anchored dia
   expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus();
   await user.click(screen.getByRole('button', { name: 'Back' }));
   await user.click(screen.getByRole('button', { name: 'Account menu' }));
-  await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Current scope' })).toBeNull());
-  expect(screen.getAllByRole('dialog')).toHaveLength(1);
-  expect(screen.getByRole('link', { name: 'Account center' })).toHaveAttribute('href', '/profile');
+  await vi.waitFor(() => {
+    const accountDialog = screen.getByRole('dialog');
+    expect(within(accountDialog).getByRole('link', { name: 'Account center' })).toHaveAttribute('href', '/profile');
+  });
   await user.click(screen.getByRole('button', { name: 'Product navigation' }));
-  await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Account menu' })).toBeNull());
-  expect(screen.getByRole('dialog', { name: 'Navigation destinations' })).toBeInTheDocument();
-  expect(screen.getAllByRole('dialog')).toHaveLength(1);
+  await vi.waitFor(() => {
+    const navigationDialog = screen.getByRole('dialog', { name: 'Navigation destinations' });
+    expect(screen.getAllByRole('dialog')).toEqual([navigationDialog]);
+  });
   await user.keyboard('{Escape}');
   await user.keyboard('{Control>}k{/Control}'); expect(await screen.findByRole('combobox')).toBeInTheDocument();
 });
