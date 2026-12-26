@@ -36,10 +36,14 @@ try{
     const size=e=>e?{w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height}:null;
     const region=document.querySelector('.vx-shell-main > [data-content-gutter="page"][data-safe-bottom]');
     const wordmark=getComputedStyle(brand),wordmarkRef=getComputedStyle(brandRef);
-    return{groups:[...header.querySelectorAll('[data-group], [data-slot="header-divider"]')].map(e=>e.getAttribute('data-group')??'G3'),gap:style.gap,launcher:size(launcher),glyph:size(glyph),brand:size(brand.querySelector('img')),brandRef:size(brandRef.querySelector('img')),ai:size(ai),aiRef:size(ref.querySelector('button[aria-label="DS assistant reference"]')),avatar:size(avatar),word:wordmark.fontSize,wordRef:wordmarkRef.fontSize,weight:wordmark.fontWeight,weightRef:wordmarkRef.fontWeight,underline:wordmark.textDecorationLine,overflow:document.documentElement.scrollWidth>innerWidth,safe:region?getComputedStyle(region).paddingBottom:null};
+    const scope=header.querySelector('[data-group="G4"] button');
+    const scopeOnSecondRow=scope!==null&&scope.getBoundingClientRect().top>=launcher.getBoundingClientRect().bottom;
+    return{width:innerWidth,plane:header.closest('.vx-product-shell').dataset.plane,scopeOnSecondRow,groups:[...header.querySelectorAll('[data-group], [data-slot="header-divider"]')].map(e=>e.getAttribute('data-group')??'G3'),gap:style.gap,launcher:size(launcher),glyph:size(glyph),brand:size(brand.querySelector('img')),brandRef:size(brandRef.querySelector('img')),ai:size(ai),aiRef:size(ref.querySelector('button[aria-label="DS assistant reference"]')),avatar:size(avatar),word:wordmark.fontSize,wordRef:wordmarkRef.fontSize,weight:wordmark.fontWeight,weightRef:wordmarkRef.fontWeight,underline:wordmark.textDecorationLine,overflow:document.documentElement.scrollWidth>innerWidth,safe:region?getComputedStyle(region).paddingBottom:null};
   });}
   function check(m,mode){
-    assert.equal(m.gap,'16px');
+    const stackedScope=m.width<768&&m.plane==='customer'&&['standard','focused'].includes(mode);
+    assert.equal(m.gap,stackedScope?'0px 4px':'16px');
+    assert.equal(m.scopeOnSecondRow,stackedScope);
     for(const k of ['launcher','avatar'])assert.deepEqual(m[k],{w:32,h:32},k);
     assert.deepEqual(m.glyph,{w:24,h:24});
     assert.deepEqual(m.brand,m.brandRef);
