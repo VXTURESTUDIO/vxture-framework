@@ -115,7 +115,10 @@ submits the same-origin request and navigates after FW Server confirms it.
 The registered server configuration supplies the logout destination.
 
 `createProductAccessNavigation` builds the login, gate and recovery routes for
-each plane. `CustomerGatePage` coordinates checks and retries. A product
+each plane. Full-page entry and gate components require the product to supply
+`positioning` (slogan), `description` (Chinese value proposition), and
+`descriptionSecondary` (English value proposition). Both descriptions are
+displayed below the card together. `CustomerGatePage` coordinates checks and retries. A product
 supplies its default destination, its server decision, and its workspace and
 subscription links. The server still checks access to every protected page
 and API.

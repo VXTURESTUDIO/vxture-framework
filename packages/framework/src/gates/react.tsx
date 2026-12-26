@@ -116,12 +116,19 @@ const customerScopeRecoveryStates = new Set<CustomerGateState>([
   "subscription", "subscription-member", "renew", "renew-member", "seat-required",
 ]);
 
-export interface GatePageProps extends GateCardProps {
+/** Required product copy for full-page entry and gates. */
+export interface ProductEntryCopy {
+  /** Product slogan displayed above the card. */
+  readonly positioning: string;
+  /** Chinese value proposition shown below the card. */
+  readonly description: string;
+  /** English value proposition shown below the Chinese line. */
+  readonly descriptionSecondary: string;
+}
+
+export interface GatePageProps extends GateCardProps, ProductEntryCopy {
   readonly brandHref: string;
   readonly logoSrc?: string;
-  readonly positioning?: string;
-  readonly description?: string;
-  readonly descriptionSecondary?: string;
   readonly copyright: string;
   readonly legalLinks: readonly { readonly label: string; readonly href: string }[];
   readonly onLocaleChange?: (locale: GateLocale) => void;
@@ -243,26 +250,27 @@ export function PublicEntryShell(props: PublicEntryShellProps) {
 }
 
 export function GatePage(props: GatePageProps) {
+  const { positioning, description, descriptionSecondary } = props;
+  if ([positioning, description, descriptionSecondary].some(value => typeof value !== "string" || !value.trim())) {
+    throw new Error("A product slogan and both value proposition translations are required");
+  }
   return <PublicEntryShell {...props} plane={props.selection.plane}>
     <main className="vxf-gate-main"><div className="vxf-gate-inner">
-      {props.positioning && <p className="vxf-gate-positioning vx-entry-eyebrow" data-tone={props.selection.plane === "workforce" ? "warning" : "brand"}>{props.positioning}</p>}
+      <p className="vxf-gate-positioning vx-entry-eyebrow" data-tone={props.selection.plane === "workforce" ? "warning" : "brand"}>{positioning}</p>
       <GateCard {...props} />
-      {(props.description || props.descriptionSecondary) && <div className="vxf-gate-description"><p>{props.description}</p>{props.descriptionSecondary && <p>{props.descriptionSecondary}</p>}</div>}
+      <div className="vxf-gate-description"><p lang="zh-CN">{description}</p><p lang="en-US">{descriptionSecondary}</p></div>
     </div>
     </main>
   </PublicEntryShell>;
 }
 
 /** Anonymous product entry uses the same card, chrome and content geometry as gates. */
-export interface PublicEntryPageProps extends Omit<PublicEntryShellProps, "children"> {
+export interface PublicEntryPageProps extends Omit<PublicEntryShellProps, "children">, ProductEntryCopy {
   readonly plane: Plane;
   readonly title: string;
   readonly hint: string;
   readonly enterHref: string;
   readonly enterLabel: string;
-  readonly positioning?: string;
-  readonly description?: string;
-  readonly descriptionSecondary?: string;
   readonly accountSummary?: NonNullable<GateCardProps["accountSummary"]>;
   readonly accountCenter?: NonNullable<GateCardProps["accountCenter"]>;
 }
