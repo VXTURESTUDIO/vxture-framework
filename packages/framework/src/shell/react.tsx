@@ -1,5 +1,5 @@
 "use client";
-import { AppSidebarNav } from "./sidebar-react.js";
+import { AppSidebarNav, type AppSidebarNavProps } from "./sidebar-react.js";
 import { ShellInspectorContext, ShellRegionContext } from "./inspector-context.js";
 import { ProtectedInteractionContext } from "../gates/session-context.js";
 import { TenantScopePicker, tenantScopeLabel } from "./tenant-scope-picker.js";
@@ -75,7 +75,14 @@ export interface ProductShellProps {
   /** Product translates its own catalog/content; preferences carry no identity or authority. */
   readonly onPreferencesChange?: (value: DisplayPreferences) => void;
   readonly locales?: readonly string[];
-  readonly sidebar?: { readonly sections: ShellNavSection[]; readonly collapsed: boolean; readonly onToggle: () => void };
+  readonly sidebar?: {
+    readonly sections: ShellNavSection[];
+    readonly collapsed: boolean;
+    readonly onToggle: () => void;
+    readonly id?: string;
+    readonly domainName?: string;
+    readonly linkComponent?: AppSidebarNavProps["linkComponent"];
+  };
   readonly search?: (query: string, context: { readonly signal: AbortSignal; readonly plane: Plane; readonly scopeKey: string | null }) => Promise<readonly ShellDestination[]>;
 }
 
@@ -412,7 +419,15 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
         actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: account.onSwitchUser },
           ...(account.onSignOut ? [{ key: 'logout', icon: 'sign-out' as const, label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: account.onSignOut }] : [])]} /> : <Button onClick={account.onSignIn ?? account.onSwitchUser}>{word('Sign in', '\u767b\u5f55')}</Button>}</div>
     </ShellHeaderActions>} />
-    <ShellRegionContext.Provider value={{ auxiliaryTarget, inspector: inspectorIds.length > 0, inspectorDocked:dockInspector, available, registerInspector }}><div className="vx-shell-body" data-shell-content={recipe.content}>{recipe.sidebar && props.sidebar && <ShellSidebarFrame mode={props.sidebar.collapsed ? 'collapsed' : 'expanded'}><AppSidebarNav sections={props.sidebar.sections} collapsed={props.sidebar.collapsed} onToggleCollapsed={props.sidebar.onToggle} isActive={href => href === props.activePath} namespace={`${key}:sidebar-groups`} /></ShellSidebarFrame>}
+    <ShellRegionContext.Provider value={{ auxiliaryTarget, inspector: inspectorIds.length > 0, inspectorDocked:dockInspector, available, registerInspector }}><div className="vx-shell-body" data-shell-content={recipe.content}>{recipe.sidebar && props.sidebar && <ShellSidebarFrame mode={props.sidebar.collapsed ? 'collapsed' : 'expanded'}><AppSidebarNav
+      sections={props.sidebar.sections}
+      collapsed={props.sidebar.collapsed}
+      onToggleCollapsed={props.sidebar.onToggle}
+      isActive={href => href === props.activePath}
+      namespace={[key, "sidebar-groups", props.sidebar.id].filter(Boolean).join(":")}
+      {...(props.sidebar.domainName ? { domainName: props.sidebar.domainName } : {})}
+      {...(props.sidebar.linkComponent ? { linkComponent: props.sidebar.linkComponent } : {})}
+    /></ShellSidebarFrame>}
       <main ref={main} className="vx-shell-main vx-page-viewport vx-scrollbar-hidden" tabIndex={-1}><ShellInspectorContext.Provider value={dockInspector?inspectorTarget:undefined}>{recipe.content === "canvas"
         ? <ShellContentRegion inset="none" className="vx-shell-content h-full">{props.children}</ShellContentRegion>
         : <ContentWidthContainer gutter="page" className="vx-shell-content">{props.children}</ContentWidthContainer>}</ShellInspectorContext.Provider></main>
