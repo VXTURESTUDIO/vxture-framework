@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
 import { AgentAvatar, Banner, Button, Icon, Input, Popover, PopoverContent, PopoverTrigger,
   ShellPanelRow, ShellPanelSection, ShellPanelToolbar, ShellPanelContext, StatusBadge,
   ConversationComposer, ConversationComposerActions, ConversationMessage, ConversationOperation, ConversationProgress, ConversationTranscript,
-  InputGroupTextarea, ViewLayout, PanelCard, EmptyState, DetailList, DetailRow } from '@vxture/design-system';
+  InputGroupTextarea, useInputSuggestion, ViewLayout, PanelCard, EmptyState, DetailList, DetailRow } from '@vxture/design-system';
 import { terminal, type Message, type RunStatus, type SubmitCommand, type CancelCommand, type ConfirmationCommand } from '../contracts/index.js';
 import type { AiController, AiCommandLease } from '../controller/index.js';
 import {AiAttachmentComposer,AiAttachmentRows,type AiAttachmentControls} from './attachment-controls.js';
@@ -14,7 +14,7 @@ export type {AiExecutionControls} from './execution-controls.js';
 export interface AiPanelLabels {
   readonly title:string; readonly history:string; readonly historySearch:string; readonly historyEmpty:string; readonly historyUnavailable:string;
   readonly loading:string; readonly newConversation:string; readonly context:string; readonly noContext:string;
-  readonly greeting:string; readonly greetingHint:string; readonly input:string; readonly send:string;
+  readonly greeting:string; readonly greetingHint:string; readonly input:string; readonly send:string; readonly acceptSuggestion?:string;
   readonly submitUnknown:string; readonly submitFailed:string; readonly denied:string; readonly revalidating:string;
   readonly recover:string; readonly disconnected:string; readonly recoveryRequired:string; readonly modelCompleted:string;
   readonly approve:string; readonly reject:string; readonly expired:string; readonly confirmation:string; readonly confirming:string;
@@ -27,6 +27,10 @@ export const EN_AI_LABELS:AiPanelLabels=Object.freeze({title:'Assistant',history
 export interface AiPanelProps {
   readonly controller:AiController; readonly labels?:AiPanelLabels; readonly agentName:string;
   readonly toolbarTitle?:string;
+  readonly autoFocusComposer?:boolean;
+  /** Host-supplied preview text. Accepting it edits the draft without submitting. */
+  readonly suggestedPrompt?:string;
+  readonly onEscape?:()=>void;
   readonly contextLabel?:string; readonly contextActions?:ReactNode; readonly headerActions?:ReactNode;
   /** Host-owned execution policy/control, never a cosmetic model-mode switch. */
   readonly headerStatus?:ReactNode;
@@ -56,6 +60,15 @@ export interface AiPanelProps {
   readonly renderMessage?:(message:Message)=>ReactNode;
 }
 const PROGRESS_NOTICE_DELAY_MS=30_000;
+const MAX_COMPOSER_LENGTH=32_768;
+
+function plainKey(event:KeyboardEvent) {
+  return !event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey;
+}
+
+function handledKey(event:KeyboardEvent) {
+  return event.defaultPrevented||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229;
+}
 
 export function AiPanel(props:AiPanelProps) {
   const {controller,agentName,now}=props,labels=props.labels??EN_AI_LABELS;
@@ -70,18 +83,70 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
   const [attachmentBusy,setAttachmentBusy]=useState(false);
   const [historyOpen,setHistoryOpen]=useState(false),[filter,setFilter]=useState(''),[bottom,setBottom]=useState(true),[switchWarning,setSwitchWarning]=useState(false);
   const transcript=useRef<HTMLDivElement>(null),input=useRef<HTMLTextAreaElement>(null),composing=useRef(false);
+  const [recalledId,setRecalledId]=useState<string|null>(null);
+  const prompts=snapshot?.messages.filter(message=>message.role==='user'&&message.state==='complete'&&message.text.trim())??[];
+  const recalledIndex=recalledId===null?-1:prompts.findIndex(message=>message.id===recalledId);
+  const text=prompts[recalledIndex]?.text??draft.text;
   const ready=state.access==='ready', unresolved=!!run&&(!terminal(run.snapshot.status)||run.sync!=='current');
   const locked=!ready||!!props.busy||['submitting','outcome-unknown'].includes(draft.status);
   const modeUnavailable=props.execution && !isModeEnabled(props.execution,props.execution.value.confirmationMode);
-  const sendDisabled=locked||unresolved||attachmentBusy||modeUnavailable||(!draft.text.trim()&&!draft.attachments?.length)||draft.context!=='current';
+  const sendDisabled=locked||unresolved||attachmentBusy||modeUnavailable||(!text.trim()&&!draft.attachments?.length)||draft.context!=='current';
   const following=useRef(true);
+  useEffect(()=>{
+    if(!props.autoFocusComposer||!ready) return;
+    const frame=requestAnimationFrame(()=>input.current?.focus({preventScroll:true}));
+    return ()=>cancelAnimationFrame(frame);
+  },[props.autoFocusComposer,ready]);
   useEffect(()=>{const el=transcript.current;if(el&&following.current)el.scrollTop=el.scrollHeight;},[snapshot?.revision]);
   const dispatch=<T extends SubmitCommand|CancelCommand|ConfirmationCommand,>(kind:'submit'|'cancel'|'confirmation',action:()=>AiCommandLease<T>,callback:(lease:AiCommandLease<T>)=>void|Promise<void>)=>{
     const lease=action();
     try { void Promise.resolve(callback(lease)).catch(()=>{try{controller.unknown(lease.token,kind);}catch{/* A matching receipt may already have settled. */}}); }
     catch {try{controller.unknown(lease.token,kind);}catch{/* No re-dispatch. */}}
   };
-  const send=()=>{if(!sendDisabled)dispatch('submit',()=>controller.beginSubmission(props.createIntent(),props.execution?.value),props.onSubmit);};
+  const send=()=>{
+    if(sendDisabled) return;
+    if(recalledIndex>=0) {
+      controller.edit(text);
+      setRecalledId(null);
+    }
+    input.current?.focus({preventScroll:true});
+    dispatch('submit',()=>controller.beginSubmission(props.createIntent(),props.execution?.value),props.onSubmit);
+  };
+  const handleComposerKey=(event:KeyboardEvent<HTMLTextAreaElement>)=>{
+    const field=event.currentTarget;
+    if(field.readOnly||handledKey(event)) return;
+    if(event.key==='Enter'&&!event.shiftKey&&!event.altKey) {
+      event.preventDefault();
+      if(!event.repeat) field.form?.requestSubmit();
+      return;
+    }
+    if(!plainKey(event)||field.selectionStart!==field.selectionEnd) return;
+    const atEnd=field.selectionEnd===field.value.length;
+    const caret=field.selectionStart;
+    const previous=event.key==='ArrowUp'&&prompts.length>0&&
+      (!field.value.slice(0,caret).includes('\n')||recalledIndex>=0&&atEnd);
+    const next=event.key==='ArrowDown'&&recalledIndex>=0&&!field.value.slice(caret).includes('\n');
+    if(!previous&&!next) return;
+    event.preventDefault();
+    const index=previous?Math.max(0,(recalledIndex<0?prompts.length:recalledIndex)-1):recalledIndex+1;
+    const prompt=prompts[index];
+    setRecalledId(prompt?.id??null);
+    const nextText=prompt?.text??draft.text;
+    if(nextText===field.value) field.setSelectionRange(nextText.length,nextText.length);
+  };
+  const composer=useInputSuggestion({
+    value:ready?text:'',
+    disabled:!ready||draft.status==='outcome-unknown',
+    readOnly:locked,
+    suggestion:!unresolved&&!attachmentBusy&&!draft.attachments?.length&&draft.context==='current'
+      ? props.suggestedPrompt?.trim().slice(0,MAX_COMPOSER_LENGTH)??''
+      : '',
+    onValueChange(value) {
+      setRecalledId(null);
+      controller.edit(value);
+    },
+    onKeyDown:handleComposerKey,
+  });
   const canSwitch=()=>{if((draft.text||draft.attachments?.length)&&!props.preserveDrafts||unresolved||locked||attachmentBusy){setSwitchWarning(true);return false;}setSwitchWarning(false);return true;};
   const confirmation=snapshot?.confirmation,expired=!!confirmation&&props.now>=confirmation.expiresAt;
   const pendingConfirmation=confirmation?.state==='pending';
@@ -123,13 +188,27 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
   const leadingComposerActions=<>
     {ready&&props.execution&&<AiSkillPicker config={props.execution} disabled={locked||unresolved||attachmentBusy}/>}
     {ready&&props.composerTools}
+    {composer.canAccept&&<Button type="button" variant="ghost" size="sm"
+      onClick={()=>{if(composer.acceptSuggestion()) input.current?.focus({preventScroll:true});}}>
+      {l.acceptSuggestion??'Use suggestion'}
+    </Button>}
   </>;
   const trailingComposerActions=<>
     {props.modelSettingsPlaceholder&&<Button type="button" variant="ghost" size="icon-default" aria-label={props.modelSettingsPlaceholder.label} aria-disabled="true" title={props.modelSettingsPlaceholder.hint}><Icon name="settings" size="sm"/></Button>}
     {props.voicePlaceholder&&<Button type="button" variant="ghost" size="icon-default" aria-label={props.voicePlaceholder.label} aria-disabled="true" title={props.voicePlaceholder.hint}><Icon name="microphone" size="sm"/></Button>}
-    <Button type="submit" size="icon-default" aria-label={l.send} title={l.send} disabled={sendDisabled}><Icon name="arrow-up" size="sm"/></Button>
+    <Button type="submit" size="icon-default" aria-label={l.send} title={l.send} disabled={sendDisabled}
+      onKeyDown={event=>{if(event.key==='Enter'&&event.repeat&&!handledKey(event)) event.preventDefault();}}>
+      <Icon name="arrow-up" size="sm"/>
+    </Button>
   </>;
-  return <section className="vx-ai-panel" aria-label={l.title} data-ai-plane={state.scope.plane} data-sample={props.sample||undefined}>
+  return <section className="vx-ai-panel" aria-label={l.title} data-ai-plane={state.scope.plane} data-sample={props.sample||undefined}
+    onKeyDown={event=>{
+      if(!props.onEscape||event.key!=='Escape'||!plainKey(event)||handledKey(event)||composing.current||
+        !(event.target instanceof HTMLElement)||!event.currentTarget.contains(event.target)||event.target.closest('select')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if(!event.repeat) props.onEscape();
+    }}>
     <ShellPanelToolbar variant="conversation" title={props.toolbarTitle??props.agentName} overflowLabel={l.moreActions??'More actions'} lead={<AgentAvatar size="md" state={snapshot&&!terminal(snapshot.status)?'working':'completed'}/>}
       titleAside={<>{props.execution&&<AiModeMenu config={props.execution} disabled={locked||unresolved}/>}{props.headerStatus}</>} actions={<>
         {props.headerLeadingActions}
@@ -149,7 +228,12 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
       </>}/>
     <ShellPanelContext lead={<Icon name="map-pin" size="sm"/>} title={props.contextLabel} actions={<>{props.contextActions}{props.sample&&<StatusBadge title={l.sampleHint??l.sample} icon={false}>{l.sample}</StatusBadge>}</>}>{l.context}: {props.contextLabel||l.noContext}</ShellPanelContext>
     {!ready?<div className="vx-ai-body"><Banner tone="warning" title={state.access==='denied'?l.denied:l.revalidating}/></div>:<>
-      <ConversationTranscript ref={transcript} aria-label={l.title} aria-live="off" onScroll={()=>{const el=transcript.current;if(el){const value=el.scrollHeight-el.scrollTop-el.clientHeight<32;following.current=value;setBottom(value);}}}>
+      <ConversationTranscript ref={transcript} aria-label={l.title} aria-live="off" aria-keyshortcuts="Escape"
+        onKeyDown={event=>{
+          if(event.target!==event.currentTarget||event.key!=='Escape'||!plainKey(event)||handledKey(event)||input.current?.disabled) return;
+          event.preventDefault();
+          input.current?.focus({preventScroll:true});
+        }} onScroll={()=>{const el=transcript.current;if(el){const value=el.scrollHeight-el.scrollTop-el.clientHeight<32;following.current=value;setBottom(value);}}}>
         {switchWarning&&<Banner tone="warning" title={l.unsent}/>}
         {!snapshot&&!messages.length&&<div className="vx-ai-greeting"><Icon name="sparkles" size="lg"/><h3 className="text-heading-3">{l.greeting}</h3><p className="text-body text-muted-foreground">{l.greetingHint}</p></div>}
         {messages.map(({message,content})=><ConversationMessage key={message.id} role={message.role}
@@ -181,9 +265,11 @@ function PanelView(props:AiPanelProps & {readonly labels:AiPanelLabels}) {
     </>}
     <form className="vx-ai-composer" onSubmit={e=>{e.preventDefault();send();}}>
       <ConversationComposer aria-label={l.input}>
-      <InputGroupTextarea ref={input} aria-label={l.input} placeholder={l.input} value={ready?draft.text:''} disabled={locked} maxLength={32768} onChange={e=>controller.edit(e.target.value)} rows={3}
+      <InputGroupTextarea {...composer.inputProps} ref={input} aria-label={l.input}
+        aria-keyshortcuts={'Enter Control+Enter Meta+Enter ArrowUp ArrowDown'+(composer.canAccept?' ArrowRight':'')}
+        placeholder={composer.inputProps.placeholder??l.input} maxLength={MAX_COMPOSER_LENGTH} rows={3}
         onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={()=>{composing.current=false;}}
-        onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!composing.current&&!e.nativeEvent.isComposing){e.preventDefault();send();}}}/>
+        onKeyDown={event=>{if(!composing.current) composer.inputProps.onKeyDown(event);}}/>
       {props.attachments?<AiAttachmentComposer controller={controller} config={props.attachments} disabled={locked||unresolved} onBusy={setAttachmentBusy} trailing={trailingComposerActions}>{leadingComposerActions}</AiAttachmentComposer>:<ConversationComposerActions leading={leadingComposerActions} trailing={trailingComposerActions}/>}
       </ConversationComposer>
     </form>

@@ -38,7 +38,7 @@ export function validateShellDestinations(destinations: readonly ShellDestinatio
   const ids = new Set<string>();
   for (const item of destinations) {
     if (!item.id || ids.has(item.id) || item.plane !== plane || !item.label?.trim()) throw new Error("Invalid shell catalog");
-    ids.add(item.id); safeShellHref(item.href);
+    ids.add(item.id);
     const path = productLocalPath(item.href).pathname;
     if (!isProductPlanePath(plane, path)) throw new Error("Shell destination plane mismatch");
     if (path === "/api" || path.startsWith("/api/") || /\/(?:auth|gate|landing|access|callback)(?:\/|$)/.test(path)) throw new Error("Authentication belongs to gate or account actions");
