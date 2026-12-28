@@ -1,6 +1,7 @@
 {
   "repository": "VXTURESTUDIO/vxture-framework",
-  "visibility": "private",
+  "visibility": "public",
+  "packageVisibility": "private",
   "stage": "ready",
   "stableCandidate": { "version": "2.1.2", "designSystem": "18.1.0" },
   "environment": "package-release",

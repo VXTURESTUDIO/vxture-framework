@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   prepare-stable:
-    if: github.ref == 'refs/heads/main' && github.event.repository.private && github.actor_id == '163819449'
+    if: github.ref == 'refs/heads/main' && github.actor_id == '163819449' && (github.event.repository.private || github.ref_protected)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -54,6 +54,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ github.token }}
         run: pnpm install --frozen-lockfile --ignore-scripts
       - uses: actions/download-artifact@v4
+        if: github.event.repository.private
         with:
           name: framework-release-acceptance-stable-all-${{ github.sha }}
           run-id: ${{ inputs.acceptance_run_id }}
@@ -61,15 +62,22 @@ jobs:
           path: output/release/
       - name: Browser tooling
         run: pnpm exec playwright install --with-deps chromium
-      - name: Prepare the exact stable cohort
+      - name: Verify the stable release inputs
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
-        run: pnpm release:prepare --private-stable
+          SOURCE_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          if [[ "$SOURCE_PRIVATE" == true ]]; then
+            pnpm release:prepare --private-stable
+          else
+            pnpm release:prepare --public-stable-check
+          fi
       - name: Recheck source and acceptance
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release/verify-app-rc-preparation.mjs
       - uses: actions/upload-artifact@v4
+        if: github.event.repository.private
         with:
           name: fw-stable-${{ github.sha }}
           path: |
@@ -77,5 +85,12 @@ jobs:
             output/release/acceptance.json
             output/release/acceptance/
             output/release/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: ${{ !github.event.repository.private }}
+        with:
+          name: fw-stable-source-${{ github.sha }}
+          path: output/release/source-proof.json
           if-no-files-found: error
           retention-days: 7

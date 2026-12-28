@@ -1,6 +1,18 @@
 # 包发布与人工review
 
-## 私有稳定版准备
+## 公开源码仓的稳定版发布
+
+Framework 2.1.2 使用已发布 DS 18.1.0。源码公开，GitHub Packages 保持私有。
+在受保护的 FW main 上运行 `pl-final-validation` 的隔离验收，再以精确运行号和
+attempt 触发 `prepare-stable`。公开工作流只保存 `source-proof.json`，
+其中记录源码提交、摘要和验收运行号。
+
+同一源码对应的七类验收证据与四份候选包放在维护者的 GitHub Release 草稿中，
+草稿保持未发布。发布控制仓核对公开源码证明、草稿和 tarball 摘要，
+由 `package-release` 环境的人类审批决定是否写入私有 registry。
+产品从 registry 锁定正式包，再经产品 CI 和 Prod 审批部署。
+
+## 私有稳定版准备（历史）
 
 本批稳定候选固定 Framework `1.0.0` 与已发布 DS `18.0.0`。私有仓承接验收和只读打包。
 在受审主干运行 `pl-final-validation`，输入私有证据 ZIP 的 asset ID 与 SHA-256。
