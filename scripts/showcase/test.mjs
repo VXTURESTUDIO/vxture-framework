@@ -59,7 +59,14 @@ try{
  const sidebar = page.locator('[data-slot="shell-sidebar-frame"]');
  await sidebar.getByRole('link', {name:'\u8fd0\u8425\u6743\u9650', exact:true}).waitFor();
  await sidebar.getByRole('link', {name:'\u5e73\u53f0\u63a5\u5165', exact:true}).waitFor();
- report.cases.push('workforce-standard-tools-without-scope-at-850');
+ await page.setViewportSize({width:390,height:901});
+ await tools.getByRole('button', {name:/^(Light|Dark) mode$/}).waitFor();
+ await tools.getByRole('button', {name:'Language', exact:true}).waitFor();
+ await tools.getByRole('button', {name:'Full screen', exact:true}).waitFor();
+ await helpTool.waitFor();
+ await tools.getByRole('link', {name:'System settings', exact:true}).waitFor();
+ assert.ok(await operationsHeader.evaluate(header => header.scrollWidth <= header.clientWidth));
+ report.cases.push('workforce-standard-tools-without-scope-at-850-and-390');
  await page.setViewportSize({width:1440,height:900});
  for (const [overview, destination] of [['/frame/overview', '/frame/settings'], ['/operations/frame/overview', '/operations/frame/config-general']]) {
   await page.goto(url+overview);
