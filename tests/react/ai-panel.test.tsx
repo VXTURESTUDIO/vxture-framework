@@ -106,6 +106,110 @@ it('compact shared chrome and integrated composer retain IME, newline and unknow
   expect(input).toHaveValue('Keep draft');expect(input).toBeDisabled();fireEvent.click(send);expect(submit).toHaveBeenCalledTimes(1);
 });
 
+it('recalls submitted prompts without writing over the draft and preserves native cursor movement', async () => {
+  const controller=createAiController(scope), submit=vi.fn(), close=vi.fn();
+  controller.installRun(controller.currentToken(),{
+    schemaVersion:1,scope,conversationId:'conversation',runId:'run',revision:1,status:'succeeded',lastSeq:0,cursor:null,
+    modelCompleted:true,cancellation:'none',confirmation:null,artifacts:[],
+    messages:[
+      {id:'first',revision:1,role:'user',state:'complete',text:'First prompt'},
+      {id:'answer',revision:1,role:'assistant',state:'complete',text:'A reply'},
+      {id:'second',revision:1,role:'user',state:'complete',text:'Second prompt\nwith two lines'},
+    ],
+  });
+  controller.edit('Unsent draft');
+  render(<ThemeProvider><AiPanel controller={controller} agentName="Agent" now={1} autoFocusComposer onEscape={close}
+    createIntent={()=>'keyboard-intent'} onSubmit={submit}/></ThemeProvider>);
+  const input=screen.getByRole<HTMLTextAreaElement>('textbox',{name:'Message'});
+  await waitFor(()=>expect(input).toHaveFocus());
+  input.setSelectionRange(0,2);
+  fireEvent.keyDown(input,{key:'ArrowUp'});
+  expect(input).toHaveValue('Unsent draft');
+  input.setSelectionRange(input.value.length,input.value.length);
+  fireEvent.keyDown(input,{key:'ArrowUp',keyCode:229});
+  expect(input).toHaveValue('Unsent draft');
+  fireEvent.keyDown(input,{key:'ArrowUp'});
+  expect(input).toHaveValue('Second prompt\nwith two lines');
+  fireEvent.keyDown(input,{key:'ArrowUp',repeat:true});
+  expect(input).toHaveValue('First prompt');
+  fireEvent.keyDown(input,{key:'ArrowDown'});
+  expect(input).toHaveValue('Second prompt\nwith two lines');
+  input.setSelectionRange(2,2);
+  fireEvent.keyDown(input,{key:'ArrowDown'});
+  expect(input).toHaveValue('Second prompt\nwith two lines');
+  fireEvent.keyDown(input,{key:'ArrowRight'});
+  expect(input).toHaveFocus();
+  input.setSelectionRange(input.value.length,input.value.length);
+  fireEvent.keyDown(input,{key:'ArrowDown'});
+  expect(input).toHaveValue('Unsent draft');
+  expect(controller.getSnapshot().draft.text).toBe('Unsent draft');
+
+  const log=screen.getByRole('log');
+  log.focus();
+  expect(fireEvent.keyDown(log,{key:'ArrowUp'})).toBe(true);
+  fireEvent.keyDown(log,{key:'Escape'});
+  expect(input).toHaveFocus();
+  expect(close).not.toHaveBeenCalled();
+  fireEvent.keyDown(input,{key:'Escape'});
+  expect(close).toHaveBeenCalledTimes(1);
+  expect(fireEvent.keyDown(input,{key:'ArrowRight'})).toBe(true);
+  expect(input).toHaveFocus();
+  expect(submit).not.toHaveBeenCalled();
+
+  fireEvent.keyDown(input,{key:'ArrowUp'});
+  fireEvent.change(input,{target:{value:'Edited recall'}});
+  expect(controller.getSnapshot().draft.text).toBe('Edited recall');
+  fireEvent.keyDown(input,{key:'Enter',repeat:true});
+  fireEvent.keyDown(input,{key:'Enter',keyCode:229});
+  expect(submit).not.toHaveBeenCalled();
+  fireEvent.keyDown(input,{key:'Enter',ctrlKey:true});
+  expect(submit).toHaveBeenCalledTimes(1);
+  expect(submit.mock.calls[0][0].command.text).toBe('Edited recall');
+  expect(input).toHaveFocus();
+  expect(input).toHaveProperty('readOnly',true);
+});
+
+it('turns the grey suggestion into an editable draft before Enter can send it', async () => {
+  const controller=createAiController(scope), submit=vi.fn(), user=userEvent.setup();
+  const suggestedPrompt='Organize these notes';
+  render(<ThemeProvider><AiPanel controller={controller} agentName="Agent" now={1}
+    suggestedPrompt={suggestedPrompt} createIntent={()=>'suggestion-intent'} onSubmit={submit}/></ThemeProvider>);
+  const input=screen.getByRole('textbox',{name:'Message'});
+  const send=screen.getByRole('button',{name:'Send message'});
+  expect(input).toHaveAttribute('placeholder',suggestedPrompt);
+  expect(input).toHaveAttribute('aria-keyshortcuts',expect.stringContaining('ArrowRight'));
+  expect(input).toHaveValue('');
+  expect(send).toBeDisabled();
+  await user.click(input);
+  await user.keyboard('{Enter}');
+  fireEvent.compositionStart(input);
+  fireEvent.keyDown(input,{key:'ArrowRight'});
+  fireEvent.compositionEnd(input);
+  fireEvent.keyDown(input,{key:'ArrowRight',shiftKey:true});
+  expect(input).toHaveValue('');
+  expect(submit).not.toHaveBeenCalled();
+
+  await user.type(input,'My own draft');
+  await user.keyboard('{ArrowRight}');
+  expect(input).toHaveValue('My own draft');
+  await user.clear(input);
+  await user.click(screen.getByRole('button',{name:'Use suggestion'}));
+  expect(input).toHaveValue(suggestedPrompt);
+  expect(input).toHaveFocus();
+  expect(submit).not.toHaveBeenCalled();
+
+  await user.clear(input);
+  await user.keyboard('{ArrowRight}');
+  expect(input).toHaveValue(suggestedPrompt);
+  expect(input).toHaveFocus();
+  expect(send).toBeEnabled();
+  expect(submit).not.toHaveBeenCalled();
+  await user.type(input,' for tomorrow');
+  await user.keyboard('{Enter}');
+  expect(submit).toHaveBeenCalledTimes(1);
+  expect(submit.mock.calls[0][0].command.text).toBe(suggestedPrompt+' for tomorrow');
+});
+
 it('uses a lighter named toolbar and keeps expired operation recovery inside the card', () => {
  const controller=createAiController(scope), confirm=vi.fn(), cancel=vi.fn();
  controller.installRun(controller.currentToken(),{

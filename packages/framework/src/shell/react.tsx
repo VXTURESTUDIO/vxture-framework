@@ -10,7 +10,7 @@ export { ProductSessionActionFeedback, useProductLogout } from "./session-action
 export { useShellInspectorTarget } from "./inspector-context.js";
 import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
 import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Icon, ContentWidthProvider, ContentWidthContainer, ShellContentRegion, useOptionalContentWidth, ShellAgentButton, ShellSearchBox, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Badge, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
+import { ContentWidthProvider, ContentWidthContainer, ShellContentRegion, useOptionalContentWidth, ShellAgentButton, ShellSearchBox, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Badge, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
   ShellThemeToggle, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellAdminBadge, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellToolboxLink, ShellUserMenu, ShellPreferencePanel,
   ShellPanelPage, ShellPanelSlots, ShellSidebarFrame, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellPanelSlot, type ShellLauncherGroup } from "@vxture/design-system";
 import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
@@ -324,10 +324,11 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   const routeLinks = standardAccount
     ? [{ key: "account-center", label: word("Account center", "\u8d26\u53f7\u4e2d\u5fc3"), ...standardPanelLink(standardAccount.centerHref), icon: "user-circle" as const }]
     : (customAccount?.links ?? []).map(link => ({ ...link, href: externalOrLocal(link.href) }));
+  const destinationsById = new Map(catalog.map(destination => [destination.id, destination]));
   const seen = new Set<string>();
   const launcherNewTabs = new Set<string>();
   const resolveLauncherItem = (item: ProductLauncherItem | ShellLauncherGroup["items"][number]): ShellLauncherGroup["items"][number] => {
-    const destination = catalog.find(entry => entry.id === item.key);
+    const destination = destinationsById.get(item.key);
     if (!destination || seen.has(item.key)) throw new Error("Launcher item is outside the product catalog or assigned more than once");
     seen.add(item.key);
     if (header.kind === "custom") return item as ShellLauncherGroup["items"][number];
@@ -368,7 +369,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
     <ShellHeader surface={ambient ? "ambient" : "background"} className={operationsHeader ? "vx-product-header vx-operations-header" : "vx-product-header"} leading={<>
       <div data-group="G1" ><ShellLauncher open={!blocked && panel === "launcher"} onOpenChange={open => changePanel("launcher", open)} buttonLabel={word('Function Launcher', '\u529f\u80fd Launcher')} panelLabel="Launcher catalog" items={launcherQuickAccess} {...(groupedLauncher?.length ? { groups: groupedLauncher } : {})} onSelect={id => {
         if (launcherNewTabs.has(id)) return;
-        const target = catalog.find(destination => destination.id === id);
+        const target = destinationsById.get(id);
         if (target) navigate(target.href);
       }} /></div>
       <div data-group="G2" className="vx-shell-brand"><ShellProductBrand recipe="application" href={props.brand.home} logoSrc={asset(props.brand.logoSrc)} label={props.brand.label} {...(props.brand.tag?{tag:props.brand.tag}:{})} {...(tier?{tier}:{})} />{plane === "workforce" && <ShellAdminBadge />}</div>
