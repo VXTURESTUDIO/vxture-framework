@@ -29,3 +29,13 @@ test('workforce is a separate union branch with no tenant context', () => {
   assert.equal(parseSessionSnapshot({ schemaVersion: 1, plane: 'workforce', status: 'unavailable',
     scopeKey: null, person: null }).status, 'unavailable');
 });
+
+test('employee contact fields are allowlisted only in workforce snapshots', () => {
+  const { workspace, ...base } = snapshot;
+  const person = { ...base.person, avatarSrc: 'https://accounts.example/avatar/staff', phoneNumber: '+12025550123' };
+  assert.deepEqual(parseSessionSnapshot({ ...base, plane: 'workforce', person }).person, person);
+  assert.throws(() => parseSessionSnapshot({ ...snapshot, person }), ContractError);
+  for (const extra of [{ avatarSrc: 'javascript:alert(1)' }, { phoneNumber: 'private-data' }, { refreshToken: 'private-data' }]) {
+    assert.throws(() => parseSessionSnapshot({ ...base, plane: 'workforce', person: { ...person, ...extra } }), ContractError);
+  }
+});

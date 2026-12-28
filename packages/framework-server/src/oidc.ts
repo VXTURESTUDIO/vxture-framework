@@ -5,7 +5,10 @@ import { withinPlatformSignal } from "./platform/transport.js";
 import { createHash } from "node:crypto";
 const noStore = { cache: "no-store" as const };
 
-export interface OidcClientConfig { readonly issuer: string; readonly clientId: string; readonly productCode: string; readonly redirectUri: string; readonly plane?: "customer" | "workforce" }
+export interface OidcClientConfig { readonly issuer: string; readonly clientId: string; readonly productCode: string; readonly redirectUri: string; readonly plane?: "customer" | "workforce";
+  /** Set only when the workforce client registration grants the standard phone scope. */
+  readonly requestWorkforcePhone?: boolean;
+}
 export const isCustomerScopeId = (value: unknown): value is string =>
   typeof value === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 
@@ -216,7 +219,7 @@ function createOidcOperations(config: OidcClientConfig, authorization: () => Pro
       if (scope && (cfg.plane === "workforce" || input.prompt !== "none" || !isCustomerScopeId(scope.organizationId) || !isCustomerScopeId(scope.workspaceId))) throw new CustomerProtocolError("invalid_input");
       const info = await discovery(), url = new URL(String(info.authorization_endpoint));
       url.search = new URLSearchParams({ client_id: cfg.clientId, response_type: "code", redirect_uri: cfg.redirectUri,
-        scope: cfg.plane === "workforce" ? "openid profile email" : "openid profile email phone", state: input.state, nonce: input.nonce,
+        scope: cfg.plane === "workforce" && !cfg.requestWorkforcePhone ? "openid profile email" : "openid profile email phone", state: input.state, nonce: input.nonce,
         code_challenge: input.challenge, code_challenge_method: "S256", ...(input.prompt ? { prompt: input.prompt } : {}),
         ...(scope ? { tenant_hint: scope.organizationId, workspace_hint: scope.workspaceId } : {}) }).toString();
       return url.href;
