@@ -24,7 +24,7 @@ async function get(path) {
     headers: { authorization: `Bearer ${GH_TOKEN}`, accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
     redirect: 'error', signal: AbortSignal.timeout(15000),
   });
-  assert.ok(response.ok, `RC evidence could not be read (HTTP ${response.status})`);
+  assert.ok(response.ok, `Release evidence could not be read (HTTP ${response.status})`);
   return { value: await response.json(), link: response.headers.get('link') ?? '' };
 }
 
@@ -35,7 +35,15 @@ const [repository, main, pulls, checks, acceptance] = await Promise.all([
   get(`/commits/${GITHUB_SHA}/check-runs?per_page=100`),
   get(`/actions/runs/${ACCEPTANCE_RUN_ID}`),
 ]);
-assert.equal(repository.value.private, true, 'RC artifacts require the private source repository');
+const publicStable = channel === 'stable' && repository.value.private === false;
+if (publicStable) {
+  assert.equal(repository.value.visibility, 'public');
+  assert.equal(policy.visibility, 'public');
+  assert.equal(policy.packageVisibility, 'private');
+  assert.equal((await get('/branches/main')).value.protected, true, 'Public FW main must be protected');
+} else {
+  assert.equal(repository.value.private, true, 'RC artifacts require the private source repository');
+}
 assert.equal(repository.value.default_branch, 'main');
 assert.equal(main.value.sha, GITHUB_SHA, 'FW main moved before preparation');
 assert.ok(Array.isArray(pulls.value) && !pulls.link.includes('rel="next"'), 'Incomplete PR association');
@@ -54,10 +62,11 @@ assert.equal(String(acceptance.value.run_attempt), EXPECTED_ACCEPTANCE_RUN_ATTEM
 if (channel === 'stable') {
   const { value: jobs, link } = await get(`/actions/runs/${ACCEPTANCE_RUN_ID}/attempts/${EXPECTED_ACCEPTANCE_RUN_ATTEMPT}/jobs?per_page=100`);
   assert.ok(!link.includes('rel="next"') && jobs.total_count === jobs.jobs.length);
-  const required = jobs.jobs.filter(item => item.name === 'stable-acceptance');
+  const acceptedJob = publicStable ? 'isolated-acceptance' : 'stable-acceptance';
+  const required = jobs.jobs.filter(item => item.name === acceptedJob);
   assert.equal(required.length, 1);
   assert.equal(required[0].status, 'completed');
   assert.equal(required[0].conclusion, 'success');
 }
 assert.equal((await get('/commits/main')).value.sha, GITHUB_SHA, 'FW main changed during verification');
-console.log('Verified the exact merged private main commit, its CI and selected release acceptance.');
+console.log('Verified the exact merged main commit, its CI and selected release acceptance.');

@@ -14,28 +14,41 @@ const packages = await Promise.all(policy.packages.map(item => readFile(resolve(
 const { channel, selection } = releaseTarget();
 const args = process.argv.slice(2);
 const mode = args[0];
-assert.ok(args.length === 0 || args.length === 1 && ['--private-app-rc', '--private-ai-rc', '--private-stable'].includes(mode), 'Unknown preparation option');
+assert.ok(args.length === 0 || args.length === 1 && ['--private-app-rc', '--private-ai-rc', '--private-stable', '--public-stable-check'].includes(mode), 'Unknown preparation option');
 const prepare = mode === '--private-app-rc' ? assertPrivateAppRcPreparation
   : mode === '--private-ai-rc' ? assertPrivateAiRcPreparation : assertReleaseReady;
-const selected = mode === '--private-stable'
+const publicStable = mode === '--public-stable-check';
+const selected = mode === '--private-stable' || publicStable
   ? assertPrivateStablePreparation(policy, packages, channel, selection, process.env)
   : prepare(policy, packages, channel, selection, process.env);
 assert.match(process.env.GITHUB_SHA ?? '', /^[a-f0-9]{40}$/, 'An exact reviewed source SHA is required');
 const { sha } = releaseSourceState(root, process.env.GITHUB_SHA);
 const sourceDigest = await releaseSourceDigest(root);
-const acceptance = await readReleaseEvidence(root, sha, sourceDigest, channel, selection);
+if (publicStable) {
+  assert.equal(policy.visibility, 'public');
+  assert.equal(policy.packageVisibility, 'private');
+  assert.equal(process.env.GITHUB_REF_PROTECTED, 'true');
+}
+const acceptance = publicStable ? null : await readReleaseEvidence(root, sha, sourceDigest, channel, selection);
 const acceptanceRunId = process.env.ACCEPTANCE_RUN_ID ?? '';
 assert.match(acceptanceRunId, /^[1-9]\d*$/, 'An exact acceptance run is required');
 const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const validation = ['build', 'test:packed', 'test:isolation', 'test:browser-boundary', 'test:next-consumer',
-  ...(selection !== 'app' ? ['test:ai-contracts', 'test:ai-ui', 'test:ai-server', 'test:vxtpl-candidate'] : []), 'check:evidence'];
+  ...(selection !== 'app' ? ['test:ai-contracts', 'test:ai-ui', 'test:ai-server', 'test:vxtpl-candidate'] : []), ...(publicStable ? [] : ['check:evidence'])];
 for (const key of validation) assert.ok(manifest.scripts[key], `Required implementation check is missing: ${key}`);
 for (const key of validation) runPnpm(['run', key], root);
 releaseSourceState(root, sha);
 assert.equal(await releaseSourceDigest(root), sourceDigest, 'Validation changed release inputs');
-assert.equal((await readReleaseEvidence(root, sha, sourceDigest, channel, selection)).digest, acceptance.digest, 'Acceptance changed during validation');
 const output = resolve(root, 'output/release');
 await mkdir(output, { recursive: true });
+if (publicStable) {
+  await writeFile(resolve(output, 'source-proof.json'), JSON.stringify({
+    schemaVersion: 1, sourceSha: sha, sourceDigest, acceptanceRunId,
+  }, null, 2) + '\n');
+  console.log('Public source verification completed. The workflow artifact contains only source metadata.');
+  process.exit(0);
+}
+assert.equal((await readReleaseEvidence(root, sha, sourceDigest, channel, selection)).digest, acceptance.digest, 'Acceptance changed during validation');
 const acceptedAi = new Map();
 if (channel === 'rc' && selection !== 'app') {
   const hostPath = 'output/release/acceptance/candidate-host-ai.json';
