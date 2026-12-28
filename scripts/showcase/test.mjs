@@ -47,14 +47,26 @@ try{
  for(const width of [1440,853,390]){await page.setViewportSize({width,height:1000});await check();const file='overview-'+width+'.png';await page.screenshot({path:resolve(output,file),fullPage:true});report.screenshots.push({file,sha256:digest(await readFile(resolve(output,file)))});report.cases.push('responsive-'+width);}
  await page.setViewportSize({width:850,height:901});
  await page.goto(url+'/operations/frame/overview');
- const staffScopeTrigger=page.locator('[data-group="G4"] button');
- await staffScopeTrigger.click();
- const staffScopePanel=page.getByRole('dialog',{name:/Current scope|\u5f53\u524d\u8303\u56f4/});
- await staffScopePanel.getByRole('button',{name:/^Permissions$|^\u6743\u9650\u7ba1\u7406$/}).waitFor();
- await staffScopePanel.getByRole('button',{name:/^Platform integration$|^\u5e73\u53f0\u63a5\u5165$/}).waitFor();
- assert.equal(await staffScopePanel.getByText(/AI credits|AI \u70b9\u6570/).count(),0);
- await page.keyboard.press('Escape');
- report.cases.push('workforce-standard-scope-panel-is-clickable-at-850');
+ const operationsHeader = page.locator('.vx-operations-header');
+ assert.equal(await operationsHeader.locator('[data-group="G4"]').count(), 0);
+ const tools = operationsHeader.getByRole('group', {name:'Tools', exact:true});
+ await tools.getByRole('button', {name:/^(Light|Dark) mode$/}).waitFor();
+ await tools.getByRole('button', {name:'Language', exact:true}).waitFor();
+ await tools.getByRole('button', {name:'Full screen', exact:true}).waitFor();
+ const helpTool = tools.getByRole('link', {name:'Help', exact:true});
+ assert.equal(await helpTool.getAttribute('href'), '/operations/frame/help');
+ assert.equal(await helpTool.getAttribute('target'), '_blank');
+ const sidebar = page.locator('[data-slot="shell-sidebar-frame"]');
+ await sidebar.getByRole('link', {name:'\u8fd0\u8425\u6743\u9650', exact:true}).waitFor();
+ await sidebar.getByRole('link', {name:'\u5e73\u53f0\u63a5\u5165', exact:true}).waitFor();
+ await page.setViewportSize({width:390,height:901});
+ await tools.getByRole('button', {name:/^(Light|Dark) mode$/}).waitFor();
+ await tools.getByRole('button', {name:'Language', exact:true}).waitFor();
+ await tools.getByRole('button', {name:'Full screen', exact:true}).waitFor();
+ await helpTool.waitFor();
+ await tools.getByRole('link', {name:'System settings', exact:true}).waitFor();
+ assert.ok(await operationsHeader.evaluate(header => header.scrollWidth <= header.clientWidth));
+ report.cases.push('workforce-standard-tools-without-scope-at-850-and-390');
  await page.setViewportSize({width:1440,height:900});
  for (const [overview, destination] of [['/frame/overview', '/frame/settings'], ['/operations/frame/overview', '/operations/frame/config-general']]) {
   await page.goto(url+overview);

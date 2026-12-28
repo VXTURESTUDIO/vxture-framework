@@ -50,7 +50,7 @@ export function ShowcaseProductShell({ plane, ...page }: ProductShellPageProps &
         if (key === "organization-default" || key === "personal-default") setWorkspaceKey(key);
       } }, quotas: { aiCredits: { limit: 100_000, remaining: 87_200 },
         storageBytes: { limit: 10_737_418_240, remaining: 8_160_437_862 } } },
-  } : { plane, permissionsHref: prefix + "/permissions", integrationHref: prefix + "/integration" };
+  } : { plane, helpHref: prefix + "/help" };
   const projection = frameProjection(plane);
   const active = projection.active(page.activePath)?.href ?? page.activePath;
   const catalog = projection.navigation.map(entry => ({ id: entry.id, label: entry.label, href: entry.href, plane }));
@@ -70,5 +70,6 @@ export function ShowcaseProductShell({ plane, ...page }: ProductShellPageProps &
       onSwitchUser: async () => { ai.clear(); await clearFrameEntry(plane); navigate(prefix + "/gate"); }, onSignOut: async () => { ai.clear(); await clearFrameEntry(plane); navigate(prefix + "/landing"); }, onSignIn: () => navigate(prefix + "/access"),
     }, locales: ["zh-CN", "en-US"],
   };
-  return <ProductShellConfigurationProvider configuration={configuration}><ProductShellPage {...page} activePath={active}><ProductAiHost fill={page.page?.shell === "full" || page.page?.id === "assistant"} ai={ai} plane={plane} kind={page.page?.kind??"overview"} pageId={page.page?.id??"overview"} pageTitle={projection.resolve(page.activePath)?.label??""}>{page.children}</ProductAiHost></ProductShellPage></ProductShellConfigurationProvider>;
+  const mode = plane === "workforce" ? { ...page.mode, buttons: page.mode.buttons.filter(button => button.id !== "help") } : page.mode;
+  return <ProductShellConfigurationProvider configuration={configuration}><ProductShellPage {...page} mode={mode} activePath={active}><ProductAiHost fill={page.page?.shell === "full" || page.page?.id === "assistant"} ai={ai} plane={plane} kind={page.page?.kind??"overview"} pageId={page.page?.id??"overview"} pageTitle={projection.resolve(page.activePath)?.label??""}>{page.children}</ProductAiHost></ProductShellPage></ProductShellConfigurationProvider>;
 }

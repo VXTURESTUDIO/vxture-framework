@@ -9,6 +9,10 @@ export type Plane = "customer" | "workforce";
 export type DeploymentChannel = "stable" | "beta";
 export type SessionStatus = "loading" | "anonymous" | "authenticated" | "unavailable";
 export interface DisplayPerson { readonly displayName: string }
+export interface WorkforceDisplayPerson extends DisplayPerson {
+  readonly avatarSrc?: string;
+  readonly phoneNumber?: string;
+}
 export interface WorkspaceDisplay {
   readonly organizationName: string | null;
   readonly organizationShortName: string | null;
@@ -18,11 +22,10 @@ interface SnapshotBase {
   readonly schemaVersion: typeof CONTRACT_VERSION;
   readonly status: SessionStatus;
   readonly scopeKey: string | null;
-  readonly person: DisplayPerson | null;
 }
 export type SessionSnapshot = SnapshotBase & (
-  | { readonly plane: "customer"; readonly workspace: WorkspaceDisplay | null }
-  | { readonly plane: "workforce" }
+  | { readonly plane: "customer"; readonly person: DisplayPerson | null; readonly workspace: WorkspaceDisplay | null }
+  | { readonly plane: "workforce"; readonly person: WorkforceDisplayPerson | null }
 );
 export type ResourceSnapshot =
   | { readonly status: "loading" | "unavailable" | "unsupported"; readonly value: null }
@@ -49,6 +52,17 @@ function text(value: unknown): string {
 }
 function nullableText(value: unknown): string | null { return value === null ? null : text(value); }
 
+/** Workforce UserInfo display fields shared by the server projection and client parser. */
+export function workforceProfileAvatar(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.length > 2048 || /[\s\\\u0000-\u001f\u007f]/.test(value)) return undefined;
+  const url = URL.canParse(value) ? new URL(value) : null;
+  return url?.protocol === "https:" && !url.username && !url.password ? url.href : undefined;
+}
+
+export function workforceProfilePhone(value: unknown): string | undefined {
+  return typeof value === "string" && /^\+?[0-9]{7,15}$/.test(value) ? value : undefined;
+}
+
 /** Strict DTO allowlist: credentials and unexpected identity fields are rejected. */
 export function parseSessionSnapshot(input: unknown): SessionSnapshot {
   const value = record(input);
@@ -58,15 +72,26 @@ export function parseSessionSnapshot(input: unknown): SessionSnapshot {
   const keys = ["schemaVersion", "plane", "status", "scopeKey", "person"];
   exact(value, value.plane === "customer" ? [...keys, "workspace"] : keys);
   const scopeKey = nullableText(value.scopeKey);
+  if (value.status === "authenticated" ? value.person === null || scopeKey === null : value.person !== null) fail();
+  const base = { schemaVersion: CONTRACT_VERSION, status: value.status as SessionStatus, scopeKey };
+  if (value.plane === "workforce") {
+    let person: WorkforceDisplayPerson | null = null;
+    if (value.person !== null) {
+      const raw = record(value.person);
+      exact(raw, ["displayName", ...["avatarSrc", "phoneNumber"].filter(key => Object.hasOwn(raw, key))]);
+      const avatarSrc = workforceProfileAvatar(raw.avatarSrc);
+      const phoneNumber = workforceProfilePhone(raw.phoneNumber);
+      if (Object.hasOwn(raw, "avatarSrc") && !avatarSrc || Object.hasOwn(raw, "phoneNumber") && !phoneNumber) fail();
+      person = Object.freeze({ displayName: text(raw.displayName), ...(avatarSrc ? { avatarSrc } : {}), ...(phoneNumber ? { phoneNumber } : {}) });
+    }
+    return Object.freeze({ ...base, plane: "workforce", person });
+  }
   let person: DisplayPerson | null = null;
   if (value.person !== null) {
     const raw = record(value.person);
     exact(raw, ["displayName"]);
     person = Object.freeze({ displayName: text(raw.displayName) });
   }
-  if (value.status === "authenticated" ? person === null || scopeKey === null : person !== null) fail();
-  const base = { schemaVersion: CONTRACT_VERSION, status: value.status as SessionStatus, scopeKey, person };
-  if (value.plane === "workforce") return Object.freeze({ ...base, plane: "workforce" });
   let workspace: WorkspaceDisplay | null = null;
   if (value.workspace !== null) {
     const raw = record(value.workspace);
@@ -74,7 +99,7 @@ export function parseSessionSnapshot(input: unknown): SessionSnapshot {
     workspace = Object.freeze({ organizationName: nullableText(raw.organizationName),
       organizationShortName: nullableText(raw.organizationShortName), workspaceName: nullableText(raw.workspaceName) });
   }
-  return Object.freeze({ ...base, plane: "customer", workspace });
+  return Object.freeze({ ...base, plane: "customer", person, workspace });
 }
 
 export * from "./diagnostics.js";

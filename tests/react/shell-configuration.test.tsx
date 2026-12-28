@@ -264,26 +264,32 @@ it.each([
   expect(container.querySelector('[data-group="G2"] [data-slot="header-superscript"]')?.textContent ?? null).toBe(label);
 });
 
-it('uses the workforce panel without inheriting tenant resources', async () => {
+it('shows workforce tools and the signed-in employee profile without a scope trigger', async () => {
   const user = userEvent.setup(), base = configuration();
   const config: ProductShellConfiguration = {
     ...base, plane: 'workforce',
-    snapshot: { schemaVersion: 1, plane: 'workforce', status: 'authenticated', scopeKey: 'staff', person: { displayName: 'Staff member' } },
+    snapshot: { schemaVersion: 1, plane: 'workforce', status: 'authenticated', scopeKey: 'staff',
+      person: { displayName: 'Staff member', avatarSrc: 'https://accounts.example/avatar/staff', phoneNumber: '+12025550123' } },
     brand: { ...base.brand, home: '/operations' }, catalog: [],
-    scope: { plane: 'workforce', permissionsHref: '/operations/permissions', integrationHref: '/operations/integration' },
+    scope: { plane: 'workforce', helpHref: '/operations/help' },
+    locales: ['en-US', 'zh-CN'],
   };
-  render(<ThemeProvider><ProductShellConfigurationProvider configuration={config}>
-    <ProductShellPage activePath="/operations" mode={mode} onAction={vi.fn()} />
+  render(<ThemeProvider defaultMode="light"><ProductShellConfigurationProvider configuration={config}>
+    <ProductShellPage activePath="/operations/integration" mode={mode} onAction={vi.fn()} />
   </ProductShellConfigurationProvider></ThemeProvider>);
-  await user.click(screen.getByRole('button', { name: 'Current scope' }));
-  const dialog = within(screen.getByRole('dialog', { name: 'Current scope' }));
+  expect(screen.queryByRole('button', { name: 'Current scope' })).toBeNull();
   expect(screen.getByText('ADMIN')).toHaveAttribute('data-header-domain-badge', 'operations');
-  expect(dialog.getByText('Product operations')).toBeInTheDocument();
-  expect(dialog.queryByText('AI Credits')).toBeNull();
-  expect(dialog.queryByText('Switch tenant')).toBeNull();
-  expect(dialog.getByRole('button', { name: 'Platform integration' })).toBeInTheDocument();
-  await user.click(dialog.getByRole('button', { name: 'Permissions' }));
-  expect(base.onNavigate).toHaveBeenCalledWith('/operations/permissions');
+  const tools = screen.getByRole('group', { name: 'Tools' });
+  expect(Array.from(tools.children, child => child.querySelector('[aria-label]')?.getAttribute('aria-label') ?? child.getAttribute('aria-label')))
+    .toEqual(['Dark mode', 'Language', 'Full screen', 'Help']);
+  expect(within(tools).getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/operations/help');
+  expect(within(tools).getByRole('link', { name: 'Help' })).toHaveAttribute('target', '_blank');
+  await user.click(within(tools).getByRole('button', { name: 'Dark mode' }));
+  expect(document.documentElement).toHaveClass('dark');
+  await user.click(screen.getByRole('button', { name: 'Account menu' }));
+  const account = screen.getByRole('dialog');
+  expect(within(account).getByText('Staff member')).toBeInTheDocument();
+  expect(within(account).getByText('+12025550123')).toBeInTheDocument();
 });
 
 it('requires a tenant binding and a reason for deliberate overrides', () => {

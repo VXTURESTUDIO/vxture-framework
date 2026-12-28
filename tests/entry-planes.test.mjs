@@ -107,6 +107,26 @@ async function signIn(f, returnTo) {
   return { response, cookie };
 }
 
+test('workforce session projects only the employee profile and requires phone scope for the phone number', async () => {
+  const staff = fixture('workforce'), customer = fixture('customer');
+  for (const f of [staff, customer]) f.ports.oidc.profile = async () => ({
+    name: 'Sample member', picture: 'https://accounts.example/avatar/staff', phone_number: '+12025550123',
+    email: 'private@example.test', sub: f.session.subject,
+  });
+  const staffSession = await signIn(staff, '/operations');
+  const customerSession = await signIn(customer, '/home');
+  const read = async (fixture, path, cookie) => (await fixture.app.handle(fixture.request(path, cookie))).json();
+
+  assert.deepEqual((await read(staff, '/operations/auth/session', staffSession.cookie)).person,
+    { displayName: 'Sample member', avatarSrc: 'https://accounts.example/avatar/staff' });
+  staff.state.claimsOverride = { ...staff.claims(), scope: 'openid profile phone' };
+  const employee = await read(staff, '/operations/auth/session', staffSession.cookie);
+  assert.deepEqual(employee.person, { displayName: 'Sample member', avatarSrc: 'https://accounts.example/avatar/staff', phoneNumber: '+12025550123' });
+  assert.equal(employee.workspace, undefined);
+  assert.deepEqual((await read(customer, '/auth/session', customerSession.cookie)).person, { displayName: 'Sample member' });
+  assert.equal((await read(staff, '/operations/auth/session')).person, null);
+});
+
 test('bound entry uses plane-safe post-login destinations', async () => {
   const customer = fixture('customer'), staff = fixture('workforce');
   assert.equal((await signIn(customer, '/operations/frame/overview')).response.headers.get('location'), '/');

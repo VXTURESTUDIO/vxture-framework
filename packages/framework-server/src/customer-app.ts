@@ -14,7 +14,7 @@ import type { JWTPayload } from "jose";
 import type { ServerSession, CommercialEnvelope, CustomerScope } from "./customer.js";
 import type { RpStore, ScopeSwitchHandshake } from "./rp-store.js";
 import { withinPlatformSignal } from "./platform/transport.js";
-import { evaluateAccess, isProductPlanePath, productLocalPath, safePlaneReturnTo, productPlane, SESSION_NAVIGATION_MEDIA, type AccessDecision } from "@vxturestudio/app-framework/contracts";
+import { evaluateAccess, isProductPlanePath, productLocalPath, safePlaneReturnTo, productPlane, SESSION_NAVIGATION_MEDIA, workforceProfileAvatar, workforceProfilePhone, type AccessDecision } from "@vxturestudio/app-framework/contracts";
 
 export interface BoundAppConfig {
   readonly plane: "customer" | "workforce";
@@ -519,7 +519,14 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
           if (!latest || latest.accessToken !== ctx.session.accessToken) throw new CustomerProtocolError("unavailable");
           const name = typeof profile?.name === "string" ? profile.name.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 256) || "Member" : "Member";
           const scopeKey = createHash("sha256").update(JSON.stringify([namespace, ctx.session.subject, ctx.claims.active_org ?? null, ctx.claims.active_workspace ?? null])).digest("hex");
-          return reply(200, { schemaVersion: 1, plane: cfg.plane, status: "authenticated", scopeKey, person: { displayName: name }, ...(workforce ? {} : { workspace: null }) });
+          if (workforce) {
+            const avatarSrc = workforceProfileAvatar(profile?.picture);
+            const phoneNumber = typeof ctx.claims.scope === "string" && ctx.claims.scope.split(/\s+/).includes("phone")
+              ? workforceProfilePhone(profile?.phone_number) : undefined;
+            return reply(200, { schemaVersion: 1, plane: "workforce", status: "authenticated", scopeKey,
+              person: { displayName: name, ...(avatarSrc ? { avatarSrc } : {}), ...(phoneNumber ? { phoneNumber } : {}) } });
+          }
+          return reply(200, { schemaVersion: 1, plane: "customer", status: "authenticated", scopeKey, person: { displayName: name }, workspace: null });
         }
         if (req.method === "POST" && route === authPrefix + "/logout") {
           if (!sameOrigin(req)) return reply(403);

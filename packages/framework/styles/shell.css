@@ -63,7 +63,31 @@
     gap:var(--space-2xs);
   }
   .vx-product-header:has(.vx-shell-settings-tool) [data-slot="header-divider"],
-  .vx-shell-tools:has(.vx-shell-settings-tool) > :not(.vx-shell-settings-tool) {
+  .vx-product-header:not(.vx-operations-header) .vx-shell-tools:has(.vx-shell-settings-tool) > :not(.vx-shell-settings-tool) {
     display:none;
+  }
+}
+
+@media (max-width: 479px) {
+  /* Operations keeps every shared tool available below the brand and account on phones. */
+  .vx-operations-header:not(:has([data-shell-region], [data-group="G4"], [data-group="G5"])) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) repeat(3, auto);
+    grid-template-rows: var(--spacing-header-md) auto;
+    column-gap: var(--space-2xs);
+    row-gap: 0;
+    height: auto;
+    & > [data-slot="shell-header-leading"],
+    & > :has(> [data-slot="shell-header-actions"]),
+    & [data-slot="shell-header-actions"] { display: contents; }
+    & > :not([data-slot="shell-header-leading"]):not(:has(> [data-slot="shell-header-actions"])),
+    & [data-slot="header-divider"],
+    & .vx-shell-mobile-navigation:empty { display: none; }
+    & [data-group="G1"] { grid-area: 1 / 1; }
+    & [data-group="G2"] { grid-area: 1 / 2; max-width: 100%; }
+    & [data-group="G6"] { grid-area: 1 / 3; }
+    & [data-group="G7"] { grid-area: 1 / 4; }
+    & [data-group="G9"] { grid-area: 1 / 5; }
+    & [data-group="G8"] { grid-area: 2 / 1 / auto / -1; justify-self: end; padding-block-end: var(--space-2xs); }
   }
 }
