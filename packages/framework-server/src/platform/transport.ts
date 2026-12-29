@@ -12,6 +12,7 @@ export const PLATFORM_OPERATIONS = {
   "provider.visible-set": { method: "GET", path: "/platform/sharing/visible-set", effect: "query" },
   "commercial.entitlements": { method: "GET", path: "/platform/entitlements", effect: "query" },
   "commercial.access": { method: "GET", path: "/platform/product-access", effect: "query" },
+  "commercial.roster": { method: "GET", path: "/platform/product-roster", effect: "query" },
   "commercial.entitlements-batch": { method: "GET", path: "/platform/entitlements", effect: "query" },
   "commercial.provisioning": { method: "GET", path: "/platform/provisioning", effect: "query" },
   "commercial.ack": { method: "POST", path: "/provisioning/ack", effect: "command" },
