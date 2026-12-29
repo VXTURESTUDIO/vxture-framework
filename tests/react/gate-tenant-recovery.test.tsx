@@ -57,7 +57,7 @@ it("uses the shared member selector to switch from an unlicensed workspace and k
       active: personal,
       choices: [
         { ...personal, organizationName: "Personal tenant", workspaceName: "Personal workspace", kind: "personal" },
-        { ...organization, organizationName: "Example organization", workspaceName: "Organization workspace", kind: "organization", isDefault: true },
+        { ...organization, organizationName: "Example organization", organizationShortName: "Example Org", workspaceName: "Organization workspace", kind: "organization", isDefault: true },
       ],
     });
     return new Response(null, { status: 503 });
@@ -68,6 +68,8 @@ it("uses the shared member selector to switch from an unlicensed workspace and k
   await browser.click(await screen.findByRole("button", { name: "Switch tenant" }));
   const picker = within(await screen.findByRole("dialog", { name: "Switch tenant" }));
   expect(picker.getByRole("radio", { name: "Personal workspace" })).toBeChecked();
+  expect(picker.getByText("Personal tenant", { exact: true })).toBeVisible();
+  expect(picker.getByText("Example Org", { exact: true })).toHaveAccessibleDescription("Example organization");
   expect(picker.getByText("Default after sign-in")).toBeVisible();
   await browser.click(picker.getByRole("radio", { name: /^Organization workspace/ }));
   expect(await screen.findByText("Could not switch workspaces. Please try again.")).toBeVisible();

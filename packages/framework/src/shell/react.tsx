@@ -25,6 +25,7 @@ export interface ProductTenantQuota {
 export interface ProductTenantGroup {
   readonly key: string;
   readonly title: string;
+  readonly shortName?: string;
   readonly kind: "organization" | "personal";
   readonly logoSrc?: string;
   readonly options: readonly { readonly key: string; readonly label: string; readonly disabled?: boolean; readonly isDefault?: boolean }[];
@@ -195,10 +196,12 @@ function standardScope(scope: StandardProductScope, snapshot: SessionSnapshot, w
     const organization = kind === "personal" ? word("Personal", "\u4e2a\u4eba") : word("Organization", "\u7ec4\u7ec7");
     const pending = word("Pending", "\u5f85\u540c\u6b65");
     const workspaceName = workspace?.workspaceName?.trim();
+    const shortName = workspace?.organizationShortName?.trim();
+    const fullName = workspace?.organizationName?.trim() || shortName || organization;
     return {
       plane: scope.plane, ...(kind ? { kind } : {}), ...(scope.logoSrc ? { logoSrc: scope.logoSrc } : {}),
-      label: workspace?.organizationShortName?.trim() || workspace?.organizationName?.trim() || organization,
-      title: workspace?.organizationName?.trim() || organization,
+      label: shortName || fullName,
+      title: fullName,
       detail: workspaceName || pending,
       rows: [], tenantPanel: scope.tenantPanel,
     };
@@ -363,6 +366,8 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   const customerTier = header.kind === "custom" ? props.brand.tier
     : header.scope.plane === "customer" ? header.scope.tenantPanel?.tier : null;
   const tier = plane === "customer" && authenticated ? tierLabels.get(customerTier ?? "") : undefined;
+  const tenantFullName = header.kind === "standard" && tenantPanel && scope.label !== scope.title
+    ? scope.title : undefined;
   const region = mode.region ? <div data-shell-region data-overflow={mode.region.overflow} data-expanded={regionExpanded}>
     {mode.region.overflow === 'collapse' && <div data-region-toggle><ShellIconButton icon="settings" label="Page tools" active={regionExpanded} onClick={() => setRegionExpanded(v => !v)} /></div>}
     <div data-region-wide>{props.region}</div>{mode.region.overflow === 'compact-variant' && <div data-region-compact>{props.regionCompact}</div>}
@@ -378,8 +383,8 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
       {(!operationsHeader || mode.region?.from === 'G4' || (authenticated && showScope && mode.visible.G4)) && <ShellHeaderDivider />}
       {mode.region?.from === 'G4' && region}
       {authenticated && showScope && mode.visible.G4 && <div data-group="G4" ><ShellResourceMenu open={!blocked && panel === "scope"} onOpenChange={open => changePanel("scope", open)} panelPage={!tenantPanel && panelPage === "scope" ? scopeSwitcher() : undefined}
-        trigger={{icon:scope.kind === "personal" ? "user" : "buildings",ariaLabel:word('Current scope','\u5f53\u524d\u8303\u56f4'),label:scope.label||word('Organization','\u7ec4\u7ec7'),contextLabel:scope.detail||word('Pending','\u5f85\u540c\u6b65')}}
-        header={{...(tenantPanel ? { titleWrap: true } : {}),title:scope.title||word('Details pending','\u8be6\u60c5\u5f85\u540c\u6b65'),lead:tenantPanel || scope.logoSrc?'logo':'icon',icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{avatarSrc:asset(scope.logoSrc)}:{}),titleAside:scope.kind?<Badge>{scope.kind==='organization'?word('Organization','\u7ec4\u7ec7'):word('Personal','\u4e2a\u4eba')}</Badge>:undefined,metaRows:[{key:'detail',content:scope.detail||word('Pending','\u5f85\u540c\u6b65')}]}}
+        trigger={{icon:scope.kind === "personal" ? "user" : "buildings",ariaLabel:word('Current scope','\u5f53\u524d\u8303\u56f4'),label:scope.label||word('Organization','\u7ec4\u7ec7'),labelTooltip:tenantFullName,contextLabel:scope.detail||word('Pending','\u5f85\u540c\u6b65')}}
+        header={{titleWrap:Boolean(tenantPanel && !tenantFullName),titleTooltip:tenantFullName,title:(tenantFullName ? scope.label : scope.title)||word('Details pending','\u8be6\u60c5\u5f85\u540c\u6b65'),lead:tenantPanel || scope.logoSrc?'logo':'icon',icon:plane==='customer'?'buildings':'cpu',...(scope.logoSrc?{avatarSrc:asset(scope.logoSrc)}:{}),titleAside:scope.kind?<Badge>{scope.kind==='organization'?word('Organization','\u7ec4\u7ec7'):word('Personal','\u4e2a\u4eba')}</Badge>:undefined,metaRows:[{key:'detail',content:scope.detail||word('Pending','\u5f85\u540c\u6b65')}]}}
         resources={tenantPanel ? [] : scope.panel?.resources ?? []}
         resourcesTitle={scope.panel?.resourcesTitle}
         summary={tenantPanel ? <TenantQuotaSection quotas={tenantPanel.quotas} locale={locale} />

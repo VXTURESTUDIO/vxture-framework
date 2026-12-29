@@ -40,7 +40,7 @@ export function ShowcaseProductShell({ plane, ...page }: ProductShellPageProps &
   const { workspaceKey, setWorkspaceKey, organization, snapshot } = useShowcaseProductState(plane);
   const prefix = framePrefix(plane), navigate = (href: string) => window.location.assign(href);
   const groups = [
-    { key: "organization", title: "\u5982\u5f71\u667a\u80fd\u79d1\u6280\u6709\u9650\u516c\u53f8", logoSrc: tenantDefaultLogoSrc, kind: "organization", options: [{ key: "organization-default", label: "default workspace" }] },
+    { key: "organization", title: "\u5982\u5f71\u667a\u80fd\u79d1\u6280\u6709\u9650\u516c\u53f8", shortName: "\u5982\u5f71", logoSrc: tenantDefaultLogoSrc, kind: "organization", options: [{ key: "organization-default", label: "default workspace" }] },
     { key: "personal", title: "\u4e2a\u4eba\u79df\u6237", kind: "personal", options: [{ key: "personal-default", label: "\u4e2a\u4eba\u5de5\u4f5c\u533a" }] },
   ] as const;
   const scope: ProductShellConfiguration["scope"] = plane === "customer" ? {

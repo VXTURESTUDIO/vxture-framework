@@ -8,6 +8,7 @@ interface ScopeChoice {
   organizationId: string;
   workspaceId: string;
   organizationName: string;
+  organizationShortName?: string | null;
   workspaceName: string;
   kind: "organization" | "personal";
   isDefault?: boolean;
@@ -26,6 +27,7 @@ function isChoice(value: unknown): value is ScopeChoice {
   const choice = value as Record<string, unknown>;
   return id(choice.organizationId) && id(choice.workspaceId) &&
     typeof choice.organizationName === "string" && !!choice.organizationName.trim() &&
+    (choice.organizationShortName == null || typeof choice.organizationShortName === "string") &&
     typeof choice.workspaceName === "string" && !!choice.workspaceName.trim() &&
     (choice.isDefault === undefined || typeof choice.isDefault === "boolean") &&
     (choice.kind === "organization" || choice.kind === "personal");
@@ -59,9 +61,11 @@ async function readSwitcher(signal: AbortSignal, expectedActiveKey: string | und
     const key = keyFor(choice.organizationId, choice.workspaceId);
     if (choices.has(key)) return unavailable;
     choices.set(key, choice);
+    const shortName = choice.organizationShortName?.trim();
     const group = groups.get(choice.organizationId) ?? {
       key: choice.organizationId,
       title: choice.organizationName,
+      ...(shortName ? { shortName } : {}),
       kind: choice.kind,
       options: [],
     };
