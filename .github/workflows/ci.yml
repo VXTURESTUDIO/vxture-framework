@@ -159,6 +159,12 @@ jobs:
         with:
           # Release preparation uses the same historical AF03 fixture as main.
           ref: ${{ (github.base_ref == 'main' || github.ref == 'refs/heads/main' || startsWith(github.base_ref, 'codex/fw-app-rc-')) && 'aa24ac000179f4ac793362538891722e29150a76' || github.sha }}
+      - name: Apply the reviewed focus synchronization to the historical fixture
+        run: |
+          if [[ "$(git rev-parse HEAD)" == aa24ac000179f4ac793362538891722e29150a76 ]]; then
+            git fetch --no-tags --depth=1 origin 6692780a8facfcb93f16ce6aeeb23920ba94213e
+            git show FETCH_HEAD:scripts/af03/test-candidate.mjs > scripts/af03/test-candidate.mjs
+          fi
       - uses: actions/setup-node@v6
         with:
           node-version: 24
