@@ -60,7 +60,7 @@
     "@types/node": "22.20.1",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
-    "@vxture/design-system": "18.1.0",
+    "@vxture/design-system": "18.1.1",
     "@vxture/design-system-af01": "npm:@vxture/design-system@17.0.0",
     "@vxturestudio/ai-framework": "workspace:*",
     "@vxturestudio/ai-framework-server": "workspace:*",
