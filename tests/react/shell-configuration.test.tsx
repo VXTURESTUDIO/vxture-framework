@@ -59,7 +59,9 @@ it('keeps shared scope/account panels identical when route content and sidebar c
   await user.click(screen.getByRole('button', { name: 'Current scope' }));
   const scope = screen.getByRole('dialog', { name: 'Current scope' }).textContent;
   expect(scope).toContain('AI Credits');
-  expect(scope).toContain('Example Organization');
+  expect(scope).toContain('Example Org');
+  expect(within(screen.getByRole('dialog', { name: 'Current scope' })).getByText('Example Org', { exact: true }))
+    .toHaveAccessibleDescription('Example Organization');
   expect(scope).toContain('default workspace');
   await user.keyboard('{Escape}');
   await user.click(screen.getByRole('button', { name: 'Account menu' }));
@@ -189,7 +191,7 @@ it('assembles the same product tenant resources, links and dedicated selector', 
     view.rerender(tree(path));
     await user.click(screen.getByRole("button", { name: "Current scope" }));
     const dialog = within(screen.getByRole("dialog", { name: "Current scope" }));
-    expect(dialog.getByRole("img", { name: "Example Organization" })).toBeInTheDocument();
+    expect(dialog.getByRole("img", { name: "Example Org" })).toBeInTheDocument();
     expect(dialog.getByText("AI Credits")).toBeInTheDocument();
     expect(dialog.getAllByText("workspace", { exact: true })).toHaveLength(2);
     expect(dialog.queryByText("Used 200 · 20%")).not.toBeInTheDocument();
@@ -353,8 +355,11 @@ it('keeps zero-limit use in a keyboard-accessible tooltip without showing a perc
   expect(dialog.queryByRole('progressbar', { name: 'AI Credits' })).not.toBeInTheDocument();
   expect(dialog.queryByText('Used 5 · —')).not.toBeInTheDocument();
   await user.tab();
+  expect(document.activeElement).toHaveTextContent(/^Example Org$/);
+  expect(await screen.findByRole('tooltip', { name: 'Example Organization' })).toBeVisible();
+  await user.tab();
   expect(document.activeElement).toHaveTextContent(/^0$/);
-  expect(await screen.findByRole('tooltip')).toHaveTextContent('Used 5 · —');
+  expect(await screen.findByRole('tooltip', { name: 'Used 5 · —' })).toBeVisible();
 });
 
 it('opens the configured system settings in a new tab from the authenticated tools group', async () => {
