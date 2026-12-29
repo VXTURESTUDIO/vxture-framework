@@ -1,3 +1,5 @@
+// Historical replay. Use the captured Vxtpl candidate tree for this report.
+// Current product adapter validation lives in scripts/release/validate-rc.mjs.
 import {build} from 'esbuild';
 import {cp, readFile, writeFile, mkdir, readdir} from 'node:fs/promises';
 import {resolve,relative} from 'node:path';
