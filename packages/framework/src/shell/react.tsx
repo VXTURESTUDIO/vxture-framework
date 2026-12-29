@@ -78,6 +78,8 @@ export interface ProductShellProps {
   readonly sidebar?: {
     readonly sections: ShellNavSection[];
     readonly collapsed: boolean;
+    /** Hide navigation below the phone breakpoint when Launcher covers the same destinations. */
+    readonly hideOnMobile?: boolean;
     readonly onToggle: () => void;
     readonly id?: string;
     readonly domainName?: string;
@@ -413,7 +415,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
       {mode.visible.G6 && <div data-group="G6" className="vx-shell-search"><ShellSearchBox className="vx-shell-search-trigger" open={!blocked && panel === "search"} onOpenChange={open => changePanel("search", open)} query={query} onQueryChange={value => { setNavigationOpen(false); setQuery(value); }} loading={searchState === 'loading'} labels={{placeholder:word('Search', '\u641c\u7d22'),empty:searchState === 'unavailable'?word('Search unavailable','\u641c\u7d22\u6682\u4e0d\u53ef\u7528'):word('No results','\u65e0\u7ed3\u679c'),loading:word('Searching','\u641c\u7d22\u4e2d'),resultsLabel:word('Search results','\u641c\u7d22\u7ed3\u679c')}} initialGroups={[{key:'common',heading:word('Common destinations','\u5e38\u7528\u5165\u53e3'),items:catalog.slice(0,6).map(item=>({key:item.id,label:item.label,icon:'squares-four' as IconName,onSelect:()=>navigate(item.href)}))}]} groups={[{key:'destinations',heading:word('Pages','\u9875\u9762'),items:results.map(result=>({key:result.id,label:result.label,onSelect:()=>navigate(result.href)}))}]} /></div>}
       {mode.region?.from === 'G7' && region}
       {mode.visible.G7 && <div data-group="G7"><ShellAgentButton label={word('AI assistant', 'AI \u52a9\u624b')} active={!blocked && !!props.assistant.open} running {...(props.assistant.animatedSrc?{animatedSrc:asset(props.assistant.animatedSrc)}:{})} staticSrc={asset(props.assistant.staticSrc)} disabled={!props.assistant.onOpenChange && !props.assistant.onOpen && !props.assistant.href} onClick={() => { if (blocked) return; setPanel(null); if (props.assistant.onOpenChange) props.assistant.onOpenChange(!props.assistant.open); else if (props.assistant.onOpen) props.assistant.onOpen(); else if (props.assistant.href) navigate(props.assistant.href); }} /></div>}
-      <div data-group="G8"><FullscreenProvider><ShellIconGroup className="vx-shell-tools" label={word('Tools', '\u5de5\u5177')} spacing="actions">
+      <div data-group="G8" data-hide-on-mobile={plane === "customer" && !authenticated && mode.buttons.length === 0 ? true : undefined}><FullscreenProvider><ShellIconGroup className="vx-shell-tools" label={word('Tools', '\u5de5\u5177')} spacing="actions">
         {operationsHeader && <ShellThemeToggle currentTheme={theme.theme} onThemeChange={theme.setMode}
           lightLabel={word("Light mode", "\u6d45\u8272\u4e3b\u9898")} darkLabel={word("Dark mode", "\u6df1\u8272\u4e3b\u9898")} />}
         <ShellLocaleSwitcher open={!blocked && panel === "locale"} onOpenChange={open => changePanel("locale", open)} currentLocale={locale} locales={locales} buttonLabel={word('Language', '\u8bed\u8a00')} panelLabel={word('Choose language', '\u9009\u62e9\u8bed\u8a00')} onLocaleChange={value => { if (locales.includes(value)) remember(value, width); }} />
@@ -432,7 +434,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
         actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: account.onSwitchUser },
           ...(account.onSignOut ? [{ key: 'logout', icon: 'sign-out' as const, label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: account.onSignOut }] : [])]} /> : <Button onClick={account.onSignIn ?? account.onSwitchUser}>{word('Sign in', '\u767b\u5f55')}</Button>}</div>
     </ShellHeaderActions>} />
-    <ShellRegionContext.Provider value={{ auxiliaryTarget, inspector: inspectorIds.length > 0, inspectorDocked:dockInspector, available, registerInspector }}><div className="vx-shell-body" data-shell-content={recipe.content}>{recipe.sidebar && props.sidebar && <ShellSidebarFrame mode={props.sidebar.collapsed ? 'collapsed' : 'expanded'}><AppSidebarNav
+    <ShellRegionContext.Provider value={{ auxiliaryTarget, inspector: inspectorIds.length > 0, inspectorDocked:dockInspector, available, registerInspector }}><div className="vx-shell-body" data-shell-content={recipe.content}>{recipe.sidebar && props.sidebar && <ShellSidebarFrame mode={props.sidebar.collapsed ? 'collapsed' : 'expanded'} className={props.sidebar.hideOnMobile ? 'vx-shell-sidebar-mobile-hidden' : undefined}><AppSidebarNav
       sections={props.sidebar.sections}
       collapsed={props.sidebar.collapsed}
       onToggleCollapsed={props.sidebar.onToggle}

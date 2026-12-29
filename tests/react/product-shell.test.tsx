@@ -30,6 +30,18 @@ it('keeps the shared header and restores the width preference when returning fro
  expect(container.querySelector('[data-content-width]')).toHaveAttribute('data-content-width','narrow');
  expect(screen.getByRole('heading',{name:'Content'})).toBeInTheDocument();
 });
+it('marks only explicitly redundant sidebars for mobile hiding',()=>{
+ const props=fixture();
+ const sidebar={sections:[],collapsed:false,onToggle:vi.fn()};
+ const view=(hideOnMobile?:boolean)=><ThemeProvider><ProductShell {...props} sidebar={{...sidebar,hideOnMobile}}/></ThemeProvider>;
+ const {container,rerender}=render(view());
+ const frame=()=>container.querySelector('[data-slot="shell-sidebar-frame"]');
+ expect(frame()).not.toHaveClass('vx-shell-sidebar-mobile-hidden');
+ rerender(view(true));
+ expect(frame()).toHaveClass('vx-shell-sidebar-mobile-hidden');
+ rerender(view(false));
+ expect(frame()).not.toHaveClass('vx-shell-sidebar-mobile-hidden');
+});
 it('shared controls own search/IME close, assistant callbacks and product locale choices',async()=>{
  const user=userEvent.setup(),props=fixture();render(<ThemeProvider><ProductShell {...props}/></ThemeProvider>);
  await user.click(screen.getByRole('button',{name:'AI assistant'}));expect(props.assistant.onOpen).toHaveBeenCalledOnce();expect(props.onNavigate).not.toHaveBeenCalled();
