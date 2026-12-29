@@ -16,5 +16,6 @@ export * from "./provisioning-adapter.js";
 
 export * from "./usage-delivery-adapter.js";
 export * from "./customer-access.js";
+export { createProductRosterClient, type ProductRosterBinding } from "./product-roster.js";
 export * from "./customer-lifecycle.js";
 export { parseWorkspaceResourceQuotas } from "./workspace-resources.js";

@@ -47,6 +47,23 @@ Secure app origins require a __Host- cookie (Secure, HttpOnly, SameSite=Lax, Pat
 The mandatory product-owned policy provides `permits(association, action, resource)` and `audit(event)`. Call `requirePermission(request, action, resource)` for business requests; it rechecks association/version and product policy and fails closed on audit failures. Central owner/member is not a universal business permission. `requireAccess(ui/data)` is disabled on workforce instances. Returned contexts contain server tokens, never serialize them. Check each task step and transaction commit again; this API does not implement a business transaction or step-up. Platform mutating operations belong to PF07.
 
 `members(request)` reads the current owner's entire revision-consistent central directory with bounded pagination and pre/post owner checks, then emits a minimal read audit. Partial/repeated/conflicting pages are rejected. Use `createWorkforceSessionClient` from frontend `/client`; it rejects customer snapshots and subscription/seat denial reasons. No live workforce registration/deployed-version acceptance or product migration is claimed by offline tests.
+## Product roster
+
+```ts
+import { createProductRosterClient } from "@vxturestudio/app-framework-server/platform";
+```
+
+Enable `commercial.roster` on the host's registered server transport. The host
+owns the registration, credential, and roster permission. It supplies a
+workspace-bound `tool:vxture` OBO or service ticket as allowed by the platform.
+Provide `canRead` for the initial permission check and
+`matchesAuthorizedScope` to recheck permission and match the response scope
+against the host's current registration. The framework passes the scope from
+the response to that check and returns only the projected roster page.
+
+Read one page with `read({ limit, cursor })` and preserve the cursor as an
+opaque value. On HTTP 409, discard earlier pages and restart from the first page.
+
 # PF07 writes and delivery
 
 `createWorkforceApp` optionally accepts mandatory write-specific step-up/audit
