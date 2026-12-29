@@ -6,7 +6,7 @@
 
 2026-12-15。当前结果与剩余前提：[S6 HTML](../30-design/framework-system-plan/fw44-system-acceptance.html)。[全部批次](../30-design/framework-system-plan/fw38-system-batch-register.html)是当前计数入口；S6仍有4项验收任务，原4主批次不重复相加。
 
-本页的 S6 复验流程用于历史验收。\`audit-vxtpl.mjs\` 和 \`test-vxtpl.mjs\` 需要原报告对应的产品候选快照。原报告记录了工作树改动，单独检出报告中的 HEAD 无法恢复完整输入。当前产品候选验收使用 [包发布流程](../50-deployment/10-package-release.md) 中的 RC 工作流，直接测试产品正式适配器。
+本页的 S6 复验流程用于历史验收。`audit-vxtpl.mjs` 和 `test-vxtpl.mjs` 需要原报告对应的产品候选快照。原报告记录了工作树改动，单独检出报告中的 HEAD 无法恢复完整输入。当前产品候选验收使用 [包发布流程](../50-deployment/10-package-release.md) 中的 RC 工作流，直接测试产品正式适配器。
 
 ## 验证对象
 

@@ -74,7 +74,7 @@ vxtpl候选适配器新增 `authorizeOptions(request, actor, originalSubmission)
 
 FW70 历史候选复验需要原报告对应的 Vxtpl 候选快照。报告的 HEAD 只是工作树基线，完整输入以当时的文件摘要为准。当前产品候选验收使用 [包发布流程](../50-deployment/10-package-release.md) 中的 RC 工作流。
 
-当前候选复验顺序：先在指定DS候选下执行 `pnpm check`、`pnpm test`、`pnpm test:react`，再运行 `node scripts/s6/current-candidate.mjs`、显式设置 `VXTPL_CANDIDATE_ROOT` 后运行 `node scripts/s6/current-vxtpl.mjs`、最后运行 `node scripts/s6/current-packed-ui.mjs`。浏览器通过Playwright CLI执行 `scripts/s6/current-ai.js`。默认产物目录output/fw70，可用FW_CURRENT_OUTPUT另开目录。首个脚本核对当前运行源码与已构建stage摘要，拒绝旧stage；七包及消费运行时清洁安装，不使用源码别名或工作区链接。
+FW70 历史复验顺序：先在指定DS候选下执行 `pnpm check`、`pnpm test`、`pnpm test:react`，再运行 `node scripts/s6/current-candidate.mjs`、显式设置 `VXTPL_CANDIDATE_ROOT` 后运行 `node scripts/s6/current-vxtpl.mjs`、最后运行 `node scripts/s6/current-packed-ui.mjs`。浏览器通过Playwright CLI执行 `scripts/s6/current-ai.js`。默认产物目录output/fw70，可用FW_CURRENT_OUTPUT另开目录。首个脚本核对当前运行源码与已构建stage摘要，拒绝旧stage；七包及消费运行时清洁安装，不使用源码别名或工作区链接。
 
 FW源码仍声明DS17.0.0，而当前DS候选17.1.0。仅在隔离候选manifest中调整两个peer版本，原值/新值与tarball摘要均记录；不修改正式依赖、不使用该转换作为发布就绪证明。正式采用仍需版本策略、人审、真实平台和产品验收。
 
