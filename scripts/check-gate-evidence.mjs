@@ -16,6 +16,10 @@ const expectedCases = [1579, 768, 360].flatMap(width =>
   ]),
 );
 assert.deepEqual(report.cases.map(c => `${c.viewportWidth}:${c.plane}:${c.locale}:${c.state}`).sort(), expectedCases.sort());
+for (const gateCase of report.cases) {
+  if (gateCase.state === 'checking') assert.equal(gateCase.presentation, 'status-only');
+  else assert.ok(gateCase.width > 0 && Array.isArray(gateCase.buttons), 'Actionable gate geometry was not verified');
+}
 assert.equal(report.preferences.length, 27);
 assert.deepEqual(report.recoveryWidths, [1579, 768, 360]);
 assert.equal(new Set(report.negativeControls).size, 9);
