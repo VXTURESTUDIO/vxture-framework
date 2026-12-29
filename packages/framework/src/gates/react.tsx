@@ -157,18 +157,20 @@ export function createCustomerGateCheck(project: (body: unknown) => CustomerGate
   };
 }
 
-export function CustomerGatePage({ check, navigation, destination, failure, routes, ...chrome }: Omit<GatePageProps,
+export function CustomerGatePage({ check, navigation, destination, failure, initialState, routes, ...chrome }: Omit<GatePageProps,
   "selection" | "onRecheck" | "pending" | "tenantRecoveryDestination"> & {
     readonly check: () => Promise<GateCheck>;
     readonly navigation: ReturnType<typeof createProductAccessNavigation>;
     readonly destination: string;
     readonly failure?: SignInFailure;
+    /** An access result the product already resolved on the server. */
+    readonly initialState?: CustomerGateState;
   }) {
-  const [attempt, setAttempt] = useState(failure ? 0 : 1);
-  const [result, setResult] = useState<GateCheck>();
+  const [attempt, setAttempt] = useState(failure || initialState ? 0 : 1);
+  const [result, setResult] = useState<(GateCheck & { attempt: number }) | undefined>();
   const [rateWait, setRateWait] = useState(false);
   const target = navigation.destination(destination);
-  const checking = attempt > 0 && !result;
+  const checking = attempt > 0 && result?.attempt !== attempt;
 
   useEffect(() => {
     if (!attempt) return;
@@ -177,7 +179,7 @@ export function CustomerGatePage({ check, navigation, destination, failure, rout
       if (!current) return;
       if (next.state === null) window.location.replace(target);
       else {
-        setResult(next);
+        setResult({ ...next, attempt });
         setRateWait(next.retryAt !== undefined);
       }
     });
@@ -191,15 +193,14 @@ export function CustomerGatePage({ check, navigation, destination, failure, rout
   }, [result]);
 
   return <GatePage {...chrome}
-    selection={{ plane: "customer", state: result?.state ?? (!attempt ? failure : undefined) ?? "checking" }}
+    selection={{ plane: "customer", state: result?.state ?? failure ?? initialState ?? "checking" }}
     routes={{ ...routes, signin: navigation.signInHref(target) }}
     tenantRecoveryDestination={target}
     onRecheck={() => {
       if (checking || rateWait) return;
-      setResult(undefined);
       setAttempt(count => count + 1);
     }}
-    pending={rateWait}
+    pending={checking || rateWait}
   />;
 }
 
@@ -245,10 +246,13 @@ export function PublicEntryShell(props: PublicEntryShellProps) {
 }
 
 export function GatePage(props: GatePageProps) {
+  const checking = props.selection.state === "checking";
   return <PublicEntryShell {...props} plane={props.selection.plane}>
     <main className="vxf-gate-main"><div className="vxf-gate-inner">
       {props.positioning && <p className="vxf-gate-positioning vx-entry-eyebrow" data-tone={props.selection.plane === "workforce" ? "warning" : "brand"}>{props.positioning}</p>}
-      <GateCard {...props} />
+      {checking
+        ? <p role="status" className="sr-only">{resolveGate(props.selection, props.locale).title}</p>
+        : <GateCard {...props} />}
       {(props.description || props.descriptionSecondary) && <div className="vxf-gate-description"><p>{props.description}</p>{props.descriptionSecondary && <p>{props.descriptionSecondary}</p>}</div>}
     </div>
     </main>
@@ -291,6 +295,9 @@ export function GateEntryBoundary({ plane, decision, children, ...props }: GateE
 /** DS modal semantics; Escape, the backdrop and a close button cannot bypass recovery. */
 export function GateRecovery(props: GateCardProps) {
   const titleId = useId();
+  if (props.selection.state === "checking") {
+    return <p role="status" className="sr-only">{resolveGate(props.selection, props.locale).title}</p>;
+  }
   return <Dialog open onOpenChange={() => {}}><DialogContent showCloseButton={false} className="vxf-gate-recovery" aria-labelledby={titleId}>
     <DialogTitle className="sr-only">{resolveGate(props.selection, props.locale).title}</DialogTitle>
     <GateCard {...props} titleId={titleId} recovery />

@@ -41,7 +41,19 @@ try {
  await page.getByRole('button',{name:'Collapse navigation',exact:true}).click();await page.getByRole('button',{name:'Expand navigation',exact:true}).click();report.cases.push('sidebar-collapse-expand');
  for(const [plane,count]of [['customer',18],['workforce',13]]){
   await go(plane==='customer'?'/gates':'/operations/gates');const select=page.getByRole('combobox',{name:'\u95e8\u7981\u72b6\u6001',exact:true});const states=await select.locator('option').evaluateAll(es=>es.map(e=>e.value));assert.equal(states.length,count);
-  for(const state of states){await select.selectOption(state);assert.equal(await page.locator('.vxf-gate-card').count(),1);}report.cases.push(plane+'-all-'+count+'-gate-states');
+  for (const state of states) {
+   await select.selectOption(state);
+   const gate = page.locator('.vxf-gate-page');
+   const card = gate.locator('.vxf-gate-card');
+   if (state === 'checking') {
+    await gate.getByRole('status').waitFor({ state: 'attached' });
+    await card.waitFor({ state: 'detached' });
+   } else {
+    await card.waitFor();
+    assert.equal(await card.count(), 1);
+   }
+  }
+  report.cases.push(plane+'-all-'+count+'-gate-states');
  }
  await page.goto(url+'/components');for(const name of ['Dashboard','List','Detail','Form'])await page.getByRole('heading',{name,exact:true}).waitFor();await page.getByText('Result',{exact:true}).waitFor();report.cases.push('five-page-recipes');
  await go('/overview');await page.getByRole('button',{name:'AI assistant',exact:true}).click();await page.waitForURL('**/ai');await page.getByRole('textbox',{name:'Message',exact:true}).waitFor();report.cases.push('assistant-entry');
