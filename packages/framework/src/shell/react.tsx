@@ -432,7 +432,9 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
       </ShellIconGroup></FullscreenProvider></div>
       <div data-group="G9" >{authenticated ? <ShellUserMenu open={!blocked && panel === "account"} onOpenChange={open => changePanel("account", open)} user={accountUser} openLabel={word('Account menu', '\u8d26\u53f7\u83dc\u5355')} online={false} extras={accountExtras} settings={preferences} links={routeLinks}
         actions={[{ key: 'switch', icon: 'user-switch', label: word('Switch user', '\u5207\u6362\u7528\u6237'), onClick: account.onSwitchUser },
-          ...(account.onSignOut ? [{ key: 'logout', icon: 'sign-out' as const, label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: account.onSignOut }] : [])]} /> : <Button onClick={account.onSignIn ?? account.onSwitchUser}>{word('Sign in', '\u767b\u5f55')}</Button>}</div>
+          ...(account.onSignOut ? [{ key: 'logout', icon: 'sign-out' as const, label: word('Sign out', '\u9000\u51fa\u767b\u5f55'), danger: true, onClick: account.onSignOut }] : [])]} /> : snapshot.status === "loading"
+          ? <span aria-hidden="true" className="size-icon-xl" />
+          : <Button onClick={account.onSignIn ?? account.onSwitchUser}>{word('Sign in', '\u767b\u5f55')}</Button>}</div>
     </ShellHeaderActions>} />
     <ShellRegionContext.Provider value={{ auxiliaryTarget, inspector: inspectorIds.length > 0, inspectorDocked:dockInspector, available, registerInspector }}><div className="vx-shell-body" data-shell-content={recipe.content}>{recipe.sidebar && props.sidebar && <ShellSidebarFrame mode={props.sidebar.collapsed ? 'collapsed' : 'expanded'} className={props.sidebar.hideOnMobile ? 'vx-shell-sidebar-mobile-hidden' : undefined}><AppSidebarNav
       sections={props.sidebar.sections}

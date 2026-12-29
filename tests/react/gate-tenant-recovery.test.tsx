@@ -12,6 +12,37 @@ const navigation = createProductAccessNavigation("customer", "/home");
 
 afterEach(() => vi.unstubAllGlobals());
 
+it("uses the server gate state and retains its guidance during a manual check", async () => {
+  const user = userEvent.setup();
+  let finish!: (value: { state: "signin" }) => void;
+  const check = vi.fn(() => new Promise<{ state: "signin" }>(resolve => { finish = resolve; }));
+  render(<ThemeProvider>
+    <CustomerGatePage check={check} initialState="unavailable" navigation={navigation} destination={destination}
+      productName="Example" locale="en-US" brandHref="/" copyright="Example" legalLinks={[]} />
+  </ThemeProvider>);
+  const retry = screen.getByRole("button", { name: "Check again" });
+  expect(check).not.toHaveBeenCalled();
+  expect(screen.queryByRole("heading", { name: "Checking access" })).toBeNull();
+  await user.click(retry);
+  expect(retry).toBeDisabled();
+  expect(screen.getByRole("heading", { name: "Access is temporarily unavailable" })).toBeVisible();
+  finish({ state: "signin" });
+  const signin = await screen.findByRole("link", { name: "Continue sign in" });
+  expect(signin).toHaveAttribute("href", navigation.signInHref(destination));
+  expect(check).toHaveBeenCalledOnce();
+});
+
+it("runs a browser-only entry check without rendering a checking card", async () => {
+  const check = vi.fn(async () => ({ state: "signin" as const }));
+  render(<ThemeProvider>
+    <CustomerGatePage check={check} navigation={navigation} destination={destination}
+      productName="Example" locale="en-US" brandHref="/" copyright="Example" legalLinks={[]} />
+  </ThemeProvider>);
+  expect(screen.queryByRole("heading", { name: "Checking access" })).toBeNull();
+  expect(await screen.findByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
+  expect(check).toHaveBeenCalledOnce();
+});
+
 function openGate(state: "subscription" | "subscription-member" | "renew" | "renew-member" | "seat-required" | "signin" | "unavailable") {
   render(<ThemeProvider>
     <CustomerGatePage check={async () => ({ state })} navigation={navigation} destination={destination}
