@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { CustomerProtocolError, type ServerSession, type SessionPort } from "./customer.js";
 import type { RedisEvalPort } from "./commercial-cache.js";
+import { LEGACY_CALLBACK_TTL_SECONDS } from "./oidc.js";
 
 export interface ScopeSwitchHandshake {
   readonly organizationId: string;
@@ -11,7 +12,7 @@ export interface ScopeSwitchHandshake {
 }
 export interface LoginHandshake { readonly scopeSwitch?: ScopeSwitchHandshake; readonly verifier: string; readonly nonce: string; readonly returnTo: string; readonly binding: string; readonly silent: boolean }
 export interface RpStore extends SessionPort {
-  putHandshake(namespace: string, state: string, data: LoginHandshake): Promise<void>;
+  putHandshake(namespace: string, state: string, data: LoginHandshake, ttlSeconds?: number): Promise<void>;
   takeHandshake(namespace: string, state: string, binding: string): Promise<LoginHandshake | null>;
   put(namespace: string, id: string, data: ServerSession): Promise<boolean>;
   replaceForScopeSwitch?(namespace: string, previousId: string, id: string, data: ServerSession): Promise<boolean>;
@@ -40,8 +41,9 @@ export function createRedisRpStore(port: RedisEvalPort, ttlSeconds = 2592000): R
   };
   return Object.freeze({
     read,
-    async putHandshake(ns, state, data) {
-      const result = await evaluate("return redis.call('SET', KEYS[1], ARGV[1], 'EX', 600, 'NX')", [key(ns, "state", state)], [JSON.stringify(data)]);
+    async putHandshake(ns, state, data, handshakeTtl = LEGACY_CALLBACK_TTL_SECONDS) {
+      if (!Number.isSafeInteger(handshakeTtl) || handshakeTtl <= 0) throw new CustomerProtocolError("invalid_input");
+      const result = await evaluate("return redis.call('SET', KEYS[1], ARGV[1], 'EX', ARGV[2], 'NX')", [key(ns, "state", state)], [JSON.stringify(data), String(handshakeTtl)]);
       if (result !== "OK") throw new CustomerProtocolError("unavailable");
     },
     async takeHandshake(ns, state, binding) {

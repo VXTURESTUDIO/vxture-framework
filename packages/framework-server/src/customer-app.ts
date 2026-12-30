@@ -7,7 +7,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { CustomerProtocolError, createPlaneProtocolRuntime } from "./customer.js";
 import { createRedisCommercialCache, type RedisEvalPort } from "./commercial-cache.js";
 import { createRedisRpStore } from "./rp-store.js";
-import { createOidcClient, isCustomerScopeId, type OidcAuthorizeInput, type CustomerScopeChoice, validateCustomerClaims, validateWorkforceClaims } from "./oidc.js";
+import { createOidcClient, isCustomerScopeId, LEGACY_CALLBACK_TTL_SECONDS, type OidcAuthorizationStart, type OidcAuthorizeInput, type CustomerScopeChoice, validateCustomerClaims, validateWorkforceClaims } from "./oidc.js";
 import { createWorkforceAuthority, WorkforceError, type WorkforcePolicy } from "./workforce-authority.js";
 import type { RuntimeIdentity } from "./runtime.js";
 import type { JWTPayload } from "jose";
@@ -31,6 +31,7 @@ export interface BoundAppPorts {
   readonly protocols: ReturnType<typeof createPlaneProtocolRuntime>;
   readonly oidc: Pick<ReturnType<typeof createOidcClient>, "verify" | "exchangeCode" | "profile"> & {
     authorize(input: OidcAuthorizeInput): Promise<string>;
+    startAuthorization?(input: OidcAuthorizeInput): Promise<OidcAuthorizationStart>;
     customerScopeChoices?(token: string): Promise<readonly CustomerScopeChoice[]>;
     logout(state: string): Promise<string>;
     /** Validate the fixed client audience and workforce claims without retaining client registration here. */
@@ -111,6 +112,7 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
     store, protocols, oidc: {
       verify: oidc.verify, exchangeCode: oidc.exchangeCode, profile: oidc.profile, claims: oidc.claims,
       authorize: oidc.authorize,
+      startAuthorization: oidc.startAuthorization,
       logout: state => oidc.logout(state, cfg.postLogoutRedirectUri),
     }, ...(authority ? { authority } : {}), ...(policy ? { policy } : {}), ...(writes ? { writes } : {}),
     ...(cfg.plane === "customer" ? { customer: {
@@ -224,12 +226,25 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
   async function startLogin(params: URLSearchParams, scopeSwitch?: { request: Request; identity: ScopeSwitchHandshake }): Promise<Response> {
     const state = random(), binding = random(), verifier = random(), nonce = random();
     const silent = !!scopeSwitch || params.get("silent") === "1" && params.get("switch") !== "1";
-    const location = await oidc.authorize({ state, nonce, challenge: createHash("sha256").update(verifier).digest("base64url"),
-      ...(silent ? { prompt: "none" as const } : params.get("switch") === "1" ? { prompt: "login" as const } : {}),
-      ...(scopeSwitch ? { scopeHint: { organizationId: scopeSwitch.identity.organizationId, workspaceId: scopeSwitch.identity.workspaceId } } : {}) }); await guard();
-    await store.putHandshake(namespace, state, { verifier, binding, nonce, silent, returnTo: returnTo(params.get("returnTo")), ...(scopeSwitch ? { scopeSwitch: scopeSwitch.identity } : {}) }); await guard();
-    const res = scopeSwitch ? navigate(scopeSwitch.request, location) : move(location);
-    res.headers.append("set-cookie", cookie(`${cookieName}_oidc_${state}`, binding, 600)); return res;
+    const input: OidcAuthorizeInput = {
+      state, nonce, challenge: createHash("sha256").update(verifier).digest("base64url"),
+      ...(silent ? { prompt: "none" } : params.get("switch") === "1" ? { prompt: "login" } : {}),
+      ...(scopeSwitch ? { scopeHint: { organizationId: scopeSwitch.identity.organizationId, workspaceId: scopeSwitch.identity.workspaceId } } : {}),
+    };
+    const { authorizationUrl, callbackTtlSeconds } = oidc.startAuthorization
+      ? await oidc.startAuthorization(input)
+      : { authorizationUrl: await oidc.authorize(input), callbackTtlSeconds: LEGACY_CALLBACK_TTL_SECONDS };
+    if (!Number.isSafeInteger(callbackTtlSeconds) || callbackTtlSeconds <= 0)
+      throw new CustomerProtocolError("invalid_response");
+    await guard();
+    await store.putHandshake(namespace, state, {
+      verifier, binding, nonce, silent, returnTo: returnTo(params.get("returnTo")),
+      ...(scopeSwitch ? { scopeSwitch: scopeSwitch.identity } : {}),
+    }, callbackTtlSeconds);
+    await guard();
+    const res = scopeSwitch ? navigate(scopeSwitch.request, authorizationUrl) : move(authorizationUrl);
+    res.headers.append("set-cookie", cookie(`${cookieName}_oidc_${state}`, binding, callbackTtlSeconds));
+    return res;
   }
   async function customerScopes(req: Request) {
     if (!oidc.customerScopeChoices || !store.replaceForScopeSwitch) return reply(503);
