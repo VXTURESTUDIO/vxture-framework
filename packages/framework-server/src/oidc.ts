@@ -4,6 +4,8 @@ import type { OidcNetworkBinding } from "./oidc-network.js";
 import { withinPlatformSignal } from "./platform/transport.js";
 import { createHash } from "node:crypto";
 const noStore = { cache: "no-store" as const };
+export const LEGACY_CALLBACK_TTL_SECONDS = 600;
+
 
 export interface OidcClientConfig { readonly issuer: string; readonly clientId: string; readonly productCode: string; readonly redirectUri: string; readonly plane?: "customer" | "workforce";
   /** Set only when the workforce client registration grants the standard phone scope. */
@@ -33,6 +35,11 @@ export interface OidcAuthorizeInput {
   readonly challenge: string;
   readonly prompt?: "none" | "login";
   readonly scopeHint?: ScopeHint;
+}
+
+export interface OidcAuthorizationStart {
+  readonly authorizationUrl: string;
+  readonly callbackTtlSeconds: number;
 }
 
 export interface VerifiedResourceTicket extends Omit<VerifiedTicket, "scope"> { readonly scope: string }
@@ -74,22 +81,29 @@ function createOidcOperations(config: OidcClientConfig, authorization: () => Pro
     trustedIssuer.protocol !== "https:" && !(trustedIssuer.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(trustedIssuer.hostname)) ||
     redirect.username || redirect.password || redirect.hash) throw new CustomerProtocolError("invalid_input");
   let metadata: Promise<Record<string, unknown>> | undefined;
+  let metadataRefreshAt = Infinity;
   let resolver: JWTVerifyGetKey | undefined;
   const send = (url: string, init: RequestInit) => network ? network.request(url, init) : fetch(url, { ...init, credentials: "omit", redirect: "error" });
   async function discovery(): Promise<Record<string, unknown>> {
-    if (!metadata) metadata = (async () => {
-      try {
-        const response = await send(cfg.issuer + "/.well-known/openid-configuration", { ...noStore, redirect: "error", signal: AbortSignal.timeout(5000) });
-        if (!response.ok) throw new Error();
-        const raw = await readJson(response);
-        if (raw.issuer !== cfg.issuer || !Array.isArray(raw.id_token_signing_alg_values_supported) || !raw.id_token_signing_alg_values_supported.includes("RS256")) throw new CustomerProtocolError("invalid_response");
-        for (const field of ["authorization_endpoint", "token_endpoint", "jwks_uri", "userinfo_endpoint", "end_session_endpoint"]) {
-          if (typeof raw[field] !== "string") throw new CustomerProtocolError("invalid_response");
-          safeUrl(raw[field], cfg.issuer);
-        }
-        return Object.freeze(raw);
-      } catch (error) { metadata = undefined; throw error instanceof CustomerProtocolError ? error : new CustomerProtocolError("unavailable"); }
-    })();
+    if (Date.now() >= metadataRefreshAt) metadata = undefined;
+    if (!metadata) {
+      metadataRefreshAt = Infinity;
+      metadata = (async () => {
+        try {
+          const response = await send(cfg.issuer + "/.well-known/openid-configuration", { ...noStore, redirect: "error", signal: AbortSignal.timeout(5000) });
+          if (!response.ok) throw new Error();
+          const raw = await readJson(response);
+          if (raw.issuer !== cfg.issuer || !Array.isArray(raw.id_token_signing_alg_values_supported) || !raw.id_token_signing_alg_values_supported.includes("RS256")) throw new CustomerProtocolError("invalid_response");
+          for (const field of ["authorization_endpoint", "token_endpoint", "jwks_uri", "userinfo_endpoint", "end_session_endpoint"]) {
+            if (typeof raw[field] !== "string") throw new CustomerProtocolError("invalid_response");
+            safeUrl(raw[field], cfg.issuer);
+          }
+          // Old issuers can advertise the preparation endpoint after a rolling upgrade.
+          if (raw.vxture_login_start_endpoint === undefined) metadataRefreshAt = Date.now() + 60_000;
+          return Object.freeze(raw);
+        } catch (error) { metadata = undefined; throw error instanceof CustomerProtocolError ? error : new CustomerProtocolError("unavailable"); }
+      })();
+    }
     return metadata;
   }
   async function readJson(response: Response): Promise<Record<string, unknown>> {
@@ -103,6 +117,19 @@ function createOidcOperations(config: OidcClientConfig, authorization: () => Pro
     try { raw = JSON.parse(text); } catch { throw new CustomerProtocolError("invalid_response"); }
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new CustomerProtocolError("invalid_response");
     return raw as Record<string, unknown>;
+  }
+  async function authorizeUrl(input: OidcAuthorizeInput): Promise<URL> {
+    if (![input.state, input.nonce, input.challenge].every(v => /^[A-Za-z0-9_-]{43}$/.test(v)) ||
+      input.prompt !== undefined && !["none", "login"].includes(input.prompt)) throw new CustomerProtocolError("invalid_input");
+    const scope = input.scopeHint;
+    if (scope && (cfg.plane === "workforce" || input.prompt !== "none" || !isCustomerScopeId(scope.organizationId) || !isCustomerScopeId(scope.workspaceId))) throw new CustomerProtocolError("invalid_input");
+    const info = await discovery();
+    const url = new URL(String(info.authorization_endpoint));
+    url.search = new URLSearchParams({ client_id: cfg.clientId, response_type: "code", redirect_uri: cfg.redirectUri,
+      scope: cfg.plane === "workforce" && !cfg.requestWorkforcePhone ? "openid profile email" : "openid profile email phone", state: input.state, nonce: input.nonce,
+      code_challenge: input.challenge, code_challenge_method: "S256", ...(input.prompt ? { prompt: input.prompt } : {}),
+      ...(scope ? { tenant_hint: scope.organizationId, workspace_hint: scope.workspaceId } : {}) }).toString();
+    return url;
   }
   async function verify(token: string, audience = cfg.clientId): Promise<JWTPayload> {
     if (typeof token !== "string" || token.length > 32768 || token.split(".").length !== 3) throw new CustomerProtocolError("invalid_response");
@@ -214,15 +241,39 @@ function createOidcOperations(config: OidcClientConfig, authorization: () => Pro
       throw new CustomerProtocolError("unavailable");
     },
     async authorize(input: OidcAuthorizeInput) {
-      if (![input.state, input.nonce, input.challenge].every(v => /^[A-Za-z0-9_-]{43}$/.test(v)) || input.prompt !== undefined && !["none", "login"].includes(input.prompt)) throw new CustomerProtocolError("invalid_input");
-      const scope = input.scopeHint;
-      if (scope && (cfg.plane === "workforce" || input.prompt !== "none" || !isCustomerScopeId(scope.organizationId) || !isCustomerScopeId(scope.workspaceId))) throw new CustomerProtocolError("invalid_input");
-      const info = await discovery(), url = new URL(String(info.authorization_endpoint));
-      url.search = new URLSearchParams({ client_id: cfg.clientId, response_type: "code", redirect_uri: cfg.redirectUri,
-        scope: cfg.plane === "workforce" && !cfg.requestWorkforcePhone ? "openid profile email" : "openid profile email phone", state: input.state, nonce: input.nonce,
-        code_challenge: input.challenge, code_challenge_method: "S256", ...(input.prompt ? { prompt: input.prompt } : {}),
-        ...(scope ? { tenant_hint: scope.organizationId, workspace_hint: scope.workspaceId } : {}) }).toString();
-      return url.href;
+      return (await authorizeUrl(input)).href;
+    },
+    async startAuthorization(input: OidcAuthorizeInput): Promise<OidcAuthorizationStart> {
+      const url = await authorizeUrl(input);
+      const endpoint = (await discovery()).vxture_login_start_endpoint;
+      if (input.prompt === "none" || endpoint === undefined)
+        return { authorizationUrl: url.href, callbackTtlSeconds: LEGACY_CALLBACK_TTL_SECONDS };
+      try {
+        if (typeof endpoint !== "string") throw new CustomerProtocolError("invalid_response");
+        const target = safeUrl(endpoint, cfg.issuer);
+        const auth = await authorization();
+        if (typeof auth !== "string" || !/^Basic [A-Za-z0-9+/]+=*$/.test(auth))
+          throw new CustomerProtocolError("unavailable");
+        const response = await send(target, {
+          method: "POST",
+          headers: { authorization: auth, "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+          body: url.searchParams.toString(),
+          ...noStore, redirect: "error", signal: AbortSignal.timeout(5000),
+        });
+        if (!response.ok) throw new CustomerProtocolError("unavailable");
+        const result = await readJson(response);
+        const ttl = result.callback_ttl_seconds;
+        if (typeof result.authorization_url !== "string" || typeof ttl !== "number" ||
+          !Number.isSafeInteger(ttl) || ttl <= 0) throw new CustomerProtocolError("invalid_response");
+        const location = new URL(safeUrl(result.authorization_url, cfg.issuer));
+        if (location.pathname !== url.pathname || location.searchParams.get("client_id") !== cfg.clientId ||
+          !location.searchParams.get("request_id") || [...location.searchParams.keys()].some(key =>
+            !["client_id", "request_id"].includes(key) || location.searchParams.getAll(key).length !== 1))
+          throw new CustomerProtocolError("invalid_response");
+        return { authorizationUrl: location.href, callbackTtlSeconds: ttl };
+      } catch (error) {
+        throw error instanceof CustomerProtocolError ? error : new CustomerProtocolError("unavailable");
+      }
     },
     async logout(state: string, postLogoutRedirectUri: string) {
       const target = new URL(postLogoutRedirectUri);
@@ -343,6 +394,7 @@ export function createBoundOidcClient(namespace: string, plane: "customer" | "wo
     },
     customerScopeChoices: (token: string) => use(client => client.customerScopeChoices(token)),
     authorize: (input: Parameters<ReturnType<typeof createOidcOperations>["authorize"]>[0]) => use(client => client.authorize(input)),
+    startAuthorization: (input: OidcAuthorizeInput) => use(client => client.startAuthorization(input)),
     logout: (state: string) => use((client, uri) => client.logout(state, uri)),
     claims: (claims: JWTPayload, purpose: "session" | "logout") => use(client => client.claims(claims, purpose)),
     dispose() { disposed = true; centralChecks.clear(); centralPending.clear(); },
