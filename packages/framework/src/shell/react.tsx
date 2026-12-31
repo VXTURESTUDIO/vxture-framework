@@ -1,4 +1,5 @@
 "use client";
+import type { ProductRoutePolicy } from '../contracts/planes.js';
 import { AppSidebarNav, type AppSidebarNavProps } from "./sidebar-react.js";
 import { ShellInspectorContext, ShellRegionContext } from "./inspector-context.js";
 import { ProtectedInteractionContext } from "../gates/session-context.js";
@@ -60,6 +61,7 @@ export interface ProductShellScope {
   readonly links?: readonly ShellDestination[];
 }
 export interface ProductShellProps {
+  readonly routePolicy?: ProductRoutePolicy;
   readonly productCode: string; readonly plane: Plane; readonly snapshot: SessionSnapshot; readonly mode: HeaderMode;
   readonly brand: { readonly label: string; readonly tag?: string; readonly logoSrc: string; readonly home: string; readonly tier?: string | null };
   readonly launcherGroups?: ReadonlyArray<ShellLauncherGroup>;
@@ -236,12 +238,12 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   const authenticated = snapshot.status === 'authenticated';
   if (props.page && (!['home','workspace','page','full','focus'].includes(props.page.shell) || props.page.shell === 'home' && (props.page.kind !== 'home' || props.sidebar))) throw new Error('Invalid page shell recipe');
   if (snapshot.plane !== plane || header.scope.plane !== plane || !/^[a-z][a-z0-9_-]{0,31}$/.test(props.productCode)) throw new Error("Shell identity plane mismatch");
-  validateShellDestinations(catalog, plane);
-  if (props.sidebar) validateShellDestinations(props.sidebar.sections.flatMap((section, si) => section.items.map((item, ii) => ({ id: `${si}-${ii}`, label: item.label, href: item.href, plane }))), plane);
-  validateShellDestinations([{ id: 'home', label: 'Home', href: props.brand.home, plane }], plane);
-  if (props.assistant.href) validateShellDestinations([{ id: 'ai', label: 'AI', href: props.assistant.href, plane }], plane);
+  validateShellDestinations(catalog, plane, props.routePolicy);
+  if (props.sidebar) validateShellDestinations(props.sidebar.sections.flatMap((section, si) => section.items.map((item, ii) => ({ id: `${si}-${ii}`, label: item.label, href: item.href, plane }))), plane, props.routePolicy);
+  validateShellDestinations([{ id: 'home', label: 'Home', href: props.brand.home, plane }], plane, props.routePolicy);
+  if (props.assistant.href) validateShellDestinations([{ id: 'ai', label: 'AI', href: props.assistant.href, plane }], plane, props.routePolicy);
   const settingsHref = props.settingsHref;
-  if (settingsHref !== undefined) validateShellDestinations([{ id: 'settings', label: 'Settings', href: settingsHref, plane }], plane);
+  if (settingsHref !== undefined) validateShellDestinations([{ id: 'settings', label: 'Settings', href: settingsHref, plane }], plane, props.routePolicy);
   if (mode.region && props.region === undefined) throw new Error("Header region content required");
   if (mode.region?.overflow === 'compact-variant' && props.regionCompact === undefined) throw new Error('Compact Header region content required');
   const theme = useTheme();
@@ -262,12 +264,12 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   const zh = locale === "zh-CN", word = (en: string, cn: string) => zh ? cn : en;
   const scope = header.kind === "custom" ? header.scope : header.customPanels?.scope?.configuration ?? standardScope(header.scope, snapshot, word);
   if (scope.plane !== plane) throw new Error("Shell identity plane mismatch");
-  validateShellDestinations(scope.links ?? [], plane);
+  validateShellDestinations(scope.links ?? [], plane, props.routePolicy);
   const operationsHeader = header.kind === "standard" && header.scope.plane === "workforce";
   const showScope = !operationsHeader || !!header.customPanels?.scope;
   const operationsHelpHref = header.kind === "standard" && header.scope.plane === "workforce" && header.scope.helpHref !== undefined
     ? safeShellHref(header.scope.helpHref) : undefined;
-  if (operationsHelpHref !== undefined) validateShellDestinations([{ id: "help", label: "Help", href: operationsHelpHref, plane }], plane);
+  if (operationsHelpHref !== undefined) validateShellDestinations([{ id: "help", label: "Help", href: operationsHelpHref, plane }], plane, props.routePolicy);
   const tenantPanel = plane === "customer" ? scope.tenantPanel : undefined;
   const scopePickerTitle = tenantScopeLabel(locale);
   const closeScope = () => { setPanelPage(null); setPanel(null); };
@@ -298,9 +300,9 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
     const controller = new AbortController(), current = ++generation.current;
     setSearchState('loading');
     const task = Promise.resolve().then(() => props.search ? props.search(query, { signal: controller.signal, plane, scopeKey: snapshot.scopeKey }) : catalog.filter(d => d.label.toLowerCase().includes(query.toLowerCase())));
-    void task.then(items => { if (!controller.signal.aborted && current === generation.current) { validateShellDestinations(items, plane); setResults(items.slice(0, 20)); setSearchState('ready'); } }).catch(() => { if (!controller.signal.aborted && current === generation.current) { setResults([]); setSearchState('unavailable'); } });
+    void task.then(items => { if (!controller.signal.aborted && current === generation.current) { validateShellDestinations(items, plane, props.routePolicy); setResults(items.slice(0, 20)); setSearchState('ready'); } }).catch(() => { if (!controller.signal.aborted && current === generation.current) { setResults([]); setSearchState('unavailable'); } });
     return () => { controller.abort(); generation.current++; };
-  }, [query, snapshot.scopeKey, plane, props.search, catalog]);
+  }, [query, snapshot.scopeKey, plane, props.search, catalog, props.routePolicy]);
   useEffect(() => { const el = main.current; if (!el) return; const update = () => { setCanScroll(el.scrollHeight > el.clientHeight + 1); setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight <= 2); }; const observer = new ResizeObserver(update); observer.observe(el); if (el.firstElementChild) observer.observe(el.firstElementChild); el.addEventListener('scroll', update); update(); return () => { observer.disconnect(); el.removeEventListener('scroll', update); }; }, [props.children]);
   const navigate = (href: string) => { if (blocked) return; closeSearch(); setPanel(null); setPanelPage(null); onNavigate(safeShellHref(href)); };
   const preferences = <ShellPreferencePanel locale={locale} locales={[...locales]} theme={theme.mode} density={theme.density} fontSize={theme.fontSize}

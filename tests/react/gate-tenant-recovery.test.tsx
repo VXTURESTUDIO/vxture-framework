@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@vxture/design-system";
 import { createProductAccessNavigation } from "../../packages/framework/src/contracts/index.js";
-import { CustomerGatePage, PublicEntryShell } from "../../packages/framework/src/gates/react.js";
+import { CustomerGatePage, GatePage, PublicEntryShell } from "../../packages/framework/src/gates/react.js";
 
 const personal = { organizationId: "10000000-0000-4000-a000-000000000100", workspaceId: "10000000-0000-4000-a000-000000000110" };
 const organization = { organizationId: "10000000-0000-4000-a000-000000000200", workspaceId: "10000000-0000-4000-a000-000000000210" };
@@ -96,4 +96,13 @@ it.each(["signin", "unavailable"] as const)("does not expose tenant options when
   await screen.findByRole(state === "signin" ? "link" : "button", { name: state === "signin" ? "Continue sign in" : "Check again" });
   expect(screen.queryByRole("button", { name: "Switch tenant" })).not.toBeInTheDocument();
   expect(network).not.toHaveBeenCalled();
+});
+
+it('retains declared shared workforce links through the real gate and brand controls', () => {
+ const href='/shared-work?as=workforce';
+ render(<ThemeProvider><GatePage productName="Example" locale="en-US" brandHref={href}
+   routePolicy={[{prefix:'/shared-work',parameter:'as'}]}
+   selection={{plane:'workforce',state:'changed'}} routes={{restart:href}}
+   onRecheck={()=>{}} copyright="Example" legalLinks={[]}/></ThemeProvider>);
+ expect(screen.getByRole('link',{name:'Start again'})).toHaveAttribute('href',href);
 });

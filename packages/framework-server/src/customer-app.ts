@@ -1,3 +1,4 @@
+import type { ProductRoutePolicy } from '@vxturestudio/app-framework/contracts';
 import { parseStaffCommand, parseMutationPreconditions, parseStaffEventPage, isRevision, type StaffCommand, type MutationPreconditions, type StaffEventPage } from "@vxturestudio/app-framework/mutations";
 import { WriteError, boundedBytes } from "./write-core.js";
 import type { WorkforceWritePorts } from "./staff-writes.js";
@@ -14,9 +15,10 @@ import type { JWTPayload } from "jose";
 import type { ServerSession, CommercialEnvelope, CustomerScope } from "./customer.js";
 import type { RpStore, ScopeSwitchHandshake } from "./rp-store.js";
 import { withinPlatformSignal } from "./platform/transport.js";
-import { evaluateAccess, isProductPlanePath, productLocalPath, safePlaneReturnTo, productPlane, SESSION_NAVIGATION_MEDIA, workforceProfileAvatar, workforceProfilePhone, type AccessDecision } from "@vxturestudio/app-framework/contracts";
+import { evaluateAccess, parseProductRoutePolicy, isProductPlanePath, productLocalPath, safePlaneReturnTo, productPlane, SESSION_NAVIGATION_MEDIA, workforceProfileAvatar, workforceProfilePhone, type AccessDecision } from "@vxturestudio/app-framework/contracts";
 
 export interface BoundAppConfig {
+  readonly routePolicy?: ProductRoutePolicy;
   readonly plane: "customer" | "workforce";
   readonly environment: RuntimeIdentity["environment"];
   readonly appOrigin: string;
@@ -51,6 +53,7 @@ export interface BoundAppPorts {
 }
 
 export interface CustomerAppConfig extends RuntimeIdentity {
+  readonly routePolicy?: ProductRoutePolicy;
   readonly resourceMetrics?: readonly ResourceMetric[];
   readonly plane: "customer"; readonly deploymentId: string; readonly appOrigin: string;
   readonly redirectUri: string; readonly postLogoutRedirectUri: string; readonly platformBaseUrl: string;
@@ -84,10 +87,10 @@ export function createWorkforceApp(input: WorkforceAppConfig, ports: WorkforceAp
 function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: CustomerAppPorts | WorkforceAppPorts) {
   const metrics = Object.freeze((input.resourceMetrics??[]).map(m=>Object.freeze({...m})));
   validateResourceMetrics(metrics);
-  const cfg = Object.freeze({ ...input, resourceMetrics:metrics });
+  const cfg = Object.freeze({ ...input, resourceMetrics:metrics, routePolicy:parseProductRoutePolicy(input.routePolicy) });
   const workforce = cfg.plane === "workforce";
   const authPrefix = workforce ? "/operations/auth" : "/auth";
-  const returnTo = (value: string | null) => safePlaneReturnTo(cfg.plane, value);
+  const returnTo = (value: string | null) => safePlaneReturnTo(cfg.plane, value, cfg.routePolicy);
   const origin = originUrl(cfg.appOrigin);
   const redirect = originUrl(cfg.redirectUri), afterLogout = originUrl(cfg.postLogoutRedirectUri);
   const platform = cfg.plane === "customer" ? originUrl(cfg.platformBaseUrl) : null;
@@ -145,13 +148,13 @@ function createPlaneApp(input: CustomerAppConfig | WorkforceAppConfig, ports: Cu
 /** Preferred shared App assembly; construct one instance per immutable host binding generation. */
 export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts) {
   const cfg = Object.freeze({ plane: input.plane, environment: input.environment, appOrigin: input.appOrigin,
-    cookieName: input.cookieName, sessionTtlSeconds: input.sessionTtlSeconds });
+    cookieName: input.cookieName, sessionTtlSeconds: input.sessionTtlSeconds, routePolicy:parseProductRoutePolicy(input.routePolicy) });
   if (!["customer", "workforce"].includes(cfg.plane) || !["stable", "beta"].includes(cfg.environment)) throw new CustomerProtocolError("invalid_input");
   const workforce = cfg.plane === "workforce", origin = originUrl(cfg.appOrigin), secure = origin.protocol === "https:";
   const cookieName = cfg.cookieName, ttl = cfg.sessionTtlSeconds ?? 2592000;
   if (origin.href !== origin.origin + "/" || !/^(?:__Host-)?[A-Za-z0-9_-]{1,64}$/.test(cookieName) || secure !== cookieName.startsWith("__Host-") || !Number.isSafeInteger(ttl) || ttl < 60 || ttl > 2592000) throw new CustomerProtocolError("invalid_input");
   const { authPrefix, accessPath } = productPlane(cfg.plane);
-  const returnTo = (value: string | null) => safePlaneReturnTo(cfg.plane, value);
+  const returnTo = (value: string | null) => safePlaneReturnTo(cfg.plane, value, cfg.routePolicy);
   const { store, protocols, oidc } = ports;
   const authority = ports.authority ?? null, policy = ports.policy ?? null, writes = ports.writes ?? null;
   if (!/^[a-f0-9]{64}$/.test(protocols.namespace) || workforce && (!authority || !policy || ports.customer || typeof policy.permits !== "function" || typeof policy.audit !== "function" || typeof ports.workforceResources !== "function" || typeof ports.workforceHistory !== "function") || !workforce && (!ports.customer || authority || policy || writes || ports.workforceResources || ports.workforceHistory)) throw new CustomerProtocolError("invalid_input");
@@ -188,7 +191,7 @@ export function createBoundPlaneApp(input: BoundAppConfig, ports: BoundAppPorts)
   async function serverContext(req: Request) {
     await guard();
     const url = new URL(req.url);
-    if (url.origin !== origin.origin || !isProductPlanePath(cfg.plane, url.pathname)) return null;
+    if (url.origin !== origin.origin || !isProductPlanePath(cfg.plane, url.pathname + url.search, cfg.routePolicy)) return null;
     const id = readCookie(req, cookieName);
     if (!opaque(id)) return null;
     const session = await protocols.freshSession(id);

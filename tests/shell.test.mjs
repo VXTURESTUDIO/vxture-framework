@@ -20,3 +20,14 @@ test('catalog rejects cross-plane, auth and unsafe destinations', () => {
   assert.throws(()=>validateShellDestinations([entry,entry],'customer'));
   assert.equal(safeShellHref('/home?view=work'),'/home?view=work');
 });
+
+test('shared business shell destinations use the same exact plane selector as login', () => {
+  const policy = [{ prefix: '/shared-work', parameter: 'as' }];
+  for (const plane of ['customer','workforce']) {
+    const entry = {id:'work',label:'Work',plane,href:'/shared-work?as=' + plane};
+    validateShellDestinations([entry],plane,policy);
+    for (const href of ['/shared-work','/shared-work?as=unknown','/shared-work?as=customer&as=workforce']) {
+      assert.throws(() => validateShellDestinations([{...entry,href}],plane,policy));
+    }
+  }
+});
