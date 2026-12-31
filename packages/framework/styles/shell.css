@@ -20,6 +20,11 @@
 [data-shell-region] { flex:1; min-width:160px; white-space:nowrap; overflow:auto; }
 [data-shell-region][hidden] { display:none; }
 .vx-product-header:has([data-page-context]) [data-slot="shell-header-leading"] { flex:0 1 auto; min-inline-size:0; }
+/* The search trigger changes width at the compact breakpoint. Keep its color
+   and focus feedback without animating its width across the Header grid. */
+.vx-product-header:has([data-page-context]) .vx-shell-search-trigger {
+  transition-property:color, background-color, border-color, box-shadow, transform;
+}
 .vx-product-header [data-page-context] { min-inline-size:0; max-inline-size:var(--container-panel-sm); overflow:hidden; }
 .vx-product-header [data-page-context][aria-hidden="true"] { visibility:hidden; }
 [data-region-wide] { display:flex; gap:8px; align-items:center; }

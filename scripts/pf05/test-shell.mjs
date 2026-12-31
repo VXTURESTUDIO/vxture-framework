@@ -146,7 +146,7 @@ try{
       const tools = e.querySelector('[data-slot="shell-header-actions"]').getBoundingClientRect();
       return { brand: {right:brand.right, bottom:brand.bottom}, context: {left:context.left, top:context.top, right:context.right}, tools: {right:tools.right, left:tools.left} };
     });
-    assert.ok(layout.tools.right <= width, 'Header controls must stay inside the viewport');
+    assert.ok(layout.tools.right <= width, `Header controls overflow at ${width}px: ${JSON.stringify(layout)}`);
     assert.ok(layout.context.right <= width, 'Context must stay inside the viewport');
     if (width === 390) assert.ok(layout.context.top >= layout.brand.bottom, 'Context must use the second phone row');
     else assert.ok(layout.context.left >= layout.brand.right && layout.context.right <= layout.tools.left, 'Context must fit between brand and tools');
