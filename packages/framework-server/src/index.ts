@@ -20,7 +20,7 @@ export { WorkforceError, parseWorkforceAssociation, createBoundWorkforceAuthorit
 export type { WorkforceRegistrationHost } from "./workforce-authority.js";
 export type { WorkforceAssociation, WorkforceMember, WorkforcePolicy, WorkforceAudit } from "./workforce-authority.js";
 
-export { customerResourceReport, workforceResourceReport } from "./resources.js";
+export { customerResourceReport, workforceResourceReport, projectHistoryPage } from "./resources.js";
 
 export { WriteError } from "./write-core.js";
 export { createCustomerDeliveryClient, flushUsageOutbox, parseUsageFact } from "./customer-delivery.js";

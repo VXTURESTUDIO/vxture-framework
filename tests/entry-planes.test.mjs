@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { productPlaneDocument, isProductPlanePath, safePlaneReturnTo, parseAccessDecision, evaluateAccess } from '../packages/framework/dist/contracts/index.js';
+import { productPlaneDocument, parseProductRoutePolicy, isProductPlanePath, safePlaneReturnTo, parseAccessDecision, evaluateAccess } from '../packages/framework/dist/contracts/index.js';
 import { entryGateSelection, resolveGate, safePlaneGateHref } from '../packages/framework/dist/gates/index.js';
 import { createEntryAccessClient } from '../packages/framework/dist/client/index.js';
 import { createBoundPlaneApp, createAccessResolver } from '../packages/framework-server/dist/index.js';
@@ -92,7 +92,7 @@ function fixture(plane, overrides = {}) {
     oidc: { authorize: async input => 'https://accounts.example/authorize?state=' + input.state, exchangeCode: async () => session, verify: async () => claims(), claims: async value => value.aud === 'sample-client', profile: async () => ({ name: 'Sample member' }), logout: async () => staff ? '/operations' : '/' },
     ...(staff ? { authority: { central: async () => state.central, access: async () => ({ productId: 'product', subject, authorized: state.authorized, role: state.authorized ? 'member' : null, revision: '1', ownerMissing: false }), members: async () => { state.memberReads++; return { revision: '1', items: [] }; } }, policy: { permits: async () => state.permitted, audit: async () => {} }, workforceResources: async () => ({}), workforceHistory: async () => ({}) } : { customer: { central: async () => state.central, access: async () => ({ allowed: state.seat, commercial: { workspace_id: 'sample-workspace', tier: state.tier, bundled: state.bundled } }), resources: async () => ({}) } }),
   };
-  const config = { plane, environment: 'stable', appOrigin: 'http://127.0.0.1:4117', cookieName: 'sample_' + plane };
+  const config = { plane, environment: 'stable', appOrigin: 'http://127.0.0.1:4117', cookieName: 'sample_' + plane, routePolicy: overrides.routePolicy };
   const app = createBoundPlaneApp(config, ports);
   const request = (path, cookie, init = {}) => new Request(config.appOrigin + path, { ...init, headers: { ...(cookie ? { cookie } : {}), ...init.headers } });
   return { app, config, ports, state, session, claims, request };
@@ -230,4 +230,52 @@ test('customer revocation event rechecks central session state and emits no prot
   const reader = response.body.getReader(), value = await reader.read();
   assert.match(new TextDecoder().decode(value.value), /event: revoked/);
   await reader.cancel(); f.app.dispose();
+});
+
+const sharedPolicy = [{ prefix: '/shared-work', parameter: 'as' }];
+test('declared business routes keep plane selectors exact and authentication paths fixed', () => {
+  for (const plane of ['customer', 'workforce']) {
+    const href = '/shared-work/item?as=' + plane + '&page=2#evidence';
+    assert.equal(isProductPlanePath(plane, href, sharedPolicy), true);
+    assert.equal(safePlaneReturnTo(plane, href, sharedPolicy), href);
+    for (const invalid of ['/shared-work', '/shared-work?as=unknown', '/shared-work?as=' + plane + '&as=' + plane, '/shared-work%2fitem?as=' + plane]) {
+      assert.equal(isProductPlanePath(plane, invalid, sharedPolicy), false, invalid);
+    }
+    assert.equal(isProductPlanePath(plane, '/shared-work?as=' + (plane === 'customer' ? 'workforce' : 'customer'), sharedPolicy), false);
+  }
+  assert.equal(isProductPlanePath('workforce', '/shared-work?as=workforce'), false);
+  assert.equal(isProductPlanePath('customer', '/shared-work-extra?as=workforce', sharedPolicy), true);
+  assert.equal(isProductPlanePath('workforce', '/auth/login?as=workforce', sharedPolicy), false);
+  assert.equal(isProductPlanePath('customer', '/operations/auth/login?as=customer', sharedPolicy), false);
+});
+test('host route policy is validated, copied and frozen', () => {
+  for (const prefix of ['/', '/api', '/api/work', '/auth', '/gate', '/operations', '/_next', '/work/', '/Work', '/work%2fitem', '/work/../auth', '//work']) {
+    assert.throws(() => parseProductRoutePolicy([{ prefix, parameter: 'as' }]), prefix);
+  }
+  assert.throws(() => parseProductRoutePolicy([...sharedPolicy, ...sharedPolicy]));
+  assert.throws(() => parseProductRoutePolicy([{ ...sharedPolicy[0], extra: true }]));
+  assert.throws(() => parseProductRoutePolicy([{ prefix: '/work', parameter: '' }]));
+  const input = [{ ...sharedPolicy[0] }], result = parseProductRoutePolicy(input);
+  input[0].prefix = '/changed'; input.push({prefix:'/other',parameter:'as'});
+  assert.deepEqual(result, sharedPolicy);
+  assert.equal(Object.isFrozen(result), true); assert.equal(Object.isFrozen(result[0]), true);
+});
+test('shared routes retain verified workforce deep links without sharing RP sessions', async t => {
+  const staff = fixture('workforce', { routePolicy: sharedPolicy });
+  const customer = fixture('customer', { routePolicy: sharedPolicy });
+  t.after(() => { staff.app.dispose(); customer.app.dispose(); });
+  const target = '/shared-work/item?as=workforce&page=2#evidence';
+  const { response, cookie } = await signIn(staff, target);
+  assert.equal(new URL(response.headers.get('location'), staff.config.appOrigin).pathname + new URL(response.headers.get('location'), staff.config.appOrigin).search + new URL(response.headers.get('location'), staff.config.appOrigin).hash, target);
+  assert.ok(await staff.app.serverContext(staff.request(target, cookie)));
+  assert.equal(await staff.app.serverContext(staff.request('/shared-work?as=customer', cookie)), null);
+  assert.equal(await staff.app.serverContext(staff.request(target)), null);
+  assert.equal(await customer.app.serverContext(customer.request('/shared-work?as=customer', cookie)), null);
+});
+
+test('shared route gate destinations use the declared policy', () => {
+  const href='/shared-work?as=workforce';
+  assert.equal(safePlaneGateHref('workforce',href,sharedPolicy),href);
+  assert.throws(()=>safePlaneGateHref('customer',href,sharedPolicy));
+  assert.equal(resolveGate({plane:'workforce',state:'changed'},'en-US',{restart:href},sharedPolicy).actions[0].href,href);
 });

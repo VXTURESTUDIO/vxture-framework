@@ -84,3 +84,26 @@ test("gate navigation keeps untrusted destinations on their own plane and off au
   assert.equal(workforce.destination("/home"), "/operations");
   assert.equal(workforce.destination("/operations/auth/logout"), "/operations");
 });
+
+test('shared business policy flows through sign-in, gate and failed sign-in navigation', () => {
+  const policy = [{prefix:'/shared-work',parameter:'as'}];
+  for (const plane of ['customer','workforce']) {
+    const target = '/shared-work/item?as=' + plane + '&page=2#evidence';
+    const navigation = createProductAccessNavigation(plane, undefined, policy);
+    assert.equal(navigation.destination(target), target);
+    const login = new URL(navigation.signInHref(target), 'https://product.example');
+    assert.equal(login.searchParams.get('returnTo'), navigation.gateHref(target));
+    const failure = new URL(navigation.failureHref(target, 'cancelled'), 'https://product.example');
+    assert.equal(failure.searchParams.get('result'), 'cancelled');
+    failure.searchParams.delete('result');
+    assert.equal(plane === 'customer' ? failure.searchParams.get('from') : failure.pathname + failure.search + failure.hash, target);
+  }
+});
+
+test('navigation captures host routing metadata instead of reading mutable declarations later', () => {
+  const policy = [{prefix:'/shared-work',parameter:'as'}];
+  const navigation = createProductAccessNavigation('workforce',undefined,policy);
+  policy[0].prefix='/changed';
+  assert.equal(navigation.destination('/shared-work?as=workforce'),'/shared-work?as=workforce');
+  assert.equal(navigation.destination('/changed?as=workforce'),'/operations');
+});

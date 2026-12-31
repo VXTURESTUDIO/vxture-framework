@@ -9,11 +9,12 @@ import { ProductSessionActionFeedback } from "../shell/session-actions.js";
 import { shellRecipe } from "../shell/layout.js";
 import type { AccessDecision } from "../contracts/access.js";
 import type { Plane, SessionSnapshot } from "../contracts/index.js";
-import { parseSessionSnapshot, productLocalPath, type createProductAccessNavigation, type SignInFailure } from "../contracts/index.js";
+import { parseSessionSnapshot, productLocalPath, type createProductAccessNavigation, type SignInFailure, type ProductRoutePolicy } from "../contracts/index.js";
 import { entryGateSelection, gateIdentity, resolveGate, safeGateHref, safePlaneGateHref } from "./index.js";
 import type { CustomerGateState, GateActionKey, GateLocale, GateRoutes, GateSelection } from "./index.js";
 
 export interface GateCardProps {
+  readonly routePolicy?: ProductRoutePolicy;
   readonly selection: GateSelection;
   readonly presentation?: "entry" | "gate";
   /** Original business destination for authenticated customer scope recovery. */
@@ -34,8 +35,9 @@ export interface GateCardProps {
   readonly accountCenter?: { readonly label: string; readonly href: string };
 }
 
-function GateActionButton({ plane, action, index, disabled }: {
+function GateActionButton({ plane, action, index, disabled, routePolicy }: {
   readonly plane: Plane;
+  readonly routePolicy?: ProductRoutePolicy;
   readonly action: { readonly label: string; readonly href?: string | undefined; readonly newTab?: boolean | undefined;
     readonly onClick?: (() => void) | undefined };
   readonly index: number;
@@ -44,7 +46,7 @@ function GateActionButton({ plane, action, index, disabled }: {
   const variant = index === 0 ? "default" : "outline";
   return action.href
     ? <Button size="xl" variant={variant} nativeButton={false}
-        render={<a href={safePlaneGateHref(plane, action.href)}
+        render={<a href={safePlaneGateHref(plane, action.href, routePolicy)}
           target={action.newTab ? "_blank" : undefined} rel={action.newTab ? "noopener noreferrer" : undefined} />}>{action.label}</Button>
     : <Button size="xl" type="button" variant={variant} disabled={disabled} onClick={action.onClick}>{action.label}</Button>;
 }
@@ -52,7 +54,7 @@ function GateActionButton({ plane, action, index, disabled }: {
 /** One card for standalone, landing and blocking recovery presentations. */
 export function GateCard(props: GateCardProps & { readonly titleId?: string; readonly recovery?: boolean }) {
   const { selection, productName, locale, routes, onRecheck, pending = false } = props;
-  const model = resolveGate(selection, locale, routes);
+  const model = resolveGate(selection, locale, routes, props.routePolicy);
   const identity = gateIdentity(props.identity ? parseSessionSnapshot(props.identity) : undefined, selection.plane);
   const Title = props.recovery ? "h2" : "h1";
   const showAccountCenter = selection.plane === "customer" && !props.recovery &&
@@ -83,7 +85,7 @@ export function GateCard(props: GateCardProps & { readonly titleId?: string; rea
           />}
         </div>
         <div className="vxf-gate-actions">
-          {model.actions.map((action, index) => <GateActionButton key={action.key} plane={selection.plane} index={index}
+          {model.actions.map((action, index) => <GateActionButton key={action.key} plane={selection.plane} routePolicy={props.routePolicy ?? []} index={index}
             disabled={pending} action={{ label: props.actionLabels?.[action.key] ?? action.label,
               href: action.href, newTab: action.newTab || props.recovery, onClick: onRecheck }} />)}
           {props.tenantRecoveryDestination && selection.plane === "customer" &&
@@ -205,6 +207,7 @@ export function CustomerGatePage({ check, navigation, destination, failure, init
 }
 
 export interface PublicEntryShellProps {
+  readonly routePolicy?: ProductRoutePolicy;
   readonly plane?: Plane;
   readonly productName: string;
   readonly brandHref: string;
@@ -230,7 +233,7 @@ export function PublicEntryShell(props: PublicEntryShellProps) {
   const recipe = shellRecipe("public");
   const zh = props.locale === "zh-CN";
   const plane = props.plane ?? "customer";
-  const brandHref = safePlaneGateHref(plane, props.brandHref);
+  const brandHref = safePlaneGateHref(plane, props.brandHref, props.routePolicy);
   return <div className="vxf-gate-page" lang={props.locale} data-plane={plane} data-shell-recipe={recipe.recipe}>
     <PublicEntryBackground />
     <header className="vxf-gate-header"><div className="vxf-gate-chrome"><div className="flex min-w-0 items-center gap-sm">{props.logoSrc ? <ShellBrandIdentity recipe="public" product={{label: props.productName, href: brandHref, logoSrc: props.logoSrc}} /> : <ShellPlatformBrand recipe="public" />}{plane === "workforce" && <ShellAdminBadge />}</div><div className="vxf-gate-header-trailing">{props.publicLinks?.length ? <nav className="vxf-gate-public-links" aria-label={zh ? "\u516c\u5171\u5bfc\u822a" : "Public navigation"}>{props.publicLinks.map(link => <Button key={link.href} variant="ghost" nativeButton={false} render={<a href={safeGateHref(link.href)} />}>{link.label}</Button>)}</nav> : null}<FullscreenProvider><ShellIconGroup label={zh ? "\u663e\u793a\u8bbe\u7f6e" : "Display controls"} spacing="actions">
@@ -275,7 +278,7 @@ export interface PublicEntryPageProps extends Omit<PublicEntryShellProps, "child
 
 export function PublicEntryPage(props: PublicEntryPageProps) {
   return <GatePage {...props} presentation="entry" selection={{ plane: props.plane, state: "signin" }}
-    copy={{ title: props.title, hint: props.hint }} routes={{ signin: safePlaneGateHref(props.plane, props.enterHref) }}
+    copy={{ title: props.title, hint: props.hint }} routes={{ signin: safePlaneGateHref(props.plane, props.enterHref, props.routePolicy) }}
     actionLabels={{ signin: props.enterLabel }} onRecheck={() => {}} />;
 }
 

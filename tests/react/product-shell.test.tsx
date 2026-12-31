@@ -63,3 +63,19 @@ it('consumes DS header, launcher and scope defaults without a duplicate header s
  expect(await screen.findByRole('dialog',{name:'Current scope'})).toBeInTheDocument();
  expect(screen.getByText('Scope').closest('[data-slot="shell-panel-header"]')).toBeInTheDocument();
 });
+
+it('renders declared shared workforce navigation through the shell without changing its fixed identity plane',async()=>{
+ const user=userEvent.setup(),props=fixture();
+ const href='/shared-work?as=workforce';
+ const navigate=vi.fn();
+ render(<ThemeProvider><ProductShell {...props} plane="workforce"
+   routePolicy={[{prefix:'/shared-work',parameter:'as'}]}
+   snapshot={{schemaVersion:1,plane:'workforce',status:'authenticated',scopeKey:'staff-scope',person:{displayName:'Employee'}}}
+   scope={{...props.scope,plane:'workforce'}}
+   brand={{...props.brand,home:href}}
+   catalog={[{id:'work',label:'Shared work',href,plane:'workforce'}]}
+   activePath={href} onNavigate={navigate} search={async()=>[]}/></ThemeProvider>);
+ await user.click(screen.getByRole('button',{name:'Function Launcher'}));
+ await user.click(await screen.findByRole('button',{name:'Shared work'}));
+ expect(navigate).toHaveBeenCalledWith(href);
+});

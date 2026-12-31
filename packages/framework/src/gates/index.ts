@@ -1,5 +1,5 @@
 import { parseAccessDecision, type AccessDecision } from "../contracts/access.js";
-import { isProductPlanePath, productLocalPath } from "../contracts/planes.js";
+import { isProductPlanePath, productLocalPath, type ProductRoutePolicy } from "../contracts/planes.js";
 import type { Plane, SessionSnapshot } from "../contracts/index.js";
 import { gateText } from "./copy.js";
 
@@ -45,11 +45,11 @@ export function safeGateHref(value: string): string {
 }
 
 /** Trusted external destinations are allowed; local links cannot switch product plane. */
-export function safePlaneGateHref(plane: Plane, raw: string): string {
+export function safePlaneGateHref(plane: Plane, raw: string, routePolicy: ProductRoutePolicy = []): string {
   const href = safeGateHref(raw);
   if (href.startsWith("/")) {
     const local = productLocalPath(href);
-    if (!isProductPlanePath(plane, local.href)) throw new Error("Gate destination plane mismatch");
+    if (!isProductPlanePath(plane, local.href, routePolicy)) throw new Error("Gate destination plane mismatch");
     return local.href;
   }
   return href;
@@ -61,7 +61,7 @@ export function entryPlaneLabel(plane: Plane, locale: GateLocale): string {
 }
 
 /** Resolves visual presets; never derives a gate decision from a browser identity. */
-export function resolveGate(selection: GateSelection, locale: GateLocale, routes: GateRoutes = {}): GatePresentation {
+export function resolveGate(selection: GateSelection, locale: GateLocale, routes: GateRoutes = {}, routePolicy: ProductRoutePolicy = []): GatePresentation {
   const states: readonly string[] = selection.plane === "customer" ? CUSTOMER_GATE_STATES : WORKFORCE_GATE_STATES;
   if (!["customer", "workforce"].includes(selection.plane) || !states.includes(selection.state) || !["zh-CN", "en-US"].includes(locale)) throw new Error("Invalid gate selection");
   const zh = locale === "zh-CN";
@@ -78,7 +78,7 @@ export function resolveGate(selection: GateSelection, locale: GateLocale, routes
   const actions: GateAction[] = [];
   function add(key: GateActionKey, labels: readonly [string, string], newTab = false) {
     const base = { key, label: labels[zh ? 0 : 1] };
-    actions.push(Object.freeze(key === "recheck" ? base : { ...base, href: safePlaneGateHref(selection.plane, routes[key] ?? defaults[key]), ...(newTab ? { newTab: true } : {}) }));
+    actions.push(Object.freeze(key === "recheck" ? base : { ...base, href: safePlaneGateHref(selection.plane, routes[key] ?? defaults[key], routePolicy), ...(newTab ? { newTab: true } : {}) }));
   }
   switch (selection.state) {
     case "checking": break;

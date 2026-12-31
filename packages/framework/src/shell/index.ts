@@ -1,6 +1,6 @@
 import type { Plane } from "../contracts/index.js";
 export { shellRecipe, nextShellPanel, shellAuxiliaryPlacement, shellAuxiliaryLayout, type ShellRecipe, type ShellPanelKey } from "./layout.js";
-import { productLocalPath, isProductPlanePath } from "../contracts/index.js";
+import { productLocalPath, isProductPlanePath, type ProductRoutePolicy } from "../contracts/index.js";
 export { createProductCatalog, type ProductCatalogDefinition, type ProductModuleDefinition, type ProductPageDefinition, type ProductCatalogPage, type ProductCatalogContext, type ProductCatalogGroup, type ProductPageKind, type ProductShellRecipe } from "./catalog.js";
 export interface HeaderButton { readonly id: string; readonly labelKey: string; readonly functionKey: string }
 export interface HeaderMode {
@@ -34,13 +34,13 @@ export function validateHeaderMode(mode: HeaderMode): HeaderMode {
 export function safeShellHref(href: string): string {
   return productLocalPath(href).href;
 }
-export function validateShellDestinations(destinations: readonly ShellDestination[], plane: Plane): void {
+export function validateShellDestinations(destinations: readonly ShellDestination[], plane: Plane, routePolicy: ProductRoutePolicy = []): void {
   const ids = new Set<string>();
   for (const item of destinations) {
     if (!item.id || ids.has(item.id) || item.plane !== plane || !item.label?.trim()) throw new Error("Invalid shell catalog");
     ids.add(item.id);
     const path = productLocalPath(item.href).pathname;
-    if (!isProductPlanePath(plane, path)) throw new Error("Shell destination plane mismatch");
+    if (!isProductPlanePath(plane, item.href, routePolicy)) throw new Error("Shell destination plane mismatch");
     if (path === "/api" || path.startsWith("/api/") || /\/(?:auth|gate|landing|access|callback)(?:\/|$)/.test(path)) throw new Error("Authentication belongs to gate or account actions");
   }
 }

@@ -37,8 +37,8 @@ jobs:
         run: pnpm audit --audit-level high
       - name: Guardrail negative controls
         run: pnpm test
-      - name: Standard product Header panel regressions
-        run: pnpm exec vitest run --maxWorkers=1 tests/react/shell-configuration.test.tsx
+      - name: Standard product Header, shared business routing and gate regressions
+        run: pnpm exec vitest run --maxWorkers=1 tests/react/shell-configuration.test.tsx tests/react/product-shell.test.tsx tests/react/gate-tenant-recovery.test.tsx
       - name: AF01 ownership source and design evidence
         run: pnpm exec node scripts/af01/evidence.mjs
       - name: PF03 isolated Redis cache integration
