@@ -11,7 +11,7 @@ export { ProductSessionActionFeedback, useProductLogout } from "./session-action
 export { useShellInspectorTarget } from "./inspector-context.js";
 import { ResourcePanel, type ResourcePanelProps } from "../resources/react.js";
 import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ContentWidthProvider, ContentWidthContainer, ShellContentRegion, useOptionalContentWidth, ShellAgentButton, ShellSearchBox, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellLauncher, ShellResourceMenu, Badge, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
+import { ContentWidthProvider, ContentWidthContainer, ShellContentRegion, useOptionalContentWidth, ShellAgentButton, ShellSearchBox, ShellScrollFeedback, ShellHeader, ShellHeaderActions, ShellHeaderDivider, ShellHeaderDomain, ShellLauncher, ShellResourceMenu, Badge, Button, Popover, PopoverTrigger, ShellPanelContent, ShellPanelSection, ShellPanelRow,
   ShellThemeToggle, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellAdminBadge, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellToolboxLink, ShellUserMenu, ShellPreferencePanel,
   ShellPanelPage, ShellPanelSlots, ShellSidebarFrame, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellPanelSlot, type ShellLauncherGroup } from "@vxture/design-system";
 import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
@@ -94,7 +94,13 @@ export interface ProductShellProps {
 
 /** The host configures identity and header panels once for the product session. */
 export type ProductShellPageProps = Pick<ProductShellProps,
-  "activePath" | "mode" | "sidebar" | "region" | "regionCompact" | "onAction" | "children" | "page">;
+  "activePath" | "mode" | "sidebar" | "region" | "regionCompact" | "onAction" | "children" | "page"> & {
+  /** Opt the customer subpage into the catalog section and optional page-owned labels. */
+  readonly headerContext?: {
+    readonly sectionLabel?: string;
+    readonly details?: readonly string[];
+  };
+};
 export type StandardProductScope =
   | { readonly plane: "customer"; readonly tenantPanel: ProductTenantPanel; readonly kind?: "organization" | "personal"; readonly logoSrc?: string }
   | {
@@ -158,8 +164,20 @@ export function ProductShellPage(props: ProductShellPageProps) {
     if (panel && (!panel.reason?.trim() || !panel.configuration)) throw new Error("Product panel customization requires a reason and configuration");
   }
   // Route props cannot supply product-level panel configuration, even in JavaScript.
-  const { activePath, mode, sidebar, region, regionCompact, onAction, children, page } = props;
-  return <ProductShellView {...shared} activePath={activePath} mode={mode} onAction={onAction}
+  const { activePath, mode, sidebar, region, regionCompact, onAction, children, page, headerContext } = props;
+  const primary = headerContext && shared.plane === "customer" && page?.shell !== "home" &&
+    activePath !== shared.brand.home && !mode.region
+    ? headerContext.sectionLabel?.trim() || shared.catalog.find(item => item.href === activePath)?.label.trim()
+    : undefined;
+  const pageContext = primary ? { section: primary, details: headerContext?.details ?? [] } : undefined;
+  const headerMode: HeaderMode = pageContext ? {
+    ...mode,
+    visible: { ...mode.visible, G4: false, G5: false },
+    region: { from: "G4", to: "G4", componentKey: "page-context", overflow: "horizontal-scroll" },
+    searchConflict: mode.visible.G6 ? "replace-region-preserve-state" : "search-disabled",
+  } : mode;
+  return <ProductShellView {...shared} activePath={activePath} mode={headerMode} onAction={onAction}
+    {...(pageContext ? { pageContext } : {})}
     {...(sidebar ? { sidebar } : {})} {...(page ? { page } : {})} region={region} regionCompact={regionCompact} header={{
       kind: "standard", scope, account: account.logout
         ? { ...account, onSignOut: account.logout === "standard" ? logout.signOut : undefined }
@@ -222,7 +240,10 @@ export function ProductShell({ customizationReason, scope, account, launcherGrou
 }
 
 /** Framework owns composition; DS owns controls, panels, typography and preference sizing. */
-function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "launcherGroups"> & { readonly header: HeaderConfiguration }) {
+function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "launcherGroups"> & {
+  readonly header: HeaderConfiguration;
+  readonly pageContext?: { readonly section: string; readonly details: readonly string[] };
+}) {
   const blocked = useContext(ProtectedInteractionContext);
   const [inspectorTarget, setInspectorTarget] = useState<HTMLElement | null>(null);
   const [auxiliaryTarget, setAuxiliaryTarget] = useState<HTMLElement | null>(null);
@@ -245,7 +266,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   if (props.assistant.href) validateShellDestinations([{ id: 'ai', label: 'AI', href: props.assistant.href, plane }], plane, props.routePolicy);
   const settingsHref = props.settingsHref;
   if (settingsHref !== undefined) validateShellDestinations([{ id: 'settings', label: 'Settings', href: settingsHref, plane }], plane, props.routePolicy);
-  if (mode.region && props.region === undefined) throw new Error("Header region content required");
+  if (mode.region && props.region === undefined && !props.pageContext) throw new Error("Header region content required");
   if (mode.region?.overflow === 'compact-variant' && props.regionCompact === undefined) throw new Error('Compact Header region content required');
   const appPreferences = useOptionalAppPreferences();
   const theme = useTheme();
@@ -373,9 +394,23 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   const tier = plane === "customer" && authenticated ? tierLabels.get(customerTier ?? "") : undefined;
   const tenantFullName = header.kind === "standard" && tenantPanel && scope.label !== scope.title
     ? scope.title : undefined;
-  const region = mode.region ? <div data-shell-region data-overflow={mode.region.overflow} data-expanded={regionExpanded}>
+  const pageContext = props.pageContext;
+  const region = mode.region ? <div data-shell-region data-overflow={mode.region.overflow} data-expanded={regionExpanded}
+    data-page-context={pageContext ? "" : undefined} aria-hidden={pageContext && panel === "search" ? true : undefined}>
     {mode.region.overflow === 'collapse' && <div data-region-toggle><ShellIconButton icon="settings" label="Page tools" active={regionExpanded} onClick={() => setRegionExpanded(v => !v)} /></div>}
-    <div data-region-wide>{props.region}</div>{mode.region.overflow === 'compact-variant' && <div data-region-compact>{props.regionCompact}</div>}
+    <div data-region-wide>
+      {pageContext ? <div role="group" aria-label={word("Current section", "\u5f53\u524d\u677f\u5757")} className="flex min-w-0 items-center gap-xs">
+        <ShellHeaderDomain className="max-w-full shrink-0 text-body-default font-medium">
+          <span title={pageContext.section}>{pageContext.section}</span>
+        </ShellHeaderDomain>
+        {pageContext.details.map(detail => detail.trim()).filter(Boolean).map((detail, index) =>
+          <span key={index} className="flex min-w-0 items-center gap-xs">
+            <span aria-hidden="true" className="shrink-0 text-body-small text-muted-foreground">/</span>
+            <ShellHeaderDomain><span title={detail}>{detail}</span></ShellHeaderDomain>
+          </span>,
+        )}
+      </div> : props.region}
+    </div>{mode.region.overflow === 'compact-variant' && <div data-region-compact>{props.regionCompact}</div>}
   </div> : null;
   return <ContentWidthProvider value={width} onValueChange={setWidth} bootstrap={widthPreference?.bootstrap ?? false} {...(widthPreference ? {limits:widthPreference.limits} : {})}><div className="vx-product-shell vx-shell-surface" data-surface={ambient ? "ambient" : "default"} data-plane={plane} data-page={props.page?.id} data-page-kind={props.page?.kind} data-shell-recipe={recipe.recipe} data-width={width} data-mode={mode.id} lang={locale}>
     <ShellHeader surface={ambient ? "ambient" : "background"} className={operationsHeader ? "vx-product-header vx-operations-header" : "vx-product-header"} leading={<>

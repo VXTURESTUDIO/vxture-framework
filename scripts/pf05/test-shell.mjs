@@ -132,7 +132,31 @@ try{
   for(const [name,css]of invalidStyles){
     const style=await page.addStyleTag({content:css});let rejected=false;try{check(await metrics(),'standard');}catch{rejected=true;}assert.ok(rejected,name);report.negativeControls.push(name);await style.evaluate(e=>e.remove());
   }
-  assert.deepEqual(errors,[]);await writeFile(resolve(directory,'shell.html'),await page.content());report.passed=true;await writeFile(resolve(directory,'report.json'),JSON.stringify(report,null,2)+'\n');
+  await writeFile(resolve(directory,'shell.html'),await page.content());
+  await page.goto('http://127.0.0.1:'+port+'/context');
+  const context = page.getByRole('group', {name:'Current section'});
+  const header = page.locator('.vx-product-header');
+  await context.getByText('Consultation', {exact:true}).waitFor();
+  report.pageContext = [];
+  for (const width of [1440,390]) {
+    await page.setViewportSize({width,height:900});
+    const layout = await header.evaluate(e => {
+      const brand = e.querySelector('[data-group="G2"]').getBoundingClientRect();
+      const context = e.querySelector('[data-page-context]').getBoundingClientRect();
+      const tools = e.querySelector('[data-slot="shell-header-actions"]').getBoundingClientRect();
+      return { brand: {right:brand.right, bottom:brand.bottom}, context: {left:context.left, top:context.top, right:context.right}, tools: {right:tools.right, left:tools.left} };
+    });
+    assert.ok(layout.tools.right <= width, 'Header controls must stay inside the viewport');
+    assert.ok(layout.context.right <= width, 'Context must stay inside the viewport');
+    if (width === 390) assert.ok(layout.context.top >= layout.brand.bottom, 'Context must use the second phone row');
+    else assert.ok(layout.context.left >= layout.brand.right && layout.context.right <= layout.tools.left, 'Context must fit between brand and tools');
+    await search.click(); await searchDialog.waitFor();
+    await context.waitFor({state:'hidden'});
+    await page.keyboard.press('Escape');
+    await context.getByText('Supplier contract research and acceptance review', {exact:true}).waitFor();
+    report.pageContext.push({width, ...layout});
+  }
+  assert.deepEqual(errors,[]);report.passed=true;await writeFile(resolve(directory,'report.json'),JSON.stringify(report,null,2)+'\n');
   console.log('PF05 packed shell passed: '+report.cases.length+' modes/planes/viewports, '+report.preferences.length+' preferences, DS parity, interactions and '+report.negativeControls.length+' mutation controls.');
 }catch(error){report.error=error.message;await writeFile(resolve(directory,'report.json'),JSON.stringify(report,null,2)+'\n');throw error;}
 finally{await browser?.close();server.kill();await Promise.race([new Promise(r=>server.once('exit',r)),delay(5000)]);}
