@@ -2,6 +2,8 @@ import {render,screen,waitFor,within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {it,expect,vi} from 'vitest';
 import {ThemeProvider,ContentWidthProvider} from '@vxture/design-system';
+import {AppPreferencesProvider} from '../../packages/framework/src/shell/preferences-react';
+import {createPreferenceAdapter} from '../../packages/framework/src/shell/preferences';
 import {ProductShell,type ProductShellProps} from '../../packages/framework/src/shell/react';
 function fixture():ProductShellProps & {customizationReason: string}{return {customizationReason:"Exercise the low-level shell",productCode:'example',plane:'customer',snapshot:{schemaVersion:1,plane:'customer',status:'authenticated',scopeKey:'customer-scope',person:{displayName:'Member'},workspace:null},mode:{id:'standard',visible:{G4:true,G5:true,G6:true,G7:true},region:null,searchConflict:'none',buttons:[]},brand:{label:'Example',logoSrc:'/logo.svg',home:'/home'},scope:{plane:'customer',label:'Org',detail:'Workspace',title:'Scope',rows:[]},catalog:[{id:'home',label:'Home',href:'/home',plane:'customer'}],activePath:'/home',onNavigate:vi.fn(),onAction:vi.fn(),buttons:{},assistant:{animatedSrc:'/a.gif',staticSrc:'/a.png',onOpen:vi.fn()},account:{onSwitchUser:vi.fn(),onSignOut:vi.fn()},locales:['en-US','fr-FR'],search:async()=>[{id:'result',label:'Result',href:'/result',plane:'customer'}],children:<h1>Content</h1>};}
 it('header assistant toggles controlled visibility and reflects both states without dispatching legacy open',async()=>{
@@ -78,4 +80,19 @@ it('renders declared shared workforce navigation through the shell without chang
  await user.click(screen.getByRole('button',{name:'Function Launcher'}));
  await user.click(await screen.findByRole('button',{name:'Shared work'}));
  expect(navigate).toHaveBeenCalledWith(href);
+});
+
+it('uses the host preference provider for shell language instead of overwriting it with a second stored default',async()=>{
+ const user=userEvent.setup(),props=fixture();
+ const initial={mode:'light' as const,density:'default' as const,fontSize:'default' as const,contentWidth:'default' as const,locale:'zh-CN'};
+ localStorage.setItem('vx-shell:example:customer',JSON.stringify({locale:'en-US'}));
+ const adapter=createPreferenceAdapter({namespace:'host:preferences',locales:['zh-CN','en-US'],defaults:initial});
+ const {container,unmount}=render(<AppPreferencesProvider initial={initial} locales={['zh-CN','en-US']} adapter={adapter}><ProductShell {...props} locales={['zh-CN','en-US']}/></AppPreferencesProvider>);
+ expect(container.querySelector('[data-plane="customer"]')).toHaveAttribute('lang','zh-CN');
+ await user.click(screen.getByRole('button',{name:'语言'}));
+ await user.click(await screen.findByRole('radio',{name:'English'}));
+ await waitFor(()=>expect(adapter.read().locale).toBe('en-US'));
+ expect(container.querySelector('[data-plane="customer"]')).toHaveAttribute('lang','en-US');
+ expect(JSON.parse(localStorage.getItem('vx-shell:example:customer')!).locale).toBe('en-US');
+ unmount();adapter.dispose();
 });

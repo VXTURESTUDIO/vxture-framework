@@ -15,6 +15,7 @@ import { ContentWidthProvider, ContentWidthContainer, ShellContentRegion, useOpt
   ShellThemeToggle, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider, ShellAdminBadge, ShellProductBrand, ShellIconButton, ShellIconGroup, ShellToolboxLink, ShellUserMenu, ShellPreferencePanel,
   ShellPanelPage, ShellPanelSlots, ShellSidebarFrame, useTheme, type IconName, type ShellNavSection, type ShellUserMenuUser, type ShellResourcePanelProps, type ShellPanelSlot, type ShellLauncherGroup } from "@vxture/design-system";
 import { parseSessionSnapshot, type Plane, type SessionSnapshot } from "../contracts/index.js";
+import { useOptionalAppPreferences } from './preferences-react.js';
 import type { DisplayPreferences } from "./preferences.js";
 import { safeShellHref, validateHeaderMode, validateShellDestinations, shellRecipe, nextShellPanel, type ShellPanelKey, type HeaderMode, type ShellDestination, type ProductPageKind, type ProductShellRecipe } from "./index.js";
 
@@ -246,6 +247,7 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   if (settingsHref !== undefined) validateShellDestinations([{ id: 'settings', label: 'Settings', href: settingsHref, plane }], plane, props.routePolicy);
   if (mode.region && props.region === undefined) throw new Error("Header region content required");
   if (mode.region?.overflow === 'compact-variant' && props.regionCompact === undefined) throw new Error('Compact Header region content required');
+  const appPreferences = useOptionalAppPreferences();
   const theme = useTheme();
   const widthPreference = useOptionalContentWidth();
   const [localWidth, setLocalWidth] = useState<"narrow" | "default" | "wide">("default");
@@ -253,7 +255,8 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   const locales = props.locales ?? ['en-US'];
   if (!locales.length || locales.some(code => !/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(code))) throw new Error('Invalid shell locale catalog');
   const localeKey = locales.join(',');
-  const [locale, setLocale] = useState("en-US");
+  const [localLocale, setLocalLocale] = useState(locales[0]!);
+  const locale = appPreferences?.preferences.locale ?? localLocale;
   const width = widthPreference?.value ?? localWidth, setWidth = widthPreference?.setValue ?? setLocalWidth;
   const [panel, setPanel] = useState<ShellPanelKey | null>(null);
   const subpageReturn = useRef<HTMLButtonElement>(null);
@@ -291,8 +294,8 @@ function ProductShellView(props: Omit<ProductShellProps, "scope" | "account" | "
   const generation = useRef(0);
   const preferenceCallback = useRef(props.onPreferencesChange); preferenceCallback.current = props.onPreferencesChange;
   useEffect(() => { preferenceCallback.current?.(Object.freeze({ mode:theme.mode, density:theme.density, fontSize:theme.fontSize, locale, contentWidth: width })); }, [theme.mode, theme.density, theme.fontSize, locale, width]);
-  useEffect(() => { setLocale(locales[0]!); try { const saved = JSON.parse(localStorage.getItem(key) ?? '{}'); if (locales.includes(saved.locale)) setLocale(saved.locale); } catch {} }, [key, localeKey]);
-  const remember = (nextLocale: string, nextWidth: typeof width) => { setLocale(nextLocale); if (nextWidth !== width) setWidth(nextWidth); try { localStorage.setItem(key, JSON.stringify({ locale: nextLocale })); } catch {} };
+  useEffect(() => { if(appPreferences)return; setLocalLocale(locales[0]!); try { const saved = JSON.parse(localStorage.getItem(key) ?? '{}'); if (locales.includes(saved.locale)) setLocalLocale(saved.locale); } catch {} }, [key, localeKey, appPreferences !== null]);
+  const remember = (nextLocale: string, nextWidth: typeof width) => { if(appPreferences){appPreferences.change({locale:nextLocale,contentWidth:nextWidth});return;} setLocalLocale(nextLocale); if (nextWidth !== width) setWidth(nextWidth); try { localStorage.setItem(key, JSON.stringify({ locale: nextLocale })); } catch {} };
   const closeSearch = () => { setQuery(''); setResults([]); generation.current++; };
   useEffect(() => { closeSearch(); setPanel(null); setPanelPage(null); }, [props.activePath, plane, snapshot.status, snapshot.scopeKey, mode.id, blocked]);
   useEffect(() => {

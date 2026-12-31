@@ -1,0 +1,17 @@
+{
+  "sha": "9116d2236fa5fe684935954dd6517dcbf2adf708",
+  "files": [
+    {
+      "file": "bff/auth-bff/src/routers/product-operations.router.ts",
+      "sha256": "480f4f22f21e7e9a0f1063362b1f2654eceb27b5d1ec94066867d1f6f59ceebd"
+    },
+    {
+      "file": "bff/platform-api/src/routers/operations-inventory.router.ts",
+      "sha256": "461e08039191aafe60206a97ac2c7c468d3e3495a4a896ac183bdf1b2f99382e"
+    },
+    {
+      "file": "bff/auth-bff/src/oidc/token-exchange.service.ts",
+      "sha256": "0f5b561c6688e57446b2a38516be65bb7b0565015037681ed1001bb1f9c26ad7"
+    }
+  ]
+}

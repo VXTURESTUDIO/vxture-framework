@@ -3,7 +3,7 @@
   "visibility": "public",
   "packageVisibility": "private",
   "stage": "ready",
-  "stableCandidate": { "version": "2.3.0", "designSystem": "18.1.3" },
+  "stableCandidate": { "version": "2.4.0", "designSystem": "18.1.3" },
   "environment": "package-release",
   "allowedRef": "refs/heads/main",
   "reviewerIds": [163819449],

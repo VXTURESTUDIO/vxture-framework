@@ -26,7 +26,7 @@ function preserves(original:unknown,authorized:unknown,path:string,operation:Pla
   if(Object.keys(source).some(k=>!Object.hasOwn(target,k)||!preserves(source[k],target[k],path+"."+k,operation)))return false;
   return Object.keys(target).filter(k=>!Object.hasOwn(source,k)).every(k=>{
     if(path===""&&operation.startsWith("commercial."))return ["product","workspace_id","end_user_id"].includes(k);
-    if(path===""&&operation.startsWith("workforce."))return k==="subject_token"||k==="product_id";
+    if(path===""&&operation.startsWith("workforce."))return k==="subject_token"||k==="task_grant_id"||k==="product_id";
     if(path===""&&operation.startsWith("atlas."))return ["tenantId","workspaceId","applicationId","applicationType","userId"].includes(k);
     return operation==="runos.mcp"&&path===".params._meta.vxture"&&k==="delegation_token";
   });
@@ -63,15 +63,19 @@ export function createRegisteredHttpBinding(host:RegisteredPlatformHost,options:
       if(!samePlatformContext(input.context,parsePlatformContext(await withinPlatformSignal(()=>host.current(),input.signal))))throw new PlatformProtocolError("context_changed",input.operation);
       const url=new URL(spec.path,registered);
       for(const[key,value]of Object.entries(input.query))url.searchParams.set(key,value);
+      const form=input.operation==='workforce.execution-ticket';
+      if(form&&(!input.body||typeof input.body!=='object'||Array.isArray(input.body)||Object.entries(input.body).some(([key,value])=>typeof value!=='string'||key.length>128||value.length>32768)))throw new PlatformProtocolError('invalid_input',input.operation);
       const headers=new Headers(input.headers);if(!headers.has("accept"))headers.set("accept","application/json");
-      if(spec.method!=="GET")headers.set("content-type","application/json");
-      const prepared=new Request(url,{method:spec.method,headers,body:spec.method==="GET"?null:JSON.stringify(input.body),...{cache:"no-store" as const},credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:input.signal});
+      if(spec.method!=="GET")headers.set("content-type",form?"application/x-www-form-urlencoded":"application/json");
+      const prepared=new Request(url,{method:spec.method,headers,body:spec.method==="GET"?null:form?new URLSearchParams(input.body as Record<string,string>).toString():JSON.stringify(input.body),...{cache:"no-store" as const},credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:input.signal});
       const authorized=await withinPlatformSignal(()=>host.authorize(input.operation,input.context,prepared),input.signal);
       const target=new URL(authorized.url);
       if(target.origin!==registered||target.pathname!==spec.path||target.username||target.password||target.hash||authorized.method!==spec.method||authorized.headers.has("cookie")||authorized.headers.has("proxy-authorization")||authorized.headers.has("host"))throw new PlatformProtocolError("invalid_input",input.operation);
       if(spec.method!=="GET"){
         let body:unknown;
-        try{body=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await withinPlatformSignal(()=>boundedBytes(authorized.clone().body,16*1024*1024),input.signal)));}
+        try{const text=new TextDecoder("utf-8",{fatal:true}).decode(await withinPlatformSignal(()=>boundedBytes(authorized.clone().body,16*1024*1024),input.signal));
+          if(form){const fields=new URLSearchParams(text);if([...fields.keys()].some(key=>fields.getAll(key).length!==1))throw Error();body=Object.fromEntries(fields);}else body=JSON.parse(text);
+        }
         catch{throw new PlatformProtocolError("invalid_input",input.operation);}
         if(!preserves(input.body,body,"",input.operation))throw new PlatformProtocolError("invalid_input",input.operation);
         if(contract&&input.operation.startsWith("atlas.")){
