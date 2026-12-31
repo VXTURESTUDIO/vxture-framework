@@ -12,6 +12,14 @@ The root, contracts and gates entries are pure ESM with no React, Node or DS dep
 
 Snapshots are strict version1 presentation DTOs. Parse failures do not echo input. Customer/workforce are distinct branches; unknown resource values stay null. These DTOs and opaque scope keys never grant API authority. The host supplies controlled state, owns authorization and decides when to enter/clear/dispose a scope coordinator. A lease is valid only in its creating coordinator and generation; late responses must be discarded. No write is replayed automatically.
 
+Initialize the /client session client with `initialSnapshot` when your server
+already projected the current session. Use `client.current()` to render the
+first view, then `client.read()` to refresh through the existing session route.
+Subscribe on client mount to begin listening for revocation while the refresh
+is in flight. A failed read can leave that display seed available, while a
+successful anonymous response, revocation or reset clears the authenticated
+display. The host still resolves each access decision on the server.
+
 See the workspace PF01 implementation guide for real tarball, browser, SSR, RSC and Next consumer checks.
 
 PF02 exports GateCard, GatePage and GateRecovery from /gates/react. Import /styles/gates.css alongside the published DS styles and Tailwind source scanning. One card serves standalone, landing and recovery modes. Product configuration supplies branding, locale, verified presentation identity, copy, action labels, same-origin host routes and recheck callbacks. The gates entry resolves 18 customer states and a separate staff subset; rendering never grants API access. Default routes are host conventions, not newly invented platform endpoints. Member presets expose no billing action. All recovery destinations open a new tab, keeping the mounted draft intact; Escape cannot dismiss a blocking recovery gate. Native dialog handles top-layer focus and inert content, while DS provides buttons, avatar, locale control, brand and legal footer.

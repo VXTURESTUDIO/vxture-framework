@@ -6,6 +6,8 @@ export class SessionClientError extends Error {
 interface EventStream { readonly readyState: number; addEventListener(type: string, listener: () => void): void; close(): void }
 export interface CustomerSessionClientOptions {
   readonly sessionPath?: string; readonly accessPath?: string; readonly eventsPath?: string;
+  /** Display-only snapshot from this product's verified server session. */
+  readonly initialSnapshot?: SessionSnapshot;
   readonly transport?: typeof fetch; readonly openEvents?: (path: string) => EventStream;
 }
 export interface AccessPresentation { readonly status: "open" | "closed"; readonly reason: string | null; readonly dataAccess: boolean }
@@ -22,8 +24,15 @@ function createPlaneSessionClient(plane: "customer" | "workforce", options: Cust
   for (const path of Object.values(paths)) if (!/^\/(?!\/)[A-Za-z0-9/_-]+$/.test(path)) throw new SessionClientError("invalid_response");
   const request = options.transport ?? globalThis.fetch.bind(globalThis);
   const open = options.openEvents ?? (typeof EventSource === "undefined" ? undefined : (path: string) => new EventSource(path));
+  function parseSnapshot(value: unknown): SessionSnapshot {
+    try {
+      const parsed = parseSessionSnapshot(value);
+      if (parsed.plane === plane) return parsed;
+    } catch {}
+    throw new SessionClientError("invalid_response");
+  }
   let epoch = 0, disposed = false;
-  let snapshot: SessionSnapshot | null = null;
+  let snapshot = options.initialSnapshot === undefined ? null : parseSnapshot(options.initialSnapshot);
   let pending: { promise: Promise<SessionSnapshot>; epoch: number } | null = null;
   let pendingAccess: { promise: Promise<AccessPresentation>; epoch: number } | null = null;
   let limitedUntil = 0;
@@ -76,10 +85,7 @@ function createPlaneSessionClient(plane: "customer" | "workforce", options: Cust
       alive(); if (pending?.epoch === epoch) return pending.promise;
       const generation = epoch;
       const promise = (async () => {
-        const raw = await readJson(paths.session, generation);
-        let next: SessionSnapshot;
-        try { next = parseSessionSnapshot(raw); } catch { throw new SessionClientError("invalid_response"); }
-        if (next.plane !== plane) throw new SessionClientError("invalid_response");
+        const next = parseSnapshot(await readJson(paths.session, generation));
         if (snapshot?.scopeKey !== next.scopeKey) cancel();
         snapshot = next; connect(); return next;
       })();
