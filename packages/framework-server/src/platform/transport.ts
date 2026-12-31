@@ -24,6 +24,13 @@ export const PLATFORM_OPERATIONS = {
   "workforce.context": { method: "POST", path: "/oidc/operations/context", effect: "query" },
   "workforce.usage": { method: "POST", path: "/oidc/operations/usage/query", effect: "query" },
   "workforce.costs": { method: "POST", path: "/oidc/operations/costs/query", effect: "query" },
+  "workforce.task-grants-create": { method: "POST", path: "/oidc/operations/task-grants/create", effect: "command" },
+  "workforce.task-grants-read": { method: "POST", path: "/oidc/operations/task-grants/read", effect: "query" },
+  "workforce.task-grants-revoke": { method: "POST", path: "/oidc/operations/task-grants/revoke", effect: "command" },
+  "workforce.execution-ticket": { method: "POST", path: "/oidc/token", effect: "command" },
+  "workforce.inventory-token": { method: "POST", path: "/oidc/operations/metering-token", effect: "query" },
+  "inventory.report": { method: "PUT", path: "/usage/operations/gauge", effect: "command" },
+  "inventory.capacity": { method: "GET", path: "/usage/operations/gauges", effect: "query" },
   "atlas.models": { method: "GET", path: "/v1/models", effect: "query" },
   "atlas.routes": { method: "GET", path: "/v1/model-routes", effect: "query" },
   "atlas.contract": { method: "GET", path: "/.well-known/vxture-contract", effect: "query" },
@@ -138,7 +145,7 @@ export function createPlatformTransport(binding: TrustedPlatformBinding, operati
       catch { throw new PlatformProtocolError(initialSignal.aborted ? "cancelled" : "unavailable", id); }
       guard(id);
       if(expected&&!samePlatformContext(expected,before))throw new PlatformProtocolError("context_changed",id);
-      if (id.startsWith("workforce.") && before.plane !== "workforce" || id.startsWith("commercial.") && before.plane !== "customer") throw new PlatformProtocolError("denied", id);
+      if ((id.startsWith("workforce.") || id.startsWith("inventory.")) && before.plane !== "workforce" || id.startsWith("commercial.") && before.plane !== "customer") throw new PlatformProtocolError("denied", id);
       const permitted = new Set(["accept", "content-type", "mcp-protocol-version", "idempotency-key", "if-match", "x-request-id"]);
       if (Object.entries(headers).some(([key, value]) => !permitted.has(key.toLowerCase()) || typeof value !== "string" || /[\r\n]/.test(value) || value.length > 1024)) throw new PlatformProtocolError("invalid_input", id);
       if (Object.entries(query).some(([key, value]) => !text(key) || typeof value !== "string" || value.length > 2048 || /[\u0000-\u001f]/.test(value))) throw new PlatformProtocolError("invalid_input", id);

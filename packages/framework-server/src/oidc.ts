@@ -288,12 +288,12 @@ function createOidcOperations(config: OidcClientConfig, authorization: () => Pro
       if (purpose === "session" && cfg.plane !== "workforce") validateCustomerClaims(claims, cfg.clientId);
       return true;
     },
-    async exchangeService(workspaceId: string | null, purpose: "workspace" | "provisioning-read") {
-      if(cfg.plane==='workforce'||!['workspace','provisioning-read'].includes(purpose)||purpose==='workspace'&&(typeof workspaceId!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(workspaceId))||purpose==='provisioning-read'&&workspaceId!==null)throw new CustomerProtocolError('invalid_input');
-      const scope=purpose==='workspace'?'tool:vxture':'provisioning:read';
-      const raw=await post(new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:token-exchange',audience:'vxture',scope,...(workspaceId===null?{}:{workspace_id:workspaceId})}));
-      const claims=await verify(String(raw.access_token),'vxture'),actor=claims.act as Record<string,unknown>|undefined;
-      if(claims.aud!=='vxture'||actor?.sub!==cfg.productCode||claims.mode!=='service'||claims.scope!==scope||claims.sub!==undefined||!Number.isSafeInteger(claims.exp)||Number(claims.exp)<=Date.now()/1000||purpose==='workspace'&&claims.workspace_id!==workspaceId||purpose==='provisioning-read'&&[claims.workspace_id,claims.org_id,claims.tenant_id].some(v=>v!==undefined))throw new CustomerProtocolError('invalid_response');
+    async exchangeService(workspaceId: string | null, purpose: "workspace" | "provisioning-read", audience: "vxture" | "atlas" | "runos" = "vxture") {
+      if(cfg.plane==='workforce'||!['vxture','atlas','runos'].includes(audience)||purpose==='provisioning-read'&&audience!=='vxture'||!['workspace','provisioning-read'].includes(purpose)||purpose==='workspace'&&(typeof workspaceId!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(workspaceId))||purpose==='provisioning-read'&&workspaceId!==null)throw new CustomerProtocolError('invalid_input');
+      const scope=purpose==='workspace'?'tool:'+audience:'provisioning:read';
+      const raw=await post(new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:token-exchange',audience,scope,...(workspaceId===null?{}:{workspace_id:workspaceId})}));
+      const claims=await verify(String(raw.access_token),audience),actor=claims.act as Record<string,unknown>|undefined;
+      if(claims.aud!==audience||actor?.sub!==cfg.productCode||claims.mode!=='service'||claims.scope!==scope||claims.sub!==undefined||['delegated','realm','userType','active_org','active_workspace'].some(key=>claims[key]!==undefined)||!Number.isSafeInteger(claims.iat)||!Number.isSafeInteger(claims.exp)||Number(claims.iat)>Date.now()/1000+30||Number(claims.exp)<=Date.now()/1000||Number(claims.exp)<=Number(claims.iat)||Number(claims.exp)-Number(claims.iat)>300||purpose==='workspace'&&claims.workspace_id!==workspaceId||purpose==='provisioning-read'&&[claims.workspace_id,claims.org_id,claims.tenant_id].some(v=>v!==undefined))throw new CustomerProtocolError('invalid_response');
       return Object.freeze({token:String(raw.access_token),expiresAt:claims.exp as number});
     },
     async exchangeCode(code: string, verifier: string, nonce: string): Promise<ServerSession> {
@@ -363,7 +363,7 @@ export function createBoundOidcClient(namespace: string, plane: "customer" | "wo
     refresh: (previous: ServerSession) => use(client => client.refresh(previous)),
     exchangeObo: (request: OboRequest) => use(client => client.exchangeObo(request)),
     exchangeResource: (request: OboRequest, audience: string) => use(client => client.exchangeResource(request, audience)),
-    exchangeService: (workspace: string | null, purpose: "workspace" | "provisioning-read") => use(client => client.exchangeService(workspace, purpose)),
+    exchangeService: (workspace: string | null, purpose: "workspace" | "provisioning-read", audience: "vxture" | "atlas" | "runos" = "vxture") => use(client => client.exchangeService(workspace, purpose, audience)),
     profile: (token: string, subject: string) => use(client => client.profile(token, subject)),
     async central(session: ServerSession): Promise<boolean> {
       if (!session.sid || !session.accessToken) throw new CustomerProtocolError("invalid_input");
