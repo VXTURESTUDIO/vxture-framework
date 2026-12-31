@@ -9,7 +9,7 @@ const out=resolve(root,'output/showcase-extended');await mkdir(out,{recursive:tr
 const report={passed:false,inputDigest:await inputDigest(),buildDigest:await buildDigest(),scope:'Local candidate showcase, sample transport only',cases:[],geometry:[],errors:[],screenshots:[]};
 const browser=await chromium.launch();
 try {
- const page=await browser.newPage({viewport:{width:1868,height:1000},reducedMotion:'reduce'});page.setDefaultTimeout(20000);await page.addInitScript(()=>{for(const plane of ['customer','workforce'])if(!localStorage.getItem('vx-shell:showcase:'+plane))localStorage.setItem('vx-shell:showcase:'+plane,JSON.stringify({locale:'en-US',width:'default'}));});page.on('pageerror',e=>report.errors.push(e.message));
+ const page=await browser.newPage({viewport:{width:1868,height:1000},reducedMotion:'reduce'});page.setDefaultTimeout(20000);await page.addInitScript(()=>{if(!localStorage.getItem('frame:display'))localStorage.setItem('frame:display',JSON.stringify({mode:'light',density:'default',fontSize:'default',locale:'en-US',contentWidth:'default'}));for(const plane of ['customer','workforce'])if(!localStorage.getItem('vx-shell:showcase:'+plane))localStorage.setItem('vx-shell:showcase:'+plane,JSON.stringify({locale:'en-US',width:'default'}));});page.on('pageerror',e=>report.errors.push(e.message));
  const go=async path=>{await page.goto(url+path);await page.locator('[data-showcase-ready=true]').waitFor();};
  const dialog=()=>page.locator('[role=dialog]:not([data-closed])');
  const settle=async()=>page.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})));});
