@@ -32,13 +32,14 @@ it("uses the server gate state and retains its guidance during a manual check", 
   expect(check).toHaveBeenCalledOnce();
 });
 
-it("runs a browser-only entry check without rendering a checking card", async () => {
+it("keeps a visible checking card until the browser entry check resolves", async () => {
   const check = vi.fn(async () => ({ state: "signin" as const }));
   render(<ThemeProvider>
     <CustomerGatePage check={check} navigation={navigation} destination={destination}
       productName="Example" locale="en-US" brandHref="/" copyright="Example" legalLinks={[]} />
   </ThemeProvider>);
-  expect(screen.queryByRole("heading", { name: "Checking access" })).toBeNull();
+  expect(screen.getByRole("heading", { name: "Checking access" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Checking access" }).closest("section")).toHaveAttribute("aria-busy", "true");
   expect(await screen.findByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
   expect(check).toHaveBeenCalledOnce();
 });
@@ -105,4 +106,31 @@ it('retains declared shared workforce links through the real gate and brand cont
    selection={{plane:'workforce',state:'changed'}} routes={{restart:href}}
    onRecheck={()=>{}} copyright="Example" legalLinks={[]}/></ThemeProvider>);
  expect(screen.getByRole('link',{name:'Start again'})).toHaveAttribute('href',href);
+});
+
+
+it("stops an automatic same-page entry loop and retains a visible recovery card", async () => {
+  const previous = window.location.href;
+  window.history.replaceState({}, "", destination);
+  const check = vi.fn(async () => ({state: null}));
+  try {
+    render(<ThemeProvider><CustomerGatePage check={check} navigation={navigation} destination={destination}
+      productName="Example" locale="en-US" brandHref="/" copyright="Example" legalLinks={[]} /></ThemeProvider>);
+    expect(await screen.findByRole("heading", {name: "Workspace is not ready"})).toBeVisible();
+    expect(screen.getByRole("button", {name: "Check again"})).toBeEnabled();
+    expect(check).toHaveBeenCalledOnce();
+  } finally { window.history.replaceState({}, "", previous); }
+});
+
+it("shows the host waiting reason and bilingual product value around the checking card", async () => {
+  const check = vi.fn(() => new Promise<{state: "signin"}>(() => {}));
+  render(<ThemeProvider><CustomerGatePage check={check} navigation={navigation} destination={destination}
+    checkingCopy={{title: "Checking the knowledge workspace", hint: "Confirming your account and workspace."}}
+    positioning="AGENT KNOWLEDGE" description="Product value" descriptionSecondary="Secondary value"
+    productName="Example" locale="en-US" brandHref="/" copyright="Example" legalLinks={[]} /></ThemeProvider>);
+  expect(screen.getByRole("heading", {name: "Checking the knowledge workspace"})).toBeVisible();
+  expect(screen.getByText("Confirming your account and workspace.")).toBeVisible();
+  expect(screen.getByText("AGENT KNOWLEDGE")).toBeVisible();
+  expect(screen.getByText("Product value")).toBeVisible();
+  expect(screen.queryByRole("link", {name: "Continue sign in"})).toBeNull();
 });
