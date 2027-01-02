@@ -133,6 +133,7 @@ try{
     const style=await page.addStyleTag({content:css});let rejected=false;try{check(await metrics(),'standard');}catch{rejected=true;}assert.ok(rejected,name);report.negativeControls.push(name);await style.evaluate(e=>e.remove());
   }
   await writeFile(resolve(directory,'shell.html'),await page.content());
+  await page.setViewportSize({width:1440,height:900});
   await page.goto('http://127.0.0.1:'+port+'/context');
   const context = page.getByRole('group', {name:'Current section'});
   const header = page.locator('.vx-product-header');
