@@ -61,7 +61,8 @@
     "./styles/gates.css": "./styles/gates.css",
     "./shell": {
       "types": "./dist/shell/index.d.ts",
-      "import": "./dist/shell/index.js"
+      "import": "./dist/shell/index.js",
+      "module-sync": "./dist/shell/index.js"
     },
     "./shell/react": {
       "types": "./dist/shell/react.d.ts",
