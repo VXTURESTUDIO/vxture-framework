@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { UserIdentityCompact, ShellAdminBadge, ShellFooter, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider } from "@vxture/design-system";
+import { UserIdentityCompact, ShellAdminBadge, ShellFooter, Spinner, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider } from "@vxture/design-system";
 import { ProtectedInteractionContext } from "./session-context.js";
 import { TenantScopePicker, tenantScopeLabel } from "../shell/tenant-scope-picker.js";
 import { useProductTenantSwitcher } from "../shell/tenant-panel.js";
@@ -250,12 +250,13 @@ export function PublicEntryShell(props: PublicEntryShellProps) {
 
 export function GatePage(props: GatePageProps) {
   const checking = props.selection.state === "checking";
+  const status = checking ? resolveGate(props.selection, props.locale).title : null;
   return <PublicEntryShell {...props} plane={props.selection.plane}>
     <main className="vxf-gate-main"><div className="vxf-gate-inner">
       {props.positioning && <p className="vxf-gate-positioning vx-entry-eyebrow" data-tone={props.selection.plane === "workforce" ? "warning" : "brand"}>{props.positioning}</p>}
-      {checking
-        ? <p role="status" className="sr-only">{resolveGate(props.selection, props.locale).title}</p>
-        : <GateCard {...props} />}
+      {status ? <p role="status" className="vxf-gate-transition-cue">
+        <Spinner size="xs" />{status}
+      </p> : <GateCard {...props} />}
       {(props.description || props.descriptionSecondary) && <div className="vxf-gate-description"><p>{props.description}</p>{props.descriptionSecondary && <p>{props.descriptionSecondary}</p>}</div>}
     </div>
     </main>

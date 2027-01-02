@@ -93,7 +93,16 @@ try {
             const status = main.getByRole('status');
             await status.waitFor({ state: 'attached' });
             assert.equal(await status.textContent(), model.title);
-            assert.equal(await status.getAttribute('class'), 'sr-only');
+            const opacity = await status.evaluate(element => {
+              const animation = element.getAnimations().find(animation => animation.animationName === 'vxf-gate-reveal-cue');
+              if (!animation) throw new Error('The checking status requires a delayed reveal');
+              animation.pause();
+              animation.currentTime = 349;
+              const before = getComputedStyle(element).opacity;
+              animation.currentTime = 350;
+              return [before, getComputedStyle(element).opacity];
+            });
+            assert.deepEqual(opacity, ['0', '1']);
             assert.equal(await main.locator('.vxf-gate-card').count(), 0);
             assert.equal(await page.getByRole('dialog').count(), 0);
             report.cases.push({ viewportWidth: width, plane, locale, state, presentation: 'status-only' });
@@ -108,6 +117,11 @@ try {
       }
     }
     await page.getByLabel('Plane', { exact: true }).selectOption('customer');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.getByLabel('State', { exact: true }).selectOption('checking');
+    const cue = page.getByRole('main').getByRole('status');
+    assert.equal(await cue.locator(':scope > :first-child').evaluate(element => getComputedStyle(element).display), 'none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.getByLabel('State', { exact: true }).selectOption('unavailable');
     for (const density of ['compact', 'default', 'comfortable']) for (const font of ['small', 'default', 'large']) {
       await page.evaluate(({ density, font }) => { document.documentElement.className = `density-${density} vx-font-${font}`; }, { density, font });

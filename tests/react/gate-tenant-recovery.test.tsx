@@ -32,14 +32,16 @@ it("uses the server gate state and retains its guidance during a manual check", 
   expect(check).toHaveBeenCalledOnce();
 });
 
-it("runs a browser-only entry check without rendering a checking card", async () => {
+it("renders a lightweight status during the browser-only check and removes it at the next view", async () => {
   const check = vi.fn(async () => ({ state: "signin" as const }));
   render(<ThemeProvider>
     <CustomerGatePage check={check} navigation={navigation} destination={destination}
       productName="Example" locale="en-US" brandHref="/" copyright="Example" legalLinks={[]} />
   </ThemeProvider>);
   expect(screen.queryByRole("heading", { name: "Checking access" })).toBeNull();
+  expect(screen.getByRole("status")).toHaveTextContent("Checking access");
   expect(await screen.findByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
+  expect(screen.queryByText("Checking access")).not.toBeInTheDocument();
   expect(check).toHaveBeenCalledOnce();
 });
 

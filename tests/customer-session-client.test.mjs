@@ -11,6 +11,63 @@ test('customer client coalesces reads per instance; switching scope isolates dra
   scope = 'one'; await client.read(); assert.equal(client.readDraft('conversation'), 'draft-one');
   client.dispose(); assert.throws(() => client.current(), /disposed/);
 });
+test('initial display renders without a read and an early revocation defeats a pending reply', async () => {
+  const initial = snapshot('initial');
+  let finish, revoke, signal;
+  let calls = 0;
+  const client = createCustomerSessionClient({
+    initialSnapshot: initial,
+    transport: async (_path, init) => {
+      calls++;
+      signal = init.signal;
+      return new Promise(resolve => { finish = resolve; });
+    },
+    openEvents: () => ({
+      readyState: 1,
+      addEventListener(type, listener) { assert.equal(type, 'revoked'); revoke = listener; },
+      close() {},
+    }),
+  });
+  assert.deepEqual(client.current(), initial);
+  assert.equal(calls, 0);
+  let notifications = 0;
+  const unsubscribe = client.subscribe(() => { notifications++; });
+  assert.equal(typeof revoke, 'function');
+  const read = client.read();
+  revoke();
+  assert.equal(notifications, 1);
+  assert.ok(signal.aborted);
+  finish(Response.json(initial));
+  await assert.rejects(read, { code: 'stale' });
+  assert.equal(client.current().status, 'anonymous');
+  unsubscribe();
+  client.dispose();
+});
+
+test('initial display is plane-checked and never supplies an access decision', async () => {
+  const initial = snapshot('initial');
+  for (const invalid of [{ ...initial, accessToken: 'invalid' }, {
+    schemaVersion: 1, plane: 'workforce', status: 'anonymous', scopeKey: null, person: null,
+  }]) {
+    assert.throws(() => createCustomerSessionClient({ initialSnapshot: invalid }), { code: 'invalid_response' });
+  }
+  const paths = [];
+  const client = createCustomerSessionClient({
+    initialSnapshot: initial,
+    transport: async path => {
+      paths.push(path);
+      return path === '/api/access'
+        ? Response.json({ status: 'closed', reason: 'workspace', dataAccess: false }, { status: 403 })
+        : new Response(null, { status: 503 });
+    },
+  });
+  assert.equal((await client.readAccess()).dataAccess, false);
+  await assert.rejects(client.read(), { code: 'unavailable' });
+  assert.deepEqual(paths, ['/api/access', '/auth/session']);
+  assert.deepEqual(client.current(), initial);
+  client.dispose();
+});
+
 test('reset cancels pending requests and ABA replies cannot replace current scope', async () => {
   let finish, signal;
   const client = createCustomerSessionClient({ transport: async (_url, init) => { signal = init.signal; return new Promise(resolve => { finish = resolve; }); } });
