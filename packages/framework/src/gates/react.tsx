@@ -207,9 +207,9 @@ export function CustomerGatePage({ check, navigation, destination, failure, init
     title: "\u5de5\u4f5c\u7a7a\u95f4\u5c1a\u672a\u5c31\u7eea",
     hint: "\u8bbf\u95ee\u68c0\u67e5\u5df2\u5b8c\u6210\uff0c\u9875\u9762\u5c1a\u672a\u51c6\u5907\u597d\u3002\u8bf7\u91cd\u65b0\u68c0\u67e5\uff1b\u6301\u7eed\u51fa\u73b0\u65f6\u8bf7\u8054\u7cfb\u652f\u6301\u3002",
   } : {title: "Workspace is not ready", hint: "The access check completed, but this page is not ready. Check again, or contact support if this continues."};
-  return <GatePage {...chrome}
-    copy={result?.entryBlocked ? entryCopy : selection.state === "checking" ? checkingCopy ?? chrome.copy : chrome.copy}
-    selection={{ plane: "customer", state: result?.state ?? failure ?? initialState ?? "checking" }}
+  const copy = result?.entryBlocked ? entryCopy : selection.state === "checking" ? checkingCopy ?? chrome.copy : chrome.copy;
+  return <GatePage {...chrome} {...(copy ? {copy} : {})}
+    selection={selection}
     routes={{ ...routes, signin: navigation.signInHref(target) }}
     tenantRecoveryDestination={target}
     onRecheck={() => {
