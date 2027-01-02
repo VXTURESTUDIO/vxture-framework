@@ -25,7 +25,7 @@ it("uses the server gate state and retains its guidance during a manual check", 
   expect(screen.queryByRole("heading", { name: "Checking access" })).toBeNull();
   await user.click(retry);
   expect(retry).toBeDisabled();
-  expect(screen.getByRole("heading", { name: "Access is temporarily unavailable" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Unable to complete the access check" })).toBeVisible();
   finish({ state: "signin" });
   const signin = await screen.findByRole("link", { name: "Continue sign in" });
   expect(signin).toHaveAttribute("href", navigation.signInHref(destination));
