@@ -138,22 +138,43 @@ try{
   const header = page.locator('.vx-product-header');
   await context.getByText('Consultation', {exact:true}).waitFor();
   report.pageContext = [];
-  for (const width of [1440,390]) {
+  for (const width of [1440, 768, 767, 390, 320, 1440]) {
     await page.setViewportSize({width,height:900});
+    await settle();
     const layout = await header.evaluate(e => {
       const brand = e.querySelector('[data-group="G2"]').getBoundingClientRect();
       const context = e.querySelector('[data-page-context]').getBoundingClientRect();
+      const launcher = e.querySelector('[data-group="G1"]').getBoundingClientRect();
       const tools = e.querySelector('[data-slot="shell-header-actions"]').getBoundingClientRect();
-      return { brand: {right:brand.right, bottom:brand.bottom}, context: {left:context.left, top:context.top, right:context.right}, tools: {right:tools.right, left:tools.left} };
+      return {
+        brand: { right: brand.right },
+        context: { left: context.left, right: context.right, height: context.height },
+        tools: { right: tools.right, left: tools.left },
+        launcherCenter: launcher.top + launcher.height / 2,
+        toolsCenter: tools.top + tools.height / 2,
+        headerHeight: e.getBoundingClientRect().height,
+        scrollWidth: e.scrollWidth,
+        clientWidth: e.clientWidth,
+      };
     });
+    const compact = width < 768;
     assert.ok(layout.tools.right <= width, `Header controls overflow at ${width}px: ${JSON.stringify(layout)}`);
-    assert.ok(layout.context.right <= width, 'Context must stay inside the viewport');
-    if (width === 390) assert.ok(layout.context.top >= layout.brand.bottom, 'Context must use the second phone row');
-    else assert.ok(layout.context.left >= layout.brand.right && layout.context.right <= layout.tools.left, 'Context must fit between brand and tools');
+    if (compact) {
+      await context.waitFor({state:'hidden'});
+      assert.equal(layout.context.height, 0);
+      assert.equal(layout.headerHeight, 48);
+      assert.equal(layout.launcherCenter, layout.toolsCenter);
+      assert.equal(layout.scrollWidth, layout.clientWidth);
+    } else {
+      await context.waitFor();
+      assert.ok(layout.context.left >= layout.brand.right && layout.context.right <= layout.tools.left, 'Context must fit between brand and tools');
+    }
     await search.click(); await searchDialog.waitFor();
     await context.waitFor({state:'hidden'});
     await page.keyboard.press('Escape');
-    await context.getByText('Supplier contract research and acceptance review', {exact:true}).waitFor();
+    await searchDialog.waitFor({state:'hidden'});
+    await context.getByText('Supplier contract research and acceptance review', {exact:true})
+      .waitFor({state: compact ? 'hidden' : 'visible'});
     report.pageContext.push({width, ...layout});
   }
   assert.deepEqual(errors,[]);report.passed=true;await writeFile(resolve(directory,'report.json'),JSON.stringify(report,null,2)+'\n');

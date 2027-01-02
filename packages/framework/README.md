@@ -91,10 +91,10 @@ Header mode. FW composes the panels with DS controls.
 Pass `headerContext={{ details: [projectName] }}` to a customer subpage to
 show its active catalog section and optional labels in the Header. Set
 `activePath` to the owning catalog destination on detail pages. A page may
-supply `sectionLabel` for explicitly named workspaces. FW places the context
-beside the brand on desktop and below the controls on narrow screens. The
-Launcher remains the section switcher. When the search overlay opens, the
-context labels stay mounted and become visible again when search closes.
+supply `sectionLabel` for explicitly named workspaces. FW shows the context
+beside the brand at 768 px and above. Narrower screens use one Header row
+with the Launcher as the section switcher. In the wide Header, closing
+the search overlay restores the context labels.
 Home, operations and routes using an explicit Header region retain their
 configured Header.
 
