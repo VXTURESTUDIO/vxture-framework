@@ -56,6 +56,8 @@ assert.equal(typeof basicClientAuthorization,'function');
 assert.throws(()=>parseCommercialEnvelope({workspace_id:'fixture',product:'fixturea'},'fixture','fixturea'),CustomerProtocolError);
 `);
 run(process.execPath, ['pure.mjs'], pure);
+run(process.execPath, ['--input-type=commonjs', '-e',
+  "require('node:assert/strict').equal(typeof require('@vxturestudio/app-framework/shell').createProductCatalog, 'function')"], pure);
 run(process.execPath, ['--conditions=react-server', 'pure.mjs'], pure);
 const browserFailure = run(process.execPath, ['--conditions=browser', 'pure.mjs'], pure, 1);
 assert.match(browserFailure.stderr, /ERR_PACKAGE_PATH_NOT_EXPORTED/);
