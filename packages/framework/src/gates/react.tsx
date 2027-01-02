@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { UserIdentityCompact, ShellAdminBadge, ShellFooter, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ShellBrandIdentity, ShellPlatformBrand, ShellIconButton, ShellIconGroup, ShellLocaleSwitcher, ShellFullscreenToggle, FullscreenProvider } from "@vxture/design-system";
 import { ProtectedInteractionContext } from "./session-context.js";
 import { TenantScopePicker, tenantScopeLabel } from "../shell/tenant-scope-picker.js";
@@ -159,7 +159,7 @@ export function createCustomerGateCheck(project: (body: unknown) => CustomerGate
   };
 }
 
-export function CustomerGatePage({ check, navigation, destination, failure, initialState, routes, ...chrome }: Omit<GatePageProps,
+export function CustomerGatePage({ check, navigation, destination, failure, initialState, checkingCopy, routes, ...chrome }: Omit<GatePageProps,
   "selection" | "onRecheck" | "pending" | "tenantRecoveryDestination"> & {
     readonly check: () => Promise<GateCheck>;
     readonly navigation: ReturnType<typeof createProductAccessNavigation>;
@@ -167,10 +167,13 @@ export function CustomerGatePage({ check, navigation, destination, failure, init
     readonly failure?: SignInFailure;
     /** An access result the product already resolved on the server. */
     readonly initialState?: CustomerGateState;
+    /** Visible waiting guidance for the host entry check. */
+    readonly checkingCopy?: { readonly title: string; readonly hint: string };
   }) {
   const [attempt, setAttempt] = useState(failure || initialState ? 0 : 1);
-  const [result, setResult] = useState<(GateCheck & { attempt: number }) | undefined>();
+  const [result, setResult] = useState<(GateCheck & { attempt: number; entryBlocked?: boolean }) | undefined>();
   const [rateWait, setRateWait] = useState(false);
+  const manualCheck = useRef(false);
   const target = navigation.destination(destination);
   const checking = attempt > 0 && result?.attempt !== attempt;
 
@@ -179,7 +182,12 @@ export function CustomerGatePage({ check, navigation, destination, failure, init
     let current = true;
     void Promise.resolve().then(check).catch((): GateCheck => ({ state: "connection" })).then(next => {
       if (!current) return;
-      if (next.state === null) window.location.replace(target);
+      if (next.state === null) {
+        if (!manualCheck.current && new URL(target, window.location.href).href === window.location.href) {
+          setResult({state: "unavailable", attempt, entryBlocked: true});
+          setRateWait(false);
+        } else window.location.replace(target);
+      }
       else {
         setResult({ ...next, attempt });
         setRateWait(next.retryAt !== undefined);
@@ -194,12 +202,19 @@ export function CustomerGatePage({ check, navigation, destination, failure, init
     return () => window.clearTimeout(timer);
   }, [result]);
 
+  const selection = {plane: "customer" as const, state: result?.state ?? failure ?? initialState ?? "checking"};
+  const entryCopy = chrome.locale === "zh-CN" ? {
+    title: "\u5de5\u4f5c\u7a7a\u95f4\u5c1a\u672a\u5c31\u7eea",
+    hint: "\u8bbf\u95ee\u68c0\u67e5\u5df2\u5b8c\u6210\uff0c\u9875\u9762\u5c1a\u672a\u51c6\u5907\u597d\u3002\u8bf7\u91cd\u65b0\u68c0\u67e5\uff1b\u6301\u7eed\u51fa\u73b0\u65f6\u8bf7\u8054\u7cfb\u652f\u6301\u3002",
+  } : {title: "Workspace is not ready", hint: "The access check completed, but this page is not ready. Check again, or contact support if this continues."};
   return <GatePage {...chrome}
+    copy={result?.entryBlocked ? entryCopy : selection.state === "checking" ? checkingCopy ?? chrome.copy : chrome.copy}
     selection={{ plane: "customer", state: result?.state ?? failure ?? initialState ?? "checking" }}
     routes={{ ...routes, signin: navigation.signInHref(target) }}
     tenantRecoveryDestination={target}
     onRecheck={() => {
       if (checking || rateWait) return;
+      manualCheck.current = true;
       setAttempt(count => count + 1);
     }}
     pending={checking || rateWait}
@@ -249,13 +264,10 @@ export function PublicEntryShell(props: PublicEntryShellProps) {
 }
 
 export function GatePage(props: GatePageProps) {
-  const checking = props.selection.state === "checking";
   return <PublicEntryShell {...props} plane={props.selection.plane}>
     <main className="vxf-gate-main"><div className="vxf-gate-inner">
       {props.positioning && <p className="vxf-gate-positioning vx-entry-eyebrow" data-tone={props.selection.plane === "workforce" ? "warning" : "brand"}>{props.positioning}</p>}
-      {checking
-        ? <p role="status" className="sr-only">{resolveGate(props.selection, props.locale).title}</p>
-        : <GateCard {...props} />}
+      <GateCard {...props} />
       {(props.description || props.descriptionSecondary) && <div className="vxf-gate-description"><p>{props.description}</p>{props.descriptionSecondary && <p>{props.descriptionSecondary}</p>}</div>}
     </div>
     </main>

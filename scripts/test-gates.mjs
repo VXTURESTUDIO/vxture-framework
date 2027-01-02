@@ -88,17 +88,6 @@ try {
         for (const state of options) {
           await page.getByLabel('State', { exact: true }).selectOption(state);
           const model = states.resolveGate({ plane, state }, locale);
-          if (state === 'checking') {
-            const main = page.getByRole('main');
-            const status = main.getByRole('status');
-            await status.waitFor({ state: 'attached' });
-            assert.equal(await status.textContent(), model.title);
-            assert.equal(await status.getAttribute('class'), 'sr-only');
-            assert.equal(await main.locator('.vxf-gate-card').count(), 0);
-            assert.equal(await page.getByRole('dialog').count(), 0);
-            report.cases.push({ viewportWidth: width, plane, locale, state, presentation: 'status-only' });
-            continue;
-          }
           const m = await metrics();
           check(m, width, model.actions.length);
           assert.equal(await page.locator('.vxf-gate-heading h1').textContent(), model.title);
