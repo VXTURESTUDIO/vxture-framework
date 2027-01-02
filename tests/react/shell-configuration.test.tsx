@@ -29,6 +29,56 @@ function configuration(): ProductShellConfiguration & { readonly scope: Extract<
     locales: ['en-US'],
   };
 }
+it('shows catalog context with current page labels and restores it after search', async () => {
+  const user = userEvent.setup(), config = configuration();
+  const tree = (path: string, details: readonly string[]) => <ThemeProvider>
+    <ProductShellConfigurationProvider configuration={config}>
+      <ProductShellPage activePath={path} mode={mode} onAction={vi.fn()} headerContext={{ details }}>
+        <h1>Record detail</h1>
+      </ProductShellPage>
+    </ProductShellConfigurationProvider>
+  </ThemeProvider>;
+  const view = render(tree('/work', [' Supplier project ', ' ', 'Contract']));
+  const context = screen.getByRole('group', { name: 'Current section' });
+  expect(within(context).getByText('Work')).toBeInTheDocument();
+  expect(within(context).getByText('Supplier project')).toHaveAttribute('title', 'Supplier project');
+  expect(within(context).getAllByText('/')).toHaveLength(2);
+  expect(screen.queryByRole('button', { name: 'Current scope' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Search results' }));
+  expect(await screen.findByRole('dialog', { name: 'Search results' })).toBeVisible();
+  expect(context.closest('[data-page-context]')).toHaveAttribute('aria-hidden', 'true');
+  await user.keyboard('{Escape}');
+  await vi.waitFor(() => expect(screen.getByRole('group', { name: 'Current section' })).toBe(context));
+  view.rerender(tree('/work', ['Updated project']));
+  expect(within(context).queryByText('Supplier project')).not.toBeInTheDocument();
+  expect(within(context).getByText('Updated project')).toBeInTheDocument();
+  view.rerender(tree('/home', []));
+  expect(screen.queryByRole('group', { name: 'Current section' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Current scope' })).toBeInTheDocument();
+});
+
+it('keeps an explicit Header region and omits context when no section can be resolved', () => {
+  const config = configuration();
+  const tree = (withRegion: boolean) => <ThemeProvider>
+    <ProductShellConfigurationProvider configuration={config}>
+      <ProductShellPage activePath={withRegion ? '/work' : '/missing'} onAction={vi.fn()}
+        headerContext={{ details: ['Project'] }}
+        mode={withRegion ? {
+          ...mode, visible: { ...mode.visible, G4: false },
+          region: { from: 'G4', to: 'G4', componentKey: 'custom', overflow: 'horizontal-scroll' },
+          searchConflict: 'replace-region-preserve-state',
+        } : mode}
+        {...(withRegion ? { region: <span>Custom region</span> } : {})} />
+    </ProductShellConfigurationProvider>
+  </ThemeProvider>;
+  const view = render(tree(true));
+  expect(screen.getByText('Custom region')).toBeInTheDocument();
+  expect(screen.queryByRole('group', { name: 'Current section' })).not.toBeInTheDocument();
+  view.rerender(tree(false));
+  expect(screen.queryByText('Custom region')).not.toBeInTheDocument();
+  expect(screen.queryByRole('group', { name: 'Current section' })).not.toBeInTheDocument();
+});
+
 it('changes all four appearance parameters only in User Panel and preserves them across shell recipes and reload',async()=>{
   const user=userEvent.setup(),config=configuration(),saved=new Map<string,string>();
   const initial={mode:'light',density:'default',fontSize:'default',contentWidth:'default',locale:'en-US'} as const;

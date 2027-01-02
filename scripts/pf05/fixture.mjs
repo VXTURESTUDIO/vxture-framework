@@ -58,4 +58,31 @@ export default function Page(){
   return <AppPreferencesProvider initial={defaults} adapter={adapter} locales={locales}><Fixture plane={plane} setPlane={setPlane}/></AppPreferencesProvider>;
 }
 `);
+  await write(directory, 'app/context/page.tsx', `"use client";
+import { ThemeProvider } from '@vxture/design-system';
+import { STANDARD_HEADER_MODE } from '@vxturestudio/app-framework/shell';
+import { ProductShellConfigurationProvider, ProductShellPage, type ProductShellConfiguration } from '@vxturestudio/app-framework/shell/react';
+
+const configuration: ProductShellConfiguration = {
+  productCode: 'fixturea', plane: 'customer',
+  snapshot: { schemaVersion: 1, plane: 'customer', status: 'authenticated', scopeKey: 'fixture',
+    person: { displayName: 'Member' }, workspace: null },
+  brand: { label: 'Example product', logoSrc: '/logo.svg', home: '/' },
+  scope: { plane: 'customer', tenantPanel: { appCenterHref: '/applications',
+    tenantInfoHref: 'https://console.example/tenant', tier: 'pro',
+    quotas: { aiCredits: null, storageBytes: null }, switcher: { state: 'empty' } } },
+  catalog: [{ id: 'context', href: '/context', label: 'Consultation', plane: 'customer' }],
+  buttons: {}, onNavigate: () => {},
+  assistant: { staticSrc: '/agent.png' },
+  account: { centerHref: '/account', onSwitchUser: () => {} },
+};
+export default function ContextFixture() {
+  return <ThemeProvider><ProductShellConfigurationProvider configuration={configuration}>
+    <ProductShellPage activePath="/context" mode={STANDARD_HEADER_MODE} onAction={() => {}}
+      headerContext={{ details: ['Supplier contract research and acceptance review'] }}>
+      <h1>Review workspace</h1>
+    </ProductShellPage>
+  </ProductShellConfigurationProvider></ThemeProvider>;
+}
+`);
 }

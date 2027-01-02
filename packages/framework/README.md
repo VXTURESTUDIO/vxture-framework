@@ -88,6 +88,16 @@ Header mode. FW composes the panels with DS controls.
   catalog URL to a native link and resolves labels and active state. Each
   destination can be assigned only once.
 
+Pass `headerContext={{ details: [projectName] }}` to a customer subpage to
+show its active catalog section and optional labels in the Header. Set
+`activePath` to the owning catalog destination on detail pages. A page may
+supply `sectionLabel` for explicitly named workspaces. FW places the context
+beside the brand on desktop and below the controls on narrow screens. The
+Launcher remains the section switcher. When the search overlay opens, the
+context labels stay mounted and become visible again when search closes.
+Home, operations and routes using an explicit Header region retain their
+configured Header.
+
 Use root-level `customPanels.scope` or `customPanels.account` with a nonblank
 `reason` and explicitly supplied `configuration` for a deliberate panel
 exception. Use low-level `ProductShell` with a nonblank `customizationReason`
